@@ -37,6 +37,7 @@ from .db import (
 )
 from .docs_site import render_core_concepts
 from .events import bus
+from .knowledge import search as knowledge_search
 from .llm import LLMClient
 from .models import (
     ApiKey,
@@ -723,22 +724,34 @@ async def ask_assistant(
             )
 
     question = payload.question.strip()
+    hits = knowledge_search(question, 6)
+    guide = "\n\n".join(f"[{hit['title']}]\n{hit['text']}" for hit in hits)
+    if not guide:
+        guide = "No matching product-guide section."
+    if not latest and hits:
+        fallback = hits[0]["text"][:700]
     answer = fallback
     model_used = None
     try:
         client = LLMClient(settings)
         resp = await client.chat(
             system=(
-                "You are Zentriq's QA assistant. Answer only from the workspace context below. "
-                "Be concise (max 120 words), name run ids or case ids when relevant, and say when the "
-                "context is insufficient."
+                "You are Zentriq's product and QA assistant. Answer from PRODUCT KNOWLEDGE first, then "
+                "WORKSPACE CONTEXT. When asked what Zentriq can do, list the relevant modes, pages, "
+                "settings and options explicitly. When asked why Zentriq over alternatives, compare "
+                "against scripted suites, manual QA and hosted AI QA. Be concise (max 160 words), use "
+                "concrete option names, and say when the guide does not cover something."
             ),
-            user="\n".join(lines) + f"\n\nQuestion: {question}",
+            user=(
+                f"PRODUCT KNOWLEDGE:\n{guide}\n\nWORKSPACE CONTEXT:\n"
+                + "\n".join(lines)
+                + f"\n\nQuestion: {question}"
+            ),
             model=settings.zentriq_planner_model,
             schema=ASSISTANT_SCHEMA,
             schema_name="zentriq_answer",
             temperature=0.2,
-            max_tokens=600,
+            max_tokens=900,
         )
         import json as _json
 
