@@ -98,6 +98,91 @@ async def _persist_plan(run_id: uuid.UUID, plan: TestPlan) -> None:
         await session.commit()
 
 
+
+def _compare_png(current: Path, baseline: Path, out_path: Path) -> dict | None:
+    try:
+        from PIL import Image, ImageChops
+    except Exception:  # noqa: BLE001 - pillow is optional at runtime
+        return None
+    try:
+        first = Image.open(current).convert("RGB")
+        second = Image.open(baseline).convert("RGB")
+    except Exception:  # noqa: BLE001
+        return None
+    if first.size != second.size:
+        second = second.resize(first.size)
+    diff = ImageChops.difference(first, second).convert("L")
+    histogram = diff.histogram()
+    changed = sum(histogram[16:])
+    total = first.width * first.height or 1
+    try:
+        diff.save(out_path)
+    except Exception:  # noqa: BLE001
+        pass
+    return {
+        "pct": round(changed / total * 100, 2),
+        "changed_px": changed,
+        "width": first.width,
+        "height": first.height,
+    }
+
+
+async def _visual_regression(session, run: Run) -> dict | None:  # noqa: ANN001
+    """Compare the landing screenshot with the previous completed run for the same URL."""
+    settings = get_settings()
+    current = settings.runs_dir / str(run.id) / "screenshots" / "landing.png"
+    if not current.exists():
+        return None
+    previous = (
+        await session.execute(
+            select(Run)
+            .where(
+                Run.workspace_id == run.workspace_id,
+                Run.url == run.url,
+                Run.status == "COMPLETED",
+                Run.id != run.id,
+            )
+            .order_by(Run.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if previous is None:
+        return None
+    baseline = settings.runs_dir / str(previous.id) / "screenshots" / "landing.png"
+    if not baseline.exists():
+        return None
+    result = _compare_png(current, baseline, settings.runs_dir / str(run.id) / "visual_diff.png")
+    if result is None:
+        return None
+    result["baseline"] = str(previous.id)
+    return result
+
+
+async def _perform_login(session_obj, spec: dict, target_url: str) -> None:  # noqa: ANN001
+    """Fill and submit a login form so authenticated routes can be audited."""
+    username_selector = str(spec.get("username_selector") or "").strip()
+    password_selector = str(spec.get("password_selector") or "").strip()
+    submit_selector = str(spec.get("submit_selector") or "").strip()
+    username = str(spec.get("username") or "")
+    password = str(spec.get("password") or "")
+    if not (username_selector and password_selector and submit_selector and username and password):
+        log.warning("login spec incomplete; skipping scripted login")
+        return
+    page = await session_obj.new_page()
+    try:
+        await page.goto(str(spec.get("url") or target_url), wait_until="domcontentloaded", timeout=30000)
+        await page.fill(username_selector, username, timeout=8000)
+        await page.fill(password_selector, password, timeout=8000)
+        await page.click(submit_selector, timeout=8000)
+        try:
+            await page.wait_for_load_state("networkidle", timeout=8000)
+        except Exception:  # noqa: BLE001
+            pass
+        await page.wait_for_timeout(800)
+    finally:
+        await page.close()
+
+
 async def _finish_run(
     run_id: uuid.UUID,
     *,
@@ -119,6 +204,11 @@ async def _finish_run(
         run.tokens_out = int(usage.get("tokens_out", 0))
         run.cost_usd = float(usage.get("cost_usd", 0.0))
         run.finished_at = datetime.now(UTC)
+        visual = (
+            await _visual_regression(session, run)
+            if status == "COMPLETED" and plan is not None
+            else None
+        )
         run_obj = run
         if artifact_dir:
             run.artifact_dir = artifact_dir
@@ -135,6 +225,8 @@ async def _finish_run(
                 "model": usage.get("model"),
                 "via": usage.get("via"),
                 "planner_ms": usage.get("plan_ms"),
+                "visual_diff_pct": visual["pct"] if visual else None,
+                "visual_baseline": visual["baseline"] if visual else None,
                 "tokens_in": run.tokens_in,
                 "tokens_out": run.tokens_out,
                 "cost_usd": run.cost_usd,
@@ -227,6 +319,13 @@ async def process_run(run_id: uuid.UUID) -> None:
 
         guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
         await guard.validate_target(url)
+        device = config.get("device") or {}
+        device_viewport = None
+        if product == "mobile":
+            device_viewport = {
+                "width": int(device.get("width") or 390),
+                "height": int(device.get("height") or 844),
+            }
         session_obj = BrowserSession(
             guard,
             headless=settings.zentriq_headless,
@@ -234,8 +333,16 @@ async def process_run(run_id: uuid.UUID) -> None:
             headers=auth_headers,
             cookies=auth_cookies,
             base_url=url,
+            viewport=device_viewport,
+            user_agent=str(device.get("user_agent") or "") or None,
         )
         await session_obj.start()
+        login_spec = auth.get("login") or {}
+        if login_spec:
+            try:
+                await _perform_login(session_obj, login_spec, url)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("scripted login failed: %s", exc)
 
         state = {
             "run_id": str(run_id),

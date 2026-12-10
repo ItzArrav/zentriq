@@ -81,13 +81,16 @@ class BrowserSession:
 
     def __init__(self, guard: SSRFGuard, headless: bool = True, mobile: bool = False,
                  headers: dict[str, str] | None = None, cookies: dict[str, str] | None = None,
-                 base_url: str = "") -> None:
+                 base_url: str = "", viewport: dict | None = None,
+                 user_agent: str | None = None) -> None:
         self.guard = guard
         self.headless = headless
         self.mobile = mobile
         self.headers = headers or {}
         self.cookies = cookies or {}
         self.base_url = base_url
+        self.viewport = viewport
+        self.user_agent_override = user_agent
         self._origin = urlparse(base_url).netloc if base_url else ""
         self._pw = None
         self._browser: Browser | None = None
@@ -99,13 +102,21 @@ class BrowserSession:
             headless=self.headless,
             args=["--disable-dev-shm-usage", "--no-sandbox"],
         )
-        viewport = {"width": 390, "height": 844} if self.mobile else {"width": 1366, "height": 800}
+        viewport = (
+            self.viewport
+            if self.mobile and self.viewport
+            else ({"width": 390, "height": 844} if self.mobile else {"width": 1366, "height": 800})
+        )
         user_agent = (
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
-            "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 Zentriq/0.1"
-            if self.mobile
-            else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 Zentriq/0.1"
+            self.user_agent_override
+            if (self.mobile and self.user_agent_override)
+            else (
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
+                "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 Zentriq/0.1"
+                if self.mobile
+                else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 Zentriq/0.1"
+            )
         )
         self._context = await self._browser.new_context(
             viewport=viewport,

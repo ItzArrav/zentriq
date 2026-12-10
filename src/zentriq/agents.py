@@ -755,7 +755,7 @@ def _ensure_site_pages(plan: TestPlan, snapshot: dict) -> None:
     numbers = [int(tc.id.split("-")[-1]) for tc in plan.test_cases if tc.id.startswith("TC-")]
     next_idx = (max(numbers) if numbers else 0) + 1
     role = plan.role_or_state or "guest"
-    for page in pages[:2]:
+    for page in pages[:4]:
         page_url = (page.get("url") or "").strip()
         if not page_url or page_url in existing:
             continue

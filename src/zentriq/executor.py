@@ -14,6 +14,7 @@ from .schemas import TestCase
 from .security import is_safe_label
 
 MAX_CASE_SECONDS = 45.0
+AXE_PATH = Path(__file__).resolve().parent / "vendor" / "axe.min.js"
 
 MOBILE_JS = """
 () => {
@@ -227,11 +228,36 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
             problems.append("no H1 element")
         if metrics["images_missing_alt"]:
             problems.append(f"{metrics['images_missing_alt']} images missing alt")
+
+        axe = None
+        if AXE_PATH.exists():
+            try:
+                await page.add_script_tag(path=str(AXE_PATH))
+                axe = await page.evaluate(
+                    "async () => {"
+                    " const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } });"
+                    " return { violations: r.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })),"
+                    " passes: r.passes.length }; }"
+                )
+            except Exception:  # noqa: BLE001 - axe is advisory; heuristics still run
+                axe = None
+        serious = []
+        if axe:
+            serious = [v for v in axe["violations"] if v.get("impact") in ("serious", "critical")]
+        if serious:
+            ids = ", ".join(f"{v['id']} x{v['nodes']}" for v in serious[:4])
+            problems.append(f"{len(serious)} serious axe violations ({ids})")
+
         if problems:
             raise AssertionError("Accessibility findings: " + "; ".join(problems))
+        axe_note = (
+            f" axe: {len(axe['violations'])} violations, {axe['passes']} rules passed."
+            if axe
+            else ""
+        )
         return (
             f"No accessibility findings ({metrics['controls']} controls named, H1={metrics['h1']}, "
-            f"lang='{metrics['lang']}')."
+            f"lang='{metrics['lang']}').{axe_note}"
         )
 
     if tc.locator_strategy == "url" and tc.target_locator.startswith(("http://", "https://")):

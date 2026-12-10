@@ -82,7 +82,11 @@ async def crawl_node(state: QAState) -> dict:
     try:
         if depth >= 2:
             snapshot = await capture_pages(
-                state["session"], state["url"], max_pages=max_pages, shot_path=shot
+                state["session"],
+                state["url"],
+                max_pages=max_pages,
+                depth=depth,
+                shot_path=shot,
             )
         else:
             snapshot = await capture_snapshot(state["session"], state["url"], shot_path=shot)
@@ -162,6 +166,14 @@ async def plan_node(state: QAState) -> dict:
         changed_paths=state.get("changed_paths", []),
     )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
+    plan.site_map = [
+        {
+            "url": page.get("url", ""),
+            "title": (page.get("title") or "")[:120],
+            "level": int(page.get("level") or 2),
+        }
+        for page in state.get("snapshot", {}).get("site_pages", [])
+    ]
     _add_usage(state["holder"], usage)
     state["holder"]["plan"] = plan
     state["holder"]["planner_used_llm"] = used_llm

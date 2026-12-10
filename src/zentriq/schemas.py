@@ -103,6 +103,7 @@ class TestPlan(BaseModel):
     risk_areas: list[str] = Field(default_factory=list)
     telemetry_triage: list[TelemetryTriage] = Field(default_factory=list)
     testability_findings: list[TestabilityFinding] = Field(default_factory=list)
+    site_map: list[dict] = Field(default_factory=list)
     test_cases: list[TestCase] = Field(default_factory=list)
 
     def counts(self) -> dict[str, int]:
@@ -226,3 +227,11 @@ class MemberIn(BaseModel):
 
 class AssistantIn(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
+
+
+class DeviceIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    width: int = Field(default=390, ge=200, le=2000)
+    height: int = Field(default=844, ge=200, le=3000)
+    user_agent: str = Field(default="", max_length=400)
+    is_default: bool = False

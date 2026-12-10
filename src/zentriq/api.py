@@ -36,6 +36,7 @@ from .llm import LLMClient
 from .models import (
     ApiKey,
     Application,
+    DevicePreset,
     IntegrationRequest,
     KnowledgeItem,
     RagMemory,
@@ -50,6 +51,7 @@ from .schemas import (
     AssistantIn,
     CreateRunRequest,
     CreateWorkspaceRequest,
+    DeviceIn,
     IntegrationRequestIn,
     KnowledgeIn,
     LoginRequest,
@@ -698,6 +700,106 @@ async def ask_assistant(
     return {"answer": answer, "model": model_used, "runs": len(runs)}
 
 
+@app.get("/api/v1/devices")
+async def list_devices(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(DevicePreset)
+                .where(DevicePreset.workspace_id == workspace.id)
+                .order_by(DevicePreset.created_at)
+            )
+        ).scalars().all()
+        devices = [
+            {
+                "id": str(d.id),
+                "name": d.name,
+                "width": d.width,
+                "height": d.height,
+                "user_agent": d.user_agent,
+                "is_default": d.is_default,
+            }
+            for d in rows
+        ]
+        await session.commit()
+    return {"devices": devices}
+
+
+@app.post("/api/v1/devices", status_code=201)
+async def create_device(payload: DeviceIn, workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        if payload.is_default:
+            await session.execute(
+                update(DevicePreset)
+                .where(DevicePreset.workspace_id == workspace.id)
+                .values(is_default=False)
+            )
+        device = DevicePreset(
+            workspace_id=workspace.id,
+            name=payload.name.strip(),
+            width=payload.width,
+            height=payload.height,
+            user_agent=payload.user_agent.strip(),
+            is_default=payload.is_default,
+        )
+        session.add(device)
+        await session.commit()
+        await session.refresh(device)
+        data = {
+            "id": str(device.id),
+            "name": device.name,
+            "width": device.width,
+            "height": device.height,
+            "user_agent": device.user_agent,
+            "is_default": device.is_default,
+        }
+    return data
+
+
+@app.delete("/api/v1/devices/{device_id}", status_code=204)
+async def delete_device(device_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        device = await session.get(DevicePreset, device_id)
+        if device is None or device.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Device preset not found")
+        await session.delete(device)
+        await session.commit()
+
+
+_egress_cache: dict[str, object] = {"ip": None, "at": 0.0}
+
+
+async def _egress_ip() -> str | None:
+    import time as _time
+
+    if _time.time() - float(_egress_cache["at"]) < 300 and _egress_cache["ip"]:
+        return str(_egress_cache["ip"])
+    for url in ("https://api.ipify.org?format=json", "https://ifconfig.me/ip", "https://icanhazip.com"):
+        try:
+            async with httpx.AsyncClient(timeout=7.0) as client:
+                resp = await client.get(url)
+            if resp.status_code != 200:
+                continue
+            text = resp.text.strip()
+            ip = resp.json().get("ip") if text.startswith("{") else text
+            if ip:
+                _egress_cache.update({"ip": ip, "at": _time.time()})
+                return str(ip)
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+@app.get("/api/v1/network")
+async def network_info(workspace: Workspace = Depends(require_api_key)) -> dict:
+    current = dict(workspace.settings or {})
+    return {
+        "egress_ip": await _egress_ip(),
+        "allowed_domains": current.get("allowed_domains") or [],
+        "note": "Audits originate from this address. Add it to private-network allowlists.",
+    }
+
+
 _auth_hits: dict[str, list[float]] = defaultdict(list)
 
 
@@ -987,6 +1089,7 @@ ARTIFACT_MAP = {
     "pytest": ("tests/test_zentriq_suite.py", "text/x-python"),
     "workflow": (".github/workflows/zentriq.yml", "text/yaml"),
     "landing": ("screenshots/landing.png", "image/png"),
+    "visual": ("visual_diff.png", "image/png"),
 }
 
 
