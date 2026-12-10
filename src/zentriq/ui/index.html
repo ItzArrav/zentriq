@@ -8,30 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          ink: "#0A0A0A",
-          panel: "#141414",
-          panel2: "#191919",
-          raised: "#222222",
-          line: "#2A2A2A",
-          accent: "#E4F87A",
-          accent2: "#D8EF5F",
-        },
-        borderRadius: { sm: "2px", DEFAULT: "3px", md: "4px", lg: "6px", xl: "8px" },
-        fontFamily: {
-          sans: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
-          display: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
-          mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
-        },
-      },
-    },
-  };
-</script>
+<link rel="stylesheet" href="/static/app.css" />
 <style>
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 8px; }
@@ -48,6 +25,18 @@
   .nav-item.active { background: #1f1f1f; color: #f5f5f5; }
   .nav-dot { height: 5px; width: 5px; border-radius: 999px; background: #3a3a36; }
   .nav-item.active .nav-dot { background: #E4F87A; }
+  @media (max-width: 1023px) {
+    #sidebar.mobile-open { display: flex; z-index: 60; width: 264px; box-shadow: 24px 0 60px rgba(0,0,0,.45); }
+    #nav-backdrop.show { display: block; }
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #E4F87A; outline-offset: 2px;
+  }
+  html.light a:focus-visible, html.light button:focus-visible, html.light input:focus-visible,
+  html.light select:focus-visible, html.light textarea:focus-visible { outline-color: #3f6212; }
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in, .pulse-dot, .indeterminate { animation: none !important; }
+  }
   .indeterminate { width: 35% !important; animation: slide 1.2s ease-in-out infinite; }
   @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
 
@@ -122,6 +111,10 @@
 <header class="border-b border-line bg-ink/95 sticky top-0 z-30">
   <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
+      <button id="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"
+        class="lg:hidden grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
         <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-black">Z</div>
         <div>
@@ -149,7 +142,8 @@
   </div>
 </header>
 
-<aside class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[212px] flex-col border-r border-line bg-[#0d0d0d]">
+<div id="nav-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-[2px] lg:hidden"></div>
+<aside id="sidebar" class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[212px] flex-col border-r border-line bg-[#0d0d0d]">
   <div class="px-4 pb-3 pt-4">
     <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
     <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
@@ -770,12 +764,15 @@ $("#key-save").onclick = async () => {
 async function boot() {
   if (!S.key) { openKeyModal(); return; }
   try {
-    S.me = await api("/api/v1/me");
+    const [me, runs] = await Promise.all([
+      api("/api/v1/me"),
+      loadHistory(),
+      loadApplications(),
+      loadDevices(),
+    ]);
+    S.me = me;
     renderMe();
-    const runs = await loadHistory();
     const firstWithPlan = (runs || []).find((r) => r.status === "COMPLETED") || (runs || [])[0];
-    await loadApplications();
-    await loadDevices();
     const appSelect = document.getElementById("app-select");
     if (appSelect) appSelect.onchange = () => {
       if (appSelect.value) document.getElementById("url").value = appSelect.value;
@@ -1661,6 +1658,25 @@ if (askModal) {
   document.getElementById("ask-close").onclick = closeAsk;
   askModal.onclick = (e) => { if (e.target === askModal) closeAsk(); };
 }
+
+const navToggle = document.getElementById("nav-toggle");
+const navBackdrop = document.getElementById("nav-backdrop");
+const sidebar = document.getElementById("sidebar");
+function setMobileNav(open) {
+  if (!sidebar || !navBackdrop || !navToggle) return;
+  sidebar.classList.toggle("mobile-open", open);
+  navBackdrop.classList.toggle("show", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+}
+if (navToggle) navToggle.onclick = () => setMobileNav(!sidebar.classList.contains("mobile-open"));
+if (navBackdrop) navBackdrop.onclick = () => setMobileNav(false);
+document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => setMobileNav(false)));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  setMobileNav(false);
+  const ask = document.getElementById("ask-modal");
+  if (ask) ask.classList.add("hidden");
+});
 
 const sideAsk = document.getElementById("side-ask");
 if (sideAsk) sideAsk.onsubmit = (e) => {

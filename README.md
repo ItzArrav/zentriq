@@ -261,6 +261,19 @@ If `GITHUB_TOKEN` is set, the finished audit is posted back to the PR as a Markd
 
 Deployment: see [docs/DEPLOY.md](docs/DEPLOY.md) (EC2 + Caddy + DuckDNS).
 
+### Frontend styles
+
+The app and marketing pages use committed, minified Tailwind bundles
+(`src/zentriq/ui/static/{app,site}.css`) served from `/static`, not the Tailwind CDN.
+After changing UI classes, rebuild both bundles:
+
+```bash
+bash scripts/build_css.sh
+```
+
+Configs: `tailwind.app.config.js` (console palette) and `tailwind.site.config.js`
+(marketing palette). The console also ships a light theme and a mobile navigation drawer.
+
 ## Known limitations / next steps
 
 - Single-process queue (documented): horizontal scaling needs a shared queue (Redis/arq) — the service layer
