@@ -79,7 +79,14 @@ async def resolve_locator(page: Page, strategy: str, target: str) -> Locator | N
         return None
     try:
         if strategy == "test_id":
-            return await _first_visible(page.get_by_test_id(target))
+            found = await _first_visible(page.get_by_test_id(target))
+            if found is not None:
+                return found
+            for selector in (f'[data-test="{target}"]', f'[data-testid="{target}"]'):
+                found = await _first_visible(page.locator(selector))
+                if found is not None:
+                    return found
+            return None
         if strategy == "label":
             return await _first_visible(page.get_by_label(target, exact=False))
         if strategy == "placeholder":
