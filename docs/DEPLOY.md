@@ -1,89 +1,119 @@
-# Deploy Zentriq on EC2 behind Caddy (HTTPS)
+# Deploy Zentriq (Azure VM / EC2, Caddy, automatic HTTPS)
 
-Target: `https://zentriq.duckdns.org` → Caddy → FastAPI + Postgres/pgvector, one audit at a time.
+## Live instance
 
-## 1. Server
+| | |
+| --- | --- |
+| URL | `https://172-197-248-204.sslip.io` |
+| Host | Azure Ubuntu 24.04, 2 vCPU / 8 GB, 60 GB disk |
+| Stack | `docker-compose.prod.yml` (app + pgvector + Caddy) |
+| TLS | Let's Encrypt via Caddy, `sslip.io` DNS (no domain purchase needed) |
+| Backups | `~/backup.sh` nightly at 03:15, 7-day retention |
 
-Ubuntu 22.04/24.04, t3.small or larger (4 GB RAM is the honest minimum for Chromium + Postgres).
+`sslip.io` maps `172-197-248-204.sslip.io` to the VM's public IP, so Caddy can
+request a trusted certificate immediately. When you attach a real domain, change
+`ZENTRIQ_DOMAIN` in `.env`, run `docker compose -f docker-compose.prod.yml up -d`,
+and Caddy provisions the new certificate automatically.
 
-Security group inbound: **22**, **80**, **443**. Nothing else.
+## Azure (current path)
 
-```bash
-sudo apt-get update && sudo apt-get install -y ca-certificates curl git
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER && newgrp docker
+1. **VM**: Ubuntu 24.04, B2s or larger (2 vCPU / 8 GB is comfortable for Chromium + Postgres).
+2. **Networking**: NSG inbound allow **22**, **80**, **443**. Nothing else — Postgres and the app port stay private.
+3. **Docker**: `curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker $USER` (re-login).
+4. **Code**: copy the repo to `~/zentriq` (the bundle excludes `.env`, `.git`, `docs/` and `data/`).
+5. **Env**: `cp .env.example .env`, then set at minimum:
+
+```ini
+ZENTRIQ_DOMAIN=172-197-248-204.sslip.io
+POSTGRES_PASSWORD=<random-hex>
+DATABASE_URL=postgresql+asyncpg://zentriq:<random-hex>@db:5432/zentriq
+OPENROUTER_API_KEY=sk-or-...
+ZENTRIQ_BOOTSTRAP_API_KEY=zq_live_...
+ZENTRIQ_ADMIN_TOKEN=adm_...
+ZENTRIQ_WEBHOOK_TOKEN=whk_...
+ZENTRIQ_MAX_CONCURRENCY=1
+ZENTRIQ_RUN_TIMEOUT_SEC=240
 ```
 
-## 2. DuckDNS
+Generate secrets:
 
-- Create `zentriq` at duckdns.org and point it at the EC2 public IPv4.
-- Keep the IP fresh with a cron (DuckDNS gives you a token):
+```bash
+python3 -c "import secrets;print('zq_live_'+secrets.token_urlsafe(24))"
+python3 -c "import secrets;print('adm_'+secrets.token_urlsafe(18))"
+python3 -c "import secrets;print('whk_'+secrets.token_urlsafe(18))"
+python3 -c "import secrets;print(secrets.token_hex(16))"   # POSTGRES_PASSWORD
+```
+
+6. **Launch**:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml logs -f app
+curl -fsS https://$ZENTRIQ_DOMAIN/healthz
+```
+
+The first build downloads Chromium (~2.3 GB image, 4–8 min on 2 vCPU). Later
+builds reuse the browser layer.
+
+7. **Persistence & restarts**: `restart: unless-stopped` on all services, Docker
+enabled at boot, data in named volumes (`zentriq_pgdata`, `zentriq_data`).
+
+## Operations
+
+```bash
+# update code (keeps .env and data)
+cd ~/zentriq && docker compose -f docker-compose.prod.yml up -d --build
+
+# logs
+docker compose -f docker-compose.prod.yml logs -f app caddy
+
+# backup now
+~/backup.sh && ls -lh ~/backups
+
+# top up a workspace without a billing provider
+curl -X POST https://$ZENTRIQ_DOMAIN/api/v1/admin/workspaces/<id>/quota \
+  -H "X-Admin-Token: $ZENTRIQ_ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"monthly_audit_limit": 30, "reset_usage": true}'
+```
+
+Workspace ids are in `GET /api/v1/me` for the caller, or in Postgres:
+
+```bash
+docker compose -f docker-compose.prod.yml exec db psql -U zentriq -d zentriq \
+  -c "select id, name, plan, monthly_audit_limit from workspaces;"
+```
+
+## Guardrails before sharing the link
+
+- Trial signups are capped at **5 audits**; failed/interrupted runs are refunded automatically.
+- Per-IP signup/login rate limits and monthly quotas are enabled.
+- `ZENTRIQ_ALLOW_PRIVATE_TARGETS=false` — never enable it on a public host.
+- Keep `ZENTRIQ_MAX_CONCURRENCY=1` on 2 vCPU.
+- Rotate `ZENTRIQ_BOOTSTRAP_API_KEY` before publicising and never put it in frontend code.
+- Caddy does not rate-limit; put Cloudflare in front if the link gets traffic.
+
+## EC2 / DuckDNS variant
+
+Same compose file:
+
+1. Ubuntu 22.04/24.04, security group inbound **22**, **80**, **443**.
+2. DuckDNS: create `zentriq`, point it at the instance IP, keep it fresh:
 
 ```bash
 echo "*/5 * * * * curl -fsS 'https://www.duckdns.org/update?domains=zentriq&token=YOUR_TOKEN&ip=' >/dev/null" | crontab -
 ```
 
-## 3. Code + env
+3. Set `ZENTRIQ_DOMAIN=zentriq.duckdns.org` in `.env`.
+4. `docker compose -f docker-compose.prod.yml up -d --build`.
+5. Verify: `curl -I https://zentriq.duckdns.org/` and `curl -s .../healthz`.
+
+## Updating the code on a server without a git remote
+
+Package locally (exclude `.env`, `.git`, `data`, `docs`), upload, extract over
+`~/zentriq` — existing `.env` and Docker volumes are untouched — then rebuild:
 
 ```bash
-git clone <your-repo> zentriq && cd zentriq
-cp .env.example .env
+tar -czf zentriq.tar.gz --exclude .env --exclude .git --exclude data --exclude docs .
+scp zentriq.tar.gz azureuser@<host>:~/
+ssh azureuser@<host> 'cd ~/zentriq && tar -xzf ~/zentriq.tar.gz && docker compose -f docker-compose.prod.yml up -d --build'
 ```
-
-Set in `.env` (generate fresh secrets):
-
-```bash
-python3 -c "import secrets;print('zq_live_'+secrets.token_urlsafe(24))"   # bootstrap API key
-python3 -c "import secrets;print('adm_'+secrets.token_urlsafe(16))"       # admin token
-```
-
-```ini
-ZENTRIQ_DOMAIN=zentriq.duckdns.org
-POSTGRES_PASSWORD=<strong-password>
-DATABASE_URL=postgresql+asyncpg://zentriq:<strong-password>@db:5432/zentriq
-OPENROUTER_API_KEY=sk-or-...
-ZENTRIQ_BOOTSTRAP_API_KEY=zq_live_...
-ZENTRIQ_ADMIN_TOKEN=adm_...
-ZENTRIQ_MAX_CONCURRENCY=1
-ZENTRIQ_RUN_TIMEOUT_SEC=240
-```
-
-## 4. Launch
-
-```bash
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml logs -f app
-```
-
-Caddy provisions TLS automatically once DNS points at the box. Verify:
-
-```bash
-curl -I https://zentriq.duckdns.org/
-curl -s https://zentriq.duckdns.org/healthz
-```
-
-Open `https://zentriq.duckdns.org/app`, paste the bootstrap key, run an audit.
-
-## 5. Guardrails before sharing the link
-
-- Trial workspaces are created by `/signup` with **5 audits**; the bootstrap workspace limit is in the DB.
-- Keep `ZENTRIQ_MAX_CONCURRENCY=1` on 4 GB; two Chromium instances plus Postgres will swap.
-- `ZENTRIQ_ALLOW_PRIVATE_TARGETS=false` (default). Never enable it on a public host.
-- Rotate the bootstrap key before publishing: change `.env`, then `docker compose -f docker-compose.prod.yml exec app zentriq rotate-key`.
-- Backups: `docker compose -f docker-compose.prod.yml exec db pg_dump -U zentriq zentriq > backup.sql` on a cron.
-- Optional: put Cloudflare in front for WAF + per-IP rate limits. Caddy itself does not rate-limit.
-
-## 6. Updates
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yml up -d --build
-```
-
-Data lives in the `zentriq_pgdata` and `zentriq_data` volumes; rebuilds do not touch runs or reports.
-
-## 7. Demo link for a resume
-
-- The landing page is public; the console needs a workspace key.
-- Create a dedicated demo workspace with a low quota, run one audit against a public site, and share the console screenshot/report instead of a live key.
-- Never put `ZENTRIQ_BOOTSTRAP_API_KEY` in frontend code.

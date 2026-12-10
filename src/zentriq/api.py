@@ -10,7 +10,7 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from sqlalchemy import func, select
 
@@ -168,6 +168,12 @@ async def console_screenshot() -> FileResponse:
 @app.get("/healthz")
 async def healthz() -> dict:
     return {"ok": True, "pending": run_queue.pending, "workers": run_queue.workers}
+
+
+@app.head("/healthz")
+async def healthz_head() -> Response:
+    """Uptime monitors often probe with HEAD."""
+    return Response(status_code=200)
 
 
 # ---------------------------------------------------------------------------

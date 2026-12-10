@@ -11,6 +11,9 @@ crawl → RAG recall → plan (P0–P3) → execute → bounded heal → report
 
 Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP.
 
+**Live:** <https://172-197-248-204.sslip.io> — sign up for a 5-audit trial, then open the console.
+(Deployment notes: [`docs/DEPLOY.md`](docs/DEPLOY.md); infrastructure is an Azure Ubuntu VM behind Caddy.)
+
 ![Zentriq console](docs/console.png)
 
 ---
