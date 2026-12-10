@@ -14,14 +14,15 @@
     theme: {
       extend: {
         colors: {
-          ink: "#0F131C",
-          panel: "#181C24",
-          panel2: "#1C2028",
-          raised: "#262A33",
-          line: "#2C3545",
-          accent: "#4CD7F6",
-          accent2: "#06B6D4",
+          ink: "#121212",
+          panel: "#1A1A19",
+          panel2: "#1F1F1D",
+          raised: "#2A2A27",
+          line: "#33332F",
+          accent: "#FF5C39",
+          accent2: "#E8441F",
         },
+        borderRadius: { sm: "2px", DEFAULT: "3px", md: "4px", lg: "6px", xl: "8px" },
         fontFamily: {
           sans: ['"Instrument Sans"', "system-ui", "sans-serif"],
           display: ['"Mulish"', "system-ui", "sans-serif"],
@@ -39,10 +40,12 @@
   .pulse-dot { animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
   .tnum { font-variant-numeric: tabular-nums; }
-  .view-tab.active { background: rgba(76, 215, 246, 0.10); color: #4CD7F6; }
+  .view-tab { border-bottom: 1px solid transparent; color: #8a8a84; transition: color .12s ease; }
+  .view-tab:hover { color: #d8d8d2; }
+  .view-tab.active { color: #FF5C39; border-bottom-color: #FF5C39; }
   .view-hidden { display: none !important; }
-  .phase { color: #64748b; transition: color .12s ease; }
-  .phase[data-state="active"] { color: #4CD7F6; }
+  .phase { color: #6f6f68; transition: color .12s ease; }
+  .phase[data-state="active"] { color: #FF5C39; }
   .phase[data-state="done"] { color: #34D399; }
   .phase[data-state="failed"] { color: #FB7185; }
 </style>
@@ -66,7 +69,7 @@
         <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
         <span id="engine-label" class="text-slate-300">checking engine…</span>
       </div>
-      <div id="usage-badge" class="hidden md:block px-2.5 py-1 rounded-full border border-line bg-ink/60 text-slate-400"></div>
+      <div id="usage-badge" class="hidden md:block font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500"></div>
       <a href="/docs" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
         Docs
       </a>
@@ -78,13 +81,11 @@
 </header>
 
 <div class="max-w-[1600px] mx-auto px-5 pt-4">
-  <div class="flex items-center gap-3">
-    <div class="inline-flex rounded-lg border border-line bg-panel p-1 text-xs shrink-0">
-      <button data-view="console" class="view-tab active px-3 py-1.5 rounded-md font-semibold">Console</button>
-      <button data-view="cicd" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">CI/CD</button>
-      <button data-view="mcp" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">MCP</button>
-      <button data-view="memory" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">Memory</button>
-    </div>
+  <div class="flex items-end gap-6 border-b border-line font-mono text-[10px] uppercase tracking-[0.14em]">
+    <button data-view="console" class="view-tab active pb-2.5 font-semibold">Console</button>
+    <button data-view="cicd" class="view-tab pb-2.5">CI/CD</button>
+    <button data-view="mcp" class="view-tab pb-2.5">MCP</button>
+    <button data-view="memory" class="view-tab pb-2.5">Memory</button>
   </div>
 </div>
 
@@ -946,7 +947,6 @@ function switchView(name) {
     const active = b.dataset.view === name;
     b.classList.toggle("active", active);
     b.classList.toggle("font-semibold", active);
-    b.classList.toggle("text-slate-400", !active);
   });
   ["console", "cicd", "mcp", "memory"].forEach((v) => {
     const el = document.getElementById("view-" + v);
