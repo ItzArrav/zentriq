@@ -150,3 +150,13 @@ def test_changed_routes_survive_tight_case_limit(snapshot):
     fitted = _fit_plan(plan, 3, "pr", ["/checkout"], snapshot)
     assert len(fitted.test_cases) <= 3
     assert any("Changed route" in c.title for c in fitted.test_cases)
+
+
+def test_product_knowledge_search():
+    from zentriq.knowledge import search
+
+    hits = search('billing stripe razorpay checkout', 4)
+    assert hits
+    assert any('Billing' in hit['title'] or 'billing' in hit['text'].lower() for hit in hits)
+    modes = search('mobile tap targets and voice audio', 4)
+    assert modes
