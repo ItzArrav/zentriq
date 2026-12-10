@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zentriq — Autonomous AI QA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: "#0B0F17",
+          panel: "#121826",
+          line: "#1E293B",
+          accent: "#22D3EE",
+        },
+        fontFamily: {
+          mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #2b3648; border-radius: 8px; }
+  .fade-in { animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .pulse-dot { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+</style>
+</head>
+<body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
+
+<!-- header -->
+<header class="border-b border-line bg-panel/70 backdrop-blur sticky top-0 z-30">
+  <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
+        <div class="h-8 w-8 rounded-lg bg-accent/15 border border-accent/40 grid place-items-center text-accent font-black">Z</div>
+        <div>
+          <div class="text-[15px] font-bold tracking-tight leading-none">Zentriq</div>
+          <div class="text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
+        </div>
+      </a>
+    </div>
+    <div class="flex items-center gap-3 text-xs">
+      <div id="engine-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-ink/60">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+        <span id="engine-label" class="text-slate-300">checking engine…</span>
+      </div>
+      <div id="usage-badge" class="hidden md:block px-2.5 py-1 rounded-full border border-line bg-ink/60 text-slate-400"></div>
+      <a href="/docs" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
+        Docs
+      </a>
+      <button id="key-btn" class="px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
+        API key
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_350px] gap-5">
+
+  <!-- history -->
+  <aside class="order-3 lg:order-1 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Run history</h2>
+      <button id="refresh-history" class="text-[11px] text-slate-500 hover:text-accent">refresh</button>
+    </div>
+    <div id="history" class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+      <div class="text-xs text-slate-600">No runs yet.</div>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-3 text-[11px] text-slate-500 leading-relaxed">
+      <div class="text-slate-400 font-semibold mb-1">Pipeline</div>
+      crawl → RAG recall → plan (P0–P3) → execute → bounded self-heal → report
+    </div>
+  </aside>
+
+  <!-- center -->
+  <main class="order-1 lg:order-2 space-y-4 min-w-0">
+    <section class="rounded-2xl border border-line bg-panel/70 p-4 fade-in">
+      <form id="audit-form" class="space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-6">
+            <label class="text-[10px] uppercase tracking-wider text-slate-500">Target URL</label>
+            <input id="url" type="url" required placeholder="https://staging.yourapp.com"
+              class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono placeholder:text-slate-600 focus:outline-none focus:border-accent/70" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="text-[10px] uppercase tracking-wider text-slate-500">Role / state</label>
+            <input id="role" type="text" value="guest" placeholder="guest"
+              class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent/70" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="text-[10px] uppercase tracking-wider text-slate-500">Max cases</label>
+            <input id="maxcases" type="number" min="3" max="30" value="15"
+              class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent/70" />
+          </div>
+          <div class="lg:col-span-2 flex items-end">
+            <button id="run-btn" type="submit"
+              class="w-full h-[42px] rounded-lg bg-accent text-slate-950 font-bold text-sm hover:bg-cyan-300 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              Run audit
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] uppercase tracking-wider text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
+          <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + pricing + contact form. Focus on validation and error states."
+            class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2 text-xs placeholder:text-slate-600 focus:outline-none focus:border-accent/70 resize-y"></textarea>
+        </div>
+      </form>
+      <div id="status-line" class="mt-3 text-xs text-slate-500">Ready. Enter a staging URL to generate and execute a QA matrix.</div>
+      <div id="llm-warning" class="hidden mt-3 text-xs text-amber-300/90 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
+        No <span class="font-mono">OPENROUTER_API_KEY</span> detected — running the deterministic planner. Add a key to .env for LLM test design.
+      </div>
+    </section>
+
+    <!-- phases -->
+    <section id="phases" class="hidden items-center gap-1.5 flex-wrap text-[11px]">
+      <span data-phase="crawl" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">crawl</span>
+      <span class="text-slate-700">→</span>
+      <span data-phase="rag" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">RAG recall</span>
+      <span class="text-slate-700">→</span>
+      <span data-phase="plan" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">plan</span>
+      <span class="text-slate-700">→</span>
+      <span data-phase="execute" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">execute</span>
+      <span class="text-slate-700">→</span>
+      <span data-phase="heal" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">heal</span>
+      <span class="text-slate-700">→</span>
+      <span data-phase="report" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">report</span>
+      <span id="progress-text" class="ml-auto text-slate-500 font-mono"></span>
+    </section>
+
+    <!-- metrics -->
+    <section id="metrics" class="hidden grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5">
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cases</div><div id="m-total" class="text-2xl font-bold mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-emerald-400">Passed</div><div id="m-pass" class="text-2xl font-bold text-emerald-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-rose-400">Failed</div><div id="m-fail" class="text-2xl font-bold text-rose-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-amber-400">Blocked</div><div id="m-blocked" class="text-2xl font-bold text-amber-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-sky-400">Healed</div><div id="m-healed" class="text-2xl font-bold text-sky-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tokens</div><div id="m-tokens" class="text-2xl font-bold mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cost</div><div id="m-cost" class="text-2xl font-bold mt-1">$0</div></div>
+    </section>
+
+    <!-- results -->
+    <section id="results" class="hidden rounded-2xl border border-line bg-panel/70 overflow-hidden">
+      <div class="px-4 py-3 border-b border-line flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-semibold">Test matrix</h2>
+        <span id="run-chip" class="text-[10px] font-mono text-slate-500"></span>
+        <div class="ml-auto flex flex-wrap items-center gap-1.5">
+          <button data-filter="ALL" class="filter active px-2 py-1 rounded-md text-[11px] border border-line">All</button>
+          <button data-filter="PASS" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-emerald-400">Pass</button>
+          <button data-filter="FAIL" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-rose-400">Fail</button>
+          <button data-filter="BLOCKED" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-amber-400">Blocked</button>
+          <button data-filter="NOT_RUN" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-slate-400">Not run</button>
+          <select id="priority-filter" class="bg-ink border border-line rounded-md px-2 py-1 text-[11px] text-slate-300">
+            <option value="ALL">P0–P3</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option>
+          </select>
+          <input id="search" placeholder="filter…" class="w-24 bg-ink border border-line rounded-md px-2 py-1 text-[11px]" />
+        </div>
+      </div>
+      <div class="overflow-x-auto max-h-[62vh]">
+        <table class="w-full table-fixed text-left text-xs">
+          <colgroup>
+            <col class="w-[64px]" />
+            <col class="w-[44px]" />
+            <col class="w-[132px]" />
+            <col />
+            <col class="w-[150px]" />
+            <col class="w-[88px]" />
+            <col class="w-[220px]" />
+          </colgroup>
+          <thead class="bg-ink/80 text-slate-500 uppercase text-[10px] sticky top-0 z-10">
+            <tr>
+              <th class="px-3 py-2.5">ID</th>
+              <th class="px-3 py-2.5">Pri</th>
+              <th class="px-3 py-2.5">Category</th>
+              <th class="px-3 py-2.5">Test case</th>
+              <th class="px-3 py-2.5">Locator</th>
+              <th class="px-3 py-2.5">Status</th>
+              <th class="px-3 py-2.5">Actual</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-line/70"></tbody>
+        </table>
+      </div>
+      <div id="downloads" class="hidden px-4 py-3 border-t border-line flex flex-wrap items-center gap-2">
+        <span class="text-[11px] text-slate-500 mr-1">Deliverables:</span>
+        <button data-dl="report" data-file="zentriq_report.xlsx" class="dl px-2.5 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] hover:bg-emerald-500/25">Excel report</button>
+        <button data-dl="bundle" data-file="zentriq_bundle.zip" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Full bundle .zip</button>
+        <button data-dl="markdown" data-file="test_plan.md" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Plan .md</button>
+        <button data-dl="pytest" data-file="test_zentriq_suite.py" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Pytest suite</button>
+        <button data-dl="workflow" data-file="zentriq.yml" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">GitHub Actions</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- inspector -->
+  <aside class="order-2 lg:order-3 space-y-3 min-w-0">
+    <div class="rounded-2xl border border-line bg-panel/70 overflow-hidden">
+      <div class="flex border-b border-line text-[11px]">
+        <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-semibold text-accent border-b-2 border-accent bg-ink/40">Inspector</button>
+        <button id="tab-log" class="tab flex-1 px-3 py-2.5 text-slate-500 hover:text-slate-300">Live log <span id="log-count" class="text-slate-600"></span></button>
+      </div>
+
+      <div id="pane-inspector" class="p-4 max-h-[78vh] overflow-y-auto">
+        <div id="inspector-empty" class="text-xs text-slate-600 leading-relaxed">
+          Select a test case to inspect its steps, expected result, telemetry and failure screenshot.
+          <div class="mt-3 rounded-lg border border-line bg-ink/60 p-3">
+            <div class="text-slate-400 font-semibold mb-1">Self-healing policy</div>
+            One bounded retry, locator drift only. Guardrails block destructive actions (delete, logout, checkout, purchase).
+          </div>
+        </div>
+        <div id="inspector-body" class="hidden space-y-3"></div>
+      </div>
+
+      <div id="pane-log" class="hidden p-3 max-h-[78vh] overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- key modal -->
+<div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
+  <div class="w-full max-w-md rounded-2xl border border-line bg-panel p-5 space-y-3">
+    <div class="text-sm font-semibold">Workspace API key</div>
+    <p class="text-xs text-slate-500">Stored in this browser only. Use the bootstrap key from <span class="font-mono">.env</span> (<span class="font-mono">ZENTRIQ_BOOTSTRAP_API_KEY</span>) or provision a workspace.</p>
+    <input id="key-input" type="password" placeholder="zq_live_…" class="w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-accent/70" />
+    <div id="key-error" class="hidden text-xs text-rose-400"></div>
+    <div class="flex justify-end gap-2">
+      <button id="key-cancel" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-400">Cancel</button>
+      <button id="key-save" class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Save &amp; connect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = {
+  key: localStorage.getItem("zq_key") || "",
+  me: null,
+  runId: null,
+  plan: null,
+  selected: null,
+  es: null,
+  filter: "ALL",
+  priority: "ALL",
+  query: "",
+  logs: [],
+  phase: "",
+  screenshotCache: new Map(),
+};
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ "X-API-Key": S.key }, opts.headers || {});
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  if (res.status === 401) { openKeyModal("API key rejected. Enter a valid key."); throw new Error("Unauthorized"); }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
+  if (!res.ok) throw new Error((data && data.detail) || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ---------- key ---------- */
+function openKeyModal(msg) {
+  $("#key-modal").classList.remove("hidden");
+  $("#key-input").value = S.key || "";
+  $("#key-error").classList.toggle("hidden", !msg);
+  $("#key-error").textContent = msg || "";
+  setTimeout(() => $("#key-input").focus(), 50);
+}
+$("#key-btn").onclick = () => openKeyModal();
+$("#key-cancel").onclick = () => $("#key-modal").classList.add("hidden");
+$("#key-save").onclick = async () => {
+  const candidate = $("#key-input").value.trim();
+  if (!candidate) return;
+  const previous = S.key;
+  S.key = candidate;
+  try {
+    S.me = await api("/api/v1/me");
+    localStorage.setItem("zq_key", candidate);
+    $("#key-modal").classList.add("hidden");
+    renderMe();
+  } catch (err) {
+    S.key = previous;
+    $("#key-error").textContent = err.message;
+    $("#key-error").classList.remove("hidden");
+  }
+};
+
+/* ---------- bootstrap ---------- */
+async function boot() {
+  if (!S.key) { openKeyModal(); return; }
+  try {
+    S.me = await api("/api/v1/me");
+    renderMe();
+    await loadHistory();
+  } catch (err) {
+    openKeyModal(err.message);
+  }
+}
+
+function renderMe() {
+  if (!S.me) return;
+  const u = S.me.usage;
+  $("#engine-label").textContent = S.me.llm_enabled ? S.me.planner_model : "deterministic planner";
+  $("#engine-badge").classList.remove("hidden");
+  $("#engine-badge").querySelector("span").className =
+    "h-1.5 w-1.5 rounded-full " + (S.me.llm_enabled ? "bg-accent" : "bg-amber-400");
+  $("#usage-badge").textContent = `${S.me.workspace.name} · ${u.audits_used}/${u.audits_limit} audits · ${S.me.rag_memories} memories`;
+  $("#llm-warning").classList.toggle("hidden", S.me.llm_enabled);
+}
+
+/* ---------- history ---------- */
+async function loadHistory() {
+  const data = await api("/api/v1/runs?limit=20");
+  const el = $("#history");
+  if (!data.runs.length) { el.innerHTML = '<div class="text-xs text-slate-600">No runs yet.</div>'; return; }
+  el.innerHTML = data.runs.map((r) => {
+    const c = r.counts || {};
+    const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
+      : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
+    const when = (r.created_at || "").replace("T", " ").slice(0, 16);
+    return `<button data-run="${esc(r.id)}" class="w-full text-left rounded-xl border border-line bg-panel/60 hover:border-accent/40 p-2.5 transition">
+      <div class="flex items-center gap-2 text-[11px]">
+        <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
+        <span class="truncate text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
+      </div>
+      <div class="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+        <span>${esc(when)}</span>
+        <span class="font-mono">${c.PASS || 0}P / ${c.FAIL || 0}F</span>
+      </div>
+    </button>`;
+  }).join("");
+  el.querySelectorAll("[data-run]").forEach((btn) => btn.onclick = () => loadRun(btn.dataset.run));
+}
+$("#refresh-history").onclick = () => loadHistory();
+
+/* ---------- run ---------- */
+$("#audit-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const url = $("#url").value.trim();
+  const btn = $("#run-btn");
+  btn.disabled = true; btn.textContent = "Starting…";
+  $("#status-line").textContent = "Validating target, reserving an audit credit and queueing the run…";
+  resetRunUI();
+  try {
+    const data = await api("/api/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url,
+        context: $("#context").value.trim(),
+        role_or_state: $("#role").value.trim() || "guest",
+        max_cases: parseInt($("#maxcases").value, 10) || 15,
+      }),
+    });
+    S.runId = data.run_id;
+    $("#phases").classList.remove("hidden");
+    $("#phases").classList.add("flex");
+    $("#results").classList.remove("hidden");
+    $("#run-chip").textContent = data.run_id;
+    $("#status-line").textContent = "Audit queued. Streaming live events…";
+    logEvent({ type: "info", message: "run queued: " + data.run_id });
+    connectStream(data.run_id);
+    await loadHistory();
+  } catch (err) {
+    $("#status-line").textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "Run audit";
+  }
+};
+
+function resetRunUI() {
+  if (S.es) { S.es.close(); S.es = null; }
+  clearScreenshotCache();
+  S.plan = null; S.selected = null; S.logs = []; S.phase = "";
+  $("#metrics").classList.add("hidden");
+  $("#downloads").classList.add("hidden");
+  $("#inspector-body").classList.add("hidden");
+  $("#inspector-empty").classList.remove("hidden");
+  $("#rows").innerHTML = "";
+  $("#pane-log").innerHTML = "";
+  $("#log-count").textContent = "";
+  document.querySelectorAll(".phase").forEach((el) => {
+    el.className = "phase px-2.5 py-1 rounded-full border border-line text-slate-500";
+  });
+}
+
+function connectStream(runId) {
+  const es = new EventSource(`/api/v1/runs/${runId}/events?key=${encodeURIComponent(S.key)}`);
+  S.es = es;
+  const types = ["run_started", "phase", "snapshot", "rag", "plan", "case_start", "case_end", "case_retry", "heal", "warning", "artifacts", "run_completed", "run_failed"];
+  types.forEach((type) => es.addEventListener(type, (ev) => handleEvent(JSON.parse(ev.data))));
+  es.onerror = () => { /* browser retries automatically */ };
+}
+
+function handleEvent(ev) {
+  logEvent(ev);
+  if (ev.phase) setPhase(ev.phase);
+  const p = ev.payload || {};
+
+  if (ev.type === "snapshot") {
+    $("#status-line").textContent = ev.message;
+  }
+  if (ev.type === "plan") {
+    S.plan = { application_summary: p.summary, risk_areas: p.risk_areas || [], test_cases: p.cases || [] };
+    $("#metrics").classList.remove("hidden");
+    $("#results").classList.remove("hidden");
+    renderRows();
+    updateMetrics();
+    $("#status-line").textContent = ev.message;
+  }
+  if (ev.type === "case_start") {
+    if (S.plan) {
+      const tc = S.plan.test_cases.find((c) => c.id === p.case_id);
+      if (tc && tc.status === "NOT_RUN") { tc.status = "RUNNING"; renderRows(); }
+    }
+    $("#progress-text").textContent = `executing ${p.index}/${p.total}`;
+  }
+  if (ev.type === "case_end" && S.plan) {
+    const tc = S.plan.test_cases.find((c) => c.id === p.case_id);
+    if (tc) Object.assign(tc, { status: p.status, actual_result: p.actual_result, healed: p.healed, heal_note: p.heal_note, screenshot_path: p.screenshot || tc.screenshot_path });
+    if (p.counts) renderRows(p.counts);
+    updateMetrics();
+    if (S.selected && S.selected.id === p.case_id) showCase(S.selected);
+  }
+  if (ev.type === "heal") {
+    $("#status-line").textContent = ev.message;
+  }
+  if (ev.type === "artifacts") {
+    $("#downloads").classList.remove("hidden");
+  }
+  if (ev.type === "run_completed") {
+    $("#status-line").textContent = ev.message;
+    $("#progress-text").textContent = "";
+    document.querySelectorAll(".phase").forEach((el) => {
+      el.className = "phase px-2.5 py-1 rounded-full border border-emerald-500/40 text-emerald-400 bg-emerald-500/10";
+    });
+    $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
+    if (S.es) { S.es.close(); S.es = null; }
+    if (p.counts) updateMetricsFrom(p.counts);
+    if (p.tokens_in !== undefined) {
+      $("#m-tokens").textContent = (p.tokens_in + p.tokens_out).toLocaleString();
+      $("#m-cost").textContent = "$" + Number(p.cost_usd || 0).toFixed(4);
+    }
+    if (p.plan && !S.plan) { S.plan = p.plan; renderRows(); updateMetrics(); }
+    loadRun(S.runId).then(() => loadHistory());
+  }
+  if (ev.type === "run_failed") {
+    $("#status-line").textContent = "Run failed: " + ev.message;
+    $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
+    if (S.es) { S.es.close(); S.es = null; }
+    loadHistory();
+  }
+}
+
+function setPhase(phase) {
+  S.phase = phase;
+  const order = ["crawl", "rag", "plan", "execute", "heal", "report"];
+  const idx = order.indexOf(phase);
+  document.querySelectorAll(".phase").forEach((el) => {
+    const i = order.indexOf(el.dataset.phase);
+    const active = el.dataset.phase === phase;
+    const done = idx >= 0 && i < idx;
+    el.className = "phase px-2.5 py-1 rounded-full border " + (
+      active ? "border-accent/60 text-accent bg-accent/10" :
+      done ? "border-emerald-500/40 text-emerald-400/80 bg-emerald-500/5" :
+      "border-line text-slate-500"
+    );
+  });
+}
+
+/* ---------- render ---------- */
+function filteredCases() {
+  if (!S.plan) return [];
+  return S.plan.test_cases.filter((tc) => {
+    if (S.filter !== "ALL" && tc.status !== S.filter && !(S.filter === "NOT_RUN" && tc.status === "RUNNING")) return false;
+    if (S.priority !== "ALL" && tc.priority !== S.priority) return false;
+    if (S.query) {
+      const blob = `${tc.id} ${tc.title} ${tc.category} ${tc.target_locator}`.toLowerCase();
+      if (!blob.includes(S.query.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+
+function statusBadge(status, healed) {
+  const map = {
+    PASS: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    FAIL: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+    BLOCKED: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    RUNNING: "bg-accent/15 text-accent border-accent/40",
+    NOT_RUN: "bg-slate-700/30 text-slate-400 border-slate-600/40",
+  };
+  return `<span class="px-1.5 py-0.5 rounded border font-mono text-[10px] ${map[status] || map.NOT_RUN}">${esc(status.replace("_", " "))}</span>` +
+    (healed ? ' <span class="px-1 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[9px] font-mono">healed</span>' : "");
+}
+
+function priorityBadge(p) {
+  const c = p === "P0" ? "text-rose-400" : p === "P1" ? "text-amber-300" : p === "P2" ? "text-sky-300" : "text-slate-400";
+  return `<span class="font-bold ${c}">${esc(p)}</span>`;
+}
+
+function renderRows() {
+  const rows = filteredCases();
+  const body = $("#rows");
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="7" class="px-3 py-8 text-center text-slate-600">No cases match the current filters.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map((tc) => `
+    <tr data-case="${esc(tc.id)}" class="hover:bg-white/[0.03] cursor-pointer ${S.selected && S.selected.id === tc.id ? "bg-accent/5" : ""}">
+      <td class="px-3 py-2.5 font-mono text-accent/90 break-all">${esc(tc.id)}</td>
+      <td class="px-3 py-2.5">${priorityBadge(tc.priority)}</td>
+      <td class="px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
+      <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div></td>
+      <td class="px-3 py-2.5 font-mono text-[10px] text-slate-500"><div class="truncate">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
+      <td class="px-3 py-2.5 whitespace-nowrap">${statusBadge(tc.status, tc.healed)}</td>
+      <td class="px-3 py-2.5 text-slate-400 break-words"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
+    </tr>`).join("");
+  body.querySelectorAll("[data-case]").forEach((tr) => {
+    tr.onclick = () => {
+      const tc = S.plan.test_cases.find((c) => c.id === tr.dataset.case);
+      S.selected = tc;
+      showCase(tc);
+      renderRows();
+      switchTab("inspector");
+    };
+  });
+}
+
+function updateMetricsFrom(counts) {
+  $("#m-total").textContent = counts.TOTAL || 0;
+  $("#m-pass").textContent = counts.PASS || 0;
+  $("#m-fail").textContent = counts.FAIL || 0;
+  $("#m-blocked").textContent = counts.BLOCKED || 0;
+}
+
+function updateMetrics() {
+  if (!S.plan) return;
+  const cases = S.plan.test_cases;
+  const counts = { TOTAL: cases.length, PASS: 0, FAIL: 0, BLOCKED: 0 };
+  let healed = 0;
+  cases.forEach((c) => {
+    if (counts[c.status] !== undefined) counts[c.status] += 1;
+    if (c.healed) healed += 1;
+  });
+  updateMetricsFrom(counts);
+  $("#m-healed").textContent = healed;
+}
+
+async function showCase(tc) {
+  $("#inspector-empty").classList.add("hidden");
+  const body = $("#inspector-body");
+  body.classList.remove("hidden");
+  const steps = (tc.steps || []).map((s, i) => `<li><span class="text-slate-600">${i + 1}.</span> ${esc(s)}</li>`).join("");
+  const shot = tc.screenshot_path;
+  body.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[10px] font-mono text-slate-500">${esc(tc.id)} · ${esc(tc.role_or_state || "")}</div>
+        <div class="text-sm font-semibold mt-0.5">${esc(tc.title)}</div>
+      </div>
+      ${statusBadge(tc.status, tc.healed)}
+    </div>
+    <div class="flex flex-wrap gap-1.5 text-[10px]">
+      <span class="px-2 py-0.5 rounded border border-line bg-ink/60">${esc(tc.priority)}</span>
+      <span class="px-2 py-0.5 rounded border border-line bg-ink/60">${esc(tc.category)}</span>
+      <span class="px-2 py-0.5 rounded border border-line bg-ink/60">${esc(tc.technique)}</span>
+    </div>
+    <div class="rounded-lg border border-line bg-ink/50 p-3 space-y-2 text-[11px]">
+      <div><span class="text-slate-500">Action</span> <span class="font-mono text-accent/90">${esc(tc.action_type)}</span></div>
+      <div><span class="text-slate-500">Locator</span> <span class="font-mono text-slate-300">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</span></div>
+      ${tc.test_data ? `<div><span class="text-slate-500">Data</span> <span class="font-mono text-slate-300 break-all">${esc(tc.test_data)}</span></div>` : ""}
+      <div><span class="text-slate-500">Expected</span> <div class="text-slate-300 mt-0.5">${esc(tc.expected_result)}</div></div>
+      ${tc.heal_note ? `<div class="text-sky-300"><span class="text-sky-500">Heal</span> ${esc(tc.heal_note)}</div>` : ""}
+    </div>
+    <div>
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Steps</div>
+      <ol class="text-[11px] text-slate-300 space-y-1 leading-relaxed">${steps || "<li class='text-slate-600'>—</li>"}</ol>
+    </div>
+    <div>
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Actual result</div>
+      <div class="text-[11px] text-slate-300 bg-ink/60 border border-line rounded-lg p-2.5 whitespace-pre-wrap break-words">${esc(tc.actual_result || "Not executed yet.")}</div>
+    </div>
+    ${shot ? `<div>
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Failure screenshot</div>
+      <img data-shot="${esc(shot)}" alt="failure screenshot" class="rounded-lg border border-line w-full" />
+    </div>` : ""}
+  `;
+  if (shot) loadScreenshot(body.querySelector("[data-shot]"), shot);
+}
+
+function clearScreenshotCache() {
+  S.screenshotCache.forEach((url) => URL.revokeObjectURL(url));
+  S.screenshotCache.clear();
+}
+
+async function loadScreenshot(img, filename) {
+  try {
+    let url = S.screenshotCache.get(filename);
+    if (!url) {
+      const res = await fetch(`/api/v1/runs/${S.runId}/screenshots/${encodeURIComponent(filename)}`, { headers: { "X-API-Key": S.key } });
+      if (!res.ok) { img.remove(); return; }
+      url = URL.createObjectURL(await res.blob());
+      S.screenshotCache.set(filename, url);
+    }
+    img.src = url;
+  } catch { img.remove(); }
+}
+
+/* ---------- log ---------- */
+function logEvent(ev) {
+  const time = new Date().toLocaleTimeString();
+  const tone = ev.type === "case_end" ? (ev.payload && ev.payload.status === "FAIL" ? "text-rose-400"
+    : ev.payload && ev.payload.status === "BLOCKED" ? "text-amber-300" : "text-emerald-400")
+    : ev.type === "run_failed" ? "text-rose-400"
+    : ev.type === "heal" ? "text-sky-300"
+    : ev.type === "artifacts" ? "text-emerald-300"
+    : "text-slate-400";
+  S.logs.push({ time, message: ev.message || ev.type, tone });
+  if (S.logs.length > 300) S.logs.shift();
+  const pane = $("#pane-log");
+  pane.innerHTML = S.logs.map((l) => `<div class="flex gap-2"><span class="text-slate-600 shrink-0">${l.time}</span><span class="${l.tone} break-words">${esc(l.message)}</span></div>`).join("");
+  pane.scrollTop = pane.scrollHeight;
+  $("#log-count").textContent = `(${S.logs.length})`;
+}
+
+/* ---------- tabs / filters / downloads ---------- */
+function switchTab(name) {
+  const inspector = name === "inspector";
+  $("#tab-inspector").className = `tab flex-1 px-3 py-2.5 ${inspector ? "font-semibold text-accent border-b-2 border-accent bg-ink/40" : "text-slate-500 hover:text-slate-300"}`;
+  $("#tab-log").className = `tab flex-1 px-3 py-2.5 ${inspector ? "text-slate-500 hover:text-slate-300" : "font-semibold text-accent border-b-2 border-accent bg-ink/40"}`;
+  $("#pane-inspector").classList.toggle("hidden", !inspector);
+  $("#pane-log").classList.toggle("hidden", inspector);
+}
+$("#tab-inspector").onclick = () => switchTab("inspector");
+$("#tab-log").onclick = () => switchTab("log");
+
+document.querySelectorAll(".filter").forEach((btn) => {
+  btn.onclick = () => {
+    S.filter = btn.dataset.filter;
+    document.querySelectorAll(".filter").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+      b.classList.toggle("border-accent/60", b === btn);
+      b.classList.toggle("text-accent", b === btn && btn.dataset.filter === "ALL");
+    });
+    renderRows();
+  };
+});
+$("#priority-filter").onchange = (e) => { S.priority = e.target.value; renderRows(); };
+$("#search").oninput = (e) => { S.query = e.target.value; renderRows(); };
+
+document.querySelectorAll(".dl").forEach((btn) => {
+  btn.onclick = () => downloadArtifact(btn.dataset.dl, btn.dataset.file, btn);
+});
+
+async function downloadArtifact(name, filename, btn) {
+  if (!S.runId) return;
+  const original = btn.textContent;
+  btn.textContent = "…";
+  try {
+    const res = await fetch(`/api/v1/runs/${S.runId}/artifacts/${name}`, { headers: { "X-API-Key": S.key } });
+    if (!res.ok) throw new Error("Artifact not ready");
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    btn.textContent = original;
+  } catch (err) {
+    btn.textContent = original;
+    $("#status-line").textContent = "Download failed: " + err.message;
+  }
+}
+
+/* ---------- load past run ---------- */
+async function loadRun(runId) {
+  try {
+    const data = await api(`/api/v1/runs/${runId}`);
+    clearScreenshotCache();
+    S.runId = runId;
+    S.plan = data.plan;
+    S.selected = null;
+    $("#run-chip").textContent = runId;
+    $("#results").classList.remove("hidden");
+    $("#metrics").classList.remove("hidden");
+    $("#phases").classList.remove("hidden");
+    $("#phases").classList.add("flex");
+    $("#inspector-body").classList.add("hidden");
+    $("#inspector-empty").classList.remove("hidden");
+    if (S.plan) {
+      renderRows();
+      updateMetrics();
+    }
+    const run = data.run;
+    $("#status-line").textContent = `${run.status} · ${run.url} · ${run.elapsed_sec ?? "?"}s`;
+    $("#m-tokens").textContent = ((run.tokens_in || 0) + (run.tokens_out || 0)).toLocaleString();
+    $("#m-cost").textContent = "$" + Number(run.cost_usd || 0).toFixed(4);
+    $("#downloads").classList.remove("hidden");
+    document.querySelectorAll(".phase").forEach((el) => {
+      el.className = "phase px-2.5 py-1 rounded-full border " + (
+        run.status === "COMPLETED"
+          ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
+          : run.status === "FAILED"
+            ? "border-rose-500/40 text-rose-400 bg-rose-500/10"
+            : "border-line text-slate-400"
+      );
+    });
+  } catch (err) {
+    $("#status-line").textContent = "Could not load run: " + err.message;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

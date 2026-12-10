@@ -1,0 +1,160 @@
+"""Pydantic contracts shared by the planner, executor and reporters.
+
+`PlannedCase` is exactly what the LLM must return (strict structured outputs).
+`TestCase` adds runtime-only fields that the runner/report fills in.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Priority = Literal["P0", "P1", "P2", "P3"]
+Category = Literal[
+    "Smoke",
+    "Functional",
+    "Negative",
+    "Boundary",
+    "Security",
+    "UI/Responsive",
+    "Accessibility",
+    "API/Network",
+]
+ActionType = Literal[
+    "smoke_check",
+    "fill_and_submit",
+    "fill_only",
+    "click_element",
+    "verify_navigation",
+    "verify_error_handling",
+    "viewport_check",
+    "accessibility_check",
+]
+LocatorStrategy = Literal["role", "label", "placeholder", "text", "test_id", "url", "none"]
+CaseStatus = Literal["PASS", "FAIL", "BLOCKED", "NOT_RUN"]
+
+
+class PlannedCase(BaseModel):
+    id: str = Field(description="Stable id like TC-001")
+    priority: Priority
+    category: Category
+    technique: str = Field(description="QA technique, e.g. BVA, ECP, Negative, Smoke, Security")
+    role_or_state: str = Field(description="guest | authenticated user | admin | expired session ...")
+    title: str
+    preconditions: str
+    test_data: str = Field(description="Concrete payload, empty string when not applicable")
+    steps: list[str]
+    action_type: ActionType
+    locator_strategy: LocatorStrategy
+    target_locator: str = Field(description="Exact label/name/placeholder/text/URL from the DOM snapshot")
+    expected_result: str = Field(description="Observable outcome, never 'works properly'")
+    automation_notes: str = ""
+
+
+class TestCase(PlannedCase):
+    __test__ = False  # not a pytest test class
+
+    status: CaseStatus = "NOT_RUN"
+    healed: bool = False
+    heal_note: str = ""
+    actual_result: str = "Not executed"
+    screenshot_path: str = ""
+
+
+class TelemetryTriage(BaseModel):
+    source: Literal["console_error", "page_error", "failed_request", "dom_state"]
+    signal: str
+    classification: Literal["application_bug", "environment_or_auth", "potential_flakiness"]
+    likely_cause: str
+    recommended_action: str
+
+
+class TestabilityFinding(BaseModel):
+    area: str
+    issue: str
+    impact: str
+    fix_recommendation: str
+
+
+class PlannerOutput(BaseModel):
+    """Strict shape the LLM is forced to emit."""
+
+    target_url: str
+    role_or_state: str
+    application_summary: str
+    risk_areas: list[str]
+    telemetry_triage: list[TelemetryTriage]
+    testability_findings: list[TestabilityFinding]
+    test_cases: list[PlannedCase]
+
+
+class TestPlan(BaseModel):
+    """Full plan plus execution state, persisted and rendered into reports."""
+
+    target_url: str
+    role_or_state: str = "guest"
+    application_summary: str = ""
+    risk_areas: list[str] = Field(default_factory=list)
+    telemetry_triage: list[TelemetryTriage] = Field(default_factory=list)
+    testability_findings: list[TestabilityFinding] = Field(default_factory=list)
+    test_cases: list[TestCase] = Field(default_factory=list)
+
+    def counts(self) -> dict[str, int]:
+        out = {"PASS": 0, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0}
+        for tc in self.test_cases:
+            out[tc.status] = out.get(tc.status, 0) + 1
+        out["TOTAL"] = len(self.test_cases)
+        return out
+
+
+class HealPatch(BaseModel):
+    can_heal: bool
+    locator_strategy: Literal["role", "label", "placeholder", "text", "test_id"] = "text"
+    target_locator: str = ""
+    reason: str = ""
+
+
+class DomElement(BaseModel):
+    idx: int = 0
+    tag: str = ""
+    role: str = ""
+    type: str = ""
+    name: str = ""
+    text: str = ""
+    href: str = ""
+
+
+class Snapshot(BaseModel):
+    url: str
+    title: str = ""
+    elements: list[DomElement] = Field(default_factory=list)
+    console_errors: list[str] = Field(default_factory=list)
+    page_errors: list[str] = Field(default_factory=list)
+    failed_requests: list[str] = Field(default_factory=list)
+
+
+# --- API contracts ---------------------------------------------------------
+
+
+class CreateRunRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+    context: str = Field(default="", max_length=4000)
+    role_or_state: str = Field(default="guest", max_length=120)
+    max_cases: int | None = Field(default=None, ge=3, le=30)
+
+
+class RunListItem(BaseModel):
+    id: str
+    url: str
+    status: str
+    created_at: str
+    counts: dict[str, int]
+    elapsed_sec: float | None = None
+
+
+class CreateWorkspaceRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=3, max_length=320)
+    plan: Literal["trial", "starter", "pro", "agency"] = "trial"
+    monthly_audit_limit: int | None = None

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zentriq — Autonomous AI QA &amp; test engineering</title>
+<meta name="description" content="Point Zentriq at a staging URL. Get a risk-based test matrix, real Playwright execution with bounded self-healing, an auditor-grade Excel report, and a CI-ready pytest suite." />
+<meta property="og:title" content="Zentriq — Autonomous AI QA & test engineering" />
+<meta property="og:description" content="From staging URL to audit-grade QA evidence in one run: P0–P3 test matrix, real browser execution, Excel report, pytest suite and GitHub Actions gate." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F17'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%2322D3EE' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { ink: "#0B0F17", panel: "#121826", line: "#1E293B", accent: "#22D3EE" },
+        fontFamily: { mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] },
+      },
+    },
+  };
+</script>
+<style>
+  html { color-scheme: dark; }
+  .glow { background-image: radial-gradient(60% 50% at 50% 0%, rgba(34,211,238,.16), transparent 70%); }
+  .grid-bg {
+    background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+  details[open] summary .chev { transform: rotate(45deg); }
+  .chev { transition: transform .2s ease; }
+</style>
+</head>
+<body class="bg-ink text-slate-200 antialiased selection:bg-accent/30">
+
+<!-- nav -->
+<header class="sticky top-0 z-40 border-b border-line/80 bg-ink/80 backdrop-blur">
+  <div class="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="h-8 w-8 rounded-lg bg-accent/15 border border-accent/40 grid place-items-center text-accent font-black">Z</span>
+      <span class="font-bold tracking-tight">Zentriq</span>
+      <span class="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full border border-line text-slate-400">AI QA</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-7 text-sm text-slate-400">
+      <a href="#how" class="hover:text-slate-100 transition">How it works</a>
+      <a href="#deliverables" class="hover:text-slate-100 transition">Deliverables</a>
+      <a href="#pricing" class="hover:text-slate-100 transition">Pricing</a>
+      <a href="#faq" class="hover:text-slate-100 transition">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <a href="/app" class="px-3.5 py-2 rounded-lg border border-line text-sm text-slate-300 hover:border-accent/50 hover:text-accent transition">Open console</a>
+      <a href="/app" class="hidden sm:inline-block px-3.5 py-2 rounded-lg bg-accent text-slate-950 text-sm font-semibold hover:bg-cyan-300 transition">Run an audit</a>
+    </div>
+  </div>
+</header>
+
+<!-- hero -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 grid-bg"></div>
+  <div class="absolute inset-0 glow"></div>
+  <div class="relative mx-auto max-w-6xl px-5 pt-20 pb-16 md:pt-28 md:pb-24">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 text-[11px] px-3 py-1.5 rounded-full border border-line bg-panel/60 text-slate-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+        LangGraph · Playwright · pgvector · MCP
+      </div>
+      <h1 class="mt-6 text-4xl md:text-6xl font-black tracking-tight leading-[1.05]">
+        Ship QA evidence,<br />
+        <span class="text-accent">not screenshots.</span>
+      </h1>
+      <p class="mt-5 text-base md:text-lg text-slate-400 max-w-2xl leading-relaxed">
+        Zentriq turns a staging URL into a risk-prioritised test matrix, executes it in a real browser with a
+        bounded self-heal retry, and hands back an auditor-grade Excel report, a runnable pytest suite and a
+        CI gate. One run, no runtime lock-in.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="/app" class="px-5 py-3 rounded-xl bg-accent text-slate-950 font-bold hover:bg-cyan-300 transition">Run a free audit</a>
+        <a href="#deliverables" class="px-5 py-3 rounded-xl border border-line text-slate-200 hover:border-accent/50 transition">See what you get</a>
+      </div>
+      <p class="mt-4 text-xs text-slate-600 font-mono">zentriq audit https://staging.yourapp.com</p>
+    </div>
+
+    <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-line bg-panel/60 p-4">
+        <div class="text-2xl font-bold">12–20</div>
+        <div class="text-xs text-slate-500 mt-1">atomic cases per run</div>
+      </div>
+      <div class="rounded-xl border border-line bg-panel/60 p-4">
+        <div class="text-2xl font-bold">~80%</div>
+        <div class="text-xs text-slate-500 mt-1">fewer DOM tokens vs raw HTML</div>
+      </div>
+      <div class="rounded-xl border border-line bg-panel/60 p-4">
+        <div class="text-2xl font-bold">1</div>
+        <div class="text-xs text-slate-500 mt-1">bounded self-heal attempt</div>
+      </div>
+      <div class="rounded-xl border border-line bg-panel/60 p-4">
+        <div class="text-2xl font-bold">4</div>
+        <div class="text-xs text-slate-500 mt-1">sheet Excel deliverable</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- problem -->
+<section class="border-y border-line bg-panel/30">
+  <div class="mx-auto max-w-6xl px-5 py-16 grid md:grid-cols-3 gap-8">
+    <div>
+      <div class="text-xs uppercase tracking-widest text-rose-400/80">Manual QA</div>
+      <h3 class="mt-2 font-semibold">The 40-tab spreadsheet</h3>
+      <p class="mt-2 text-sm text-slate-500 leading-relaxed">Tests live in someone's head. Coverage drifts, evidence is a screenshot in Slack, and nobody can reproduce the failure a week later.</p>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-widest text-amber-400/80">Script-only automation</div>
+      <h3 class="mt-2 font-semibold">Brittle by default</h3>
+      <p class="mt-2 text-sm text-slate-500 leading-relaxed">One label change and the suite goes red. Debugging eats the sprint, so the tests get skipped, then deleted.</p>
+    </div>
+    <div>
+      <div class="text-xs uppercase tracking-widest text-accent/80">Zentriq</div>
+      <h3 class="mt-2 font-semibold">Evidence you can hand over</h3>
+      <p class="mt-2 text-sm text-slate-500 leading-relaxed">Every case has an action, a grounded locator, an expected outcome and a real result — plus the Excel matrix, the pytest file and the CI gate that keeps it honest.</p>
+    </div>
+  </div>
+</section>
+
+<!-- how -->
+<section id="how" class="mx-auto max-w-6xl px-5 py-20">
+  <div class="max-w-2xl">
+    <div class="text-xs uppercase tracking-widest text-accent">Pipeline</div>
+    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">One stateful run, six deliberate steps</h2>
+    <p class="mt-3 text-sm text-slate-500 leading-relaxed">
+      The LLM designs and repairs locators. Execution stays deterministic Playwright — so a red result means
+      the app, not the model.
+    </p>
+  </div>
+
+  <div class="mt-10 grid md:grid-cols-3 gap-3">
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">01 · crawl</div>
+      <h3 class="mt-2 font-semibold text-sm">Pruned DOM + telemetry</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Headless Chromium loads the target, extracts ~120 interactive elements, and captures console errors, page errors and 4xx/5xx requests.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">02 · recall</div>
+      <h3 class="mt-2 font-semibold text-sm">Defect memory</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Past failures, healed locators and testability findings are retrieved from pgvector for this workspace and domain, then injected into the plan.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">03 · plan</div>
+      <h3 class="mt-2 font-semibold text-sm">P0–P3 test matrix</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Strict JSON schema output: smoke, validation, BVA/ECP, negative and XSS probes, responsive and accessibility checks — each with a concrete assertion.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">04 · execute</div>
+      <h3 class="mt-2 font-semibold text-sm">Real browser actions</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Role, label, placeholder, text or test-id locators. Every case starts from a clean load, so failures are isolated and reproducible.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">05 · heal</div>
+      <h3 class="mt-2 font-semibold text-sm">One retry, locator drift only</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Renamed button? Zentriq patches the locator once, marks the case <span class="text-sky-300 font-mono text-[10px]">healed</span> and records why. Crashes and 5xx are never healed over.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-accent">06 · report</div>
+      <h3 class="mt-2 font-semibold text-sm">Deliverables, not logs</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Excel workbook, markdown plan, pytest suite, GitHub Actions workflow, screenshots and a machine-readable JSON plan — zipped.</p>
+    </div>
+  </div>
+</section>
+
+<!-- screenshot -->
+<section class="border-y border-line bg-panel/20">
+  <div class="mx-auto max-w-6xl px-5 py-16">
+    <div class="flex items-end justify-between gap-6 mb-6">
+      <div>
+        <div class="text-xs uppercase tracking-widest text-accent">The console</div>
+        <h2 class="mt-2 text-2xl md:text-3xl font-bold tracking-tight">Live execution, inspectable cases</h2>
+      </div>
+      <a href="/app" class="hidden md:inline-block text-sm text-slate-400 hover:text-accent transition">Open the console →</a>
+    </div>
+    <div class="rounded-2xl border border-line overflow-hidden bg-panel">
+      <img src="/assets/console.png" alt="Zentriq console showing a test matrix with pass/fail statuses and an inspector" class="w-full block" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- deliverables -->
+<section id="deliverables" class="mx-auto max-w-6xl px-5 py-20">
+  <div class="max-w-2xl">
+    <div class="text-xs uppercase tracking-widest text-accent">Deliverables</div>
+    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Everything a client or auditor asks for</h2>
+    <p class="mt-3 text-sm text-slate-500 leading-relaxed">Generated per run, downloadable from the console or the API. No proprietary format, no lock-in.</p>
+  </div>
+
+  <div class="mt-10 grid md:grid-cols-2 gap-4">
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-emerald-400">zentriq_report.xlsx</div>
+      <h3 class="mt-2 font-semibold">Audit workbook</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Executive summary with chart and live COUNTIF metrics, the full test matrix with conditional formatting, defects + telemetry triage, and a testability audit.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-sky-400">tests/test_zentriq_suite.py</div>
+      <h3 class="mt-2 font-semibold">Runnable pytest suite</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">One Playwright test per case with real locators and assertions. Commit it, extend it, run it forever without paying tokens.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-amber-400">.github/workflows/zentriq.yml</div>
+      <h3 class="mt-2 font-semibold">CI gate</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">A ready workflow that installs Chromium, runs the suite on pull requests and uploads reports and screenshots as artifacts.</p>
+    </div>
+    <div class="rounded-xl border border-line bg-panel/60 p-5">
+      <div class="font-mono text-xs text-slate-400">test_plan.json + screenshots/</div>
+      <h3 class="mt-2 font-semibold">Evidence &amp; machine-readable plan</h3>
+      <p class="mt-2 text-xs text-slate-500 leading-relaxed">Stable JSON for your own tooling, full-page screenshots for every failure, and a markdown plan for PRs or client hand-off.</p>
+    </div>
+  </div>
+</section>
+
+<!-- trust -->
+<section class="border-y border-line bg-panel/30">
+  <div class="mx-auto max-w-6xl px-5 py-14 grid md:grid-cols-4 gap-6">
+    <div>
+      <div class="text-sm font-semibold">SSRF-guarded</div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">Target and every browser subresource are checked against loopback, RFC1918 and metadata ranges.</p>
+    </div>
+    <div>
+      <div class="text-sm font-semibold">Destructive actions blocked</div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">Delete, logout, checkout and purchase flows are reported as BLOCKED, never executed.</p>
+    </div>
+    <div>
+      <div class="text-sm font-semibold">Workspace isolation</div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">Hashed API keys, monthly audit quotas, per-workspace runs, artifacts and defect memory.</p>
+    </div>
+    <div>
+      <div class="text-sm font-semibold">Cost visibility</div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">Token and dollar spend per run and per workspace, exposed in the API and the console.</p>
+    </div>
+  </div>
+</section>
+
+<!-- pricing -->
+<section id="pricing" class="mx-auto max-w-6xl px-5 py-20">
+  <div class="max-w-2xl">
+    <div class="text-xs uppercase tracking-widest text-accent">Pricing</div>
+    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Priced per audit, not per seat</h2>
+    <p class="mt-3 text-sm text-slate-500 leading-relaxed">Every tier includes the full deliverable bundle. Audit caps exist because each run is a real browser and an LLM plan — never "unlimited".</p>
+  </div>
+
+  <div class="mt-10 grid md:grid-cols-3 gap-4">
+    <div class="rounded-2xl border border-line bg-panel/60 p-6 flex flex-col">
+      <div class="text-sm font-semibold">Starter</div>
+      <div class="mt-1 text-xs text-slate-500">Solo founder / indie</div>
+      <div class="mt-4 flex items-baseline gap-1"><span class="text-3xl font-bold">₹1,499</span><span class="text-xs text-slate-500">/mo</span></div>
+      <div class="text-xs text-slate-600">or $19/mo</div>
+      <ul class="mt-5 space-y-2 text-xs text-slate-400 flex-1">
+        <li>25 audits / month</li>
+        <li>Up to 15 cases per run</li>
+        <li>Full Excel + pytest + CI bundle</li>
+        <li>Failure screenshots</li>
+      </ul>
+      <a href="/app" class="mt-6 block text-center px-4 py-2.5 rounded-lg border border-line text-sm hover:border-accent/50 hover:text-accent transition">Start with Starter</a>
+    </div>
+    <div class="rounded-2xl border border-accent/40 bg-accent/[0.06] p-6 flex flex-col relative">
+      <div class="absolute -top-3 left-6 text-[10px] px-2 py-0.5 rounded-full bg-accent text-slate-950 font-bold uppercase tracking-wide">Most teams</div>
+      <div class="text-sm font-semibold">Pro</div>
+      <div class="mt-1 text-xs text-slate-400">Startup / dev team</div>
+      <div class="mt-4 flex items-baseline gap-1"><span class="text-3xl font-bold">₹3,999</span><span class="text-xs text-slate-400">/mo</span></div>
+      <div class="text-xs text-slate-500">or $49/mo</div>
+      <ul class="mt-5 space-y-2 text-xs text-slate-300 flex-1">
+        <li>80 audits / month</li>
+        <li>Up to 25 cases per run</li>
+        <li>Role / state coverage</li>
+        <li>Testability &amp; flakiness audit</li>
+        <li>CI integration + MCP access</li>
+      </ul>
+      <a href="/app" class="mt-6 block text-center px-4 py-2.5 rounded-lg bg-accent text-slate-950 text-sm font-bold hover:bg-cyan-300 transition">Run a Pro audit</a>
+    </div>
+    <div class="rounded-2xl border border-line bg-panel/60 p-6 flex flex-col">
+      <div class="text-sm font-semibold">Agency</div>
+      <div class="mt-1 text-xs text-slate-500">QA consultancies</div>
+      <div class="mt-4 flex items-baseline gap-1"><span class="text-3xl font-bold">₹9,999</span><span class="text-xs text-slate-500">/mo</span></div>
+      <div class="text-xs text-slate-600">or $119/mo</div>
+      <ul class="mt-5 space-y-2 text-xs text-slate-400 flex-1">
+        <li>250 audits / month</li>
+        <li>White-label Excel reports</li>
+        <li>Multi-project workspaces</li>
+        <li>Priority queue</li>
+      </ul>
+      <a href="/app" class="mt-6 block text-center px-4 py-2.5 rounded-lg border border-line text-sm hover:border-accent/50 hover:text-accent transition">Talk to us</a>
+    </div>
+  </div>
+  <p class="mt-5 text-xs text-slate-600">Need a one-off? A single full audit is ₹2,499 / $29 and credits toward your first month.</p>
+</section>
+
+<!-- faq -->
+<section id="faq" class="mx-auto max-w-4xl px-5 pb-20">
+  <h2 class="text-2xl md:text-3xl font-bold tracking-tight">Questions engineers actually ask</h2>
+  <div class="mt-8 divide-y divide-line border-y border-line">
+    <details class="group py-4">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium list-none">
+        Does the AI click whatever it wants?
+        <span class="chev text-accent text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-500 leading-relaxed">No. The planner emits a strict JSON contract — action type, locator strategy, target, test data, expected result — and the executor only performs those actions. Hallucinated locators are dropped during a grounding pass against the crawled DOM.</p>
+    </details>
+    <details class="group py-4">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium list-none">
+        What stops self-healing from hiding real bugs?
+        <span class="chev text-accent text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-500 leading-relaxed">Healing is limited to one attempt, locator drift only. A renamed button can heal; a 500, a crash, or a missing control cannot. Every heal is flagged in the console and the Excel row, with the reason recorded.</p>
+    </details>
+    <details class="group py-4">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium list-none">
+        Can I run it against internal staging behind a VPN?
+        <span class="chev text-accent text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-500 leading-relaxed">Yes — self-host it. Zentriq ships as a Docker Compose stack (API + Postgres/pgvector). Private targets are blocked by default for hosted use; set <span class="font-mono text-xs text-slate-400">ZENTRIQ_ALLOW_PRIVATE_TARGETS=true</span> only on a trusted network.</p>
+    </details>
+    <details class="group py-4">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium list-none">
+        Do I need my own LLM key?
+        <span class="chev text-accent text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-500 leading-relaxed">Hosted plans include model usage. Self-hosted deployments bring an OpenRouter key; without one the deterministic planner and healer still complete the full pipeline, just with a smaller heuristic plan.</p>
+    </details>
+    <details class="group py-4">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium list-none">
+        What about login walls and OTPs?
+        <span class="chev text-accent text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-3 text-sm text-slate-500 leading-relaxed">Cases that require credentials, seeded data or human verification are marked BLOCKED with explicit preconditions — never faked as passing. Role/state profiles are on the Pro tier roadmap.</p>
+    </details>
+  </div>
+</section>
+
+<!-- cta -->
+<section class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-16 text-center">
+    <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Your next release deserves better evidence.</h2>
+    <p class="mt-3 text-sm text-slate-500">Run your first audit in under two minutes.</p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a href="/app" class="px-6 py-3 rounded-xl bg-accent text-slate-950 font-bold hover:bg-cyan-300 transition">Open the console</a>
+      <a href="/docs" class="px-6 py-3 rounded-xl border border-line text-slate-300 hover:border-accent/50 transition">Read the docs</a>
+    </div>
+  </div>
+</section>
+
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+    <div class="flex items-center gap-2">
+      <span class="h-5 w-5 rounded bg-accent/15 border border-accent/30 grid place-items-center text-accent text-[10px] font-black">Z</span>
+      <span>Zentriq — autonomous QA &amp; test engineering</span>
+    </div>
+    <div class="flex items-center gap-5">
+      <a href="/app" class="hover:text-slate-300">Console</a>
+      <a href="/docs" class="hover:text-slate-300">Docs</a>
+      <a href="/healthz" class="hover:text-slate-300">Status</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

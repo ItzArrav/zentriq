@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+data
+runs
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+*.zip
+*.xlsx

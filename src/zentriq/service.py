@@ -1,0 +1,358 @@
+"""Audit lifecycle: quota -> queue -> LangGraph -> persistence -> RAG ingest."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy import delete, select
+
+from .browser import BrowserSession
+from .config import get_settings
+from .db import (
+    consume_audit_credit,
+    ensure_bootstrap,
+    fail_stale_runs,
+    get_session,
+    get_usage,
+)
+from .events import bus
+from .graph import zentriq_graph
+from .models import Run, RunCase, Workspace
+from .rag import remember_plan
+from .schemas import CreateRunRequest, TestPlan
+from .security import SSRFGuard
+
+log = logging.getLogger("zentriq.service")
+
+
+async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
+    settings = get_settings()
+    guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
+    try:
+        url = await asyncio.wait_for(guard.validate_target(req.url), timeout=10)
+    except TimeoutError as exc:
+        raise ValueError("Target host resolution timed out; check the URL and retry") from exc
+
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise PermissionError("Workspace not found")
+        await consume_audit_credit(session, ws)
+        run = Run(
+            workspace_id=ws.id,
+            url=url,
+            context=req.context.strip(),
+            role_or_state=req.role_or_state.strip() or "guest",
+            max_cases=req.max_cases or settings.zentriq_max_cases,
+            status="QUEUED",
+        )
+        session.add(run)
+        await session.commit()
+        await session.refresh(run)
+    return run
+
+
+async def _persist_plan(run_id: uuid.UUID, plan: TestPlan) -> None:
+    async with get_session() as session:
+        run = await session.get(Run, run_id)
+        if run is None:
+            return
+        run.plan = plan.model_dump(mode="json")
+        await session.execute(delete(RunCase).where(RunCase.run_id == run_id))
+        for tc in plan.test_cases:
+            session.add(
+                RunCase(
+                    run_id=run_id,
+                    case_id=tc.id,
+                    priority=tc.priority,
+                    category=tc.category,
+                    title=tc.title[:1000],
+                    status=tc.status,
+                    healed=tc.healed,
+                    screenshot_path=(tc.screenshot_path or None),
+                )
+            )
+        await session.commit()
+
+
+async def _finish_run(
+    run_id: uuid.UUID,
+    *,
+    status: str,
+    plan: TestPlan | None,
+    usage: dict,
+    elapsed: float,
+    error: str | None = None,
+    artifact_dir: str | None = None,
+) -> None:
+    async with get_session() as session:
+        run = await session.get(Run, run_id)
+        if run is None:
+            return
+        run.status = status
+        run.error = error
+        run.elapsed_sec = round(elapsed, 2)
+        run.tokens_in = int(usage.get("tokens_in", 0))
+        run.tokens_out = int(usage.get("tokens_out", 0))
+        run.cost_usd = float(usage.get("cost_usd", 0.0))
+        run.finished_at = datetime.now(UTC)
+        if artifact_dir:
+            run.artifact_dir = artifact_dir
+        if plan is not None:
+            run.plan = plan.model_dump(mode="json")
+            run.stats = {
+                "counts": plan.counts(),
+                "model": usage.get("model"),
+                "via": usage.get("via"),
+                "planner_ms": usage.get("plan_ms"),
+                "tokens_in": run.tokens_in,
+                "tokens_out": run.tokens_out,
+                "cost_usd": run.cost_usd,
+            }
+        if run.started_at is None:
+            run.started_at = datetime.now(UTC)
+
+        usage_row = await get_usage(session, run.workspace_id)
+        usage_row.tokens_in += run.tokens_in
+        usage_row.tokens_out += run.tokens_out
+        usage_row.cost_usd += run.cost_usd
+
+        await session.commit()
+
+    if plan is not None:
+        try:
+            async with get_session() as session:
+                await remember_plan(session, (await session.get(Run, run_id)).workspace_id, plan)
+                await session.commit()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("RAG ingest failed for %s: %s", run_id, exc)
+
+
+async def process_run(run_id: uuid.UUID) -> None:
+    settings = get_settings()
+    started = time.perf_counter()
+
+    async with get_session() as session:
+        run = await session.get(Run, run_id)
+        if run is None:
+            return
+        workspace_id = run.workspace_id
+        url = run.url
+        context = run.context
+        role_or_state = run.role_or_state
+        max_cases = run.max_cases
+
+    run_dir = settings.runs_dir / str(run_id)
+    shots_dir = run_dir / "screenshots"
+    shots_dir.mkdir(parents=True, exist_ok=True)
+
+    holder: dict = {
+        "usage": {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "via": "deterministic"},
+        "plan": None,
+    }
+    session_obj: BrowserSession | None = None
+    plan: TestPlan | None = None
+
+    try:
+        async with get_session() as db:
+            db_run = await db.get(Run, run_id)
+            if db_run is not None:
+                db_run.status = "RUNNING"
+                db_run.started_at = datetime.now(UTC)
+                await db.commit()
+
+        await bus.emit(
+            str(run_id),
+            "run_started",
+            phase="init",
+            message=f"Audit started for {url}",
+            payload={"url": url, "role_or_state": role_or_state, "max_cases": max_cases},
+        )
+
+        guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
+        await guard.validate_target(url)
+        session_obj = BrowserSession(guard, headless=settings.zentriq_headless)
+        await session_obj.start()
+
+        state = {
+            "run_id": str(run_id),
+            "workspace_id": str(workspace_id),
+            "url": url,
+            "context": context,
+            "role_or_state": role_or_state,
+            "max_cases": max_cases,
+            "session": session_obj,
+            "page": None,
+            "shots_dir": str(shots_dir),
+            "run_dir": str(run_dir),
+            "holder": holder,
+            "current_idx": 0,
+            "heal_attempts": 0,
+            "last_error": "",
+        }
+
+        final = await asyncio.wait_for(
+            zentriq_graph.ainvoke(state, config={"recursion_limit": 400}),
+            timeout=settings.zentriq_run_timeout_sec,
+        )
+        plan = final.get("plan") or holder.get("plan")
+        elapsed = time.perf_counter() - started
+        holder["elapsed_sec"] = round(elapsed, 2)
+        holder["usage"]["plan_ms"] = holder.get("plan_ms")
+
+        if plan is not None:
+            await _persist_plan(run_id, plan)
+        await _finish_run(
+            run_id,
+            status="COMPLETED",
+            plan=plan,
+            usage={**holder.get("usage", {}), "plan_ms": holder.get("plan_ms")},
+            elapsed=elapsed,
+            artifact_dir=str(run_dir),
+        )
+
+        counts = plan.counts() if plan else {}
+        await bus.emit(
+            str(run_id),
+            "run_completed",
+            phase="done",
+            message=(
+                f"Audit complete in {elapsed:.1f}s — "
+                f"{counts.get('PASS', 0)} passed, {counts.get('FAIL', 0)} failed, "
+                f"{counts.get('BLOCKED', 0)} blocked"
+            ),
+            payload={
+                "counts": counts,
+                "elapsed_sec": round(elapsed, 2),
+                "tokens_in": holder["usage"].get("tokens_in", 0),
+                "tokens_out": holder["usage"].get("tokens_out", 0),
+                "cost_usd": holder["usage"].get("cost_usd", 0.0),
+                "plan": plan.model_dump(mode="json") if plan else None,
+            },
+        )
+    except TimeoutError:
+        elapsed = time.perf_counter() - started
+        plan = holder.get("plan")
+        if plan is not None:
+            await _persist_plan(run_id, plan)
+        await _finish_run(
+            run_id,
+            status="FAILED",
+            plan=plan,
+            usage=holder.get("usage", {}),
+            elapsed=elapsed,
+            error=f"Run exceeded {settings.zentriq_run_timeout_sec}s budget",
+            artifact_dir=str(run_dir),
+        )
+        await bus.emit(
+            str(run_id),
+            "run_failed",
+            phase="done",
+            message=f"Run timed out after {settings.zentriq_run_timeout_sec}s",
+            payload={"error": "timeout"},
+        )
+    except Exception as exc:  # noqa: BLE001
+        elapsed = time.perf_counter() - started
+        plan = holder.get("plan")
+        if plan is not None:
+            try:
+                await _persist_plan(run_id, plan)
+            except Exception:
+                pass
+        await _finish_run(
+            run_id,
+            status="FAILED",
+            plan=plan,
+            usage=holder.get("usage", {}),
+            elapsed=elapsed,
+            error=f"{type(exc).__name__}: {exc}"[:2000],
+            artifact_dir=str(run_dir),
+        )
+        log.exception("Run %s failed", run_id)
+        await bus.emit(
+            str(run_id),
+            "run_failed",
+            phase="done",
+            message=f"{type(exc).__name__}: {exc}"[:400],
+            payload={"error": str(exc)[:1000]},
+        )
+    finally:
+        if session_obj is not None:
+            await session_obj.close()
+
+
+class RunQueue:
+    def __init__(self) -> None:
+        self._queue: asyncio.Queue[uuid.UUID] = asyncio.Queue()
+        self._workers: list[asyncio.Task] = []
+        self._stopping = False
+
+    async def start(self) -> None:
+        settings = get_settings()
+        await ensure_bootstrap()
+        stale = await fail_stale_runs()
+        if stale:
+            log.warning("Marked %s interrupted runs as FAILED", stale)
+        for i in range(max(1, settings.zentriq_max_concurrency)):
+            self._workers.append(asyncio.create_task(self._worker(i)))
+        log.info("Run queue started with %s workers", len(self._workers))
+
+    async def stop(self) -> None:
+        self._stopping = True
+        for worker in self._workers:
+            worker.cancel()
+        for worker in self._workers:
+            try:
+                await worker
+            except (asyncio.CancelledError, Exception):
+                pass
+        self._workers.clear()
+
+    async def enqueue(self, run_id: uuid.UUID) -> None:
+        await self._queue.put(run_id)
+
+    async def _worker(self, index: int) -> None:
+        while not self._stopping:
+            try:
+                run_id = await self._queue.get()
+            except asyncio.CancelledError:
+                return
+            try:
+                await process_run(run_id)
+            except asyncio.CancelledError:
+                return
+            except Exception:  # noqa: BLE001
+                log.exception("Worker %s crashed on run %s", index, run_id)
+            finally:
+                self._queue.task_done()
+
+    @property
+    def pending(self) -> int:
+        return self._queue.qsize()
+
+    @property
+    def workers(self) -> int:
+        return len(self._workers)
+
+
+run_queue = RunQueue()
+
+
+async def run_now(run_id: uuid.UUID) -> None:
+    """Synchronous execution path used by the CLI and MCP server."""
+    await process_run(run_id)
+
+
+async def get_active_api_key_workspace(raw_key: str) -> Workspace | None:
+    from .models import ApiKey
+    from .security import hash_api_key
+
+    async with get_session() as session:
+        key = await session.scalar(select(ApiKey).where(ApiKey.key_hash == hash_api_key(raw_key)))
+        if key is None or key.revoked:
+            return None
+        return await session.get(Workspace, key.workspace_id)

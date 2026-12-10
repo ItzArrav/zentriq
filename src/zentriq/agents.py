@@ -1,0 +1,741 @@
+"""LangChain-structured planner and bounded self-healer agents."""
+
+from __future__ import annotations
+
+import difflib
+import json
+import re
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+
+from .config import get_settings
+from .llm import LLMClient, LLMError, LLMResponse, sanitize_strict_schema, usage_dict
+from .schemas import (
+    HealPatch,
+    PlannerOutput,
+    TelemetryTriage,
+    TestabilityFinding,
+    TestCase,
+    TestPlan,
+)
+
+PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+FILL_ACTIONS = {"fill_and_submit", "fill_only"}
+CLICK_ACTIONS = {"click_element", "verify_navigation"}
+PAGE_ACTIONS = {"smoke_check", "viewport_check", "accessibility_check"}
+NON_FILLABLE = {"submit", "button", "checkbox", "radio", "hidden", "file", "image", "reset"}
+
+
+def _norm_text(value: str) -> str:
+    return " ".join("".join(c.lower() if c.isalnum() else " " for c in (value or "")).split())
+
+
+def _find_element(target: str, elements: list[dict]) -> dict | None:
+    """Resolve a planned locator to a real DOM element from the crawl snapshot."""
+    needle = _norm_text(target)
+    if not needle:
+        return None
+    best: dict | None = None
+    best_score = 0.0
+    for element in elements:
+        for key in ("test_id", "label", "placeholder", "name", "text", "element_id"):
+            candidate = _norm_text(element.get(key, ""))
+            if not candidate:
+                continue
+            if candidate == needle:
+                return element
+            score = difflib.SequenceMatcher(None, needle, candidate).ratio()
+            if score > best_score:
+                best_score, best = score, element
+    return best if best_score >= 0.82 else None
+
+
+def _ground_case(tc: TestCase, elements: list[dict]) -> TestCase | None:
+    """Make an LLM-authored case physically executable against the crawled DOM.
+
+    - page-level checks never carry a locator
+    - fill actions on buttons/links become clicks
+    - clicks on text fields become fills
+    - ungrounded locators are dropped (zero hallucinated selectors)
+    """
+    if tc.action_type in PAGE_ACTIONS:
+        tc.locator_strategy = "none"
+        tc.target_locator = ""
+        return tc
+    if tc.action_type == "verify_error_handling":
+        tc.locator_strategy = "url"
+        return tc
+    if tc.locator_strategy == "url":
+        return tc
+    if not elements:
+        return tc
+
+    element = _find_element(tc.target_locator, elements)
+    if element is None:
+        return None
+
+    tag = (element.get("tag") or "").lower()
+    input_type = (element.get("type") or "").lower()
+    label = (
+        element.get("test_id")
+        or element.get("name")
+        or element.get("label")
+        or element.get("placeholder")
+        or element.get("text")
+        or tc.target_locator
+    ).strip()
+
+    if tc.action_type in FILL_ACTIONS:
+        if tag in ("a", "button") or input_type in NON_FILLABLE:
+            tc.action_type = "click_element"
+            tc.target_locator = label
+    elif tc.action_type in CLICK_ACTIONS:
+        if tag in ("input", "textarea", "select") and input_type not in NON_FILLABLE:
+            tc.action_type = "fill_only"
+            tc.test_data = tc.test_data or "Zentriq QA sample"
+            tc.target_locator = label
+        elif tc.action_type == "verify_navigation" and tag != "a":
+            tc.action_type = "click_element"
+            tc.target_locator = label
+    return tc
+
+PLANNER_SYSTEM = """You are Zentriq's Principal Quality Engineering Architect and SDET (10+ years experience).
+
+You receive a live webpage snapshot: url, title, pruned interactive elements (tag, role, accessible name, label,
+placeholder, text, href, test_id, required/maxlength), accessibility signals, and runtime telemetry
+(console_errors, page_errors, failed_requests, server_errors). You also receive optional business context,
+a role_or_state, and historical defects retrieved from Zentriq's RAG memory for the same domain.
+
+Produce a deterministic, executable QA test plan.
+
+GROUNDING RULES
+1. Every target_locator must be copied from a real element's name/label/placeholder/text/test_id in elements.
+   Never invent selectors, routes, APIs or controls. Use "" only for smoke_check / viewport_check /
+   accessibility_check. Never emit CSS/XPath.
+2. Honour role_or_state. If a flow needs auth or seeded data that the snapshot does not prove, say so in
+   preconditions and automation_notes instead of pretending it is executable.
+3. Never design destructive or irreversible actions (delete, remove, logout, checkout, purchase, pay,
+   cancel subscription). If such a control exists, cover it with a non-destructive check and note the guardrail.
+
+TEST DESIGN (10+ YoE depth)
+- P0: page load/smoke integrity, primary journey entry points, active console/page/HTTP errors, auth/search.
+- P1: core interactive workflows, required-field and invalid-input validation, navigation/state transitions.
+- P2: Boundary Value Analysis, Equivalence Class Partitioning, negative and edge payloads (empty, whitespace,
+  max length, Unicode, XSS/SQLi probes), responsive and state checks.
+- P3: keyboard/ARIA accessibility, locator hygiene, minor UI polish.
+- Cover the most valuable visible elements, but keep cases atomic and non-duplicate.
+
+AUTOMATION MAPPING
+- action_type:
+  * smoke_check -> initial load, title, no uncaught errors
+  * fill_and_submit -> type test_data into the located field then submit/Enter
+  * fill_only -> type test_data without submitting
+  * click_element -> click the located control
+  * verify_navigation -> click the located link and assert the resulting URL
+  * verify_error_handling -> reload/observe that a detected runtime error does not reproduce
+  * viewport_check -> responsive layout assertion (target_locator "")
+  * accessibility_check -> accessible names/heading structure assertion (target_locator "")
+- fill_only / fill_and_submit are ONLY for text-like fields (text, email, password, search, textarea,
+  select). Never fill a button, link, or input[type=submit|button|checkbox|radio] — use click_element.
+- Page-level actions (smoke_check, viewport_check, accessibility_check) MUST use locator_strategy "none"
+  and an empty target_locator. Emit at most one of each.
+- verify_navigation is only for anchors (<a href>); use click_element for buttons.
+- locator_strategy preference: test_id > label > role > placeholder > text > url > none.
+- target_locator must be the exact visible string (trim punctuation only).
+
+ASSERTIONS
+- expected_result must be concrete: exact URL fragment, visible validation text, HTTP status class, element
+  state, or "zero uncaught page errors and zero 5xx responses". Never write "works properly".
+- accessibility_check verifies that interactive controls have accessible names AND the page exposes an H1.
+  Write expected_result to match that check.
+
+TELEMETRY & TESTABILITY
+- For each console_error, page_error, 4xx/5xx in the snapshot, add exactly one P0 or P1 case with
+  action_type "verify_error_handling" and a telemetry_triage entry classifying it as
+  application_bug / environment_or_auth / potential_flakiness with a likely cause and recommended action.
+- Add testability_findings for missing accessible names, missing data-testid hooks, duplicate labels,
+  missing alt text, missing viewport meta or heading structure gaps observed in a11y.
+
+OUTPUT
+Return ONLY compact JSON matching the schema. Generate 12-20 test cases unless told otherwise.
+"""
+
+HEALER_SYSTEM = """You are Zentriq's Playwright Self-Healing agent.
+
+A generated browser step failed. You get the failed case, the runtime error, and a fresh snapshot of the
+live interactive elements after the failure.
+
+HEALING RULES
+1. Heal locator drift only (renamed button, moved label, placeholder -> aria-label). One attempt, no loops.
+2. If the failure is a real application crash, HTTP 5xx, auth wall, or a control that genuinely does not
+   exist, return can_heal=false.
+3. Never heal onto destructive controls (delete, remove, logout, checkout, purchase, pay).
+4. target_locator must come verbatim from the supplied live elements.
+
+Return ONLY JSON:
+{"can_heal": bool, "locator_strategy": "role|label|placeholder|text|test_id", "target_locator": "...", "reason": "..."}
+"""
+
+_planner_prompt = ChatPromptTemplate.from_messages(
+    [SystemMessage(content=PLANNER_SYSTEM), HumanMessage(content="Audit payload (JSON):")]
+)
+_healer_prompt = ChatPromptTemplate.from_messages(
+    [SystemMessage(content=HEALER_SYSTEM), HumanMessage(content="Failure payload (JSON):")]
+)
+
+_json_parser = JsonOutputParser()
+
+
+def _render(template: ChatPromptTemplate, payload: dict) -> tuple[str, str]:
+    # The JSON payload is appended verbatim: prompt formatting must never touch
+    # braces coming from DOM text, or LangChain's formatter will see placeholders.
+    messages = template.format_messages()
+    system = str(messages[0].content)
+    user = "\n\n".join(str(m.content) for m in messages[1:]) + "\n\n" + json.dumps(
+        payload, ensure_ascii=False, default=str
+    )
+    return system, user
+
+
+def _parse_json(text: str) -> dict:
+    try:
+        return _json_parser.parse(text)
+    except Exception:
+        match = re.search(r"\{.*\}", text, re.DOTALL)
+        if not match:
+            raise
+        return json.loads(match.group(0))
+
+
+# ---------------------------------------------------------------------------
+# Deterministic planner (no API key / LLM failure fallback)
+# ---------------------------------------------------------------------------
+
+
+def _mk(
+    idx: int,
+    priority: str,
+    category: str,
+    technique: str,
+    title: str,
+    *,
+    role: str,
+    expected: str,
+    action: str,
+    strategy: str,
+    target: str = "",
+    data: str = "",
+    steps: list[str] | None = None,
+    notes: str = "",
+    pre: str = "Target URL is reachable.",
+) -> TestCase:
+    return TestCase(
+        id=f"TC-{idx:03d}",
+        priority=priority,  # type: ignore[arg-type]
+        category=category,  # type: ignore[arg-type]
+        technique=technique,
+        role_or_state=role,
+        title=title,
+        preconditions=pre,
+        test_data=data,
+        steps=steps or [f"Locate '{target}'" if target else "Inspect the page", "Execute the step", expected],
+        action_type=action,  # type: ignore[arg-type]
+        locator_strategy=strategy,  # type: ignore[arg-type]
+        target_locator=target,
+        expected_result=expected,
+        automation_notes=notes,
+    )
+
+
+def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "") -> TestPlan:
+    """Useful heuristic plan built purely from the DOM snapshot."""
+    url = snapshot.get("url", "")
+    title = snapshot.get("title") or url
+    elements: list[dict] = snapshot.get("elements", [])
+    console_errors = snapshot.get("console_errors", [])
+    page_errors = snapshot.get("page_errors", [])
+    failed = snapshot.get("failed_requests", [])
+    server_errors = snapshot.get("server_errors", [])
+    a11y = snapshot.get("a11y", {})
+
+    cases: list[TestCase] = []
+    n = 1
+
+    cases.append(
+        _mk(
+            n,
+            "P0",
+            "Smoke",
+            "Smoke",
+            f"Initial load smoke check for {title}",
+            role=role_or_state,
+            expected=(
+                f"Page loads with a non-empty title, a document URL matching {url}, "
+                "zero uncaught page errors and zero HTTP 5xx responses."
+            ),
+            action="smoke_check",
+            strategy="none",
+            steps=[
+                f"Navigate to {url}",
+                "Wait for DOM + initial network activity",
+                "Assert title, URL and error telemetry",
+            ],
+        )
+    )
+    n += 1
+
+    for signal_list, source, label in (
+        (server_errors, "API/Network", "5xx response"),
+        (page_errors, "Functional", "uncaught page error"),
+        (console_errors, "Functional", "console error"),
+    ):
+        for signal in signal_list[:2]:
+            cases.append(
+                _mk(
+                    n,
+                    "P0",
+                    source,
+                    "Regression / Error handling",
+                    f"Regression: {label} must not reproduce ({signal[:60]})",
+                    role=role_or_state,
+                    expected=f"No {label} is emitted after a clean reload; the snapshot signal '{signal[:80]}' does not reproduce.",
+                    action="verify_error_handling",
+                    strategy="url",
+                    target=url,
+                    notes="Auto-generated from captured runtime telemetry.",
+                    pre="Captured telemetry contains this signal.",
+                )
+            )
+            n += 1
+
+    buttons = [
+        e
+        for e in elements
+        if e.get("tag") == "button" or e.get("role") == "button" or e.get("type") in ("submit", "button")
+    ]
+    inputs = [
+        e
+        for e in elements
+        if e.get("tag") in ("input", "textarea", "select") and e.get("type") not in ("submit", "button", "hidden")
+    ]
+    links = [e for e in elements if e.get("tag") == "a" and e.get("href") and not e.get("href", "").startswith("#")]
+
+    def label_of(el: dict) -> str:
+        return (el.get("name") or el.get("label") or el.get("placeholder") or el.get("text") or "").strip()
+
+    if inputs:
+        first = inputs[0]
+        target = label_of(first)
+        strategy = "placeholder" if first.get("placeholder") else ("label" if first.get("label") else "text")
+        cases.append(
+            _mk(
+                n,
+                "P1",
+                "Negative",
+                "ECP",
+                f"Required-field validation on '{target[:50]}' (empty submission)",
+                role=role_or_state,
+                expected="Form does not navigate away; a field-level validation message or native required-state blocks submission.",
+                action="fill_and_submit",
+                strategy=strategy,
+                target=target,
+                data="",
+                steps=[f"Locate '{target}'", "Submit with an empty value", "Observe validation message and URL"],
+            )
+        )
+        n += 1
+        cases.append(
+            _mk(
+                n,
+                "P2",
+                "Boundary",
+                "BVA (max length)",
+                f"Boundary length validation on '{target[:50]}' (256 chars)",
+                role=role_or_state,
+                expected="Input either truncates at its maxlength or shows a validation message; no uncaught errors or 5xx.",
+                action="fill_and_submit",
+                strategy=strategy,
+                target=target,
+                data="A" * 256,
+                steps=[f"Locate '{target}'", "Enter 256 characters", "Submit and observe truncation/validation"],
+            )
+        )
+        n += 1
+        cases.append(
+            _mk(
+                n,
+                "P2",
+                "Security",
+                "XSS probe",
+                f"XSS payload is escaped in '{target[:50]}'",
+                role=role_or_state,
+                expected="Payload is rendered as text or rejected by validation; no script execution and no 5xx.",
+                action="fill_and_submit",
+                strategy=strategy,
+                target=target,
+                data="<script>alert('zq')</script>",
+                steps=[f"Locate '{target}'", "Enter the XSS payload", "Submit and confirm no script execution"],
+            )
+        )
+        n += 1
+
+    if buttons:
+        btn = buttons[0]
+        target = label_of(btn)
+        cases.append(
+            _mk(
+                n,
+                "P1",
+                "Functional",
+                "Primary journey",
+                f"Primary control '{target[:50]}' responds to a click",
+                role=role_or_state,
+                expected="Click completes without uncaught page errors or 5xx responses; URL or visible DOM state updates.",
+                action="click_element",
+                strategy="role",
+                target=target,
+                steps=[f"Locate the '{target}' control", "Click it", "Assert no page errors and observe state change"],
+            )
+        )
+        n += 1
+
+    if links:
+        link = links[0]
+        target = label_of(link) or link.get("href", "")
+        cases.append(
+            _mk(
+                n,
+                "P1",
+                "Functional",
+                "Navigation",
+                f"Navigation link '{target[:50]}' resolves",
+                role=role_or_state,
+                expected="Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+                action="verify_navigation",
+                strategy="role",
+                target=target,
+                steps=[f"Locate link '{target}'", "Click it", "Assert the destination URL loads"],
+            )
+        )
+        n += 1
+
+    cases.append(
+        _mk(
+            n,
+            "P2",
+            "UI/Responsive",
+            "Responsive",
+            "Mobile viewport (390x844) has no horizontal overflow",
+            role=role_or_state,
+            expected="document.scrollWidth <= viewport width + 2px at 390x844; no 5xx during reflow.",
+            action="viewport_check",
+            strategy="none",
+            steps=["Resize the viewport to 390x844", "Measure scrollWidth vs innerWidth", "Assert no horizontal overflow"],
+        )
+    )
+    n += 1
+
+    cases.append(
+        _mk(
+            n,
+            "P3",
+            "Accessibility",
+            "ARIA / semantics",
+            "Interactive controls expose accessible names and a single H1",
+            role=role_or_state,
+            expected=(
+                f"All interactive controls have accessible names, at least one H1 exists "
+                f"(snapshot: {a11y.get('h1_count', 0)} H1, {a11y.get('unnamed_controls', 0)} unnamed controls)."
+            ),
+            action="accessibility_check",
+            strategy="none",
+            steps=["Query interactive controls", "Count elements without accessible names", "Assert heading structure"],
+        )
+    )
+    n += 1
+
+    for el in inputs[1:3]:
+        target = label_of(el)
+        if not target:
+            continue
+        cases.append(
+            _mk(
+                n,
+                "P2",
+                "Functional",
+                "Input handling",
+                f"Input '{target[:50]}' accepts a valid equivalence-class value",
+                role=role_or_state,
+                expected="Value is accepted, remains visible in the field, and no uncaught error or 5xx occurs.",
+                action="fill_only",
+                strategy="placeholder" if el.get("placeholder") else "label",
+                target=target,
+                data="zentriq.qa@example.com" if el.get("type") == "email" else "Zentriq QA sample",
+                steps=[f"Locate '{target}'", "Enter a valid value", "Assert the value persists"],
+            )
+        )
+        n += 1
+
+    for el in buttons[1:3]:
+        target = label_of(el)
+        if not target:
+            continue
+        cases.append(
+            _mk(
+                n,
+                "P2",
+                "Functional",
+                "Secondary control",
+                f"Secondary control '{target[:50]}' is interactive",
+                role=role_or_state,
+                expected="Control is enabled, clickable, and produces no uncaught page error or 5xx.",
+                action="click_element",
+                strategy="text",
+                target=target,
+                steps=[f"Locate '{target}'", "Click it", "Assert no page errors"],
+            )
+        )
+        n += 1
+
+    triage: list[TelemetryTriage] = []
+    for signal in (server_errors + page_errors + console_errors)[:5]:
+        triage.append(
+            TelemetryTriage(
+                source="failed_request" if signal in failed else "console_error",
+                signal=signal[:300],
+                classification="application_bug" if signal in server_errors else "potential_flakiness",
+                likely_cause="Captured during the initial load; needs reproduction with network/console context.",
+                recommended_action="Reproduce with devtools open, capture the failing request and stack trace, then fix.",
+            )
+        )
+
+    findings: list[TestabilityFinding] = []
+    if a11y.get("unnamed_controls"):
+        findings.append(
+            TestabilityFinding(
+                area="Accessibility",
+                issue=f"{a11y['unnamed_controls']} interactive controls have no accessible name.",
+                impact="Screen-reader users and role-based locators cannot target these controls reliably.",
+                fix_recommendation="Add aria-label or a visible <label> to every control.",
+            )
+        )
+    if a11y.get("duplicate_names"):
+        findings.append(
+            TestabilityFinding(
+                area="Locator hygiene",
+                issue=f"Duplicate accessible names detected: {', '.join(a11y['duplicate_names'])}",
+                impact="Text/role locators become ambiguous and tests may click the wrong element.",
+                fix_recommendation="Add unique data-testid attributes to the duplicated controls.",
+            )
+        )
+    if not a11y.get("has_viewport_meta"):
+        findings.append(
+            TestabilityFinding(
+                area="Responsive",
+                issue="No <meta name=\"viewport\"> tag found.",
+                impact="Mobile rendering cannot scale correctly and responsive checks are unreliable.",
+                fix_recommendation="Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.",
+            )
+        )
+
+    return TestPlan(
+        target_url=url,
+        role_or_state=role_or_state,
+        application_summary=(
+            f"Deterministic baseline plan for '{title}': {len(elements)} interactive elements, "
+            f"{len(console_errors)} console errors, {len(failed)} failed requests."
+        ),
+        risk_areas=["Page load stability", "Form validation", "Navigation", "Runtime telemetry"],
+        telemetry_triage=triage,
+        testability_findings=findings,
+        test_cases=cases,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Planner
+# ---------------------------------------------------------------------------
+
+
+def _normalise(plan: TestPlan, max_cases: int, snapshot: dict | None = None) -> TestPlan:
+    elements = (snapshot or {}).get("elements", [])
+    seen: set[tuple[str, str, str]] = set()
+    seen_page: set[str] = set()
+    seen_click: set[str] = set()
+    clean: list[TestCase] = []
+
+    for tc in plan.test_cases:
+        if not tc.title.strip():
+            continue
+        tc = _ground_case(tc, elements)
+        if tc is None:
+            continue
+        if tc.locator_strategy not in ("none", "url") and not tc.target_locator.strip():
+            continue
+        if tc.action_type in ("smoke_check", "viewport_check", "accessibility_check"):
+            if tc.action_type in seen_page:
+                continue
+            seen_page.add(tc.action_type)
+        if tc.action_type == "click_element":
+            click_key = _norm_text(tc.target_locator)
+            if click_key in seen_click:
+                continue
+            seen_click.add(click_key)
+        key = (_norm_text(tc.target_locator), tc.action_type, tc.technique.strip().lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        clean.append(tc)
+
+    clean.sort(key=lambda c: PRIORITY_ORDER.get(c.priority, 9))
+    clean = clean[:max_cases]
+    for i, tc in enumerate(clean, start=1):
+        tc.id = f"TC-{i:03d}"
+    plan.test_cases = clean
+    return plan
+
+
+async def plan_tests(
+    snapshot: dict,
+    *,
+    context: str = "",
+    role_or_state: str = "guest",
+    rag_history: list[str] | None = None,
+    max_cases: int | None = None,
+    client: LLMClient | None = None,
+) -> tuple[TestPlan, dict, bool]:
+    """Returns (plan, usage, used_llm)."""
+    settings = get_settings()
+    limit = max_cases or settings.zentriq_max_cases
+    client = client or LLMClient(settings)
+
+    if not client.enabled:
+        plan = fallback_plan(snapshot, role_or_state, context)
+        plan.application_summary += " Set OPENROUTER_API_KEY to enable the LLM planner."
+        return _normalise(plan, limit, snapshot), usage_dict(None), False
+
+    payload = {
+        "role_or_state": role_or_state,
+        "business_context": context or "End-to-end web application QA audit",
+        "max_cases": limit,
+        "dom_snapshot": {
+            "url": snapshot.get("url"),
+            "title": snapshot.get("title"),
+            "elements": snapshot.get("elements", []),
+            "a11y": snapshot.get("a11y", {}),
+            "console_errors": snapshot.get("console_errors", []),
+            "page_errors": snapshot.get("page_errors", []),
+            "failed_requests": snapshot.get("failed_requests", []),
+        },
+        "rag_historical_defects": rag_history or [],
+    }
+    system, user = _render(_planner_prompt, payload)
+
+    try:
+        resp: LLMResponse = await client.chat(
+            system=system,
+            user=user,
+            model=settings.zentriq_planner_model,
+            schema=sanitize_strict_schema(PlannerOutput.model_json_schema()),
+            schema_name="zentriq_test_plan",
+            temperature=0.15,
+        )
+        raw = _parse_json(resp.content)
+        out = PlannerOutput.model_validate(raw)
+        plan = TestPlan(**out.model_dump())
+        return _normalise(plan, limit, snapshot), usage_dict(resp), True
+    except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        plan = fallback_plan(snapshot, role_or_state, context)
+        plan.application_summary += f" LLM planner failed ({type(exc).__name__}); heuristic fallback used."
+        return _normalise(plan, limit, snapshot), usage_dict(None), False
+
+
+# ---------------------------------------------------------------------------
+# Bounded self-healer
+# ---------------------------------------------------------------------------
+
+
+def heuristic_heal(tc: TestCase, elements: list[dict]) -> HealPatch | None:
+    """Offline fallback: fuzzy-match the stale locator against live elements."""
+    target = tc.target_locator.strip().lower()
+    if not target:
+        return None
+
+    best: tuple[float, dict, str, str] | None = None
+
+    for el in elements:
+        for strategy, key in (
+            ("test_id", "test_id"),
+            ("label", "label"),
+            ("placeholder", "placeholder"),
+            ("text", "text"),
+            ("role", "name"),
+        ):
+            value = (el.get(key) or "").strip()
+            if not value:
+                continue
+            if strategy == "test_id" and not value:
+                continue
+            if value.lower() == target:
+                continue
+            score = difflib.SequenceMatcher(None, target, value.lower()).ratio()
+            if best is None or score > best[0]:
+                best = (score, el, strategy, value)
+
+    if best is None or best[0] < 0.55:
+        return None
+    score, _el, strategy, value = best
+    if strategy not in ("test_id", "label", "placeholder", "text", "role"):
+        return None
+    return HealPatch(
+        can_heal=True,
+        locator_strategy=strategy,  # type: ignore[arg-type]
+        target_locator=value,
+        reason=f"Fuzzy-matched stale locator '{tc.target_locator}' to '{value}' (similarity {score:.2f}).",
+    )
+
+
+async def propose_heal(
+    tc: TestCase,
+    error: str,
+    elements: list[dict],
+    *,
+    client: LLMClient | None = None,
+) -> tuple[HealPatch | None, dict]:
+    settings = get_settings()
+    client = client or LLMClient(settings)
+
+    if not client.enabled:
+        return heuristic_heal(tc, elements), usage_dict(None)
+
+    payload = {
+        "failed_case": {
+            "id": tc.id,
+            "title": tc.title,
+            "action_type": tc.action_type,
+            "locator_strategy": tc.locator_strategy,
+            "target_locator": tc.target_locator,
+            "expected_result": tc.expected_result,
+        },
+        "error": error[:1200],
+        "live_elements": elements[:80],
+    }
+    system, user = _render(_healer_prompt, payload)
+    try:
+        resp = await client.chat(
+            system=system,
+            user=user,
+            model=settings.zentriq_healer_model,
+            schema=sanitize_strict_schema(HealPatch.model_json_schema()),
+            schema_name="zentriq_heal_patch",
+            temperature=0.1,
+            max_tokens=500,
+        )
+        patch = HealPatch.model_validate(_parse_json(resp.content))
+        if not patch.can_heal or not patch.target_locator.strip():
+            return None, usage_dict(resp)
+        return patch, usage_dict(resp)
+    except (LLMError, ValueError, KeyError, json.JSONDecodeError):
+        return heuristic_heal(tc, elements), usage_dict(None)

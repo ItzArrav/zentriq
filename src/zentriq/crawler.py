@@ -1,0 +1,137 @@
+"""Semantic DOM pruning, telemetry capture and frontend testability signals.
+
+The pruner extracts only interactive/structural elements, which keeps the LLM
+payload small (typically >80% fewer tokens than raw `page.content()`).
+"""
+
+from __future__ import annotations
+
+import time
+
+from .browser import BrowserSession, Telemetry
+from .config import get_settings
+
+PRUNE_JS = """
+(args) => {
+  const maxElements = args.maxElements;
+  const isVisible = (el) => {
+    const style = window.getComputedStyle(el);
+    if (!style || style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const labelFor = (el) => {
+    if (el.id) {
+      const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+      if (l && l.innerText) return l.innerText.trim().slice(0, 80);
+    }
+    const wrap = el.closest('label');
+    if (wrap && wrap.innerText) return wrap.innerText.trim().slice(0, 80);
+    return '';
+  };
+  const accessibleName = (el) => {
+    const aria = el.getAttribute('aria-label');
+    if (aria) return aria.trim().slice(0, 80);
+    const labelledby = el.getAttribute('aria-labelledby');
+    if (labelledby) {
+      const ref = document.getElementById(labelledby);
+      if (ref && ref.innerText) return ref.innerText.trim().slice(0, 80);
+    }
+    const lbl = labelFor(el);
+    if (lbl) return lbl;
+    const ph = el.getAttribute('placeholder');
+    if (ph) return ph.trim().slice(0, 80);
+    const txt = (el.innerText || '').trim();
+    if (txt) return txt.slice(0, 80);
+    const val = (el.getAttribute('value') || '').trim();
+    if (val) return val.slice(0, 80);
+    return (el.getAttribute('title') || el.getAttribute('name') || el.id || '').slice(0, 80);
+  };
+
+  const nodes = Array.from(document.querySelectorAll(
+    'a[href], button, input, select, textarea, [role="button"], [role="link"], [role="tab"], h1, h2, h3'
+  )).filter(isVisible);
+
+  const elements = [];
+  for (const el of nodes.slice(0, maxElements)) {
+    const tag = el.tagName.toLowerCase();
+    elements.push({
+      idx: elements.length,
+      tag,
+      role: el.getAttribute('role') || '',
+      type: el.getAttribute('type') || '',
+      name: accessibleName(el),
+      label: labelFor(el),
+      text: (el.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 100),
+      href: el.getAttribute('href') || '',
+      test_id: el.getAttribute('data-testid') || '',
+      element_id: el.id || '',
+      placeholder: el.getAttribute('placeholder') || '',
+      disabled: !!el.disabled,
+      required: !!el.required,
+      maxlength: el.getAttribute('maxlength') || ''
+    });
+  }
+
+  const interactive = nodes.filter((el) => ['a', 'button', 'input', 'select', 'textarea'].includes(el.tagName.toLowerCase()) || el.getAttribute('role') === 'button');
+  const unnamed = interactive.filter((el) => !accessibleName(el));
+  const testIds = interactive.filter((el) => el.getAttribute('data-testid'));
+  const nameCounts = {};
+  interactive.forEach((el) => {
+    const n = accessibleName(el).toLowerCase();
+    if (!n) return;
+    nameCounts[n] = (nameCounts[n] || 0) + 1;
+  });
+  const duplicates = Object.entries(nameCounts).filter(([, c]) => c > 1).map(([n, c]) => `${n} x${c}`);
+  const imgs = Array.from(document.images || []);
+  const imgsNoAlt = imgs.filter((img) => !img.getAttribute('alt')).length;
+
+  return {
+    url: window.location.href,
+    title: document.title,
+    lang: document.documentElement.getAttribute('lang') || '',
+    elements,
+    a11y: {
+      interactive_count: interactive.length,
+      unnamed_controls: unnamed.length,
+      unnamed_samples: unnamed.slice(0, 5).map((el) => el.tagName.toLowerCase()),
+      duplicate_names: duplicates.slice(0, 5),
+      h1_count: document.querySelectorAll('h1').length,
+      images_missing_alt: imgsNoAlt,
+      has_viewport_meta: !!document.querySelector('meta[name="viewport"]'),
+      has_skip_link: !!document.querySelector('a[href^="#"]'),
+      testid_coverage: interactive.length ? Math.round((testIds.length / interactive.length) * 100) : 0
+    }
+  };
+}
+"""
+
+
+async def capture_snapshot(session: BrowserSession, url: str, shot_path=None) -> dict:  # noqa: ANN001
+    """Load the URL once, extract a pruned DOM plus console/network telemetry."""
+    settings = get_settings()
+    telemetry = Telemetry()
+    page = await session.new_page()
+    telemetry.attach(page)
+    started = time.perf_counter()
+    try:
+        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        try:
+            await page.wait_for_load_state("networkidle", timeout=4000)
+        except Exception:
+            pass
+        await page.wait_for_timeout(700)
+        snapshot = await page.evaluate(PRUNE_JS, {"maxElements": settings.zentriq_max_elements})
+        snapshot["load_ms"] = int((time.perf_counter() - started) * 1000)
+        snapshot["status_code"] = None
+        snapshot.update(telemetry.as_dict())
+        if shot_path is not None:
+            try:
+                await page.screenshot(path=str(shot_path), full_page=True)
+                snapshot["landing_screenshot"] = str(shot_path)
+            except Exception:
+                pass
+        return snapshot
+    finally:
+        telemetry.detach(page)
+        await page.close()

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zentriq — Docs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F17'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%2322D3EE' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: { colors: { ink: "#0B0F17", panel: "#121826", line: "#1E293B", accent: "#22D3EE" },
+      fontFamily: { mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] } } },
+  };
+</script>
+</head>
+<body class="bg-ink text-slate-200 antialiased">
+<header class="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur">
+  <div class="mx-auto max-w-5xl px-5 h-14 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="h-7 w-7 rounded-lg bg-accent/15 border border-accent/40 grid place-items-center text-accent font-black text-sm">Z</span>
+      <span class="font-bold text-sm">Zentriq</span>
+      <span class="text-[10px] px-2 py-0.5 rounded-full border border-line text-slate-500">docs</span>
+    </a>
+    <div class="flex items-center gap-3 text-xs">
+      <a href="/" class="text-slate-400 hover:text-accent">Home</a>
+      <a href="/app" class="px-3 py-1.5 rounded-lg bg-accent text-slate-950 font-semibold">Console</a>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-5 py-12 grid lg:grid-cols-[200px_minmax(0,1fr)] gap-10">
+  <nav class="hidden lg:block text-xs space-y-2 sticky top-24 self-start">
+    <div class="text-slate-600 uppercase tracking-widest text-[10px] mb-2">On this page</div>
+    <a href="#quickstart" class="block text-slate-400 hover:text-accent">Quickstart</a>
+    <a href="#cli" class="block text-slate-400 hover:text-accent">CLI</a>
+    <a href="#api" class="block text-slate-400 hover:text-accent">HTTP API</a>
+    <a href="#mcp" class="block text-slate-400 hover:text-accent">MCP server</a>
+    <a href="#config" class="block text-slate-400 hover:text-accent">Configuration</a>
+    <a href="#security" class="block text-slate-400 hover:text-accent">Security model</a>
+    <a href="#deploy" class="block text-slate-400 hover:text-accent">Deploy</a>
+  </nav>
+
+  <div class="space-y-12 min-w-0">
+    <section>
+      <h1 class="text-3xl font-bold tracking-tight">Zentriq documentation</h1>
+      <p class="mt-2 text-sm text-slate-500">Everything needed to run, integrate and self-host the audit pipeline.</p>
+    </section>
+
+    <section id="quickstart" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">Quickstart</h2>
+      <p class="mt-2 text-sm text-slate-500">Docker Compose brings up Postgres + pgvector and the app.</p>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">cp .env.example .env        # set OPENROUTER_API_KEY
+docker compose up -d --build
+# landing  -> http://localhost:8000
+# console  -> http://localhost:8000/app</pre>
+      <p class="mt-3 text-sm text-slate-500">The console asks for the workspace key. Use <span class="font-mono text-xs text-slate-300">ZENTRIQ_BOOTSTRAP_API_KEY</span> from <span class="font-mono text-xs text-slate-300">.env</span>.</p>
+      <p class="mt-2 text-sm text-slate-500">Local development:</p>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">uv sync --all-groups
+uv run playwright install chromium
+docker compose up -d db
+uv run zentriq initdb
+uv run zentriq serve --reload</pre>
+    </section>
+
+    <section id="cli" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">CLI</h2>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">zentriq audit https://staging.yourapp.com --max-cases 15
+zentriq audit https://staging.yourapp.com --fail-on-fail   # CI gate
+zentriq serve --host 0.0.0.0 --port 8000
+zentriq initdb            # schema + bootstrap workspace
+zentriq rotate-key        # apply ZENTRIQ_BOOTSTRAP_API_KEY from .env
+zentriq mcp               # stdio MCP server</pre>
+    </section>
+
+    <section id="api" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">HTTP API</h2>
+      <p class="mt-2 text-sm text-slate-500">All endpoints are workspace-scoped with <span class="font-mono text-xs text-slate-300">X-API-Key</span>.</p>
+      <div class="mt-3 overflow-x-auto rounded-xl border border-line">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-panel text-slate-400 uppercase text-[10px]">
+            <tr><th class="px-4 py-2.5">Method</th><th class="px-4 py-2.5">Path</th><th class="px-4 py-2.5">Purpose</th></tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-[11px]">
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/me</td><td class="px-4 py-2.5 text-slate-400 font-sans">Workspace, quota, spend, RAG size</td></tr>
+            <tr><td class="px-4 py-2.5 text-accent">POST</td><td class="px-4 py-2.5">/api/v1/runs</td><td class="px-4 py-2.5 text-slate-400 font-sans">Queue an audit</td></tr>
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/runs</td><td class="px-4 py-2.5 text-slate-400 font-sans">Run history</td></tr>
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/runs/{id}</td><td class="px-4 py-2.5 text-slate-400 font-sans">Run + plan + artifact links</td></tr>
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/runs/{id}/events</td><td class="px-4 py-2.5 text-slate-400 font-sans">SSE stream (replay supported)</td></tr>
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/runs/{id}/artifacts/{name}</td><td class="px-4 py-2.5 text-slate-400 font-sans">report · bundle · pytest · markdown · workflow</td></tr>
+            <tr><td class="px-4 py-2.5 text-emerald-400">GET</td><td class="px-4 py-2.5">/api/v1/rag/search?q=</td><td class="px-4 py-2.5 text-slate-400 font-sans">Query defect memory</td></tr>
+            <tr><td class="px-4 py-2.5 text-accent">POST</td><td class="px-4 py-2.5">/api/v1/workspaces</td><td class="px-4 py-2.5 text-slate-400 font-sans">Provision a tenant (X-Admin-Token)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">curl -X POST http://localhost:8000/api/v1/runs \
+  -H "X-API-Key: $ZQ_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://staging.yourapp.com","max_cases":15}'</pre>
+    </section>
+
+    <section id="mcp" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">MCP server</h2>
+      <p class="mt-2 text-sm text-slate-500">Expose audits to Claude Code, Cursor or OpenCode as tools.</p>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">{
+  "mcpServers": {
+    "zentriq": { "command": "zentriq", "args": ["mcp"] }
+  }
+}</pre>
+      <p class="mt-3 text-sm text-slate-500">Tools: <span class="font-mono text-xs text-slate-300">zentriq_run_audit</span>, <span class="font-mono text-xs text-slate-300">zentriq_get_run</span>, <span class="font-mono text-xs text-slate-300">zentriq_search_defects</span>.</p>
+    </section>
+
+    <section id="config" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">Configuration</h2>
+      <div class="mt-3 overflow-x-auto rounded-xl border border-line">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-panel text-slate-400 uppercase text-[10px]">
+            <tr><th class="px-4 py-2.5">Variable</th><th class="px-4 py-2.5">Default</th><th class="px-4 py-2.5">Notes</th></tr>
+          </thead>
+          <tbody class="divide-y divide-line font-mono text-[11px]">
+            <tr><td class="px-4 py-2.5">DATABASE_URL</td><td class="px-4 py-2.5 text-slate-400">postgresql+asyncpg://…</td><td class="px-4 py-2.5 text-slate-400 font-sans">Postgres 16 + pgvector</td></tr>
+            <tr><td class="px-4 py-2.5">OPENROUTER_API_KEY</td><td class="px-4 py-2.5 text-slate-400">empty</td><td class="px-4 py-2.5 text-slate-400 font-sans">Empty ⇒ deterministic fallback</td></tr>
+            <tr><td class="px-4 py-2.5">ZENTRIQ_PLANNER_MODEL</td><td class="px-4 py-2.5 text-slate-400">openai/gpt-4o-mini</td><td class="px-4 py-2.5 text-slate-400 font-sans">Any OpenRouter JSON model</td></tr>
+            <tr><td class="px-4 py-2.5">ZENTRIQ_MAX_CONCURRENCY</td><td class="px-4 py-2.5 text-slate-400">2</td><td class="px-4 py-2.5 text-slate-400 font-sans">Chromium is the cost driver</td></tr>
+            <tr><td class="px-4 py-2.5">ZENTRIQ_RUN_TIMEOUT_SEC</td><td class="px-4 py-2.5 text-slate-400">240</td><td class="px-4 py-2.5 text-slate-400 font-sans">Hard per-run budget</td></tr>
+            <tr><td class="px-4 py-2.5">ZENTRIQ_ALLOW_PRIVATE_TARGETS</td><td class="px-4 py-2.5 text-slate-400">false</td><td class="px-4 py-2.5 text-slate-400 font-sans">Only on a trusted network</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="security" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">Security model</h2>
+      <ul class="mt-3 space-y-2 text-sm text-slate-500 list-disc pl-5">
+        <li>SSRF validation on the target and every browser subresource (loopback, RFC1918, link-local, metadata).</li>
+        <li>Destructive actions (delete, logout, checkout, purchase, pay) blocked at plan and execute time.</li>
+        <li>Hashed API keys, revocation, monthly audit quotas, per-workspace runs and artifact access.</li>
+        <li>Artifacts served only through authenticated endpoints, with path whitelists.</li>
+        <li>Per-case and per-run timeouts; interrupted runs are marked failed on restart.</li>
+      </ul>
+    </section>
+
+    <section id="deploy" class="scroll-mt-24">
+      <h2 class="text-xl font-semibold">Deploy</h2>
+      <p class="mt-2 text-sm text-slate-500">Put Caddy or Nginx in front for TLS, keep exactly one app process (in-process queue), and raise concurrency only with memory headroom.</p>
+      <pre class="mt-3 rounded-xl border border-line bg-panel p-4 overflow-x-auto text-xs font-mono text-slate-300">zentriq.duckdns.org {
+    reverse_proxy 127.0.0.1:8000
+}</pre>
+      <p class="mt-3 text-sm text-slate-500">For horizontal scale, move the job queue to Redis and artifacts to S3 — both are isolated behind interfaces.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-5xl px-5 py-8 text-xs text-slate-600 flex items-center justify-between">
+    <span>Zentriq docs</span>
+    <a href="/" class="hover:text-slate-300">← Back to site</a>
+  </div>
+</footer>
+</body>
+</html>

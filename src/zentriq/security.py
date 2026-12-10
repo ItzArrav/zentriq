@@ -1,0 +1,195 @@
+"""API-key auth, SSRF protection and destructive-action guardrails."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import ipaddress
+import secrets
+import socket
+import time
+from urllib.parse import urlparse
+
+from fastapi import HTTPException, Request
+
+API_KEY_PREFIX = "zq_live_"
+
+# Elements a generated test is never allowed to touch.
+DESTRUCTIVE_WORDS = (
+    "delete",
+    "remove",
+    "destroy",
+    "deactivate",
+    "cancel subscription",
+    "checkout",
+    "purchase",
+    "pay now",
+    "place order",
+    "logout",
+    "log out",
+    "sign out",
+)
+
+
+def generate_api_key() -> str:
+    return API_KEY_PREFIX + secrets.token_urlsafe(24)
+
+
+def hash_api_key(raw: str) -> str:
+    return hashlib.sha256(raw.strip().encode("utf-8")).hexdigest()
+
+
+def key_prefix(raw: str) -> str:
+    raw = raw.strip()
+    return raw[:12]
+
+
+def is_safe_label(*values: str) -> bool:
+    """Block destructive/irreversible actions in generated test steps."""
+    blob = " ".join(v or "" for v in values).lower()
+    return not any(word in blob for word in DESTRUCTIVE_WORDS)
+
+
+# --------------------------------------------------------------------------
+# SSRF guard
+# --------------------------------------------------------------------------
+
+_PRIVATE_NETS = [
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("169.254.0.0/16"),  # cloud metadata
+    ipaddress.ip_network("100.64.0.0/10"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fc00::/7"),
+    ipaddress.ip_network("fe80::/10"),
+]
+
+_resolve_cache: dict[str, tuple[float, bool]] = {}
+_CACHE_TTL = 300.0
+_NEGATIVE_TTL = 5.0
+
+
+def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
+    if (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+        or ip.is_unspecified
+    ):
+        return False
+    return not any(ip in net for net in _PRIVATE_NETS)
+
+
+def _literal_ip(host: str) -> ipaddress._BaseAddress | None:
+    try:
+        return ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        return None
+
+
+def _resolve(host: str) -> list[ipaddress._BaseAddress]:
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except socket.gaierror:
+        return []
+    out: list[ipaddress._BaseAddress] = []
+    for info in infos:
+        addr = info[4][0].split("%")[0]
+        ip = _literal_ip(addr)
+        if ip is not None:
+            out.append(ip)
+    return out
+
+
+async def host_is_public(host: str) -> bool:
+    ip = _literal_ip(host)
+    if ip is not None:
+        return _ip_is_public(ip)
+    now = time.monotonic()
+    cached = _resolve_cache.get(host)
+    if cached:
+        ttl = _CACHE_TTL if cached[1] else _NEGATIVE_TTL
+        if now - cached[0] < ttl:
+            return cached[1]
+    ips = await asyncio.get_running_loop().run_in_executor(None, _resolve, host)
+    allowed = bool(ips) and all(_ip_is_public(ip) for ip in ips)
+    # DNS hiccups must not poison the cache: negatives expire quickly.
+    _resolve_cache[host] = (now, allowed)
+    return allowed
+
+
+class SSRFGuard:
+    """Validates the initial target URL and every subresource the browser loads."""
+
+    def __init__(self, allow_private: bool = False) -> None:
+        self.allow_private = allow_private
+        self._denied: set[str] = set()
+
+    async def validate_target(self, url: str) -> str:
+        parsed = urlparse(url.strip())
+        if parsed.scheme not in ("http", "https"):
+            raise ValueError("Only http:// and https:// targets are allowed")
+        if not parsed.hostname:
+            raise ValueError("URL is missing a hostname")
+        if parsed.username or parsed.password:
+            raise ValueError("Credentials in URLs are not allowed")
+        if self.allow_private:
+            return url
+        if not await host_is_public(parsed.hostname):
+            raise ValueError(
+                f"Target host '{parsed.hostname}' did not resolve to a public IP "
+                "(DNS failure or private/loopback address); blocked by SSRF protection."
+            )
+        return url
+
+    async def allow_request(self, url: str) -> bool:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https", "ws", "wss"):
+            return parsed.scheme in ("data", "blob")
+        if self.allow_private or not parsed.hostname:
+            return True
+        allowed = await host_is_public(parsed.hostname)
+        if not allowed:
+            self._denied.add(parsed.hostname)
+        return allowed
+
+
+async def require_api_key(request: Request) -> object:
+    """FastAPI dependency: resolves the workspace behind X-API-Key."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
+    from .db import get_session
+    from .models import ApiKey, Workspace
+
+    raw = request.headers.get("x-api-key", "").strip()
+    if not raw:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            raw = auth[7:].strip()
+    if not raw:
+        raise HTTPException(status_code=401, detail="Missing X-API-Key header")
+
+    async with get_session() as session:
+        row = (
+            await session.execute(
+                select(ApiKey, Workspace)
+                .join(Workspace, ApiKey.workspace_id == Workspace.id)
+                .where(ApiKey.key_hash == hash_api_key(raw))
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        key, workspace = row
+        if key.revoked:
+            raise HTTPException(status_code=401, detail="API key revoked")
+        key.last_used_at = datetime.now(UTC)
+        await session.commit()
+        session.expunge(workspace)
+    request.state.workspace_id = str(workspace.id)
+    return workspace

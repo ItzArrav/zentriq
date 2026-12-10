@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime configuration. All fields map to env vars of the same name."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # --- storage -----------------------------------------------------------
+    database_url: str = "postgresql+asyncpg://zentriq:zentriq@localhost:5432/zentriq"
+    zentriq_data_dir: str = "./data"
+
+    # --- LLM ---------------------------------------------------------------
+    openrouter_api_key: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_site_url: str = "http://localhost:8000"
+    openrouter_app_name: str = "Zentriq"
+    zentriq_planner_model: str = "openai/gpt-4o-mini"
+    zentriq_healer_model: str = "openai/gpt-4o-mini"
+    zentriq_llm_timeout: float = 75.0
+
+    # --- auth / tenancy ----------------------------------------------------
+    zentriq_bootstrap_api_key: str = "zq_live_local_dev_key_change_me"
+    zentriq_bootstrap_workspace: str = "Zentriq Demo"
+    zentriq_bootstrap_email: str = "founder@zentriq.local"
+    zentriq_admin_token: str = "dev-admin-token-change-me"
+    zentriq_default_monthly_audits: int = 30
+
+    # --- execution ---------------------------------------------------------
+    zentriq_max_concurrency: int = 2
+    zentriq_run_timeout_sec: int = 240
+    zentriq_max_cases: int = 15
+    zentriq_headless: bool = True
+    zentriq_allow_private_targets: bool = False
+    zentriq_max_elements: int = 120
+    zentriq_embedding_dim: int = 512
+
+    @property
+    def data_dir(self) -> Path:
+        p = Path(self.zentriq_data_dir).resolve()
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def runs_dir(self) -> Path:
+        p = self.data_dir / "runs"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.openrouter_api_key.strip())
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,38 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: zentriq
+      POSTGRES_PASSWORD: zentriq
+      POSTGRES_DB: zentriq
+    ports:
+      - "5432:5432"
+    volumes:
+      - zentriq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentriq -d zentriq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://zentriq:zentriq@db:5432/zentriq
+      ZENTRIQ_DATA_DIR: /app/data
+    ports:
+      - "8000:8000"
+    volumes:
+      - zentriq_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Playwright/Chromium needs shared memory; keep this or chromium crashes.
+    shm_size: "1gb"
+
+volumes:
+  zentriq_pgdata:
+  zentriq_data:

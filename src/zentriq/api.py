@@ -1,0 +1,405 @@
+"""FastAPI application: multi-tenant audit API, SSE stream and the console UI."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from sqlalchemy import func, select
+
+from .config import get_settings
+from .db import (
+    current_period,
+    get_session,
+    get_usage,
+    init_db,
+    provision_workspace,
+)
+from .events import bus
+from .models import ApiKey, RagMemory, Run, Workspace
+from .rag import retrieve_memories
+from .schemas import CreateRunRequest, CreateWorkspaceRequest
+from .security import (
+    generate_api_key,
+    hash_api_key,
+    key_prefix,
+    require_api_key,
+)
+from .service import create_run_record, run_queue
+
+settings = get_settings()
+UI_DIR = Path(__file__).parent / "ui"
+
+
+def _page(name: str) -> str:
+    try:
+        return (UI_DIR / name).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return f"<h1>Zentriq page missing: {name}</h1>"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    await run_queue.start()
+    try:
+        yield
+    finally:
+        await run_queue.stop()
+
+
+app = FastAPI(
+    title="Zentriq",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+
+
+# ---------------------------------------------------------------------------
+# UI
+# ---------------------------------------------------------------------------
+
+
+@app.get("/", response_class=HTMLResponse)
+async def landing() -> str:
+    return _page("landing.html")
+
+
+@app.get("/app", response_class=HTMLResponse)
+async def console() -> str:
+    return _page("index.html")
+
+
+@app.get("/docs", response_class=HTMLResponse)
+async def docs() -> str:
+    return _page("docs.html")
+
+
+@app.get("/landing")
+async def landing_alias() -> RedirectResponse:
+    return RedirectResponse("/", status_code=307)
+
+
+@app.get("/assets/console.png")
+async def console_screenshot() -> FileResponse:
+    path = UI_DIR / "console.png"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/healthz")
+async def healthz() -> dict:
+    return {"ok": True, "pending": run_queue.pending, "workers": run_queue.workers}
+
+
+# ---------------------------------------------------------------------------
+# Workspaces & auth
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/v1/me")
+async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        usage = await get_usage(session, workspace.id)
+        memories = await session.scalar(
+            select(func.count(RagMemory.id)).where(RagMemory.workspace_id == workspace.id)
+        )
+        runs = await session.scalar(select(func.count(Run.id)).where(Run.workspace_id == workspace.id))
+        await session.commit()
+    return {
+        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "usage": {
+            "period": current_period(),
+            "audits_used": usage.audits_used,
+            "audits_limit": workspace.monthly_audit_limit,
+            "tokens_in": usage.tokens_in,
+            "tokens_out": usage.tokens_out,
+            "cost_usd": round(usage.cost_usd, 4),
+        },
+        "rag_memories": memories or 0,
+        "runs": runs or 0,
+        "llm_enabled": settings.llm_enabled,
+        "planner_model": settings.zentriq_planner_model,
+        "concurrency": settings.zentriq_max_concurrency,
+    }
+
+
+@app.post("/api/v1/workspaces", status_code=201)
+async def create_workspace(
+    payload: CreateWorkspaceRequest, x_admin_token: str | None = Header(default=None)
+) -> dict:
+    if not x_admin_token or x_admin_token != settings.zentriq_admin_token:
+        raise HTTPException(status_code=403, detail="Valid X-Admin-Token required")
+    limit = payload.monthly_audit_limit or settings.zentriq_default_monthly_audits
+    workspace, raw_key = await provision_workspace(payload.name, payload.email, payload.plan, limit)
+    return {
+        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "api_key": raw_key,
+        "note": "Store this key now; it is never shown again.",
+    }
+
+
+@app.post("/api/v1/api-keys", status_code=201)
+async def create_api_key(
+    name: str = "additional", workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    raw = generate_api_key()
+    async with get_session() as session:
+        session.add(
+            ApiKey(workspace_id=workspace.id, name=name[:60], prefix=key_prefix(raw), key_hash=hash_api_key(raw))
+        )
+        await session.commit()
+    return {"api_key": raw, "prefix": key_prefix(raw), "note": "Store this key now; it is never shown again."}
+
+
+# ---------------------------------------------------------------------------
+# Audits
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/v1/runs", status_code=202)
+async def create_run(payload: CreateRunRequest, workspace: Workspace = Depends(require_api_key)) -> dict:
+    try:
+        run = await create_run_record(workspace, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+
+    await run_queue.enqueue(run.id)
+    return {
+        "run_id": str(run.id),
+        "status": "QUEUED",
+        "events_url": f"/api/v1/runs/{run.id}/events",
+        "poll_url": f"/api/v1/runs/{run.id}",
+    }
+
+
+def _run_summary(run: Run) -> dict:
+    counts = (run.stats or {}).get("counts")
+    if not counts and run.plan:
+        counts = {"PASS": 0, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0, "TOTAL": 0}
+        for case in run.plan.get("test_cases", []):
+            status = case.get("status", "NOT_RUN")
+            counts[status] = counts.get(status, 0) + 1
+            counts["TOTAL"] += 1
+    return {
+        "id": str(run.id),
+        "url": run.url,
+        "status": run.status,
+        "role_or_state": run.role_or_state,
+        "created_at": run.created_at.isoformat() if run.created_at else "",
+        "started_at": run.started_at.isoformat() if run.started_at else None,
+        "finished_at": run.finished_at.isoformat() if run.finished_at else None,
+        "elapsed_sec": run.elapsed_sec,
+        "counts": counts or {},
+        "tokens_in": run.tokens_in,
+        "tokens_out": run.tokens_out,
+        "cost_usd": round(run.cost_usd or 0.0, 4),
+        "error": run.error,
+    }
+
+
+@app.get("/api/v1/runs")
+async def list_runs(workspace: Workspace = Depends(require_api_key), limit: int = 20) -> dict:
+    limit = max(1, min(limit, 100))
+    async with get_session() as session:
+        rows = (
+            await session.scalars(
+                select(Run)
+                .where(Run.workspace_id == workspace.id)
+                .order_by(Run.created_at.desc())
+                .limit(limit)
+            )
+        ).all()
+    return {"runs": [_run_summary(r) for r in rows]}
+
+
+@app.get("/api/v1/runs/{run_id}")
+async def get_run(run_id: str, workspace: Workspace = Depends(require_api_key)) -> dict:
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+        await session.refresh(run)
+
+    return {
+        "run": _run_summary(run),
+        "plan": run.plan,
+        "artifacts": {
+            "report": f"/api/v1/runs/{run.id}/artifacts/report",
+            "bundle": f"/api/v1/runs/{run.id}/artifacts/bundle",
+            "markdown": f"/api/v1/runs/{run.id}/artifacts/markdown",
+            "pytest": f"/api/v1/runs/{run.id}/artifacts/pytest",
+            "workflow": f"/api/v1/runs/{run.id}/artifacts/workflow",
+            "plan_json": f"/api/v1/runs/{run.id}/artifacts/plan_json",
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# SSE
+# ---------------------------------------------------------------------------
+
+
+def _sse(event: dict) -> str:
+    return f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
+
+
+@app.get("/api/v1/runs/{run_id}/events")
+async def run_events(run_id: str, request: Request, key: str = "") -> StreamingResponse:
+    api_key = key or request.headers.get("x-api-key", "")
+    if not api_key:
+        raise HTTPException(status_code=401, detail="API key required")
+
+    from .service import get_active_api_key_workspace
+
+    workspace = await get_active_api_key_workspace(api_key)
+    if workspace is None:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+
+    async def stream():  # type: ignore[no-untyped-def]
+        queue = bus.subscribe(str(rid))
+        try:
+            history = await bus.replay(str(rid))
+            last_seq = 0
+            for event in history:
+                last_seq = event["seq"]
+                yield _sse(event)
+            while True:
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=20)
+                except TimeoutError:
+                    yield ": keepalive\n\n"
+                    async with get_session() as session:
+                        current = await session.get(Run, rid)
+                    if current is not None and current.status in ("COMPLETED", "FAILED"):
+                        break
+                    continue
+                if event["seq"] <= last_seq:
+                    continue
+                last_seq = event["seq"]
+                yield _sse(event)
+                if event["type"] in ("run_completed", "run_failed"):
+                    break
+        finally:
+            bus.unsubscribe(str(rid), queue)
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Artifacts
+# ---------------------------------------------------------------------------
+
+
+ARTIFACT_MAP = {
+    "report": ("zentriq_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    "plan_json": ("test_plan.json", "application/json"),
+    "markdown": ("specs/test_plan.md", "text/markdown"),
+    "pytest": ("tests/test_zentriq_suite.py", "text/x-python"),
+    "workflow": (".github/workflows/zentriq.yml", "text/yaml"),
+    "landing": ("screenshots/landing.png", "image/png"),
+}
+
+
+@app.get("/api/v1/runs/{run_id}/artifacts/{name}")
+async def download_artifact(
+    run_id: str, name: str, workspace: Workspace = Depends(require_api_key)
+) -> FileResponse:
+    return await _serve_artifact(run_id, name, workspace)
+
+
+async def _serve_artifact(run_id: str, name: str, workspace: Workspace) -> FileResponse:
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+
+    run_dir = settings.runs_dir / str(rid)
+
+    if name == "bundle":
+        path = settings.runs_dir / f"zentriq_{rid}.zip"
+        media = "application/zip"
+        filename = f"zentriq_{rid}.zip"
+    elif name in ARTIFACT_MAP:
+        relative, media = ARTIFACT_MAP[name]
+        path = run_dir / relative
+        filename = path.name
+    else:
+        raise HTTPException(status_code=404, detail="Unknown artifact")
+
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Artifact not generated for this run")
+
+    return FileResponse(path, media_type=media, filename=filename)
+
+
+@app.get("/api/v1/runs/{run_id}/screenshots/{filename}")
+async def get_screenshot(run_id: str, filename: str, workspace: Workspace = Depends(require_api_key)):
+    if not filename.endswith(".png") or "/" in filename or "\\" in filename:
+        raise HTTPException(status_code=400, detail="Invalid screenshot name")
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+    path = settings.runs_dir / str(rid) / "screenshots" / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot not found")
+    return FileResponse(path, media_type="image/png")
+
+
+# ---------------------------------------------------------------------------
+# RAG
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/v1/rag/search")
+async def rag_search(q: str, workspace: Workspace = Depends(require_api_key), top_k: int = 8) -> dict:
+    if not q.strip():
+        raise HTTPException(status_code=400, detail="Query is required")
+    async with get_session() as session:
+        results = await retrieve_memories(session, workspace.id, q, top_k=max(1, min(top_k, 25)))
+    return {"query": q, "results": results}
+
+
+@app.exception_handler(Exception)
+async def unhandled(request: Request, exc: Exception) -> JSONResponse:  # pragma: no cover
+    return JSONResponse(status_code=500, content={"detail": f"{type(exc).__name__}: {exc}"})

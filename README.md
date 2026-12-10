@@ -1,0 +1,224 @@
+# Zentriq
+
+**Autonomous AI QA & test engineering platform.** Point it at a staging URL: it crawls a pruned DOM,
+recalls past defects from a pgvector memory, designs a risk-prioritised test matrix (P0–P3), executes it
+in headless Chromium with a bounded self-healing retry, and hands back an auditor-grade Excel report plus
+a runnable Playwright suite and a GitHub Actions gate.
+
+```
+crawl → RAG recall → plan (P0–P3) → execute → bounded heal → report
+```
+
+Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP.
+
+![Zentriq console](docs/console.png)
+
+---
+
+## What one run produces
+
+| Deliverable | Content |
+| --- | --- |
+| `zentriq_report.xlsx` | Executive summary + chart, full test matrix with conditional formatting, defects & telemetry triage, testability audit |
+| `specs/test_plan.md` | Human-readable plan for PRs / client hand-off |
+| `tests/test_zentriq_suite.py` | Executable Playwright + pytest regression suite (one test per case, CI-ready) |
+| `.github/workflows/zentriq.yml` | Drop-in CI gate that uploads artifacts and fails on regressions |
+| `test_plan.json` | Machine-readable plan (stable schema) for your own tooling |
+| `screenshots/*.png` | Landing capture + failure screenshots |
+| `.zip` bundle | Everything above in one download |
+
+---
+
+## Features
+
+- **10+ YoE QEA test design** — LLM planner emits strict JSON (OpenAI-style `json_schema`, `strict: true`)
+  covering smoke, validation, BVA, ECP, negative/edge payloads, XSS probes, responsive and accessibility checks.
+- **Deterministic execution, not vibes** — every case maps to a concrete `action_type` + `locator_strategy`
+  (`test_id` → `label` → `role` → `placeholder` → `text`) + observable `expected_result`.
+- **Bounded self-healing** — a LangGraph `execute → heal → execute` cycle fires once on locator drift only.
+  A failed heal is recorded, screenshotted, and reported; HTTP 5xx / app crashes are never "healed over".
+- **RAG defect memory** — failures, healed locators and testability findings are embedded into Postgres
+  (pgvector) per workspace + domain, then recalled on later runs to add regression coverage.
+- **Guardrails** — destructive controls (delete, logout, checkout, purchase, pay) are blocked at plan *and*
+  execute time; SSRF protection validates the target and every browser subresource.
+- **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
+  & cost metering, run history, background job queue with concurrency limits, SSE live stream.
+- **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
+- **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Console UI<br/>SSE live stream] --> API[FastAPI<br/>API keys · quotas]
+    API --> Q[Job queue<br/>bounded concurrency]
+    Q --> G{{LangGraph}}
+    G --> C[crawl<br/>pruned DOM + telemetry]
+    C --> R[rag recall<br/>pgvector]
+    R --> P[planner<br/>LangChain + strict JSON]
+    P --> E[execute<br/>Playwright]
+    E -->|locator drift| H[heal<br/>1 bounded retry]
+    H --> E
+    E -->|done| S[report<br/>xlsx · md · pytest · CI · zip]
+    S --> PG[(Postgres<br/>runs · usage · memory)]
+    S --> FS[(Artifacts<br/>screenshots · reports)]
+```
+
+Detailed design and tradeoffs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Interview / demo walkthrough: [`docs/DEMO.md`](docs/DEMO.md).
+
+---
+
+## Quickstart — Docker (recommended)
+
+```bash
+cp .env.example .env          # set OPENROUTER_API_KEY (optional but recommended)
+docker compose up -d --build
+```
+
+Open <http://localhost:8000> for the landing page, and <http://localhost:8000/app> for the console.
+The console asks for an API key: use `ZENTRIQ_BOOTSTRAP_API_KEY` from `.env`.
+That is the first workspace (owner) key; every request is scoped to it.
+
+## Quickstart — local dev (uv)
+
+```bash
+uv python install 3.12
+uv sync --all-groups
+uv run playwright install chromium
+cp .env.example .env
+docker compose up -d db       # Postgres + pgvector
+uv run zentriq initdb         # schema + bootstrap workspace
+uv run zentriq serve --reload    # landing: /   console: /app   docs: /docs
+```
+
+### CLI
+
+```bash
+uv run zentriq audit https://staging.yourapp.com --max-cases 15
+uv run zentriq audit https://staging.yourapp.com --fail-on-fail   # CI gate: exit 1 on failures
+uv run zentriq initdb
+uv run zentriq mcp            # stdio MCP server
+```
+
+### API
+
+```bash
+# 1. start an audit
+curl -X POST http://localhost:8000/api/v1/runs \
+  -H "X-API-Key: $ZQ_KEY" -H "Content-Type: application/json" \
+  -d '{"url":"https://staging.yourapp.com","context":"signup flow","role_or_state":"guest","max_cases":15}'
+
+# 2. stream progress (SSE)
+curl -N "http://localhost:8000/api/v1/runs/<run_id>/events?key=$ZQ_KEY"
+
+# 3. fetch the result + artifact URLs
+curl -H "X-API-Key: $ZQ_KEY" http://localhost:8000/api/v1/runs/<run_id>
+
+# 4. download the Excel report
+curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
+  http://localhost:8000/api/v1/runs/<run_id>/artifacts/report
+```
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/me` | Workspace, plan, quota, token spend, RAG size |
+| `POST` | `/api/v1/runs` | Queue an audit (quota-checked) |
+| `GET` | `/api/v1/runs` | Run history |
+| `GET` | `/api/v1/runs/{id}` | Run + full plan + artifact links |
+| `GET` | `/api/v1/runs/{id}/events` | SSE event stream (supports replay) |
+| `GET` | `/api/v1/runs/{id}/artifacts/{report,bundle,markdown,pytest,workflow,plan_json}` | Protected downloads |
+| `GET` | `/api/v1/runs/{id}/screenshots/{file}` | Failure screenshots |
+| `GET` | `/api/v1/rag/search?q=` | Query the defect memory |
+| `POST` | `/api/v1/workspaces` | Provision a tenant (`X-Admin-Token`), returns its key once |
+| `POST` | `/api/v1/api-keys` | Mint an additional workspace key |
+
+### MCP (Claude Code / Cursor / OpenCode)
+
+```json
+{
+  "mcpServers": {
+    "zentriq": {
+      "command": "zentriq",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Tools: `zentriq_run_audit(url, context, role_or_state, max_cases)`, `zentriq_get_run(run_id)`,
+`zentriq_search_defects(query, top_k)`.
+
+---
+
+## Configuration
+
+All settings live in `.env` (see `.env.example`).
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgresql+asyncpg://zentriq:zentriq@localhost:5432/zentriq` | Postgres 16 + pgvector |
+| `OPENROUTER_API_KEY` | empty | Empty ⇒ deterministic fallback planner/healer |
+| `ZENTRIQ_PLANNER_MODEL` | `openai/gpt-4o-mini` | Any OpenRouter model with JSON support |
+| `ZENTRIQ_HEALER_MODEL` | `openai/gpt-4o-mini` | Cheap model is fine |
+| `ZENTRIQ_BOOTSTRAP_API_KEY` | dev key | First workspace key (also used by the UI) |
+| `ZENTRIQ_ADMIN_TOKEN` | dev token | Required for tenant provisioning |
+| `ZENTRIQ_MAX_CONCURRENCY` | `2` | Chromium instances are the cost driver |
+| `ZENTRIQ_RUN_TIMEOUT_SEC` | `240` | Hard per-run budget |
+| `ZENTRIQ_MAX_CASES` | `15` | Plan size ceiling |
+| `ZENTRIQ_ALLOW_PRIVATE_TARGETS` | `false` | Never enable on a public host |
+| `ZENTRIQ_EMBEDDING_DIM` | `512` | Changing requires a schema/migration change |
+
+---
+
+## How the self-healer stays honest
+
+1. A step fails on a stale locator → the executor captures the **live** interactive elements.
+2. The healer may return exactly one patch, grounded in those elements.
+3. The graph retries **once**. Success → `healed: true` + heal note in the Excel row.
+4. No grounded patch, second failure, 5xx, or auth wall → `FAIL` with a full-page screenshot.
+5. Every heal is written to RAG memory so the next audit tests that area as a regression.
+
+Destructive labels are blocked before the click, and reported as `BLOCKED` (a QA finding, not a bug).
+
+---
+
+## Security model
+
+- **SSRF**: scheme allow-list for the target, DNS/IP validation (loopback, RFC1918, link-local, metadata
+  `169.254.169.254`), plus a Playwright route interceptor that aborts private subresources.
+- **Tenant isolation**: every run, artifact, screenshot and RAG row is scoped to a workspace; hashed API keys
+  (`sha256`), revocation flag, quota check before enqueue.
+- **No blind execution**: destructive actions blocked at plan and execute time; per-case timeout; per-run
+  timeout; single bounded heal attempt.
+- **Artifacts** are served only through authenticated endpoints (path whitelist, no static mount).
+
+---
+
+## Tests
+
+```bash
+uv run pytest -q          # 30 tests: planner fallback, strict schema, healer, routing, SSRF, exporter, report
+uv run ruff check src tests
+```
+
+## Known limitations / next steps
+
+- Single-process queue (documented): horizontal scaling needs a shared queue (Redis/arq) — the service layer
+  is already isolated behind `RunQueue`.
+- Embeddings are deterministic hashed bag-of-words (zero cost, offline). Swap `embed_text` for a hosted
+  embedding endpoint without touching storage/retrieval.
+- Auth is API-key first; browser login/user management and billing are out of scope for v1.
+- Exhaustive auth flows (OTP, captcha) are reported as `BLOCKED` with preconditions instead of faked.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `docker compose build` fails fetching Chromium (`EAI_AGAIN`, download failure) | Transient network/DNS in the build sandbox — re-run the build. The Dockerfile already sets a 120s download timeout. |
+| `port is already allocated` on 8000 | Stop the local dev server (`uv run zentriq serve`) or change the published port in `docker-compose.yml`. |
+| UI shows "Invalid API key" | Copy `ZENTRIQ_BOOTSTRAP_API_KEY` from `.env` (the `.env.example` value is a placeholder). If you changed the key after the first boot, run `uv run zentriq rotate-key` (or `docker compose exec app zentriq rotate-key`) to apply it to the existing workspace. |
+| Audit returns `FAILED` immediately | Check `docker compose logs app`; usually the target URL is unreachable from the container or was blocked by the SSRF guard. |
+| Chromium crashes inside Docker | Keep `shm_size: 1gb` in `docker-compose.yml`; the default 64MB is not enough. |
