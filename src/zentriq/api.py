@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import time
 import uuid
@@ -1450,15 +1451,18 @@ async def _serve_artifact(run_id: str, name: str, workspace: Workspace) -> FileR
             raise HTTPException(status_code=404, detail="Run not found")
 
     run_dir = settings.runs_dir / str(rid)
+    host = (urlparse(run.url).hostname or "site").lower()
+    host = host[4:] if host.startswith("www.") else host
+    slug = re.sub(r"[^a-z0-9_-]+", "_", host).strip("_")[:60] or "site"
 
     if name == "bundle":
         path = settings.runs_dir / f"zentriq_{rid}.zip"
         media = "application/zip"
-        filename = f"zentriq_{rid}.zip"
+        filename = f"{slug}-zentriq-bundle.zip"
     elif name in ARTIFACT_MAP:
         relative, media = ARTIFACT_MAP[name]
         path = run_dir / relative
-        filename = path.name
+        filename = f"{slug}-{path.name}"
     else:
         raise HTTPException(status_code=404, detail="Unknown artifact")
 

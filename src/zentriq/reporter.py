@@ -294,6 +294,9 @@ def _testability_sheet(ws: Worksheet, plan: TestPlan, snapshot: dict) -> None:
 
 def generate_report(plan: TestPlan, out_path: Path, *, meta: dict, snapshot: dict | None = None) -> Path:
     wb = Workbook()
+    wb.properties.title = f"Zentriq audit — {plan.target_url}"
+    wb.properties.subject = "Autonomous AI QA audit report"
+    wb.properties.creator = "Zentriq"
     summary = wb.active
     summary.title = "Executive Summary"
     results = wb.create_sheet("Test Cases & Results")

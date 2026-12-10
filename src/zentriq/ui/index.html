@@ -1313,6 +1313,11 @@ async function downloadArtifact(name, filename, btn) {
   try {
     const res = await fetch(`/api/v1/runs/${S.runId}/artifacts/${name}`, { headers: { "X-API-Key": S.key } });
     if (!res.ok) throw new Error("Artifact not ready");
+    const disposition = res.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i);
+    if (match) {
+      try { filename = decodeURIComponent(match[1]); } catch { /* keep default */ }
+    }
     const blob = await res.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
