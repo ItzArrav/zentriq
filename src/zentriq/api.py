@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from sqlalchemy import func, select
 
+from .compare import render_compare, render_compare_index
 from .config import get_settings
 from .db import (
     current_period,
@@ -31,6 +32,7 @@ from .security import (
     require_api_key,
 )
 from .service import create_run_record, run_queue
+from .site import render_service, render_services_index
 
 settings = get_settings()
 UI_DIR = Path(__file__).parent / "ui"
@@ -81,6 +83,32 @@ async def console() -> str:
 @app.get("/docs", response_class=HTMLResponse)
 async def docs() -> str:
     return _page("docs.html")
+
+
+@app.get("/services", response_class=HTMLResponse)
+async def services_index() -> str:
+    return render_services_index()
+
+
+@app.get("/services/{slug}", response_class=HTMLResponse)
+async def service_detail(slug: str) -> str:
+    html = render_service(slug)
+    if html is None:
+        raise HTTPException(status_code=404, detail="Service not found")
+    return html
+
+
+@app.get("/compare", response_class=HTMLResponse)
+async def compare_index() -> str:
+    return render_compare_index()
+
+
+@app.get("/compare/{slug}", response_class=HTMLResponse)
+async def compare_detail(slug: str) -> str:
+    html = render_compare(slug)
+    if html is None:
+        raise HTTPException(status_code=404, detail="Comparison not found")
+    return html
 
 
 @app.get("/landing")

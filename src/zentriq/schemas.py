@@ -20,6 +20,7 @@ Category = Literal[
     "UI/Responsive",
     "Accessibility",
     "API/Network",
+    "Voice/Conversational",
 ]
 ActionType = Literal[
     "smoke_check",
@@ -30,6 +31,8 @@ ActionType = Literal[
     "verify_error_handling",
     "viewport_check",
     "accessibility_check",
+    "api_request",
+    "voice_turn",
 ]
 LocatorStrategy = Literal["role", "label", "placeholder", "text", "test_id", "url", "none"]
 CaseStatus = Literal["PASS", "FAIL", "BLOCKED", "NOT_RUN"]
@@ -92,6 +95,7 @@ class PlannerOutput(BaseModel):
 class TestPlan(BaseModel):
     """Full plan plus execution state, persisted and rendered into reports."""
 
+    product: Literal["web", "api", "mobile", "pr", "voice"] = "web"
     target_url: str
     role_or_state: str = "guest"
     application_summary: str = ""
@@ -142,6 +146,8 @@ class CreateRunRequest(BaseModel):
     context: str = Field(default="", max_length=4000)
     role_or_state: str = Field(default="guest", max_length=120)
     max_cases: int | None = Field(default=None, ge=3, le=30)
+    product: Literal["web", "api", "mobile", "pr", "voice"] = "web"
+    config: dict = Field(default_factory=dict)
 
 
 class RunListItem(BaseModel):

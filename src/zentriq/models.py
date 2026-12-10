@@ -92,6 +92,8 @@ class Run(Base):
         ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
     )
     url: Mapped[str] = mapped_column(Text)
+    product: Mapped[str] = mapped_column(String(16), default="web", index=True)
+    config: Mapped[dict] = mapped_column(JSONB, default=dict)
     context: Mapped[str] = mapped_column(Text, default="")
     role_or_state: Mapped[str] = mapped_column(String(120), default="guest")
     max_cases: Mapped[int] = mapped_column(Integer, default=15)
