@@ -225,6 +225,10 @@ Every mode accepts `auth` in the run config:
 Headers are attached to same-origin requests only; cookies are scoped to the target URL. This lets logged-in
 dashboards be audited instead of returning `BLOCKED`.
 
+Pass `{"depth": 2}` (or tick **Follow same-origin links** in the console) to crawl up to two additional
+same-origin pages. Each page becomes a deterministic cross-page load case; dangerous links (logout, delete,
+binary files) are skipped.
+
 ### PR webhook
 
 `POST /api/v1/webhooks/pr` with header `X-Webhook-Token: $ZENTRIQ_WEBHOOK_TOKEN` (falls back to the admin token):

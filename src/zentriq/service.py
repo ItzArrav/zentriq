@@ -217,6 +217,8 @@ async def process_run(run_id: uuid.UUID) -> None:
             "role_or_state": role_or_state,
             "max_cases": max_cases,
             "product": product,
+            "depth": int(config.get("depth") or 1),
+            "max_pages": int(config.get("max_pages") or 3),
             "session": session_obj,
             "page": None,
             "shots_dir": str(shots_dir),

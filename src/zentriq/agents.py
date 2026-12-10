@@ -142,6 +142,10 @@ AUTOMATION MAPPING
 - Page-level actions (smoke_check, viewport_check, accessibility_check) MUST use locator_strategy "none"
   and an empty target_locator. Emit at most one of each.
 - verify_navigation is only for anchors (<a href>); use click_element for buttons.
+- If `site_pages` is present, emit at most one cross-page case per page: action_type
+  verify_navigation, locator_strategy "url", target_locator copied verbatim from the page URL in
+  site_pages. Expected result must assert that URL loads with zero uncaught page errors and zero 5xx.
+  Treat these as P1. Never invent a route that is not in site_pages.
 - locator_strategy preference: test_id > label > role > placeholder > text > url > none.
 - target_locator must be the exact visible string (trim punctuation only).
 
@@ -285,6 +289,32 @@ def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "
         )
     )
     n += 1
+
+    for pg in snapshot.get("site_pages", [])[:2]:
+        pg_url = pg.get("url") or ""
+        if not pg_url:
+            continue
+        pg_title = (pg.get("title") or pg_url)[:80]
+        cases.append(
+            _mk(
+                n,
+                "P1",
+                "Smoke",
+                "Cross-page navigation",
+                f"Cross-page load: {pg_title}",
+                role=role_or_state,
+                expected=(
+                    f"{pg_url} loads with a rendered document, zero uncaught page errors "
+                    "and zero HTTP 5xx responses."
+                ),
+                action="verify_navigation",
+                strategy="url",
+                target=pg_url,
+                steps=[f"Navigate to {pg_url}", "Wait for DOM + network", "Assert title and error telemetry"],
+                notes="Discovered by the depth-2 same-origin crawl.",
+            )
+        )
+        n += 1
 
     for signal_list, source, label in (
         (server_errors, "API/Network", "5xx response"),
@@ -597,6 +627,47 @@ def _normalise(plan: TestPlan, max_cases: int, snapshot: dict | None = None) -> 
     return plan
 
 
+def _ensure_site_pages(plan: TestPlan, snapshot: dict) -> None:
+    """Guarantee one deterministic case per crawled page, LLM or heuristic plan."""
+    pages = snapshot.get("site_pages") or []
+    if not pages:
+        return
+    existing = {tc.target_locator.strip() for tc in plan.test_cases if tc.locator_strategy == "url"}
+    numbers = [int(tc.id.split("-")[-1]) for tc in plan.test_cases if tc.id.startswith("TC-")]
+    next_idx = (max(numbers) if numbers else 0) + 1
+    role = plan.role_or_state or "guest"
+    for page in pages[:2]:
+        page_url = (page.get("url") or "").strip()
+        if not page_url or page_url in existing:
+            continue
+        page_title = (page.get("title") or page_url)[:80]
+        plan.test_cases.append(
+            _mk(
+                next_idx,
+                "P1",
+                "Smoke",
+                "Cross-page navigation",
+                f"Cross-page load: {page_title}",
+                role=role,
+                expected=(
+                    f"{page_url} loads with a rendered document, zero uncaught page errors "
+                    "and zero HTTP 5xx responses."
+                ),
+                action="verify_navigation",
+                strategy="url",
+                target=page_url,
+                steps=[
+                    f"Navigate to {page_url}",
+                    "Wait for DOM + network",
+                    "Assert title and error telemetry",
+                ],
+                notes="Discovered by the depth-2 same-origin crawl.",
+            )
+        )
+        existing.add(page_url)
+        next_idx += 1
+
+
 async def plan_tests(
     snapshot: dict,
     *,
@@ -614,6 +685,7 @@ async def plan_tests(
     if not client.enabled:
         plan = fallback_plan(snapshot, role_or_state, context)
         plan.application_summary += " Set OPENROUTER_API_KEY to enable the LLM planner."
+        _ensure_site_pages(plan, snapshot)
         return _normalise(plan, limit, snapshot), usage_dict(None), False
 
     payload = {
@@ -625,6 +697,7 @@ async def plan_tests(
             "title": snapshot.get("title"),
             "elements": snapshot.get("elements", []),
             "a11y": snapshot.get("a11y", {}),
+            "site_pages": snapshot.get("site_pages", []),
             "console_errors": snapshot.get("console_errors", []),
             "page_errors": snapshot.get("page_errors", []),
             "failed_requests": snapshot.get("failed_requests", []),
@@ -645,10 +718,12 @@ async def plan_tests(
         raw = _parse_json(resp.content)
         out = PlannerOutput.model_validate(raw)
         plan = TestPlan(**out.model_dump())
+        _ensure_site_pages(plan, snapshot)
         return _normalise(plan, limit, snapshot), usage_dict(resp), True
     except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
         plan = fallback_plan(snapshot, role_or_state, context)
         plan.application_summary += f" LLM planner failed ({type(exc).__name__}); heuristic fallback used."
+        _ensure_site_pages(plan, snapshot)
         return _normalise(plan, limit, snapshot), usage_dict(None), False
 
 

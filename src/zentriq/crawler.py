@@ -7,6 +7,7 @@ payload small (typically >80% fewer tokens than raw `page.content()`).
 from __future__ import annotations
 
 import time
+from urllib.parse import urljoin, urlparse
 
 from .browser import BrowserSession, Telemetry
 from .config import get_settings
@@ -135,3 +136,74 @@ async def capture_snapshot(session: BrowserSession, url: str, shot_path=None) ->
     finally:
         telemetry.detach(page)
         await page.close()
+
+
+SKIP_LINK_PARTS = ("logout", "signout", "sign-out", "delete", "remove", "unsubscribe")
+SKIP_EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg", ".svg", ".zip", ".mp4", ".webp", ".css", ".js")
+
+
+def _canonical(link: str) -> str:
+    parsed = urlparse(link)
+    path = parsed.path.rstrip("/") or "/"
+    return f"{parsed.scheme}://{parsed.netloc.lower()}{path}"
+
+
+async def capture_pages(
+    session: BrowserSession, url: str, max_pages: int = 3, shot_path=None  # noqa: ANN001
+) -> dict:
+    """Depth-2 crawl: root snapshot plus up to `max_pages - 1` same-origin pages.
+
+    Only links visible on the landing page are followed (one hop), which keeps the
+    crawl bounded, safe and cheap while giving the planner real routes to exercise.
+    """
+    root = await capture_snapshot(session, url, shot_path=shot_path)
+    if max_pages <= 1:
+        return root
+
+    base = root.get("url") or url
+    origin = urlparse(base).netloc
+    seen = {_canonical(base)}
+    queue: list[str] = []
+    for element in root.get("elements", []):
+        href = (element.get("href") or "").strip()
+        if not href or href.startswith(("#", "mailto:", "tel:", "javascript:")):
+            continue
+        absolute = urljoin(base, href)
+        parsed = urlparse(absolute)
+        if parsed.scheme not in ("http", "https") or parsed.netloc != origin:
+            continue
+        clean = parsed._replace(fragment="").geturl()
+        key = _canonical(clean)
+        lowered = key.lower()
+        if key in seen or any(part in lowered for part in SKIP_LINK_PARTS):
+            continue
+        if lowered.endswith(SKIP_EXTENSIONS):
+            continue
+        seen.add(key)
+        queue.append(clean)
+        if len(queue) >= max_pages - 1:
+            break
+
+    pages: list[dict] = []
+    for link in queue:
+        try:
+            snap = await capture_snapshot(session, link)
+        except Exception:  # noqa: BLE001 - one bad route must not fail the audit
+            continue
+        pages.append(
+            {
+                "url": snap.get("url") or link,
+                "title": snap.get("title") or "",
+                "elements": [
+                    {k: e.get(k, "") for k in ("tag", "name", "label", "placeholder", "test_id", "href")}
+                    for e in snap.get("elements", [])[:25]
+                ],
+                "console_errors": snap.get("console_errors", [])[:3],
+                "server_errors": snap.get("server_errors", [])[:3],
+                "page_errors": snap.get("page_errors", [])[:3],
+                "load_ms": snap.get("load_ms"),
+            }
+        )
+
+    root["site_pages"] = pages
+    return root

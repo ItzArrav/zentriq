@@ -187,6 +187,16 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
             f"lang='{metrics['lang']}')."
         )
 
+    if tc.locator_strategy == "url" and tc.target_locator.startswith(("http://", "https://")):
+        await goto(page, tc.target_locator)
+        await page.wait_for_timeout(600)
+        if telemetry.server_errors:
+            raise AssertionError(f"HTTP 5xx on cross-page load: {telemetry.server_errors[0]}")
+        if telemetry.page_errors:
+            raise AssertionError(f"Uncaught page error on cross-page load: {telemetry.page_errors[0]}")
+        title = (await page.title())[:80]
+        return f"Cross-page load '{title}' at {page.url} with 0 page errors and 0 5xx responses."
+
     if not is_safe_label(tc.target_locator, tc.title):
         raise GuardrailBlocked(
             "Destructive/irreversible action blocked by Zentriq guardrails "

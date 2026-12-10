@@ -13,7 +13,7 @@ from langgraph.graph import END, START, StateGraph
 
 from .agents import plan_tests, propose_heal
 from .config import get_settings
-from .crawler import capture_snapshot
+from .crawler import capture_pages, capture_snapshot
 from .db import get_session
 from .events import bus
 from .executor import attempt_case, finalize_failure, live_elements
@@ -35,6 +35,8 @@ class QAState(TypedDict, total=False):
     role_or_state: str
     max_cases: int
     product: str
+    depth: int
+    max_pages: int
     session: Any
     page: Any
     shots_dir: Any
@@ -72,8 +74,15 @@ async def crawl_node(state: QAState) -> dict:
     await bus.emit(rid, "phase", phase="crawl", message=f"Loading {state['url']} in headless Chromium")
     settings = get_settings()
     shot = Path(state["shots_dir"]) / "landing.png"
+    depth = int(state.get("depth") or 1)
+    max_pages = max(2, int(state.get("max_pages") or 3))
     try:
-        snapshot = await capture_snapshot(state["session"], state["url"], shot_path=shot)
+        if depth >= 2:
+            snapshot = await capture_pages(
+                state["session"], state["url"], max_pages=max_pages, shot_path=shot
+            )
+        else:
+            snapshot = await capture_snapshot(state["session"], state["url"], shot_path=shot)
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError(f"Crawl failed: {type(exc).__name__}: {exc}") from exc
 
@@ -94,6 +103,7 @@ async def crawl_node(state: QAState) -> dict:
             "failed_requests": len(snapshot.get("failed_requests", [])),
             "load_ms": snapshot.get("load_ms"),
             "a11y": snapshot.get("a11y", {}),
+            "site_pages": len(snapshot.get("site_pages", [])),
             "settings": {"max_elements": settings.zentriq_max_elements},
         },
     )
