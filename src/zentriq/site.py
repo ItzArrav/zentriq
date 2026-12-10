@@ -412,7 +412,7 @@ _FOOTER = """<footer class="border-t border-line bg-white">
         <span class="h-6 w-6 rounded-[3px] bg-ink grid place-items-center text-mark text-[12px] font-bold">Z</span>
         <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
       </a>
-      <p class="mt-4 max-w-[15rem] text-[12px] leading-6 text-muted">QA audits for B2B SaaS. Evidence, a workbook and a suite your team keeps.</p>
+      <p class="mt-4 max-w-[15rem] text-[12px] leading-6 text-muted">Autonomous QA audits for web apps. Evidence, a workbook and a suite your team keeps.</p>
       <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">SSRF-guarded · workspace-scoped</p>
     </div>
     <div class="md:col-span-3">
@@ -454,7 +454,7 @@ _FOOTER = """<footer class="border-t border-line bg-white">
   </div>
   <div class="border-t border-line">
     <div class="mx-auto max-w-shell px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-      <span>Zentriq — QA audits for B2B SaaS</span>
+      <span>Zentriq — Autonomous AI QA audits</span>
       <span>Built with LangGraph · Playwright · pgvector</span>
     </div>
   </div>
