@@ -1922,7 +1922,20 @@ async function renderSettingsLabels(panel) {
 
 async function renderSettingsOsTools(panel) {
   const messages = (await api("/api/v1/inbox")).messages || [];
-  const rows = messages.map((m) => `<div class="px-4 py-3">
+  const mailpit = await api("/api/v1/mailpit").catch(() => ({ configured: false, messages: [] }));
+  const mailRows = (mailpit.messages || []).map((m) => `<div class="px-4 py-3">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <span class="text-[12.5px] text-slate-200">${esc(m.subject || "(no subject)")}</span>
+      <span class="font-mono text-[9.5px] text-slate-600">${esc((m.created || "").replace("T", " ").slice(0, 16))}</span>
+    </div>
+    <div class="text-[11px] text-slate-500">${esc(m.from || "unknown")} → ${esc(m.to || "inbox")}</div>
+    <div class="mt-1 text-[11.5px] leading-5 text-slate-400">${esc((m.snippet || "").slice(0, 240))}</div>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      ${m.code ? `<button data-copy-text="${esc(m.code)}" class="rounded border border-accent/30 bg-accent/5 px-2 py-1 font-mono text-[10.5px] text-accent">OTP ${esc(m.code)} · copy</button>` : ""}
+      ${m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener" class="rounded border border-line px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-accent/40">magic link</a>` : ""}
+    </div>
+  </div>`).join("");
+  const webhookRows = messages.map((m) => `<div class="px-4 py-3">
     <div class="flex items-baseline justify-between gap-3">
       <span class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">${esc(m.channel)}</span>
       <span class="font-mono text-[9.5px] text-slate-600">${esc((m.received_at || "").replace("T", " ").slice(0, 16))}</span>
@@ -1931,16 +1944,26 @@ async function renderSettingsOsTools(panel) {
     <div class="text-[11px] text-slate-500">${esc(m.sender || "unknown sender")}</div>
     <div class="mt-1 whitespace-pre-wrap text-[11.5px] leading-5 text-slate-400">${esc((m.body || "").slice(0, 400))}</div>
   </div>`).join("");
-  panel.innerHTML = `<div class="max-w-[760px] space-y-6">
+  panel.innerHTML = `<div class="max-w-[820px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">OS tools</div>
-      <p class="mt-1 max-w-[620px] text-[11.5px] leading-5 text-slate-500">Inbound email/SMS inbox for flow testing. Point your provider or app webhook at the endpoint below; messages appear here for assertions.</p>
+      <p class="mt-1 max-w-[640px] text-[11.5px] leading-5 text-slate-500">Local email inbox for OTP and magic-link flows. Mailpit captures mail sent by your app; codes and links are extracted automatically.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Inbound webhook</div>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Mailpit inbox</div>
+          <div class="mt-1 font-mono text-[10.5px] text-slate-400">SMTP mailpit:1025 · API ${esc(mailpit.configured ? "connected" : "not reachable")}</div>
+        </div>
+        <button id="mailpit-refresh" class="h-8 rounded border border-line px-3 text-[11px] text-slate-300 hover:border-accent/50">Refresh</button>
+      </div>
+      <div class="mt-3 divide-y divide-line rounded border border-line bg-ink/30">${mailRows || `<div class="px-4 py-8 text-center text-[12px] text-slate-500">${mailpit.configured ? "Inbox is empty." : "Mailpit is not reachable from the app."}</div>`}</div>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Inbound webhook (email / SMS)</div>
       <div class="mt-2 break-all font-mono text-[10.5px] text-slate-300">POST /api/v1/inbox/email &nbsp;|&nbsp; /api/v1/inbox/sms &nbsp;·&nbsp; header X-API-Key</div>
     </div>
-    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No messages yet.</div>'}</div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${webhookRows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No webhook messages yet.</div>'}</div>
     <form id="inbox-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
       <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
       <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
@@ -1948,6 +1971,10 @@ async function renderSettingsOsTools(panel) {
       <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Send test message</button></div>
     </form>
   </div>`;
+  document.getElementById("mailpit-refresh").onclick = () => renderSettingsOsTools(panel);
+  panel.querySelectorAll("[data-copy-text]").forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copyText); b.textContent = "copied"; } catch { /* manual */ }
+  });
   document.getElementById("inbox-form").onsubmit = async (e) => {
     e.preventDefault();
     await api("/api/v1/inbox/email", {

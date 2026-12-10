@@ -707,7 +707,13 @@ async def run_http_product(
     run_id: uuid.UUID, url: str, product: str, config: dict, headers: dict | None = None
 ) -> None:
     """API and voice products: build a plan, execute over HTTP, export the same artifacts."""
-    from .product_runner import build_api_plan, build_voice_plan, execute_api, execute_voice
+    from .product_runner import (
+        build_api_plan,
+        build_voice_plan,
+        execute_api,
+        execute_voice,
+        execute_voice_audio,
+    )
     from .reporter import generate_report
     from .scaffolder import export_bundle
 
@@ -739,7 +745,13 @@ async def run_http_product(
                 "cases": [tc.model_dump(mode="json") for tc in plan.test_cases],
             },
         )
-        plan = await (execute_voice(plan, headers) if product == "voice" else execute_api(plan, headers))
+        audio_config = config.get("audio") or {}
+        if product == "voice" and audio_config.get("enabled"):
+            plan = await execute_voice_audio(plan, headers, audio_config)
+        elif product == "voice":
+            plan = await execute_voice(plan, headers)
+        else:
+            plan = await execute_api(plan, headers)
         for tc in plan.test_cases:
             await bus.emit(
                 str(run_id),

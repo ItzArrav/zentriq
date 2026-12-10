@@ -141,3 +141,58 @@ async def execute_voice(plan: TestPlan, headers: dict[str, str] | None = None) -
                 tc.status = "FAIL"
                 tc.actual_result = f"{type(exc).__name__}: {exc}"
     return plan
+
+
+async def execute_voice_audio(
+    plan: TestPlan, headers: dict[str, str] | None = None, config: dict | None = None
+) -> TestPlan:
+    """Voice turns as real audio: edge-tts -> multipart POST -> Whisper transcript."""
+    from .audio import audio_mime, synthesize, transcribe
+
+    config = config or {}
+    voice = str(config.get("voice") or "") or None
+    async with httpx.AsyncClient(timeout=90.0) as client:
+        for tc in plan.test_cases:
+            spec = json.loads(tc.test_data)
+            started = time.perf_counter()
+            try:
+                audio = await synthesize(spec["utterance"], voice)
+                mime = audio_mime(audio)
+                suffix = "wav" if mime == "audio/wav" else "mp3"
+                resp = await client.post(
+                    tc.target_locator,
+                    headers=headers or {},
+                    files={"file": (f"turn.{suffix}", audio, mime)},
+                    data={"channel": "voice"},
+                )
+                ms = (time.perf_counter() - started) * 1000
+                content_type = resp.headers.get("content-type", "")
+                transcript = None
+                if "audio" in content_type:
+                    transcript = await transcribe(resp.content)
+                    body = transcript or "[audio reply; set GROQ_API_KEY for STT]"
+                else:
+                    body = resp.text
+
+                keyword_ok = (
+                    not spec["expected_keyword"]
+                    or (transcript is not None and spec["expected_keyword"].lower() in transcript.lower())
+                    or (transcript is None and spec["expected_keyword"].lower() in body.lower())
+                )
+                if "audio" in content_type and transcript is None:
+                    tc.status = "BLOCKED"
+                    tc.actual_result = (
+                        f"Audio reply ({len(resp.content)} bytes) in {ms:.0f}ms; "
+                        "STT not configured (GROQ_API_KEY)."
+                    )
+                else:
+                    ok = resp.status_code < 400 and keyword_ok and ms <= spec["max_ms"]
+                    tc.status = "PASS" if ok else "FAIL"
+                    tc.actual_result = (
+                        f"HTTP {resp.status_code} in {ms:.0f}ms | "
+                        f"audio {len(audio)} bytes | transcript: {body[:160]!r}"
+                    )
+            except Exception as exc:  # noqa: BLE001
+                tc.status = "FAIL"
+                tc.actual_result = f"{type(exc).__name__}: {exc}"
+    return plan

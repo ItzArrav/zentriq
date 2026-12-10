@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
     public_base_url: str = "http://localhost:8000"
+    mailpit_api_url: str = "http://mailpit:8025"
+    groq_api_key: str = ""
+    voice_tts_voice: str = "en-US-AriaNeural"
     zentriq_default_monthly_audits: int = 30
 
     # --- execution ---------------------------------------------------------

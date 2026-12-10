@@ -1314,6 +1314,49 @@ async def delete_domain(domain_id: uuid.UUID, workspace: Workspace = Depends(req
         await session.commit()
 
 
+@app.get("/api/v1/mailpit")
+async def mailpit_messages(workspace: Workspace = Depends(require_api_key)) -> dict:
+    """Latest messages from the self-hosted Mailpit inbox, with OTP/link extraction."""
+    import re as _re
+
+    base = settings.mailpit_api_url.rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(f"{base}/api/v1/messages?limit=25")
+        if response.status_code != 200:
+            return {"configured": False, "messages": []}
+        data = response.json()
+    except Exception:  # noqa: BLE001
+        return {"configured": False, "messages": []}
+
+    messages = []
+    for item in data.get("messages") or data.get("Messages") or []:
+        sender = item.get("From") or {}
+        recipient = item.get("To") or []
+        text = f"{item.get('Subject', '')} {item.get('Snippet', '')}"
+        code = None
+        match = _re.search(r"\b(\d{4,8})\b", text)
+        if match:
+            code = match.group(1)
+        link = None
+        link_match = _re.search(r"https?://[^\s\"']+", text)
+        if link_match:
+            link = link_match.group(0)
+        messages.append(
+            {
+                "id": item.get("ID"),
+                "from": sender.get("Address") if isinstance(sender, dict) else str(sender),
+                "to": recipient[0].get("Address") if recipient and isinstance(recipient[0], dict) else "",
+                "subject": item.get("Subject") or "",
+                "snippet": item.get("Snippet") or "",
+                "created": item.get("Created") or "",
+                "code": code,
+                "link": link,
+            }
+        )
+    return {"configured": True, "messages": messages}
+
+
 _auth_hits: dict[str, list[float]] = defaultdict(list)
 
 

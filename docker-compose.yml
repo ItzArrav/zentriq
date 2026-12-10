@@ -15,6 +15,13 @@ services:
       timeout: 5s
       retries: 20
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
   app:
     build: .
     env_file:
@@ -22,6 +29,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://zentriq:zentriq@db:5432/zentriq
       ZENTRIQ_DATA_DIR: /app/data
+      MAILPIT_API_URL: http://mailpit:8025
     ports:
       - "8000:8000"
     volumes:

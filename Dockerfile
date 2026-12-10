@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      curl ca-certificates libatomic1 && rm -rf /var/lib/apt/lists/*
+      curl ca-certificates libatomic1 espeak-ng && rm -rf /var/lib/apt/lists/*
 
 # Install Chromium before the application source so editing src/ does not
 # invalidate a ~200MB browser download layer.
