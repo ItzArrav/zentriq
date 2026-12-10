@@ -41,12 +41,16 @@
   .tnum { font-variant-numeric: tabular-nums; }
   .view-tab.active { background: rgba(76, 215, 246, 0.10); color: #4CD7F6; }
   .view-hidden { display: none !important; }
+  .phase { color: #64748b; transition: color .12s ease; }
+  .phase[data-state="active"] { color: #4CD7F6; }
+  .phase[data-state="done"] { color: #34D399; }
+  .phase[data-state="failed"] { color: #FB7185; }
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
 
 <!-- header -->
-<header class="border-b border-line bg-panel/70 backdrop-blur sticky top-0 z-30">
+<header class="border-b border-line bg-ink/95 sticky top-0 z-30">
   <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
@@ -81,7 +85,6 @@
       <button data-view="mcp" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">MCP</button>
       <button data-view="memory" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">Memory</button>
     </div>
-    <span id="view-hint" class="hidden sm:inline text-[11px] text-slate-600">audit → matrix → evidence</span>
   </div>
 </div>
 
@@ -96,15 +99,15 @@
     <div id="history" class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
       <div class="text-xs text-slate-600">No runs yet.</div>
     </div>
-    <div class="rounded-xl border border-line bg-panel/60 p-3 text-[11px] text-slate-500 leading-relaxed">
-      <div class="text-slate-400 font-semibold mb-1">Pipeline</div>
-      crawl → RAG recall → plan (P0–P3) → execute → bounded self-heal → report
+    <div class="border-l border-line pl-3 text-[10px] leading-relaxed text-slate-600">
+      <div class="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">pipeline</div>
+      crawl → recall → plan → execute → heal → report
     </div>
   </aside>
 
   <!-- center -->
   <main class="order-1 lg:order-2 space-y-4 min-w-0">
-    <section class="rounded-2xl border border-line bg-panel/70 p-4 fade-in">
+    <section class="rounded-xl border border-line bg-panel/70 p-4 fade-in">
       <form id="audit-form" class="space-y-3">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div class="lg:col-span-6">
@@ -142,34 +145,38 @@
     </section>
 
     <!-- phases -->
-    <section id="phases" class="hidden items-center gap-1.5 flex-wrap text-[11px]">
-      <span data-phase="crawl" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">crawl</span>
-      <span class="text-slate-700">→</span>
-      <span data-phase="rag" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">RAG recall</span>
-      <span class="text-slate-700">→</span>
-      <span data-phase="plan" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">plan</span>
-      <span class="text-slate-700">→</span>
-      <span data-phase="execute" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">execute</span>
-      <span class="text-slate-700">→</span>
-      <span data-phase="heal" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">heal</span>
-      <span class="text-slate-700">→</span>
-      <span data-phase="report" class="phase px-2.5 py-1 rounded-full border border-line text-slate-500">report</span>
-      <span id="progress-text" class="ml-auto text-slate-500 font-mono"></span>
+    <section id="phases" class="hidden items-center gap-2 flex-wrap font-mono text-[10px] uppercase tracking-[0.12em]">
+      <span data-phase="crawl" class="phase" data-state="idle">crawl</span>
+      <span class="text-line/80">/</span>
+      <span data-phase="rag" class="phase" data-state="idle">recall</span>
+      <span class="text-line/80">/</span>
+      <span data-phase="plan" class="phase" data-state="idle">plan</span>
+      <span class="text-line/80">/</span>
+      <span data-phase="execute" class="phase" data-state="idle">execute</span>
+      <span class="text-line/80">/</span>
+      <span data-phase="heal" class="phase" data-state="idle">heal</span>
+      <span class="text-line/80">/</span>
+      <span data-phase="report" class="phase" data-state="idle">report</span>
+      <span id="progress-text" class="ml-auto font-mono text-[10px] normal-case tracking-normal text-slate-600"></span>
     </section>
 
     <!-- metrics -->
-    <section id="metrics" class="hidden grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5">
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cases</div><div id="m-total" class="tnum text-2xl font-bold mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-emerald-400">Passed</div><div id="m-pass" class="tnum text-2xl font-bold text-emerald-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-rose-400">Failed</div><div id="m-fail" class="tnum text-2xl font-bold text-rose-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-amber-400">Blocked</div><div id="m-blocked" class="tnum text-2xl font-bold text-amber-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-sky-400">Healed</div><div id="m-healed" class="tnum text-2xl font-bold text-sky-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tokens</div><div id="m-tokens" class="tnum text-2xl font-bold mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cost</div><div id="m-cost" class="tnum text-2xl font-bold mt-1">$0</div></div>
+    <section id="metrics" class="hidden">
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded border border-line bg-panel/50 px-3.5 py-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+        <span class="flex items-baseline gap-1.5">cases <b id="m-total" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
+        <span class="h-3 w-px bg-line"></span>
+        <span class="flex items-baseline gap-1.5">pass <b id="m-pass" class="tnum text-[13px] font-semibold text-emerald-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">fail <b id="m-fail" class="tnum text-[13px] font-semibold text-rose-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">blocked <b id="m-blocked" class="tnum text-[13px] font-semibold text-amber-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">healed <b id="m-healed" class="tnum text-[13px] font-semibold text-sky-300">0</b></span>
+        <span class="h-3 w-px bg-line"></span>
+        <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
+        <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-semibold text-slate-200">$0</b></span>
+      </div>
     </section>
 
     <!-- results -->
-    <section id="results" class="hidden rounded-2xl border border-line bg-panel/70 overflow-hidden">
+    <section id="results" class="hidden rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex flex-wrap items-center gap-2">
         <h2 class="text-sm font-semibold">Test matrix</h2>
         <span id="run-chip" class="text-[10px] font-mono text-slate-500"></span>
@@ -223,7 +230,7 @@
 
   <!-- inspector -->
   <aside class="order-2 lg:order-3 space-y-3 min-w-0">
-    <div class="rounded-2xl border border-line bg-panel/70 overflow-hidden">
+    <div class="rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="flex border-b border-line text-[11px]">
         <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-semibold text-accent border-b-2 border-accent bg-ink/40">Inspector</button>
         <button id="tab-log" class="tab flex-1 px-3 py-2.5 text-slate-500 hover:text-slate-300">Live log <span id="log-count" class="text-slate-600"></span></button>
@@ -276,7 +283,7 @@
   </div>
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-4">
-    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+    <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-3">
         <div class="font-mono text-[11px] text-accent truncate">.github/workflows/zentriq.yml</div>
         <button id="cicd-copy" class="shrink-0 text-[11px] text-slate-400 hover:text-accent transition">copy</button>
@@ -284,7 +291,7 @@
       <pre id="cicd-yaml" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto max-h-[54vh] leading-relaxed">Select a completed run to load its generated workflow…</pre>
     </div>
     <div class="space-y-4">
-      <div class="rounded-2xl border border-line bg-panel p-4">
+      <div class="rounded-xl border border-line bg-panel p-4">
         <div class="text-xs font-semibold">Gate policy</div>
         <ul class="mt-3 space-y-2 text-[11px] text-slate-500">
           <li class="flex items-center gap-2"><span class="font-mono text-rose-400 w-6">P0</span> failure blocks merge</li>
@@ -294,7 +301,7 @@
           <li class="flex items-center gap-2"><span class="font-mono text-accent w-6">UP</span> report + screenshots uploaded</li>
         </ul>
       </div>
-      <div class="rounded-2xl border border-line bg-panel p-4">
+      <div class="rounded-xl border border-line bg-panel p-4">
         <div class="flex items-center justify-between mb-2">
           <div class="text-xs font-semibold">Recent runs</div>
           <span class="text-[10px] text-slate-600">click to load</span>
@@ -325,7 +332,7 @@
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
     <div class="space-y-3">
-      <div class="rounded-2xl border border-line bg-panel p-4">
+      <div class="rounded-xl border border-line bg-panel p-4">
         <div class="flex items-center justify-between">
           <div class="font-mono text-[12px] text-accent">zentriq_run_audit</div>
           <span class="text-[10px] px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-mono">write</span>
@@ -338,7 +345,7 @@
           <span class="px-2 py-0.5 rounded bg-ink border border-line">max_cases=12</span>
         </div>
       </div>
-      <div class="rounded-2xl border border-line bg-panel p-4">
+      <div class="rounded-xl border border-line bg-panel p-4">
         <div class="flex items-center justify-between">
           <div class="font-mono text-[12px] text-accent">zentriq_get_run</div>
           <span class="text-[10px] px-2 py-0.5 rounded border border-line bg-ink text-slate-400 font-mono">read</span>
@@ -348,7 +355,7 @@
           <span class="px-2 py-0.5 rounded bg-ink border border-line">run_id*</span>
         </div>
       </div>
-      <div class="rounded-2xl border border-line bg-panel p-4">
+      <div class="rounded-xl border border-line bg-panel p-4">
         <div class="flex items-center justify-between">
           <div class="font-mono text-[12px] text-accent">zentriq_search_defects</div>
           <span class="text-[10px] px-2 py-0.5 rounded border border-line bg-ink text-slate-400 font-mono">read</span>
@@ -362,7 +369,7 @@
     </div>
 
     <div class="space-y-4">
-      <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+      <div class="rounded-xl border border-line bg-panel overflow-hidden">
         <div class="px-4 py-3 border-b border-line flex items-center justify-between">
           <div class="text-xs font-semibold">Client config</div>
           <button id="mcp-copy" class="text-[11px] text-slate-400 hover:text-accent transition">copy</button>
@@ -406,14 +413,14 @@
   </div>
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
-    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+    <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between">
         <div class="text-xs font-semibold">Retrieved records</div>
         <span id="mem-meta" class="text-[10px] font-mono text-slate-600"></span>
       </div>
       <div id="mem-results" class="p-4 space-y-2 text-[11px] text-slate-600">Run a search to inspect the workspace memory.</div>
     </div>
-    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+    <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between">
         <div class="text-xs font-semibold">Prompt injection block</div>
         <span class="text-[10px] text-slate-600">exact planner input</span>
@@ -425,7 +432,7 @@
 
 <!-- key modal -->
 <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
-  <div class="w-full max-w-md rounded-2xl border border-line bg-panel p-5 space-y-3">
+  <div class="w-full max-w-md rounded-xl border border-line bg-panel p-5 space-y-3">
     <div class="text-sm font-semibold">Workspace API key</div>
     <p class="text-xs text-slate-500">Stored in this browser only. Use the bootstrap key from <span class="font-mono">.env</span> (<span class="font-mono">ZENTRIQ_BOOTSTRAP_API_KEY</span>) or provision a workspace.</p>
     <input id="key-input" type="password" placeholder="zq_live_…" class="w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-accent/70" />
@@ -528,14 +535,14 @@ async function loadHistory() {
     const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
       : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
     const when = (r.created_at || "").replace("T", " ").slice(0, 16);
-    return `<button data-run="${esc(r.id)}" class="w-full text-left rounded-xl border border-line bg-panel/60 hover:border-accent/40 p-2.5 transition">
+    return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
-        <span class="truncate text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
+        <span class="truncate text-[10px] text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
       </div>
-      <div class="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+      <div class="mt-1 flex items-center justify-between pl-3.5 text-[9px] text-slate-600 font-mono">
         <span>${esc(when)}</span>
-        <span class="font-mono">${c.PASS || 0}P / ${c.FAIL || 0}F</span>
+        <span>${c.PASS || 0}P / ${c.FAIL || 0}F</span>
       </div>
     </button>`;
   }).join("");
@@ -591,7 +598,7 @@ function resetRunUI() {
   $("#pane-log").innerHTML = "";
   $("#log-count").textContent = "";
   document.querySelectorAll(".phase").forEach((el) => {
-    el.className = "phase px-2.5 py-1 rounded-full border border-line text-slate-500";
+    el.dataset.state = "idle";
   });
 }
 
@@ -643,7 +650,7 @@ function handleEvent(ev) {
     $("#status-line").textContent = ev.message;
     $("#progress-text").textContent = "";
     document.querySelectorAll(".phase").forEach((el) => {
-      el.className = "phase px-2.5 py-1 rounded-full border border-emerald-500/40 text-emerald-400 bg-emerald-500/10";
+      el.dataset.state = "done";
     });
     $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
     if (S.es) { S.es.close(); S.es = null; }
@@ -672,11 +679,7 @@ function setPhase(phase) {
     const i = order.indexOf(el.dataset.phase);
     const active = el.dataset.phase === phase;
     const done = idx >= 0 && i < idx;
-    el.className = "phase px-2.5 py-1 rounded-full border " + (
-      active ? "border-accent/60 text-accent bg-accent/10" :
-      done ? "border-emerald-500/40 text-emerald-400/80 bg-emerald-500/5" :
-      "border-line text-slate-500"
-    );
+    el.dataset.state = active ? "active" : done ? "done" : "idle";
   });
 }
 
@@ -696,14 +699,21 @@ function filteredCases() {
 
 function statusBadge(status, healed) {
   const map = {
-    PASS: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-    FAIL: "bg-rose-500/15 text-rose-400 border-rose-500/30",
-    BLOCKED: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-    RUNNING: "bg-accent/15 text-accent border-accent/40",
-    NOT_RUN: "bg-slate-700/30 text-slate-400 border-slate-600/40",
+    PASS: ["bg-emerald-400", "text-emerald-400"],
+    FAIL: ["bg-rose-400", "text-rose-400"],
+    BLOCKED: ["bg-amber-400", "text-amber-300"],
+    RUNNING: ["bg-accent", "text-accent"],
+    NOT_RUN: ["bg-slate-600", "text-slate-500"],
   };
-  return `<span class="px-1.5 py-0.5 rounded border font-mono text-[10px] ${map[status] || map.NOT_RUN}">${esc(status.replace("_", " "))}</span>` +
-    (healed ? ` <span class="px-1 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[9px] font-mono">${status === "PASS" ? "healed" : "heal tried"}</span>` : "");
+  const [dot, text] = map[status] || map.NOT_RUN;
+  const healedLabel = healed
+    ? `<span class="font-mono text-[9px] text-sky-400/80">${status === "PASS" ? "healed" : "heal tried"}</span>`
+    : "";
+  return `<span class="inline-flex flex-col items-start gap-0.5">` +
+    `<span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide ${text}">` +
+    `<span class="h-1.5 w-1.5 rounded-full ${dot}"></span>${esc(status.replace("_", " "))}</span>` +
+    healedLabel +
+    `</span>`;
 }
 
 function priorityBadge(p) {
@@ -725,7 +735,7 @@ function renderRows() {
       <td class="px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
       <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div></td>
       <td class="px-3 py-2.5 font-mono text-[10px] text-slate-500"><div class="truncate">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
-      <td class="px-3 py-2.5"><div class="flex flex-col items-start gap-1">${statusBadge(tc.status, tc.healed)}</div></td>
+      <td class="px-3 py-2.5">${statusBadge(tc.status, tc.healed)}</td>
       <td class="px-3 py-2.5 text-slate-400 break-words"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
     </tr>`).join("");
   body.querySelectorAll("[data-case]").forEach((tr) => {
@@ -912,13 +922,7 @@ async function loadRun(runId) {
     $("#m-cost").textContent = "$" + Number(run.cost_usd || 0).toFixed(4);
     $("#downloads").classList.remove("hidden");
     document.querySelectorAll(".phase").forEach((el) => {
-      el.className = "phase px-2.5 py-1 rounded-full border " + (
-        run.status === "COMPLETED"
-          ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
-          : run.status === "FAILED"
-            ? "border-rose-500/40 text-rose-400 bg-rose-500/10"
-            : "border-line text-slate-400"
-      );
+      el.dataset.state = run.status === "COMPLETED" ? "done" : run.status === "FAILED" ? "failed" : "idle";
     });
   } catch (err) {
     $("#status-line").textContent = "Could not load run: " + err.message;
