@@ -155,11 +155,18 @@
     <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
     <div id="side-plan" class="mt-0.5 font-mono text-[9.5px] uppercase tracking-wider text-slate-600">—</div>
   </div>
-  <nav class="space-y-0.5 px-2">
+  <nav class="space-y-0.5 overflow-y-auto px-2 pb-3">
     <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
+    <button data-view="section" data-section="plans" class="nav-item"><span class="nav-dot"></span>Test plans</button>
+    <button data-view="section" data-section="cases" class="nav-item"><span class="nav-dot"></span>Test cases</button>
+    <button data-view="section" data-section="todos" class="nav-item"><span class="nav-dot"></span>Todos</button>
     <button data-view="console" class="nav-item"><span class="nav-dot"></span>Results</button>
     <button data-view="cicd" class="nav-item"><span class="nav-dot"></span>Pull requests</button>
+    <button data-view="section" data-section="insights" class="nav-item"><span class="nav-dot"></span>Insights</button>
+    <button data-view="section" data-section="coverage" class="nav-item"><span class="nav-dot"></span>Coverage</button>
     <button data-view="mcp" class="nav-item"><span class="nav-dot"></span>Configs</button>
+    <button data-view="section" data-section="automations" class="nav-item"><span class="nav-dot"></span>Automations</button>
+    <button data-view="section" data-section="settings" class="nav-item"><span class="nav-dot"></span>Settings</button>
     <button data-view="memory" class="nav-item"><span class="nav-dot"></span>Memory</button>
   </nav>
   <div class="mt-auto space-y-3 border-t border-line p-4">
@@ -261,6 +268,18 @@
   </div>
 </section>
 
+
+<section id="view-section" class="view-hidden mx-auto max-w-[1080px] space-y-6 px-5 py-8">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <div id="section-eyebrow" class="font-mono text-[10px] uppercase tracking-[0.14em] text-accent/80">Workspace</div>
+      <h1 id="section-title" class="mt-2 font-display text-[32px] tracking-[-0.03em]">—</h1>
+      <p id="section-sub" class="mt-1.5 text-[13px] text-slate-500"></p>
+    </div>
+    <div id="section-actions" class="flex items-center gap-2"></div>
+  </div>
+  <div id="section-body" class="text-slate-500"></div>
+</section>
 
 <div id="view-console" class="view-hidden max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] min-[1360px]:grid-cols-[200px_minmax(0,1fr)_320px] gap-5">
 
@@ -643,6 +662,8 @@ const S = {
   total: 0,
   executed: 0,
   liveTimer: null,
+  section: "plans",
+  runCache: {},
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -1197,6 +1218,7 @@ async function loadRun(runId) {
 
 /* ---------- views: CI/CD, MCP, memory ---------- */
 const VIEW_NOTES = {
+  section: "workspace data",
   overview: "workspace",
   console: "audit → matrix → evidence",
   cicd: "generated suite + merge gate",
@@ -1210,9 +1232,12 @@ let memLoaded = false;
 function switchView(name) {
   if (!VIEW_NOTES[name]) return;
   document.querySelectorAll(".nav-item").forEach((b) => {
-    b.classList.toggle("active", b.dataset.view === name);
+    const active = name === "section"
+      ? b.dataset.view === "section" && b.dataset.section === S.section
+      : b.dataset.view === name;
+    b.classList.toggle("active", active);
   });
-  ["overview", "console", "cicd", "mcp", "memory"].forEach((v) => {
+  ["overview", "console", "cicd", "mcp", "memory", "section"].forEach((v) => {
     const el = document.getElementById("view-" + v);
     if (el) el.classList.toggle("view-hidden", v !== name);
   });
@@ -1221,9 +1246,13 @@ function switchView(name) {
   if (name === "cicd") loadCicd();
   if (name === "mcp") loadMcp();
   if (name === "memory") loadMemory();
+  if (name === "section") renderSection(S.section);
 }
 document.querySelectorAll(".nav-item, [data-view]").forEach((b) => {
-  if (b.dataset.view) b.addEventListener("click", () => switchView(b.dataset.view));
+  if (b.dataset.view) b.addEventListener("click", () => {
+    if (b.dataset.section) S.section = b.dataset.section;
+    switchView(b.dataset.view);
+  });
 });
 
 async function apiText(path) {
@@ -1497,6 +1526,203 @@ applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 document.getElementById("theme-btn").onclick = () => {
   applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
 };
+
+const SECTION_META = {
+  plans: ["Delivery", "Test plans", "Every audit run as a plan, with counts and duration."],
+  cases: ["Library", "Test cases", "Cases from the latest completed plan."],
+  todos: ["Follow-up", "Todos", "Failed cases that need a human decision."],
+  insights: ["Analytics", "Insights", "Pass rate, duration and spend across recent runs."],
+  coverage: ["Analytics", "Coverage", "Where the latest matrix concentrates."],
+  automations: ["Integration", "Automations", "CI, MCP and API entry points for this workspace."],
+  settings: ["Workspace", "Settings", "Workspace name, plan and credentials."],
+};
+
+function sectionTable(headers, rows, empty) {
+  if (!rows.length) {
+    return `<div class="rounded-lg border border-line bg-panel/40 px-6 py-12 text-center text-[13px] text-slate-500">${empty}</div>`;
+  }
+  return `<div class="overflow-x-auto rounded-lg border border-line bg-panel/40">
+    <table class="w-full min-w-[640px] text-left">
+      <thead><tr class="border-b border-line">${headers.map((h) => `<th class="px-4 py-3 font-mono text-[9px] font-normal uppercase tracking-[0.12em] text-slate-600">${h}</th>`).join("")}</tr></thead>
+      <tbody class="divide-y divide-line">${rows.join("")}</tbody>
+    </table>
+  </div>`;
+}
+
+async function getRunDetail(id) {
+  if (!S.runCache[id]) S.runCache[id] = await api(`/api/v1/runs/${id}`);
+  return S.runCache[id];
+}
+
+function latestCompletedRun() {
+  return (S.runs || []).find((r) => r.status === "COMPLETED");
+}
+
+async function openCase(runId, caseId) {
+  switchView("console");
+  await loadRun(runId);
+  const tc = (S.plan?.test_cases || []).find((c) => c.id === caseId);
+  if (tc) { S.selected = tc; showCase(tc); renderRows(); }
+}
+
+async function renderSection(kind) {
+  const meta = SECTION_META[kind] || SECTION_META.plans;
+  document.getElementById("section-eyebrow").textContent = meta[0];
+  document.getElementById("section-title").textContent = meta[1];
+  document.getElementById("section-sub").textContent = meta[2];
+  const body = document.getElementById("section-body");
+  const actions = document.getElementById("section-actions");
+  actions.innerHTML = "";
+  S.section = kind;
+  if (!S.runs) S.runs = (await api("/api/v1/runs?limit=50")).runs || [];
+  const runs = S.runs;
+
+  if (kind === "plans") {
+    const rows = runs.map((r) => {
+      const c = r.counts || {};
+      const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
+      return `<tr class="hover:bg-white/[0.02] cursor-pointer" data-plan="${esc(r.id)}">
+        <td class="px-4 py-3 font-mono text-[11px] text-slate-300">${esc(r.id.slice(0, 8))}</td>
+        <td class="px-4 py-3 text-[12.5px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
+        <td class="px-4 py-3 font-mono text-[10px] ${tone}">${esc(r.status)}</td>
+        <td class="px-4 py-3 font-mono text-[11px]">${c.TOTAL || 0} cases · ${c.PASS || 0}P/${c.FAIL || 0}F</td>
+        <td class="px-4 py-3 font-mono text-[11px] text-slate-500">${r.elapsed_sec ?? "—"}s</td>
+        <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+      </tr>`;
+    });
+    body.innerHTML = sectionTable(["Run", "Target", "Status", "Result", "Duration", "Created"], rows, "No plans yet. Run an audit first.");
+    body.querySelectorAll("[data-plan]").forEach((tr) => tr.onclick = () => { switchView("console"); loadRun(tr.dataset.plan); });
+    actions.innerHTML = `<a href="/app" class="rounded bg-accent px-3 py-1.5 text-[12px] font-semibold text-ink" onclick="switchView('overview');return false;">New plan</a>`;
+    return;
+  }
+
+  if (kind === "cases") {
+    const latest = latestCompletedRun();
+    if (!latest) { body.innerHTML = sectionTable([], [], "No completed run yet — cases appear after the first audit."); return; }
+    const detail = await getRunDetail(latest.id);
+    const cases = detail.plan?.test_cases || [];
+    const rows = cases.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-case-open="${esc(c.id)}">
+      <td class="px-4 py-3 font-mono text-[11px] text-accent/80">${esc(c.id)}</td>
+      <td class="px-4 py-3 font-mono text-[10px]">${esc(c.priority)}</td>
+      <td class="px-4 py-3 text-[11.5px] text-slate-400">${esc(c.category)}</td>
+      <td class="px-4 py-3 text-[12.5px] text-slate-200">${esc(c.title)}</td>
+      <td class="px-4 py-3">${statusBadge(c.status, c.healed)}</td>
+      <td class="px-4 py-3 text-[11px] text-slate-500">${esc((c.target_locator || "—").slice(0, 40))}</td>
+    </tr>`);
+    body.innerHTML = sectionTable(["ID", "Pri", "Category", "Case", "Status", "Locator"], rows, "No cases in the latest plan.");
+    body.querySelectorAll("[data-case-open]").forEach((tr) => tr.onclick = () => openCase(latest.id, tr.dataset.caseOpen));
+    return;
+  }
+
+  if (kind === "todos") {
+    const latest = latestCompletedRun();
+    if (!latest) { body.innerHTML = sectionTable([], [], "No failed cases to follow up yet."); return; }
+    const detail = await getRunDetail(latest.id);
+    const fails = (detail.plan?.test_cases || []).filter((c) => c.status === "FAIL");
+    const rows = fails.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-todo="${esc(c.id)}">
+      <td class="px-4 py-3"><span class="inline-block h-3.5 w-3.5 rounded border border-line"></span></td>
+      <td class="px-4 py-3 font-mono text-[10px] text-rose-400">${esc(c.priority)}</td>
+      <td class="px-4 py-3 text-[12.5px] text-slate-200">${esc(c.title)}</td>
+      <td class="px-4 py-3 text-[11.5px] text-slate-500">${esc((c.actual_result || "").slice(0, 140))}</td>
+      <td class="px-4 py-3 text-[11px] text-slate-600">${esc((c.target_locator || "—").slice(0, 30))}</td>
+    </tr>`);
+    body.innerHTML = sectionTable(["Done", "Pri", "Issue", "Evidence", "Locator"], rows, "No failed cases — nothing to triage.");
+    body.querySelectorAll("[data-todo]").forEach((tr) => tr.onclick = () => openCase(latest.id, tr.dataset.todo));
+    return;
+  }
+
+  if (kind === "insights") {
+    const done = runs.filter((r) => r.status === "COMPLETED");
+    const pass = runs.reduce((a, r) => a + (r.counts?.PASS || 0), 0);
+    const fail = runs.reduce((a, r) => a + (r.counts?.FAIL || 0), 0);
+    const blocked = runs.reduce((a, r) => a + (r.counts?.BLOCKED || 0), 0);
+    const total = pass + fail + blocked;
+    const rate = total ? Math.round((pass / total) * 100) : 0;
+    const avg = done.length ? (done.reduce((a, r) => a + (r.elapsed_sec || 0), 0) / done.length).toFixed(1) : "—";
+    const tokens = runs.reduce((a, r) => a + (r.tokens_in || 0) + (r.tokens_out || 0), 0);
+    const cost = runs.reduce((a, r) => a + (r.cost_usd || 0), 0);
+    const card = (label, value, tone) => `<div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">${label}</div><div class="tnum mt-2 text-[22px] font-medium ${tone || "text-slate-100"}">${value}</div></div>`;
+    body.innerHTML = `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      ${card("Runs", runs.length)}
+      ${card("Pass rate", rate + "%", "text-emerald-400")}
+      ${card("Avg duration", avg + "s")}
+      ${card("Passed", pass, "text-emerald-400")}
+      ${card("Failed", fail, "text-rose-400")}
+      ${card("Blocked", blocked, "text-amber-300")}
+      ${card("Tokens", tokens.toLocaleString())}
+      ${card("Spend", "$" + cost.toFixed(4))}
+      ${card("Completed", done.length)}
+    </div>`;
+    return;
+  }
+
+  if (kind === "coverage") {
+    const latest = latestCompletedRun();
+    if (!latest) { body.innerHTML = sectionTable([], [], "Coverage appears after the first completed plan."); return; }
+    const detail = await getRunDetail(latest.id);
+    const cases = detail.plan?.test_cases || [];
+    const byCategory = {};
+    const byPriority = {};
+    for (const c of cases) {
+      byCategory[c.category] = (byCategory[c.category] || 0) + 1;
+      byPriority[c.priority] = (byPriority[c.priority] || 0) + 1;
+    }
+    const bar = (label, count) => {
+      const pct = cases.length ? Math.round((count / cases.length) * 100) : 0;
+      return `<div class="py-2.5"><div class="flex items-center justify-between text-[12px]"><span class="text-slate-300">${esc(label)}</span><span class="font-mono text-[10px] text-slate-500">${count} · ${pct}%</span></div><div class="mt-1.5 h-1 w-full rounded bg-[#242424]"><div class="h-full rounded bg-accent" style="width:${pct}%"></div></div></div>`;
+    };
+    body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By category</div><div class="mt-2 divide-y divide-line">${Object.entries(byCategory).map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By priority</div><div class="mt-2 divide-y divide-line">${Object.entries(byPriority).sort().map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
+    </div>`;
+    return;
+  }
+
+  if (kind === "automations") {
+    const item = (title, desc, href, action) => `<div class="flex flex-col gap-2 rounded-lg border border-line bg-panel/40 p-5"><div class="text-[14px] font-medium text-slate-200">${title}</div><p class="text-[12px] leading-6 text-slate-500">${desc}</p><a href="${href}" class="mt-2 text-[12px] text-accent/90 hover:text-accent">${action} →</a></div>`;
+    body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
+      ${item("GitHub Actions gate", "Run the generated pytest suite on every pull request and upload the evidence.", "/docs#deploy", "Read the setup")}
+      ${item("MCP server", "Let Claude Code, Cursor or OpenCode start audits and query memory.", "/app", "Open configs")}
+      ${item("HTTP API", "Trigger runs from your own backend, deploy hook or scheduler.", "/api/docs", "Open the API")}
+      ${item("Generated workflow", "Every completed run ships a zentriq.yml tailored to its suite.", "/docs", "See an example")}
+    </div>`;
+    return;
+  }
+
+  if (kind === "settings") {
+    const ws = S.me?.workspace || {};
+    const u = S.me?.usage || {};
+    body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-lg border border-line bg-panel/40 p-5">
+        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
+        <label class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
+        <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
+        <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
+        <div class="mt-4 text-[11.5px] text-slate-500">Plan: <span class="text-slate-300">${esc(ws.plan || "—")}</span></div>
+        <div class="text-[11.5px] text-slate-500">Audits: <span class="text-slate-300">${u.audits_used || 0} / ${u.audits_limit || 0}</span></div>
+      </div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5">
+        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Credentials & access</div>
+        <button id="set-key" class="mt-4 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-500">manage</span></button>
+        <button id="set-theme" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Appearance</span><span class="font-mono text-[10px] text-slate-500">light / dark</span></button>
+        <button id="set-signout" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-rose-300 hover:border-rose-400/40"><span>Sign out</span><span class="font-mono text-[10px] text-slate-500">→</span></button>
+      </div>
+    </div>`;
+    document.getElementById("set-save").onclick = async () => {
+      const name = document.getElementById("set-name").value.trim();
+      if (!name) return;
+      await api("/api/v1/workspace", { method: "PATCH", body: JSON.stringify({ name }) });
+      S.me.workspace.name = name;
+      document.getElementById("side-workspace").textContent = name;
+      renderOverview();
+      document.getElementById("section-sub").textContent = "Saved.";
+    };
+    document.getElementById("set-key").onclick = () => openKeyModal();
+    document.getElementById("set-theme").onclick = () => applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+    document.getElementById("set-signout").onclick = () => { localStorage.removeItem("zq_key"); location.href = "/login"; };
+    return;
+  }
+}
 
 boot();
 </script>
