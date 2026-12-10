@@ -71,30 +71,21 @@ company.com  TXT  "zentriq-verify=<token>"
 
 Click **verify**. Verification uses DNS over the system resolver (`dnspython`), no external API.
 
-## 5. Local email inbox with Mailpit (free, self-hosted)
+## 5. Local email inbox with Mailpit (wired)
 
-Add to `docker-compose.yml`:
+Mailpit is a service in both compose files. Open **Settings → OS tools**; messages, OTP codes and
+magic links appear automatically. `MAILPIT_API_URL=http://mailpit:8025` is set for the app.
 
-```yaml
-  mailpit:
-    image: axllent/mailpit
-    ports:
-      - "8025:8025"   # web UI
-      - "1025:1025"   # SMTP
+## 6. Voice audio without telephony (wired)
+
+Enable audio voices in the run config:
+
+```json
+{"audio": {"enabled": true}, "turns": [{"user_utterance": "reset my password", "expected_intent_keyword": "reset"}]}
 ```
 
-Point your app/test mailer at `mailpit:1025`, open `http://localhost:8025`, or poll
-`http://mailpit:8025/api/v2/messages` to extract OTPs and magic links.
-
-## 6. Voice audio without telephony (free)
-
-```bash
-uv pip install edge-tts faster-whisper
-```
-
-- TTS: `edge-tts --text "reset my password" --write-media utterance.mp3`
-- STT: Faster-Whisper (local CPU) or Groq/Deepgram free credits.
-- Send the audio to your voice endpoint, transcribe the reply, then assert intent/keywords. Telephony itself still needs Twilio (free trial) or similar.
+Zentriq synthesizes the utterance (edge-tts, with an `espeak-ng` offline fallback), POSTs multipart
+audio, and transcribes audio replies when `GROQ_API_KEY` is set. Telephony still needs Twilio or similar.
 
 ## 7. Native apps without a device farm (free/BYOK)
 

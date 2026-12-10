@@ -53,6 +53,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
 - **Integrations page** — real connection state for API, MCP, webhooks, GitHub Actions/comments, plus per-workspace integration requests stored in Postgres.
 - **Ask Zentriq** — sidebar assistant answers questions from recent runs and the latest plan (LLM with a deterministic fallback).
+- **Mailpit inbox** — local email capture with automatic OTP and magic-link extraction (self-hosted, no provider).
+- **Audio voice tests** — edge-tts synthesis with an offline espeak fallback; optional Groq Whisper transcription.
 - **Settings** — applications/environments, per-agent model selection (with default-model fallback when the chosen model cannot run), planner/test-agent knowledge, crawl allowlist and knowledge-graph reset, API-key inventory, members, and read-only billing/usage.
 - **Self-serve signup** — email/password accounts with a guided onboarding that starts the first audit; workspace quotas apply.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
