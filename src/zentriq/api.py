@@ -21,6 +21,7 @@ from .db import (
     init_db,
     provision_workspace,
 )
+from .docs_site import render_core_concepts
 from .events import bus
 from .models import ApiKey, RagMemory, Run, Workspace
 from .rag import retrieve_memories
@@ -83,6 +84,11 @@ async def console() -> str:
 @app.get("/docs", response_class=HTMLResponse)
 async def docs() -> str:
     return _page("docs.html")
+
+
+@app.get("/docs/core-concepts/ai-agent-testing", response_class=HTMLResponse)
+async def docs_core_concepts() -> str:
+    return render_core_concepts()
 
 
 @app.get("/services", response_class=HTMLResponse)
