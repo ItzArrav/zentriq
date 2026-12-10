@@ -83,6 +83,30 @@
   html.light .text-amber-300, html.light .text-amber-400 { color: #8a5a00 !important; }
   html.light .text-sky-300, html.light .text-sky-400 { color: #0369a1 !important; }
   html.light ::-webkit-scrollbar-thumb { background: #d6d3cb; }
+
+  /* Typography + breathing room */
+  body { font-size: 14px; line-height: 1.55; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+  [class~="text-[9px]"], [class~="text-[9.5px]"], [class~="text-[10px]"], [class~="text-[10.5px]"] { font-size: 11.5px !important; letter-spacing: .02em !important; }
+  [class~="text-[11px]"], [class~="text-[11.5px]"], [class~="text-[12px]"] { font-size: 12.5px !important; }
+  [class~="text-[12.5px]"], [class~="text-[13px]"] { font-size: 13.5px !important; }
+  [class~="text-[13.5px]"], [class~="text-[14px]"], [class~="text-[15px]"] { font-size: 14.5px !important; }
+  [class~="text-[16px]"] { font-size: 17px !important; }
+  html:not(.light) .text-slate-500 { color: #94a3b8 !important; }
+  html:not(.light) .text-slate-600 { color: #8492a6 !important; }
+  html:not(.light) .text-slate-400 { color: #b6c2d1 !important; }
+  .nav-item { font-size: 13.5px; padding: 9px 10px; }
+  #side-workspace { font-size: 14px; }
+  #view-console thead th { padding-top: 12px; padding-bottom: 12px; }
+  #view-console #rows td { padding-top: 14px; padding-bottom: 14px; line-height: 1.5; }
+  #view-console #rows td:first-child { padding-left: 18px; }
+  #metrics b { font-size: 15px !important; }
+  #view-console input, #view-console textarea { font-size: 13.5px !important; }
+  #view-console .nav-item, #view-overview .nav-item { font-size: 13.5px; }
+  #view-overview h1 { line-height: 1.1; }
+  #view-overview p { line-height: 1.65; }
+  .rounded.border.border-line.bg-panel\/40.p-5 { padding: 1.5rem !important; }
+  .line-clamp-2 { line-height: 1.5 !important; }
+
   .view-hidden { display: none !important; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
@@ -139,6 +163,10 @@
     <button data-view="memory" class="nav-item"><span class="nav-dot"></span>Memory</button>
   </nav>
   <div class="mt-auto space-y-3 border-t border-line p-4">
+    <form id="side-ask" class="relative">
+      <input placeholder="Ask anything…" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
+      <button class="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded bg-accent/90 text-ink" title="Ask">↑</button>
+    </form>
     <div>
       <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-slate-600">
         <span>Usage</span><span id="side-usage-label">0/0</span>
@@ -163,36 +191,35 @@
       <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">What should we test today?</h1>
       <p class="mt-2 text-[12.5px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
     </div>
-    <span id="ov-plan" class="rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">—</span>
+    <div class="flex items-center gap-2"><span id="ov-plan" class="rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">—</span><a href="/#pricing" class="rounded bg-accent px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-[#d8ef5f]">Upgrade</a></div>
   </div>
 
-  <form id="quick-form" class="rounded-lg border border-line bg-panel/60 p-4">
-    <div class="grid gap-3 lg:grid-cols-[1fr_auto]">
-      <div class="relative">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-        </span>
-        <input id="quick-url" placeholder="https://staging.yourapp.com" class="h-11 w-full rounded border border-line bg-ink pl-9 pr-3 font-mono text-[13px] focus:border-accent/60 focus:outline-none" />
-      </div>
-      <button class="h-11 rounded bg-accent px-5 text-[12.5px] font-semibold text-ink hover:bg-[#d8ef5f]">Run audit</button>
-    </div>
-    <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-      <span class="text-slate-600">or try</span>
-      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Swag Labs</button>
-      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Example Domain</button>
-      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Books to Scrape</button>
-      <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ml-auto h-8 w-full rounded border border-line bg-ink px-2.5 text-[11px] sm:w-72" />
+  <form id="quick-form" class="rounded-xl border border-line bg-panel/60 p-4">
+    <textarea id="quick-url" rows="2" placeholder="Paste a staging URL, or describe what to test…"
+      class="w-full resize-none bg-transparent text-[14.5px] leading-7 text-slate-100 placeholder:text-slate-600 focus:outline-none"></textarea>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Swag Labs</button>
+      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Example Domain</button>
+      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Books to Scrape</button>
+      <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ml-auto h-8 w-full rounded border border-line bg-ink px-2.5 text-[12px] sm:w-72" />
+      <button class="grid h-9 w-9 place-items-center rounded-full bg-accent text-ink hover:bg-[#d8ef5f]" title="Run audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
     </div>
   </form>
 
   <div class="grid gap-4 md:grid-cols-2">
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Get started</div>
-      <div class="mt-3 divide-y divide-line text-[12px]">
+      <div class="flex items-center justify-between">
+        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Get started</div>
+        <div class="flex items-center gap-3"><span id="ov-progress" class="font-mono text-[10px] text-slate-500">0 of 5</span><button id="ov-skip" class="text-[11px] text-slate-500 hover:text-slate-200">Skip</button></div>
+      </div>
+      <div class="mt-3 divide-y divide-line text-[12.5px]">
         <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Run your first audit</span></div>
         <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-report" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Download the workbook</span></div>
         <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-mcp" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><button data-view="mcp" class="text-left text-slate-400 hover:text-slate-200">Connect an MCP client</button></div>
-        <div class="flex items-center gap-2.5 py-2.5"><span class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-ci" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-key" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Store your workspace API key</span></div>
       </div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
@@ -216,11 +243,11 @@
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
       <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Connect your tools</div>
-      <div class="mt-2 divide-y divide-line text-[12px]">
-        <button data-view="mcp" class="flex w-full items-center justify-between py-2.5 text-left text-slate-400 hover:text-slate-100"><span>MCP server</span><span class="font-mono text-[10px] text-slate-600">stdio</span></button>
-        <a href="/docs#deploy" class="flex w-full items-center justify-between py-2.5 text-slate-400 hover:text-slate-100"><span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">workflow</span></a>
-        <a href="/api/docs" class="flex w-full items-center justify-between py-2.5 text-slate-400 hover:text-slate-100"><span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">openapi</span></a>
-        <button id="ov-key" class="flex w-full items-center justify-between py-2.5 text-left text-slate-400 hover:text-slate-100"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-600">rotate</span></button>
+      <div class="mt-2 divide-y divide-line text-[12.5px]">
+        <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">CI</span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+        <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2.5 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">M</span>MCP server</span><span class="font-mono text-[10px] text-slate-600">Open →</span></button>
+        <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">{ }</span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+        <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">?</span>Docs</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
       </div>
     </div>
   </div>
@@ -696,13 +723,13 @@ async function loadHistory() {
     const c = r.counts || {};
     const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
       : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
-    const when = (r.created_at || "").replace("T", " ").slice(0, 16);
+    const when = (r.created_at || "").slice(11, 16);
     return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
         <span class="truncate text-[10px] text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
       </div>
-      <div class="mt-1 flex items-center justify-between pl-3.5 text-[9px] text-slate-600 font-mono">
+      <div class="mt-1 flex items-center justify-between gap-2 whitespace-nowrap pl-3.5 font-mono text-[9px] text-slate-600">
         <span>${esc(when)}</span>
         <span>${c.PASS || 0}P / ${c.FAIL || 0}F</span>
       </div>
@@ -1377,9 +1404,15 @@ function renderOverview() {
   const ovBar = document.getElementById("ov-usage-bar");
   if (ovBar) ovBar.style.width = pct + "%";
   const runs = S.runs || [];
+  const stepMcp = localStorage.getItem("zq_step_mcp") === "1";
+  const stepCi = localStorage.getItem("zq_step_ci") === "1";
   checkStep("ov-step-run", runs.length > 0);
   checkStep("ov-step-report", runs.some((r) => r.status === "COMPLETED"));
-  checkStep("ov-step-mcp", false);
+  checkStep("ov-step-mcp", stepMcp);
+  checkStep("ov-step-ci", stepCi);
+  checkStep("ov-step-key", true);
+  const doneSteps = [runs.length > 0, runs.some((r) => r.status === "COMPLETED"), stepMcp, stepCi, true].filter(Boolean).length;
+  set("ov-progress", `${doneSteps} of 5`);
   const el = document.getElementById("ov-runs");
   if (el) {
     el.innerHTML = runs.length
@@ -1412,10 +1445,30 @@ document.querySelectorAll(".quick-chip").forEach((b) => b.onclick = () => {
 });
 document.getElementById("quick-form").onsubmit = (e) => {
   e.preventDefault();
-  const url = document.getElementById("quick-url").value.trim();
-  if (!url) return;
-  quickStart(url, document.getElementById("quick-context").value.trim());
+  const raw = document.getElementById("quick-url").value.trim();
+  const match = raw.match(/https?:\/\/\S+/);
+  if (!match) {
+    document.getElementById("status-line").textContent = "Add a URL to audit (for example https://staging.yourapp.com).";
+    return;
+  }
+  const context = document.getElementById("quick-context").value.trim();
+  quickStart(match[0], context || raw.replace(match[0], "").trim());
 };
+document.getElementById("side-ask").onsubmit = (e) => {
+  e.preventDefault();
+  const raw = e.target.querySelector("input").value.trim();
+  const match = raw.match(/https?:\/\/\S+/);
+  if (match) quickStart(match[0], raw.replace(match[0], "").trim());
+  else location.href = "/docs";
+};
+document.getElementById("ov-skip").onclick = () => {
+  localStorage.setItem("zq_skip_getstarted", "1");
+  location.reload();
+};
+if (localStorage.getItem("zq_skip_getstarted") === "1") {
+  const card = document.getElementById("ov-step-run")?.closest(".rounded-lg");
+  if (card) card.style.display = "none";
+}
 const IDEAS = {
   full: "Full audit: smoke, primary journeys, validation, boundaries and responsive checks",
   a11y: "Accessibility: accessible names, heading structure, 390px reflow",
