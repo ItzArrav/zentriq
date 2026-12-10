@@ -179,3 +179,11 @@ class LoginRequest(BaseModel):
 
 class WorkspaceRename(BaseModel):
     name: str = Field(min_length=2, max_length=120)
+
+
+class PrWebhookRequest(BaseModel):
+    preview_url: str = Field(min_length=8, max_length=2048)
+    repo: str = ""
+    pr_number: int = 0
+    title: str = ""
+    changed_paths: list[str] = Field(default_factory=list)

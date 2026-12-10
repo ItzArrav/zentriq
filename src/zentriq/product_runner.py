@@ -54,16 +54,17 @@ def build_api_plan(url: str, config: dict) -> TestPlan:
     )
 
 
-async def execute_api(plan: TestPlan) -> TestPlan:
+async def execute_api(plan: TestPlan, headers: dict[str, str] | None = None) -> TestPlan:
     async with httpx.AsyncClient(timeout=25.0, follow_redirects=True) as client:
         for tc in plan.test_cases:
             spec = json.loads(tc.test_data)
             started = time.perf_counter()
             try:
+                merged = {**(headers or {}), **(spec.get("headers") or {})}
                 resp = await client.request(
                     spec["method"],
                     tc.target_locator,
-                    headers=spec.get("headers") or {},
+                    headers=merged,
                     json=spec.get("body"),
                 )
                 ms = (time.perf_counter() - started) * 1000
@@ -117,7 +118,7 @@ def build_voice_plan(url: str, config: dict) -> TestPlan:
     )
 
 
-async def execute_voice(plan: TestPlan) -> TestPlan:
+async def execute_voice(plan: TestPlan, headers: dict[str, str] | None = None) -> TestPlan:
     async with httpx.AsyncClient(timeout=30.0) as client:
         for tc in plan.test_cases:
             spec = json.loads(tc.test_data)
@@ -125,6 +126,7 @@ async def execute_voice(plan: TestPlan) -> TestPlan:
             try:
                 resp = await client.post(
                     tc.target_locator,
+                    headers=headers or {},
                     json={"message": spec["utterance"], "channel": "voice"},
                 )
                 ms = (time.perf_counter() - started) * 1000

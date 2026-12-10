@@ -157,6 +157,17 @@
 </main>
 
 <script>
+function fmtDetail(detail, fallback) {
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d) => {
+      const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "field";
+      return `${field}: ${d.msg || "invalid value"}`;
+    }).join(" · ") || fallback;
+  }
+  if (detail && typeof detail === "object") return detail.msg || JSON.stringify(detail);
+  return fallback;
+}
 const $ = (s) => document.querySelector(s);
 const key = localStorage.getItem("zq_key");
 if (!key) location.replace("/signup");
@@ -171,7 +182,7 @@ async function api(path, opts = {}) {
   const res = await fetch(path, { ...opts, headers: { "X-API-Key": key, "Content-Type": "application/json", ...(opts.headers || {}) } });
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
-  if (!res.ok) throw new Error(data?.detail || `HTTP ${res.status}`);
+  if (!res.ok) throw new Error(fmtDetail(data?.detail, `HTTP ${res.status}`));
   return data;
 }
 

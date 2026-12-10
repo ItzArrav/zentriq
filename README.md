@@ -211,10 +211,29 @@ uv run ruff check src tests
 
 The console exposes Web, API, Mobile, PR and Voice modes (plus MCP):
 
-- **API** — pass {endpoints:[{method:GET,path:/,expected_status:200}]}; executed with httpx.
-- **Mobile** — same audit engine in a 390x844 touch context.
-- **PR** — preview URL run; P0/P1 failures set gate=BLOCKED in run stats.
-- **Voice** — pass {turns:[{user_utterance:Hello,expected_intent_keyword:hi}]} against an HTTP endpoint.
+- **API** — pass `{"endpoints":[{"method":"GET","path":"/","expected_status":200}]}`; executed with httpx.
+- **Mobile** — same audit engine in a 390x844 touch context with overflow and tap-target checks.
+- **PR** — preview URL run; P0/P1 failures set `gate=BLOCKED` in run stats.
+- **Voice** — pass `{"turns":[{"user_utterance":"Hello","expected_intent_keyword":"hi"}]}` against an HTTP endpoint.
+
+Every mode accepts `auth` in the run config:
+
+```json
+{"auth": {"headers": {"Authorization": "Bearer …"}, "cookies": {"session": "…"}}}
+```
+
+Headers are attached to same-origin requests only; cookies are scoped to the target URL. This lets logged-in
+dashboards be audited instead of returning `BLOCKED`.
+
+### PR webhook
+
+`POST /api/v1/webhooks/pr` with header `X-Webhook-Token: $ZENTRIQ_WEBHOOK_TOKEN` (falls back to the admin token):
+
+```json
+{"preview_url": "https://preview.example.com", "repo": "org/app", "pr_number": 42, "changed_paths": ["/checkout"]}
+```
+
+If `GITHUB_TOKEN` is set, the finished audit is posted back to the PR as a Markdown comment.
 
 Deployment: see [docs/DEPLOY.md](docs/DEPLOY.md) (EC2 + Caddy + DuckDNS).
 

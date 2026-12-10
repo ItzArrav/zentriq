@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 from playwright.async_api import Browser, BrowserContext, Page, async_playwright
 
@@ -78,10 +79,16 @@ class Telemetry:
 class BrowserSession:
     """One Chromium instance per audit run; pages share the guarded context."""
 
-    def __init__(self, guard: SSRFGuard, headless: bool = True, mobile: bool = False) -> None:
+    def __init__(self, guard: SSRFGuard, headless: bool = True, mobile: bool = False,
+                 headers: dict[str, str] | None = None, cookies: dict[str, str] | None = None,
+                 base_url: str = "") -> None:
         self.guard = guard
         self.headless = headless
         self.mobile = mobile
+        self.headers = headers or {}
+        self.cookies = cookies or {}
+        self.base_url = base_url
+        self._origin = urlparse(base_url).netloc if base_url else ""
         self._pw = None
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
@@ -107,6 +114,10 @@ class BrowserSession:
             has_touch=self.mobile,
             ignore_https_errors=True,
         )
+        if self.cookies and self.base_url:
+            await self._context.add_cookies(
+                [{"name": k, "value": v, "url": self.base_url} for k, v in self.cookies.items()]
+            )
         self._context.set_default_timeout(9000)
         self._context.set_default_navigation_timeout(25000)
         await self._context.route("**/*", self._route)
@@ -121,7 +132,10 @@ class BrowserSession:
         except Exception:
             allowed = False
         if allowed:
-            await route.continue_()
+            headers = None
+            if self.headers and self._origin and urlparse(request.url).netloc == self._origin:
+                headers = {**request.headers, **{k.lower(): v for k, v in self.headers.items()}}
+            await route.continue_(headers=headers)
         else:
             await route.abort("blockedbyclient")
 

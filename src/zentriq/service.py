@@ -10,6 +10,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
 from sqlalchemy import delete, select
 
 from .browser import BrowserSession
@@ -104,6 +105,7 @@ async def _finish_run(
         run.tokens_out = int(usage.get("tokens_out", 0))
         run.cost_usd = float(usage.get("cost_usd", 0.0))
         run.finished_at = datetime.now(UTC)
+        run_obj = run
         if artifact_dir:
             run.artifact_dir = artifact_dir
         if plan is not None:
@@ -140,6 +142,8 @@ async def _finish_run(
                 await session.commit()
         except Exception as exc:  # noqa: BLE001
             log.warning("RAG ingest failed for %s: %s", run_id, exc)
+        if plan.product == "pr":
+            await _maybe_comment(run_obj, plan)
 
 
 async def process_run(run_id: uuid.UUID) -> None:
@@ -158,8 +162,12 @@ async def process_run(run_id: uuid.UUID) -> None:
         product = run.product or "web"
         config = run.config or {}
 
+    auth = config.get("auth") or {}
+    auth_headers = auth.get("headers") or {}
+    auth_cookies = auth.get("cookies") or {}
+
     if product in ("api", "voice"):
-        await run_http_product(run_id, url, product, config)
+        await run_http_product(run_id, url, product, config, auth_headers)
         return
 
     run_dir = settings.runs_dir / str(run_id)
@@ -191,7 +199,14 @@ async def process_run(run_id: uuid.UUID) -> None:
 
         guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
         await guard.validate_target(url)
-        session_obj = BrowserSession(guard, headless=settings.zentriq_headless, mobile=(product == "mobile"))
+        session_obj = BrowserSession(
+            guard,
+            headless=settings.zentriq_headless,
+            mobile=(product == "mobile"),
+            headers=auth_headers,
+            cookies=auth_cookies,
+            base_url=url,
+        )
         await session_obj.start()
 
         state = {
@@ -375,7 +390,9 @@ async def get_active_api_key_workspace(raw_key: str) -> Workspace | None:
         return await session.get(Workspace, key.workspace_id)
 
 
-async def run_http_product(run_id: uuid.UUID, url: str, product: str, config: dict) -> None:
+async def run_http_product(
+    run_id: uuid.UUID, url: str, product: str, config: dict, headers: dict | None = None
+) -> None:
     """API and voice products: build a plan, execute over HTTP, export the same artifacts."""
     from .product_runner import build_api_plan, build_voice_plan, execute_api, execute_voice
     from .reporter import generate_report
@@ -409,7 +426,7 @@ async def run_http_product(run_id: uuid.UUID, url: str, product: str, config: di
                 "cases": [tc.model_dump(mode="json") for tc in plan.test_cases],
             },
         )
-        plan = await (execute_voice(plan) if product == "voice" else execute_api(plan))
+        plan = await (execute_voice(plan, headers) if product == "voice" else execute_api(plan, headers))
         for tc in plan.test_cases:
             await bus.emit(
                 str(run_id),
@@ -490,3 +507,36 @@ async def run_http_product(run_id: uuid.UUID, url: str, product: str, config: di
             message=f"{type(exc).__name__}: {exc}"[:400],
             payload={"error": str(exc)[:1000]},
         )
+
+
+async def _maybe_comment(run: Run, plan: TestPlan) -> None:
+    token = get_settings().github_token.strip()
+    config = run.config or {}
+    repo = str(config.get("repo") or "").strip()
+    number = config.get("pr_number") or 0
+    if not token or not repo or not number:
+        return
+    counts = plan.counts()
+    fails = [c for c in plan.test_cases if c.status == "FAIL"][:5]
+    rows = "\n".join(f"| {c.id} | {c.priority} | {c.title} | {c.actual_result[:120]} |" for c in fails) or "| — | — | No failures | — |"
+    body = (
+        "## Zentriq audit\n\n"
+        f"**{counts.get('PASS', 0)} passed · {counts.get('FAIL', 0)} failed · "
+        f"{counts.get('BLOCKED', 0)} blocked**\n\n"
+        "| ID | Priority | Case | Actual |\n| --- | --- | --- | --- |\n"
+        f"{rows}\n\n"
+        f"Full report: run `{run.id}` in the Zentriq console."
+    )
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            await client.post(
+                f"https://api.github.com/repos/{repo}/issues/{number}/comments",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                },
+                json={"body": body},
+            )
+    except Exception:
+        pass

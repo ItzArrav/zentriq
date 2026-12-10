@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     zentriq_bootstrap_workspace: str = "Zentriq Demo"
     zentriq_bootstrap_email: str = "founder@zentriq.local"
     zentriq_admin_token: str = "dev-admin-token-change-me"
+    zentriq_webhook_token: str = ""
+    github_token: str = ""
     zentriq_default_monthly_audits: int = 30
 
     # --- execution ---------------------------------------------------------

@@ -36,6 +36,7 @@ from .schemas import (
     CreateRunRequest,
     CreateWorkspaceRequest,
     LoginRequest,
+    PrWebhookRequest,
     SignupRequest,
     WorkspaceRename,
 )
@@ -331,6 +332,38 @@ def _run_summary(run: Run) -> dict:
         "cost_usd": round(run.cost_usd or 0.0, 4),
         "error": run.error,
     }
+
+
+@app.post("/api/v1/webhooks/pr", status_code=202)
+async def pr_webhook(
+    payload: PrWebhookRequest,
+    x_webhook_token: str | None = Header(default=None),
+) -> dict:
+    expected = settings.zentriq_webhook_token or settings.zentriq_admin_token
+    if not x_webhook_token or x_webhook_token != expected:
+        raise HTTPException(status_code=401, detail="Invalid webhook token")
+
+    from .service import get_active_api_key_workspace
+
+    workspace = await get_active_api_key_workspace(settings.zentriq_bootstrap_api_key)
+    if workspace is None:
+        raise HTTPException(status_code=503, detail="Bootstrap workspace missing")
+
+    run = await create_run_record(
+        workspace,
+        CreateRunRequest(
+            url=payload.preview_url,
+            product="pr",
+            context=payload.title or "PR preview audit",
+            config={
+                "repo": payload.repo,
+                "pr_number": payload.pr_number,
+                "changed_paths": payload.changed_paths,
+            },
+        ),
+    )
+    await run_queue.enqueue(run.id)
+    return {"run_id": str(run.id), "status": "QUEUED", "poll_url": f"/api/v1/runs/{run.id}"}
 
 
 @app.get("/api/v1/runs")
