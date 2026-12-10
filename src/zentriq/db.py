@@ -34,6 +34,7 @@ async def init_db() -> None:
         # additive migrations for existing deployments
         await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS product VARCHAR(16) DEFAULT 'web'"))
         await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS config JSONB DEFAULT '{}'::jsonb"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
         await conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_rag_embedding ON rag_memories "
@@ -97,6 +98,51 @@ async def provision_workspace(
         await session.commit()
         await session.refresh(ws)
     return ws, raw_key
+
+
+async def find_account(email: str) -> tuple[User, Workspace] | None:
+    async with get_session() as session:
+        row = (
+            await session.execute(
+                select(User, Workspace).join(Workspace, User.workspace_id == Workspace.id).where(
+                    User.email == email.strip().lower()
+                )
+            )
+        ).first()
+        if row is None:
+            return None
+        user, workspace = row
+        session.expunge(user)
+        session.expunge(workspace)
+        return user, workspace
+
+
+async def create_account(email: str, password_hash: str, org_name: str) -> tuple[Workspace, str]:
+    raw_key = generate_api_key()
+    async with get_session() as session:
+        ws = Workspace(name=org_name, slug=_slugify(org_name), plan="trial", monthly_audit_limit=5)
+        session.add(ws)
+        await session.flush()
+        session.add(
+            User(workspace_id=ws.id, email=email.strip().lower(), role="owner", password_hash=password_hash)
+        )
+        session.add(
+            ApiKey(workspace_id=ws.id, name="signup", prefix=key_prefix(raw_key), key_hash=hash_api_key(raw_key))
+        )
+        session.add(UsagePeriod(workspace_id=ws.id, period=current_period(), audits_used=0))
+        await session.commit()
+        await session.refresh(ws)
+    return ws, raw_key
+
+
+async def create_api_key(workspace_id) -> str:
+    raw_key = generate_api_key()
+    async with get_session() as session:
+        session.add(
+            ApiKey(workspace_id=workspace_id, name="login", prefix=key_prefix(raw_key), key_hash=hash_api_key(raw_key))
+        )
+        await session.commit()
+    return raw_key
 
 
 async def get_usage(session: AsyncSession, workspace_id: uuid.UUID) -> UsagePeriod:

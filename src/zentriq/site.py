@@ -340,7 +340,7 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
     </a>
           </div>
           <div class="mt-4 border-t border-line pt-3">
-            <a href="/app" class="inline-flex h-9 items-center rounded-[4px] bg-ink px-4 text-[12.5px] font-medium text-white hover:bg-black">Run an audit</a>
+            <a href="/signup" class="inline-flex h-9 items-center rounded-[4px] bg-ink px-4 text-[12.5px] font-medium text-white hover:bg-black">Run an audit</a>
           </div>
         </div>
       </div>
@@ -408,7 +408,7 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
 </nav>
     <div class="flex items-center gap-3">
       <a href="/docs" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink mr-2">Docs</a>
-      <a href="/app" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
+      <a href="/signup" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
     </div>
   </div>
 </header>
@@ -506,7 +506,7 @@ def render_services_index() -> str:
         <h2 class="mt-3 text-[30px] leading-[1.08] tracking-[-0.03em] font-medium">Run the audit. Keep the evidence.</h2>
       </div>
       <div class="flex items-center gap-4">
-        <a href="/app" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
+        <a href="/signup" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
         <a href="/docs" class="link text-[13px]">Read the docs</a>
       </div>
     </div>
@@ -553,7 +553,7 @@ def render_service(slug: str) -> str | None:
       <h1 class="text-[40px] sm:text-[50px] leading-[1.03] tracking-[-0.035em] font-medium">{s['title']}</h1>
       <p class="mt-6 max-w-[560px] text-[15px] leading-7 text-muted">{s['lede']}</p>
       <div class="mt-8 flex items-center gap-4">
-        <a href="/app" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run this audit</a>
+        <a href="/signup" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run this audit</a>
         <a href="/services" class="link text-[13px]">All services</a>
       </div>
     </div>

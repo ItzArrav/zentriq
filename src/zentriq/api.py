@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 import uuid
+from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,22 +17,35 @@ from sqlalchemy import func, select
 from .compare import render_compare, render_compare_index
 from .config import get_settings
 from .db import (
+    create_account,
     current_period,
+    find_account,
     get_session,
     get_usage,
     init_db,
     provision_workspace,
 )
+from .db import (
+    create_api_key as mint_api_key,
+)
 from .docs_site import render_core_concepts
 from .events import bus
 from .models import ApiKey, RagMemory, Run, Workspace
 from .rag import retrieve_memories
-from .schemas import CreateRunRequest, CreateWorkspaceRequest
+from .schemas import (
+    CreateRunRequest,
+    CreateWorkspaceRequest,
+    LoginRequest,
+    SignupRequest,
+    WorkspaceRename,
+)
 from .security import (
     generate_api_key,
     hash_api_key,
+    hash_password,
     key_prefix,
     require_api_key,
+    verify_password,
 )
 from .service import create_run_record, run_queue
 from .site import render_service, render_services_index
@@ -84,6 +99,21 @@ async def console() -> str:
 @app.get("/docs", response_class=HTMLResponse)
 async def docs() -> str:
     return _page("docs.html")
+
+
+@app.get("/signup", response_class=HTMLResponse)
+async def signup_page() -> str:
+    return _page("signup.html")
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page() -> str:
+    return _page("login.html")
+
+
+@app.get("/onboarding", response_class=HTMLResponse)
+async def onboarding_page() -> str:
+    return _page("onboarding.html")
 
 
 @app.get("/docs/core-concepts/ai-agent-testing", response_class=HTMLResponse)
@@ -165,6 +195,64 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         "planner_model": settings.zentriq_planner_model,
         "concurrency": settings.zentriq_max_concurrency,
     }
+
+
+_auth_hits: dict[str, list[float]] = defaultdict(list)
+
+
+def _auth_rate_ok(kind: str, ip: str, limit: int = 5) -> bool:
+    key = f"{kind}:{ip}"
+    now = time.time()
+    hits = [t for t in _auth_hits[key] if now - t < 3600]
+    if len(hits) >= limit:
+        _auth_hits[key] = hits
+        return False
+    hits.append(now)
+    _auth_hits[key] = hits
+    return True
+
+
+@app.post("/api/v1/auth/signup", status_code=201)
+async def signup(payload: SignupRequest, request: Request) -> dict:
+    ip = request.client.host if request.client else "unknown"
+    if not _auth_rate_ok("signup", ip):
+        raise HTTPException(status_code=429, detail="Too many signups from this address; try again later.")
+    email = payload.email.strip().lower()
+    if await find_account(email) is not None:
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
+    workspace, raw_key = await create_account(email, hash_password(payload.password), payload.org_name.strip())
+    return {
+        "api_key": raw_key,
+        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "note": "Store this key; the console keeps it in localStorage.",
+    }
+
+
+@app.post("/api/v1/auth/login")
+async def login(payload: LoginRequest, request: Request) -> dict:
+    ip = request.client.host if request.client else "unknown"
+    if not _auth_rate_ok("login", ip, limit=10):
+        raise HTTPException(status_code=429, detail="Too many attempts; try again later.")
+    found = await find_account(payload.email)
+    if found is None or not verify_password(payload.password, found[0].password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    user, workspace = found
+    raw_key = await mint_api_key(workspace.id)
+    return {
+        "api_key": raw_key,
+        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "email": user.email,
+    }
+
+
+@app.patch("/api/v1/workspace")
+async def rename_workspace(payload: WorkspaceRename, workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is not None:
+            ws.name = payload.name.strip()
+            await session.commit()
+    return {"name": payload.name.strip()}
 
 
 @app.post("/api/v1/workspaces", status_code=201)

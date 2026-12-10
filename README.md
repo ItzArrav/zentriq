@@ -44,7 +44,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
-- **Four-pane console** — live test matrix, CI/CD gate view, MCP tool/config panel and a RAG memory inspector, all reading the real APIs.
+- **Workspace console** — sidebar shell with an Overview dashboard, live matrix, CI/CD gate, MCP config and RAG memory inspector.
+- **Self-serve signup** — email/password accounts with a guided onboarding that starts the first audit; workspace quotas apply.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
 
 ---
@@ -80,6 +81,7 @@ docker compose up -d --build
 ```
 
 Open <http://localhost:8000> for the landing page, and <http://localhost:8000/app> for the console.
+New accounts: `/signup` -> guided onboarding (organization -> first URL -> live setup) -> workspace.
 The console asks for an API key: use `ZENTRIQ_BOOTSTRAP_API_KEY` from `.env`.
 That is the first workspace (owner) key; every request is scoped to it.
 

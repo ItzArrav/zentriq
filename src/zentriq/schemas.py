@@ -164,3 +164,18 @@ class CreateWorkspaceRequest(BaseModel):
     email: str = Field(min_length=3, max_length=320)
     plan: Literal["trial", "starter", "pro", "agency"] = "trial"
     monthly_audit_limit: int | None = None
+
+
+class SignupRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=128)
+    org_name: str = Field(min_length=2, max_length=120)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=320)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class WorkspaceRename(BaseModel):
+    name: str = Field(min_length=2, max_length=120)

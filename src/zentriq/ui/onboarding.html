@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Onboarding — Zentriq</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: { ink: "#171717", muted: "#525252", faint: "#737373", line: "#E5E5E5", wash: "#FAFAF9", mark: "#E4F87A", bad: "#B91C1C", good: "#15803D" },
+    fontFamily: { sans: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"], mono: ['"Geist Mono"', "ui-monospace", "monospace"] },
+    maxWidth: { shell: "1120px" }, borderRadius: { DEFAULT: "4px", sm: "3px", md: "5px" },
+  } } };
+</script>
+<style>
+  html { color-scheme: light; }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+  input, select { outline: none; }
+  input:focus, select:focus { border-color: #171717; box-shadow: 0 0 0 3px rgba(228,248,122,.55); }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body class="bg-[#FAFAF9] text-ink antialiased font-sans min-h-screen">
+
+<header class="flex items-center justify-between px-6 py-5">
+  <a href="/" class="inline-flex items-center gap-2.5">
+    <span class="h-7 w-7 rounded-[4px] bg-ink grid place-items-center text-mark text-[13px] font-bold">Z</span>
+    <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
+  </a>
+  <a href="#" id="signout" class="text-[12.5px] text-muted hover:text-ink">Sign out</a>
+</header>
+
+<main class="mx-auto max-w-[1080px] px-6 pb-20 pt-6 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-14 items-start">
+  <aside class="hidden lg:block pt-16">
+    <div class="text-[12px] font-medium text-muted">What happens next</div>
+    <ol class="mt-5 space-y-5">
+      <li class="flex gap-3">
+        <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-white text-faint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/></svg>
+        </span>
+        <span><span class="block text-[13px] font-medium">We explore your app</span><span class="mt-0.5 block text-[11.5px] leading-5 text-muted">The audit maps your pages and interactive elements.</span></span>
+      </li>
+      <li class="flex gap-3">
+        <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-white text-faint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M9 3h6l1 4H8l1-4zM6 7h12l-1 12H7L6 7z"/><path d="M10 12h4"/></svg>
+        </span>
+        <span><span class="block text-[13px] font-medium">You get your first test</span><span class="mt-0.5 block text-[11.5px] leading-5 text-muted">A P0–P3 matrix built from what is actually on the page.</span></span>
+      </li>
+      <li class="flex gap-3">
+        <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-white text-faint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        </span>
+        <span><span class="block text-[13px] font-medium">You watch it run</span><span class="mt-0.5 block text-[11.5px] leading-5 text-muted">Every step, screenshot and failure is inspectable.</span></span>
+      </li>
+    </ol>
+  </aside>
+
+  <section class="w-full max-w-[560px] mx-auto lg:mx-0">
+    <!-- ORG -->
+    <div data-step="org" class="hidden rounded-[6px] border border-line bg-white p-8">
+      <h1 class="text-center text-[22px] font-medium tracking-[-0.02em]">Organization details</h1>
+      <form id="org-form" class="mt-7 space-y-4">
+        <div>
+          <label class="text-[12.5px] font-medium">Organization name (or company name)</label>
+          <input id="org-name" required placeholder="My organization" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3 text-[13.5px]" />
+          <p class="mt-1.5 text-[10.5px] text-faint">Your legal company or business name.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-[12.5px] font-medium">Number of employees</label>
+            <select id="org-size" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
+              <option value="">Select range</option><option>1–10</option><option>11–50</option><option>51–200</option><option>201–1000</option><option>1000+</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12.5px] font-medium">What is your role</label>
+            <select id="org-role" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
+              <option value="">Select role</option><option>Founder / CTO</option><option>Engineering manager</option><option>QA / SDET</option><option>Product</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12.5px] font-medium">Phone (optional)</label>
+          <div class="mt-1.5 flex">
+            <span class="grid h-11 w-14 place-items-center rounded-l-[4px] border border-r-0 border-line bg-wash text-[12px]">+91</span>
+            <input id="org-phone" class="h-11 w-full rounded-r-[4px] border border-line px-3 text-[13.5px]" placeholder="98765 43210" />
+          </div>
+        </div>
+        <button class="h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Continue</button>
+      </form>
+    </div>
+
+    <!-- PROJECT -->
+    <div data-step="project" class="hidden rounded-[6px] border border-line bg-white p-8">
+      <h1 class="text-center text-[22px] font-medium tracking-[-0.02em]">Choose what you want to test</h1>
+      <form id="project-form" class="mt-7">
+        <div class="flex items-baseline justify-between">
+          <label class="text-[12.5px] font-medium">URL to test</label>
+          <a href="/docs" class="text-[11px] text-muted hover:text-ink">More information →</a>
+        </div>
+        <div class="relative mt-1.5">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          </span>
+          <input id="project-url" required placeholder="https://staging.yourapp.com" class="h-11 w-full rounded-[4px] border border-line pl-9 pr-3 text-[13.5px]" />
+        </div>
+        <p class="mt-2 text-[11px] leading-5 text-muted">Any public URL works. A staging or test environment is best; a login wall is reported as BLOCKED, not faked.</p>
+        <button class="mt-5 h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Continue</button>
+      </form>
+
+      <div class="mt-6 rounded-[4px] border border-line divide-y divide-line">
+        <div class="p-4">
+          <div class="text-[12px] font-medium">No staging URL handy?</div>
+          <p class="mt-1 text-[11px] leading-5 text-muted">Start with a public example, then add your own app.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button data-url="https://www.saucedemo.com" class="chip h-8 rounded-[4px] border border-line px-3 text-[11.5px] hover:border-ink">Swag Labs</button>
+            <button data-url="https://example.com" class="chip h-8 rounded-[4px] border border-line px-3 text-[11.5px] hover:border-ink">Example Domain</button>
+            <button data-url="https://books.toscrape.com" class="chip h-8 rounded-[4px] border border-line px-3 text-[11.5px] hover:border-ink">Books to Scrape</button>
+          </div>
+        </div>
+        <div class="p-4">
+          <div class="text-[12px] font-medium">Testing a mobile app?</div>
+          <p class="mt-1 text-[11px] leading-5 text-muted">Start with the mobile web viewport. Native iOS/Android runners are not part of this build.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP -->
+    <div data-step="setup" class="hidden rounded-[6px] border border-line bg-white p-8">
+      <h1 class="text-center text-[22px] font-medium tracking-[-0.02em]">Setting up your project</h1>
+      <p id="setup-domain" class="mt-1 text-center font-mono text-[11px] text-faint"></p>
+      <div class="mt-8 space-y-4">
+        <div class="flex items-center gap-3 text-[13px]">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-ink text-white text-[10px]">✓</span>
+          <span class="text-muted">Creating your project</span>
+        </div>
+        <div class="flex items-center gap-3 text-[13px]">
+          <span id="analysis-icon" class="grid h-5 w-5 place-items-center rounded-full border border-line text-[10px] text-faint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3 w-3 spin"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+          </span>
+          <span id="analysis-text" class="text-muted">Starting site analysis</span>
+        </div>
+        <div class="flex items-center gap-3 text-[13px]">
+          <span id="workspace-icon" class="grid h-5 w-5 place-items-center rounded-full border border-line text-[10px] text-faint"> </span>
+          <span class="text-muted">Opening your workspace</span>
+        </div>
+      </div>
+      <div id="setup-error" class="hidden mt-6 rounded-[4px] border border-[#F5C2C0] bg-[#FDF2F1] px-3 py-2 text-[12px] text-[#B91C1C]"></div>
+      <a id="open-workspace" href="/app" class="mt-8 hidden h-11 w-full items-center justify-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Open workspace</a>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const key = localStorage.getItem("zq_key");
+if (!key) location.replace("/signup");
+
+const params = new URLSearchParams(location.search);
+const step = params.get("step") || "org";
+document.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("hidden", el.dataset.step !== step));
+
+$("#signout").onclick = (e) => { e.preventDefault(); localStorage.removeItem("zq_key"); location.href = "/signup"; };
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "X-API-Key": key, "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
+  if (!res.ok) throw new Error(data?.detail || `HTTP ${res.status}`);
+  return data;
+}
+
+if (step === "org") {
+  const saved = JSON.parse(localStorage.getItem("zq_org") || "{}");
+  if (saved.name) $("#org-name").value = saved.name;
+  $("#org-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const org = { name: $("#org-name").value.trim(), size: $("#org-size").value, role: $("#org-role").value, phone: $("#org-phone").value.trim() };
+    localStorage.setItem("zq_org", JSON.stringify(org));
+    try { await api("/api/v1/workspace", { method: "PATCH", body: JSON.stringify({ name: org.name }) }); } catch {}
+    location.href = "/onboarding?step=project";
+  };
+}
+
+if (step === "project") {
+  document.querySelectorAll(".chip").forEach((b) => b.onclick = () => { $("#project-url").value = b.dataset.url; });
+  $("#project-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const url = $("#project-url").value.trim();
+    const btn = e.target.querySelector("button");
+    btn.disabled = true; btn.textContent = "Starting…";
+    try {
+      const data = await api("/api/v1/runs", { method: "POST", body: JSON.stringify({ url, max_cases: 6, context: "First audit" }) });
+      localStorage.setItem("zq_first_run", data.run_id);
+      localStorage.setItem("zq_first_url", url);
+      location.href = `/onboarding?step=setup&run=${data.run_id}`;
+    } catch (ex) {
+      btn.disabled = false; btn.textContent = "Continue";
+      alert(ex.message);
+    }
+  };
+}
+
+if (step === "setup") {
+  const runId = params.get("run") || localStorage.getItem("zq_first_run");
+  const url = localStorage.getItem("zq_first_url") || "";
+  try { $("#setup-domain").textContent = new URL(url).hostname; } catch {}
+  const icon = $("#analysis-icon"), text = $("#analysis-text"), wsIcon = $("#workspace-icon"), open = $("#open-workspace");
+  let done = false;
+  async function poll() {
+    if (done || !runId) return;
+    try {
+      const d = await api(`/api/v1/runs/${runId}`);
+      const status = d.run.status;
+      if (status === "RUNNING") text.textContent = "Analyzing your app…";
+      if (status === "COMPLETED") {
+        done = true;
+        icon.className = "grid h-5 w-5 place-items-center rounded-full bg-ink text-white text-[10px]";
+        icon.innerHTML = "✓";
+        wsIcon.className = "grid h-5 w-5 place-items-center rounded-full bg-ink text-white text-[10px]";
+        wsIcon.innerHTML = "✓";
+        text.textContent = "Site analysis complete";
+        open.classList.remove("hidden");
+        open.classList.add("flex");
+      }
+      if (status === "FAILED") {
+        $("#setup-error").textContent = d.run.error || "The first audit failed. Open the console to retry.";
+        $("#setup-error").classList.remove("hidden");
+      }
+    } catch {}
+    setTimeout(poll, 2500);
+  }
+  poll();
+}
+</script>
+</body>
+</html>

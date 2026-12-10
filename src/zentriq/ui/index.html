@@ -43,11 +43,20 @@
   .view-tab { border-bottom: 1px solid transparent; color: #8a8a84; transition: color .12s ease; }
   .view-tab:hover { color: #d8d8d2; }
   .view-tab.active { color: #E4F87A; border-bottom-color: #E4F87A; }
+  .nav-item { display: flex; width: 100%; align-items: center; gap: 10px; border-radius: 4px; padding: 7px 10px; font-size: 12.5px; color: #8a8a84; text-align: left; transition: background .12s ease, color .12s ease; }
+  .nav-item:hover { background: #1a1a1a; color: #e5e5e5; }
+  .nav-item.active { background: #1f1f1f; color: #f5f5f5; }
+  .nav-dot { height: 5px; width: 5px; border-radius: 999px; background: #3a3a36; }
+  .nav-item.active .nav-dot { background: #E4F87A; }
+  .indeterminate { width: 35% !important; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
   .view-hidden { display: none !important; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
   .phase[data-state="done"] { color: #34D399; }
   .phase[data-state="failed"] { color: #FB7185; }
+  .row-running { background: rgba(228, 248, 122, 0.06); box-shadow: inset 2px 0 0 #E4F87A; }
+  .row-running td:first-child { color: #E4F87A; }
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
@@ -80,16 +89,117 @@
   </div>
 </header>
 
-<div class="max-w-[1600px] mx-auto px-5 pt-4">
-  <div class="flex items-end gap-6 border-b border-line font-mono text-[10px] uppercase tracking-[0.14em]">
-    <button data-view="console" class="view-tab active pb-2.5 font-semibold">Console</button>
-    <button data-view="cicd" class="view-tab pb-2.5">CI/CD</button>
-    <button data-view="mcp" class="view-tab pb-2.5">MCP</button>
-    <button data-view="memory" class="view-tab pb-2.5">Memory</button>
+<aside class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[212px] flex-col border-r border-line bg-[#0d0d0d]">
+  <div class="px-4 pb-3 pt-4">
+    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
+    <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
+    <div id="side-plan" class="mt-0.5 font-mono text-[9.5px] uppercase tracking-wider text-slate-600">—</div>
   </div>
-</div>
+  <nav class="space-y-0.5 px-2">
+    <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
+    <button data-view="console" class="nav-item"><span class="nav-dot"></span>Results</button>
+    <button data-view="cicd" class="nav-item"><span class="nav-dot"></span>Pull requests</button>
+    <button data-view="mcp" class="nav-item"><span class="nav-dot"></span>Configs</button>
+    <button data-view="memory" class="nav-item"><span class="nav-dot"></span>Memory</button>
+  </nav>
+  <div class="mt-auto space-y-3 border-t border-line p-4">
+    <div>
+      <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-slate-600">
+        <span>Usage</span><span id="side-usage-label">0/0</span>
+      </div>
+      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="side-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
+      <div id="side-usage-meta" class="mt-2 font-mono text-[9.5px] text-slate-600">—</div>
+    </div>
+    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+      <a href="/docs" class="hover:text-slate-200">Docs</a>
+      <a href="/" class="hover:text-slate-200">Site</a>
+      <button id="side-signout" class="ml-auto hover:text-slate-200">Sign out</button>
+    </div>
+  </div>
+</aside>
 
-<div id="view-console" class="max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_350px] gap-5">
+
+<div class="lg:pl-[212px]">
+<section id="view-overview" class="mx-auto max-w-[1080px] space-y-8 px-5 py-8">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-accent/80">Workspace</div>
+      <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">What should we test today?</h1>
+      <p class="mt-2 text-[12.5px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
+    </div>
+    <span id="ov-plan" class="rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">—</span>
+  </div>
+
+  <form id="quick-form" class="rounded-lg border border-line bg-panel/60 p-4">
+    <div class="grid gap-3 lg:grid-cols-[1fr_auto]">
+      <div class="relative">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        </span>
+        <input id="quick-url" placeholder="https://staging.yourapp.com" class="h-11 w-full rounded border border-line bg-ink pl-9 pr-3 font-mono text-[13px] focus:border-accent/60 focus:outline-none" />
+      </div>
+      <button class="h-11 rounded bg-accent px-5 text-[12.5px] font-semibold text-ink hover:bg-[#d8ef5f]">Run audit</button>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+      <span class="text-slate-600">or try</span>
+      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Swag Labs</button>
+      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Example Domain</button>
+      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] hover:border-accent/50">Books to Scrape</button>
+      <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ml-auto h-8 w-full rounded border border-line bg-ink px-2.5 text-[11px] sm:w-72" />
+    </div>
+  </form>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Get started</div>
+      <div class="mt-3 divide-y divide-line text-[12px]">
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Run your first audit</span></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-report" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Download the workbook</span></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-mcp" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><button data-view="mcp" class="text-left text-slate-400 hover:text-slate-200">Connect an MCP client</button></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
+      </div>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Usage</div>
+      <div class="mt-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
+      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
+      <div id="ov-spend" class="mt-3 font-mono text-[10px] text-slate-600">—</div>
+      <a href="/#pricing" class="mt-4 inline-block text-[11.5px] text-accent/90 hover:text-accent">Upgrade plan →</a>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Ideas for you</div>
+      <div class="mt-2 divide-y divide-line text-[12px]">
+        <button data-idea="full" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Run a full smoke + validation audit</button>
+        <button data-idea="a11y" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Check accessibility and 390px reflow</button>
+        <button data-idea="errors" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Triage console and network errors</button>
+        <button data-idea="bva" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Probe form boundaries and XSS payloads</button>
+      </div>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Connect your tools</div>
+      <div class="mt-2 divide-y divide-line text-[12px]">
+        <button data-view="mcp" class="flex w-full items-center justify-between py-2.5 text-left text-slate-400 hover:text-slate-100"><span>MCP server</span><span class="font-mono text-[10px] text-slate-600">stdio</span></button>
+        <a href="/docs#deploy" class="flex w-full items-center justify-between py-2.5 text-slate-400 hover:text-slate-100"><span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">workflow</span></a>
+        <a href="/api/docs" class="flex w-full items-center justify-between py-2.5 text-slate-400 hover:text-slate-100"><span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">openapi</span></a>
+        <button id="ov-key" class="flex w-full items-center justify-between py-2.5 text-left text-slate-400 hover:text-slate-100"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-600">rotate</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Recent runs</div>
+      <button data-view="console" class="font-mono text-[10px] text-slate-500 hover:text-accent">open results →</button>
+    </div>
+    <div id="ov-runs" class="mt-3 divide-y divide-line border-y border-line text-[12px] text-slate-600">Loading…</div>
+  </div>
+</section>
+
+
+<div id="view-console" class="view-hidden max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_350px] gap-5">
 
   <!-- history -->
   <aside class="order-3 lg:order-1 space-y-3">
@@ -173,6 +283,10 @@
         <span class="h-3 w-px bg-line"></span>
         <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
         <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-semibold text-slate-200">$0</b></span>
+        <span id="progress-label" class="ml-auto font-mono text-[10px] text-slate-500">0 / 0</span>
+      </div>
+      <div class="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-line/50">
+        <div id="progress-fill" class="h-full w-0 bg-accent transition-[width] duration-300"></div>
       </div>
     </section>
 
@@ -181,6 +295,7 @@
       <div class="px-4 py-3 border-b border-line flex flex-wrap items-center gap-2">
         <h2 class="text-sm font-semibold">Test matrix</h2>
         <span id="run-chip" class="text-[10px] font-mono text-slate-500"></span>
+        <span id="live-chip" class="hidden items-center gap-1.5 font-mono text-[10px] text-accent"><span class="h-1.5 w-1.5 rounded-full bg-accent pulse-dot"></span><span id="live-elapsed">live 00:00</span></span>
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
           <button data-filter="ALL" class="filter active px-2 py-1 rounded-md text-[11px] border border-line">All</button>
           <button data-filter="PASS" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-emerald-400">Pass</button>
@@ -194,7 +309,7 @@
         </div>
       </div>
       <div class="overflow-x-auto max-h-[62vh]">
-        <table class="w-full table-fixed text-left text-xs">
+        <table class="w-full min-w-[860px] table-fixed text-left text-xs">
           <colgroup>
             <col class="w-[70px]" />
             <col class="w-[40px]" />
@@ -430,6 +545,7 @@
     </div>
   </div>
 </section>
+</div>
 
 <!-- key modal -->
 <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
@@ -459,6 +575,11 @@ const S = {
   logs: [],
   phase: "",
   screenshotCache: new Map(),
+  live: false,
+  startedAt: 0,
+  total: 0,
+  executed: 0,
+  liveTimer: null,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -510,6 +631,8 @@ async function boot() {
     renderMe();
     const runs = await loadHistory();
     if (runs && runs.length && !S.plan) await loadRun(runs[0].id);
+    switchView("overview");
+    renderOverview();
   } catch (err) {
     openKeyModal(err.message);
   }
@@ -529,6 +652,7 @@ function renderMe() {
 /* ---------- history ---------- */
 async function loadHistory() {
   const data = await api("/api/v1/runs?limit=20");
+  S.runs = data.runs;
   const el = $("#history");
   if (!data.runs.length) { el.innerHTML = '<div class="text-xs text-slate-600">No runs yet.</div>'; return; }
   el.innerHTML = data.runs.map((r) => {
@@ -548,6 +672,7 @@ async function loadHistory() {
     </button>`;
   }).join("");
   el.querySelectorAll("[data-run]").forEach((btn) => btn.onclick = () => loadRun(btn.dataset.run));
+  if (document.getElementById("view-overview")) renderOverview();
   return data.runs;
 }
 $("#refresh-history").onclick = () => loadHistory();
@@ -572,6 +697,12 @@ $("#audit-form").onsubmit = async (e) => {
       }),
     });
     S.runId = data.run_id;
+    startLive();
+    setProgress(0, 0);
+    const fill = document.getElementById("progress-fill");
+    if (fill) fill.classList.add("indeterminate");
+    const label = document.getElementById("progress-label");
+    if (label) label.textContent = "planning…";
     $("#phases").classList.remove("hidden");
     $("#phases").classList.add("flex");
     $("#results").classList.remove("hidden");
@@ -590,6 +721,8 @@ $("#audit-form").onsubmit = async (e) => {
 function resetRunUI() {
   if (S.es) { S.es.close(); S.es = null; }
   clearScreenshotCache();
+  stopLive();
+  setProgress(0, 0);
   S.plan = null; S.selected = null; S.logs = []; S.phase = "";
   $("#metrics").classList.add("hidden");
   $("#downloads").classList.add("hidden");
@@ -611,6 +744,48 @@ function connectStream(runId) {
   es.onerror = () => { /* browser retries automatically */ };
 }
 
+function startLive() {
+  S.live = true;
+  S.startedAt = Date.now();
+  const chip = document.getElementById("live-chip");
+  chip.classList.remove("hidden");
+  chip.classList.add("inline-flex");
+  clearInterval(S.liveTimer);
+  S.liveTimer = setInterval(() => {
+    const sec = Math.floor((Date.now() - S.startedAt) / 1000);
+    document.getElementById("live-elapsed").textContent =
+      `live ${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }, 1000);
+}
+
+function stopLive() {
+  S.live = false;
+  clearInterval(S.liveTimer);
+  const chip = document.getElementById("live-chip");
+  if (chip) { chip.classList.add("hidden"); chip.classList.remove("inline-flex"); }
+}
+
+function setProgress(done, total) {
+  const fillEl = document.getElementById("progress-fill");
+  if (fillEl) fillEl.classList.remove("indeterminate");
+  S.executed = done;
+  S.total = total;
+  const label = document.getElementById("progress-label");
+  const fill = document.getElementById("progress-fill");
+  if (label) label.textContent = `${done} / ${total}`;
+  if (fill) fill.style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+}
+
+function updateCaseRow(tc) {
+  const tr = document.querySelector(`tr[data-case="${CSS.escape(tc.id)}"]`);
+  if (!tr) return;
+  const statusCell = tr.querySelector('[data-role="status"]');
+  const actualCell = tr.querySelector('[data-role="actual"]');
+  if (statusCell) statusCell.innerHTML = statusBadge(tc.status, tc.healed);
+  if (actualCell) actualCell.innerHTML = `<span class="line-clamp-2">${esc(tc.actual_result || "")}</span>`;
+  tr.classList.toggle("row-running", tc.status === "RUNNING");
+}
+
 function handleEvent(ev) {
   logEvent(ev);
   if (ev.phase) setPhase(ev.phase);
@@ -623,6 +798,8 @@ function handleEvent(ev) {
     S.plan = { application_summary: p.summary, risk_areas: p.risk_areas || [], test_cases: p.cases || [] };
     $("#metrics").classList.remove("hidden");
     $("#results").classList.remove("hidden");
+    S.total = S.plan.test_cases.length;
+    setProgress(0, S.total);
     renderRows();
     updateMetrics();
     $("#status-line").textContent = ev.message;
@@ -630,14 +807,24 @@ function handleEvent(ev) {
   if (ev.type === "case_start") {
     if (S.plan) {
       const tc = S.plan.test_cases.find((c) => c.id === p.case_id);
-      if (tc && tc.status === "NOT_RUN") { tc.status = "RUNNING"; renderRows(); }
+      if (tc) {
+        tc.status = "RUNNING";
+        updateCaseRow(tc);
+        const tr = document.querySelector(`tr[data-case="${CSS.escape(tc.id)}"]`);
+        if (tr) tr.scrollIntoView({ block: "nearest" });
+      }
     }
+    setProgress(Math.max(0, (p.index || 1) - 1), S.total || p.total);
     $("#progress-text").textContent = `executing ${p.index}/${p.total}`;
   }
   if (ev.type === "case_end" && S.plan) {
     const tc = S.plan.test_cases.find((c) => c.id === p.case_id);
-    if (tc) Object.assign(tc, { status: p.status, actual_result: p.actual_result, healed: p.healed, heal_note: p.heal_note, screenshot_path: p.screenshot || tc.screenshot_path });
-    if (p.counts) renderRows(p.counts);
+    if (tc) {
+      Object.assign(tc, { status: p.status, actual_result: p.actual_result, healed: p.healed, heal_note: p.heal_note, screenshot_path: p.screenshot || tc.screenshot_path });
+      updateCaseRow(tc);
+    }
+    const done = S.plan.test_cases.filter((c) => ["PASS", "FAIL", "BLOCKED"].includes(c.status)).length;
+    setProgress(done, S.total || S.plan.test_cases.length);
     updateMetrics();
     if (S.selected && S.selected.id === p.case_id) showCase(S.selected);
   }
@@ -650,6 +837,8 @@ function handleEvent(ev) {
   if (ev.type === "run_completed") {
     $("#status-line").textContent = ev.message;
     $("#progress-text").textContent = "";
+    stopLive();
+    setProgress(S.plan ? S.plan.test_cases.length : S.total, S.plan ? S.plan.test_cases.length : S.total);
     document.querySelectorAll(".phase").forEach((el) => {
       el.dataset.state = "done";
     });
@@ -665,6 +854,7 @@ function handleEvent(ev) {
     loadRun(S.runId).then(() => loadHistory());
   }
   if (ev.type === "run_failed") {
+    stopLive();
     $("#status-line").textContent = "Run failed: " + ev.message;
     $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
     if (S.es) { S.es.close(); S.es = null; }
@@ -736,8 +926,8 @@ function renderRows() {
       <td class="px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
       <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div></td>
       <td class="px-3 py-2.5 font-mono text-[10px] text-slate-500"><div class="truncate">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
-      <td class="px-3 py-2.5">${statusBadge(tc.status, tc.healed)}</td>
-      <td class="px-3 py-2.5 text-slate-400 break-words"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
+      <td class="px-3 py-2.5" data-role="status">${statusBadge(tc.status, tc.healed)}</td>
+      <td class="px-3 py-2.5 text-slate-400 break-words" data-role="actual"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
     </tr>`).join("");
   body.querySelectorAll("[data-case]").forEach((tr) => {
     tr.onclick = () => {
@@ -922,6 +1112,10 @@ async function loadRun(runId) {
     $("#m-tokens").textContent = ((run.tokens_in || 0) + (run.tokens_out || 0)).toLocaleString();
     $("#m-cost").textContent = "$" + Number(run.cost_usd || 0).toFixed(4);
     $("#downloads").classList.remove("hidden");
+    stopLive();
+    const totalCases = S.plan ? S.plan.test_cases.length : 0;
+    const doneCases = S.plan ? S.plan.test_cases.filter((c) => ["PASS", "FAIL", "BLOCKED"].includes(c.status)).length : 0;
+    setProgress(doneCases, totalCases);
     document.querySelectorAll(".phase").forEach((el) => {
       el.dataset.state = run.status === "COMPLETED" ? "done" : run.status === "FAILED" ? "failed" : "idle";
     });
@@ -932,6 +1126,7 @@ async function loadRun(runId) {
 
 /* ---------- views: CI/CD, MCP, memory ---------- */
 const VIEW_NOTES = {
+  overview: "workspace",
   console: "audit → matrix → evidence",
   cicd: "generated suite + merge gate",
   mcp: "agent access over MCP",
@@ -943,22 +1138,22 @@ let memLoaded = false;
 
 function switchView(name) {
   if (!VIEW_NOTES[name]) return;
-  document.querySelectorAll(".view-tab").forEach((b) => {
-    const active = b.dataset.view === name;
-    b.classList.toggle("active", active);
-    b.classList.toggle("font-semibold", active);
+  document.querySelectorAll(".nav-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === name);
   });
-  ["console", "cicd", "mcp", "memory"].forEach((v) => {
+  ["overview", "console", "cicd", "mcp", "memory"].forEach((v) => {
     const el = document.getElementById("view-" + v);
     if (el) el.classList.toggle("view-hidden", v !== name);
   });
-  const hint = document.getElementById("view-hint");
-  if (hint) hint.textContent = VIEW_NOTES[name];
+  window.scrollTo({ top: 0 });
+  if (name === "overview") renderOverview();
   if (name === "cicd") loadCicd();
   if (name === "mcp") loadMcp();
   if (name === "memory") loadMemory();
 }
-document.querySelectorAll(".view-tab").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
+document.querySelectorAll(".nav-item, [data-view]").forEach((b) => {
+  if (b.dataset.view) b.addEventListener("click", () => switchView(b.dataset.view));
+});
 
 async function apiText(path) {
   const res = await fetch(path, { headers: { "X-API-Key": S.key } });
@@ -1109,6 +1304,88 @@ async function searchMemory(query) {
 $("#memory-form").onsubmit = (e) => {
   e.preventDefault();
   searchMemory($("#memory-query").value);
+};
+
+function checkStep(id, done) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = done ? "✓" : "·";
+  el.className = "grid h-4 w-4 place-items-center rounded-full text-[9px] " +
+    (done ? "bg-accent text-ink" : "border border-line text-slate-600");
+}
+
+function renderOverview() {
+  if (!S.me) return;
+  const u = S.me.usage || {};
+  const used = u.audits_used || 0;
+  const limit = u.audits_limit || 0;
+  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set("side-workspace", S.me.workspace.name);
+  set("side-plan", `${S.me.workspace.plan} · ${used}/${limit} audits`);
+  set("side-usage-label", `${used}/${limit}`);
+  set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}`);
+  const sideBar = document.getElementById("side-usage-bar");
+  if (sideBar) sideBar.style.width = pct + "%";
+  set("ov-plan", S.me.workspace.plan);
+  set("ov-usage", `${used} / ${limit} audits`);
+  set("ov-spend", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)} · ${S.me.rag_memories} memories`);
+  const ovBar = document.getElementById("ov-usage-bar");
+  if (ovBar) ovBar.style.width = pct + "%";
+  const runs = S.runs || [];
+  checkStep("ov-step-run", runs.length > 0);
+  checkStep("ov-step-report", runs.some((r) => r.status === "COMPLETED"));
+  checkStep("ov-step-mcp", false);
+  const el = document.getElementById("ov-runs");
+  if (el) {
+    el.innerHTML = runs.length
+      ? runs.slice(0, 5).map((r) => {
+          const c = r.counts || {};
+          const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
+          return `<button data-run-open="${esc(r.id)}" class="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:text-slate-200">
+            <span class="truncate font-mono text-[10.5px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</span>
+            <span class="shrink-0 font-mono text-[10px] ${tone}">${c.PASS || 0}P / ${c.FAIL || 0}F</span>
+          </button>`;
+        }).join("")
+      : '<div class="py-3">No runs yet. Start with the form above.</div>';
+    el.querySelectorAll("[data-run-open]").forEach((b) => b.onclick = () => {
+      switchView("console");
+      loadRun(b.dataset.runOpen);
+    });
+  }
+}
+
+function quickStart(url, context) {
+  switchView("console");
+  document.getElementById("url").value = url;
+  document.getElementById("context").value = context || "";
+  document.getElementById("maxcases").value = 9;
+  document.getElementById("run-btn").click();
+}
+
+document.querySelectorAll(".quick-chip").forEach((b) => b.onclick = () => {
+  document.getElementById("quick-url").value = b.dataset.url;
+});
+document.getElementById("quick-form").onsubmit = (e) => {
+  e.preventDefault();
+  const url = document.getElementById("quick-url").value.trim();
+  if (!url) return;
+  quickStart(url, document.getElementById("quick-context").value.trim());
+};
+const IDEAS = {
+  full: "Full audit: smoke, primary journeys, validation, boundaries and responsive checks",
+  a11y: "Accessibility: accessible names, heading structure, 390px reflow",
+  errors: "Triage console errors, uncaught exceptions and 4xx/5xx responses",
+  bva: "Form boundaries: empty, 256 characters, XSS payloads",
+};
+document.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => {
+  const url = document.getElementById("quick-url").value.trim() || "https://www.saucedemo.com";
+  quickStart(url, IDEAS[b.dataset.idea] || "");
+});
+document.getElementById("ov-key").onclick = () => openKeyModal();
+document.getElementById("side-signout").onclick = () => {
+  localStorage.removeItem("zq_key");
+  location.href = "/login";
 };
 
 boot();

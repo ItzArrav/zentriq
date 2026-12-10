@@ -164,7 +164,7 @@ def render_compare(slug: str) -> str | None:
     <div class="mx-auto max-w-shell px-6 py-12 grid md:grid-cols-12 gap-8">
       <div class="md:col-span-5"><div class="eyebrow">More comparisons</div><div class="mt-3 border-t border-ink">{more}</div></div>
       <div class="md:col-span-7 flex sm:justify-end items-end gap-4">
-        <a href="/app" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
+        <a href="/signup" class="h-10 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
         <a href="/compare" class="link text-[13px]">All comparisons</a>
       </div>
     </div>

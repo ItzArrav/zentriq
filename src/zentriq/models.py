@@ -47,6 +47,7 @@ class User(Base):
         ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
     )
     email: Mapped[str] = mapped_column(String(320), index=True)
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     role: Mapped[str] = mapped_column(String(20), default="owner")  # owner | admin | member
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
