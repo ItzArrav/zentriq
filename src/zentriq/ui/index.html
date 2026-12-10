@@ -446,23 +446,15 @@
         </div>
       </div>
       <div class="overflow-x-auto max-h-[62vh]">
-        <table class="w-full min-w-[560px] table-fixed text-left text-xs">
-          <colgroup>
-            <col class="w-[76px]" />
-            <col class="w-[36px]" />
-            <col class="w-[108px]" />
-            <col />
-            <col class="w-[82px]" />
-            <col class="w-[145px]" />
-          </colgroup>
+        <table class="w-full min-w-0 sm:min-w-[560px] table-fixed text-left text-xs">
           <thead class="bg-ink/80 text-slate-500 uppercase text-[10px] sticky top-0 z-10">
             <tr>
-              <th class="px-3 py-2.5">ID</th>
-              <th class="px-3 py-2.5">Pri</th>
-              <th class="px-3 py-2.5">Category</th>
+              <th class="w-[76px] px-3 py-2.5">ID</th>
+              <th class="w-[36px] px-3 py-2.5">Pri</th>
+              <th class="hidden sm:table-cell px-3 py-2.5">Category</th>
               <th class="px-3 py-2.5">Test case</th>
               <th class="px-3 py-2.5">Status</th>
-              <th class="px-3 py-2.5">Actual</th>
+              <th class="hidden sm:table-cell px-3 py-2.5">Actual</th>
             </tr>
           </thead>
           <tbody id="rows" class="divide-y divide-line/70"></tbody>
@@ -705,6 +697,12 @@
         <div id="ask-question" class="mt-1 text-[11.5px] text-slate-500"></div>
       </div>
       <button id="ask-close" class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500 hover:text-slate-200">close</button>
+    </div>
+    <div id="ask-suggestions" class="flex flex-wrap gap-1.5">
+      <button data-ask="What can Zentriq do?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">What can it do?</button>
+      <button data-ask="Which product mode should I use?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">Which mode?</button>
+      <button data-ask="Why Zentriq instead of scripted Playwright suites, manual QA or hosted AI QA?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">Why Zentriq?</button>
+      <button data-ask="How do I test a logged-in admin flow?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">Admin login</button>
     </div>
     <div id="ask-answer" class="whitespace-pre-wrap text-[12.5px] leading-6 text-slate-300"></div>
     <div id="ask-model" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600"></div>
@@ -1185,10 +1183,10 @@ function renderRows() {
     <tr data-case="${esc(tc.id)}" class="hover:bg-white/[0.03] cursor-pointer ${S.selected && S.selected.id === tc.id ? "bg-accent/5" : ""}">
       <td class="px-3 py-2.5 font-mono text-accent/90 break-all">${esc(tc.id)}</td>
       <td class="px-3 py-2.5">${priorityBadge(tc.priority)}</td>
-      <td class="px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
+      <td class="hidden sm:table-cell px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
       <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div><div class="mt-0.5 truncate font-mono text-[9px] text-slate-600">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
       <td class="px-3 py-2.5" data-role="status">${statusBadge(tc.status, tc.healed)}</td>
-      <td class="px-3 py-2.5 text-slate-400 break-words" data-role="actual"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
+      <td class="hidden sm:table-cell px-3 py-2.5 text-slate-400 break-words" data-role="actual"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
     </tr>`).join("");
   body.querySelectorAll("[data-case]").forEach((tr) => {
     tr.onclick = () => {
