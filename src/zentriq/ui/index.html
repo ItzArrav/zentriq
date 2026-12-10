@@ -1454,14 +1454,16 @@ document.getElementById("quick-form").onsubmit = (e) => {
   const context = document.getElementById("quick-context").value.trim();
   quickStart(match[0], context || raw.replace(match[0], "").trim());
 };
-document.getElementById("side-ask").onsubmit = (e) => {
+const sideAsk = document.getElementById("side-ask");
+if (sideAsk) sideAsk.onsubmit = (e) => {
   e.preventDefault();
   const raw = e.target.querySelector("input").value.trim();
   const match = raw.match(/https?:\/\/\S+/);
   if (match) quickStart(match[0], raw.replace(match[0], "").trim());
   else location.href = "/docs";
 };
-document.getElementById("ov-skip").onclick = () => {
+const ovSkip = document.getElementById("ov-skip");
+if (ovSkip) ovSkip.onclick = () => {
   localStorage.setItem("zq_skip_getstarted", "1");
   location.reload();
 };
@@ -1479,7 +1481,8 @@ document.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => {
   const url = document.getElementById("quick-url").value.trim() || "https://www.saucedemo.com";
   quickStart(url, IDEAS[b.dataset.idea] || "");
 });
-document.getElementById("ov-key").onclick = () => openKeyModal();
+const ovKeyBtn = document.getElementById("ov-key");
+if (ovKeyBtn) ovKeyBtn.onclick = () => openKeyModal();
 document.getElementById("side-signout").onclick = () => {
   localStorage.removeItem("zq_key");
   location.href = "/login";
