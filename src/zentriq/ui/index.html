@@ -765,6 +765,16 @@ function renderMe() {
   $("#llm-warning").classList.toggle("hidden", S.me.llm_enabled);
 }
 
+async function refreshMe() {
+  try {
+    S.me = await api("/api/v1/me");
+    renderMe();
+    renderOverview();
+  } catch {
+    /* keep the last known snapshot */
+  }
+}
+
 /* ---------- history ---------- */
 async function loadHistory() {
   const data = await api("/api/v1/runs?limit=20");
@@ -776,6 +786,9 @@ async function loadHistory() {
     const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
       : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
     const when = (r.created_at || "").slice(11, 16);
+    const summary = r.status === "COMPLETED"
+      ? `${c.PASS || 0}P / ${c.FAIL || 0}F`
+      : r.status === "FAILED" ? "failed" : r.status === "RUNNING" ? "running" : "queued";
     return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
@@ -783,7 +796,7 @@ async function loadHistory() {
       </div>
       <div class="mt-1 flex items-center justify-between gap-2 whitespace-nowrap pl-3.5 font-mono text-[9px] text-slate-600">
         <span>${esc(when)}</span>
-        <span>${c.PASS || 0}P / ${c.FAIL || 0}F</span>
+        <span>${esc(summary)}</span>
       </div>
     </button>`;
   }).join("");
@@ -845,6 +858,7 @@ $("#audit-form").onsubmit = async (e) => {
     await loadHistory();
   } catch (err) {
     $("#status-line").textContent = "Error: " + err.message;
+    refreshMe();
   } finally {
     btn.disabled = false; btn.textContent = "Run audit";
   }
@@ -983,6 +997,7 @@ function handleEvent(ev) {
     }
     if (p.plan && !S.plan) { S.plan = p.plan; renderRows(); updateMetrics(); }
     cicdLoaded = false; memLoaded = false;
+    refreshMe();
     loadRun(S.runId).then(() => loadHistory());
   }
   if (ev.type === "run_failed") {
@@ -990,6 +1005,7 @@ function handleEvent(ev) {
     $("#status-line").textContent = "Run failed: " + ev.message;
     $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
     if (S.es) { S.es.close(); S.es = null; }
+    refreshMe();
     loadHistory();
   }
 }

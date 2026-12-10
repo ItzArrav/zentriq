@@ -191,3 +191,8 @@ class PrWebhookRequest(BaseModel):
 
 class IntegrationRequestIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
+
+
+class AdminQuotaUpdate(BaseModel):
+    monthly_audit_limit: int = Field(ge=1, le=10000)
+    reset_usage: bool = False

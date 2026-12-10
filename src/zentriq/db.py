@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from .config import get_settings
@@ -35,6 +35,9 @@ async def init_db() -> None:
         await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS product VARCHAR(16) DEFAULT 'web'"))
         await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS config JSONB DEFAULT '{}'::jsonb"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
+        await conn.execute(
+            text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS quota_refunded BOOLEAN DEFAULT FALSE")
+        )
         await conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_rag_embedding ON rag_memories "
@@ -160,7 +163,11 @@ async def get_usage(session: AsyncSession, workspace_id: uuid.UUID) -> UsagePeri
 
 
 async def consume_audit_credit(session: AsyncSession, workspace: Workspace) -> UsagePeriod:
-    """Atomically bump the monthly counter, raising when the plan quota is exhausted."""
+    """Atomically bump the monthly counter, raising when the plan quota is exhausted.
+
+    The UPDATE already synchronises the ORM instance; incrementing it again here
+    would make SQLAlchemy write the +1 twice (two credits per audit).
+    """
     usage = await get_usage(session, workspace.id)
     if usage.audits_used >= workspace.monthly_audit_limit:
         raise PermissionError(
@@ -173,19 +180,45 @@ async def consume_audit_credit(session: AsyncSession, workspace: Workspace) -> U
         .values(audits_used=UsagePeriod.audits_used + 1)
     )
     await session.flush()
-    usage.audits_used += 1
     return usage
 
 
 async def fail_stale_runs() -> int:
-    """Runs owned by a previous process can never finish; mark them failed."""
+    """Runs owned by a previous process can never finish; mark them failed.
+
+    Stale runs never produced a deliverable, so their audit credit is refunded
+    (once) instead of silently burning the workspace quota.
+    """
     async with get_session() as session:
-        result = await session.execute(
+        rows = (
+            await session.execute(
+                select(Run.id, Run.workspace_id, Run.plan, Run.quota_refunded).where(
+                    Run.status.in_(("QUEUED", "RUNNING"))
+                )
+            )
+        ).all()
+        if not rows:
+            return 0
+        refunds: dict[uuid.UUID, int] = {}
+        for run_id, workspace_id, plan, refunded in rows:
+            if plan is None and not refunded:
+                await session.execute(
+                    update(Run).where(Run.id == run_id).values(quota_refunded=True)
+                )
+                refunds[workspace_id] = refunds.get(workspace_id, 0) + 1
+        for workspace_id, count in refunds.items():
+            await session.execute(
+                update(UsagePeriod)
+                .where(
+                    UsagePeriod.workspace_id == workspace_id,
+                    UsagePeriod.period == current_period(),
+                )
+                .values(audits_used=func.greatest(UsagePeriod.audits_used - count, 0))
+            )
+        await session.execute(
             update(Run)
             .where(Run.status.in_(("QUEUED", "RUNNING")))
-            .values(status="FAILED", error="Interrupted by server restart")
-            .returning(Run.id)
+            .values(status="FAILED", error="Interrupted by server restart; audit credit refunded")
         )
-        ids = result.scalars().all()
         await session.commit()
-    return len(ids)
+    return len(rows)

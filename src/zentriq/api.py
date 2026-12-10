@@ -33,6 +33,7 @@ from .events import bus
 from .models import ApiKey, IntegrationRequest, RagMemory, Run, Workspace
 from .rag import retrieve_memories
 from .schemas import (
+    AdminQuotaUpdate,
     CreateRunRequest,
     CreateWorkspaceRequest,
     IntegrationRequestIn,
@@ -254,6 +255,32 @@ async def request_integration(
         ).scalars()
         requested = sorted(rows)
     return {"requested": requested, "name": name}
+
+
+@app.post("/api/v1/admin/workspaces/{workspace_id}/quota")
+async def admin_set_quota(
+    workspace_id: uuid.UUID,
+    payload: AdminQuotaUpdate,
+    x_admin_token: str | None = Header(default=None),
+) -> dict:
+    """Owner-only quota top-up (X-Admin-Token). No billing provider required."""
+    if not x_admin_token or x_admin_token != settings.zentriq_admin_token:
+        raise HTTPException(status_code=401, detail="Invalid admin token")
+    async with get_session() as session:
+        workspace = await session.get(Workspace, workspace_id)
+        if workspace is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        workspace.monthly_audit_limit = payload.monthly_audit_limit
+        usage = await get_usage(session, workspace.id)
+        if payload.reset_usage:
+            usage.audits_used = 0
+        await session.commit()
+        return {
+            "workspace_id": str(workspace.id),
+            "name": workspace.name,
+            "monthly_audit_limit": workspace.monthly_audit_limit,
+            "audits_used": usage.audits_used,
+        }
 
 
 _auth_hits: dict[str, list[float]] = defaultdict(list)

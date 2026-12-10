@@ -134,6 +134,11 @@ async def _finish_run(
         usage_row.tokens_in += run.tokens_in
         usage_row.tokens_out += run.tokens_out
         usage_row.cost_usd += run.cost_usd
+        if status == "FAILED" and plan is None and not run.quota_refunded:
+            # No deliverable was produced; do not charge the workspace for infrastructure failures.
+            run.quota_refunded = True
+            usage_row.audits_used = max(0, usage_row.audits_used - 1)
+            run.stats = {**(run.stats or {}), "credit_refunded": True}
 
         await session.commit()
 
