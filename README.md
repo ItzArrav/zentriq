@@ -44,6 +44,7 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
+- **Four-pane console** — live test matrix, CI/CD gate view, MCP tool/config panel and a RAG memory inspector, all reading the real APIs.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
 
 ---

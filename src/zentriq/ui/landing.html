@@ -8,27 +8,35 @@
 <meta property="og:title" content="Zentriq — Autonomous AI QA & test engineering" />
 <meta property="og:description" content="From staging URL to audit-grade QA evidence in one run: P0–P3 test matrix, real browser execution, Excel report, pytest suite and GitHub Actions gate." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F17'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%2322D3EE' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F17'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%234CD7F6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        colors: { ink: "#0B0F17", panel: "#121826", line: "#1E293B", accent: "#22D3EE" },
-        fontFamily: { mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"] },
+        colors: { ink: "#0F131C", panel: "#181C24", panel2: "#1C2028", raised: "#262A33", line: "#2C3545", accent: "#4CD7F6" },
+        fontFamily: {
+          sans: ['"Instrument Sans"', "system-ui", "sans-serif"],
+          display: ['"Mulish"', "system-ui", "sans-serif"],
+          mono: ['"Source Code Pro"', "ui-monospace", "SFMono-Regular", "monospace"],
+        },
       },
     },
   };
 </script>
 <style>
   html { color-scheme: dark; }
-  .glow { background-image: radial-gradient(60% 50% at 50% 0%, rgba(34,211,238,.16), transparent 70%); }
+  .glow { background-image: radial-gradient(60% 50% at 50% 0%, rgba(76,215,246,.16), transparent 70%); }
   .grid-bg {
     background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px),
                       linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px);
     background-size: 44px 44px;
     mask-image: linear-gradient(to bottom, black, transparent 85%);
   }
+  .tnum { font-variant-numeric: tabular-nums; }
   details[open] summary .chev { transform: rotate(45deg); }
   .chev { transition: transform .2s ease; }
 </style>
@@ -39,7 +47,7 @@
 <header class="sticky top-0 z-40 border-b border-line/80 bg-ink/80 backdrop-blur">
   <div class="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
     <a href="/" class="flex items-center gap-2.5">
-      <span class="h-8 w-8 rounded-lg bg-accent/15 border border-accent/40 grid place-items-center text-accent font-black">Z</span>
+      <span class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-black">Z</span>
       <span class="font-bold tracking-tight">Zentriq</span>
       <span class="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full border border-line text-slate-400">AI QA</span>
     </a>
@@ -66,7 +74,7 @@
         <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
         LangGraph · Playwright · pgvector · MCP
       </div>
-      <h1 class="mt-6 text-4xl md:text-6xl font-black tracking-tight leading-[1.05]">
+      <h1 class="mt-6 font-display text-4xl md:text-6xl font-black tracking-tight leading-[1.05]">
         Ship QA evidence,<br />
         <span class="text-accent">not screenshots.</span>
       </h1>
@@ -84,19 +92,19 @@
 
     <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-3">
       <div class="rounded-xl border border-line bg-panel/60 p-4">
-        <div class="text-2xl font-bold">12–20</div>
+        <div class="tnum text-2xl font-bold">12–20</div>
         <div class="text-xs text-slate-500 mt-1">atomic cases per run</div>
       </div>
       <div class="rounded-xl border border-line bg-panel/60 p-4">
-        <div class="text-2xl font-bold">~80%</div>
+        <div class="tnum text-2xl font-bold">~80%</div>
         <div class="text-xs text-slate-500 mt-1">fewer DOM tokens vs raw HTML</div>
       </div>
       <div class="rounded-xl border border-line bg-panel/60 p-4">
-        <div class="text-2xl font-bold">1</div>
+        <div class="tnum text-2xl font-bold">1</div>
         <div class="text-xs text-slate-500 mt-1">bounded self-heal attempt</div>
       </div>
       <div class="rounded-xl border border-line bg-panel/60 p-4">
-        <div class="text-2xl font-bold">4</div>
+        <div class="tnum text-2xl font-bold">4</div>
         <div class="text-xs text-slate-500 mt-1">sheet Excel deliverable</div>
       </div>
     </div>
@@ -128,7 +136,7 @@
 <section id="how" class="mx-auto max-w-6xl px-5 py-20">
   <div class="max-w-2xl">
     <div class="text-xs uppercase tracking-widest text-accent">Pipeline</div>
-    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">One stateful run, six deliberate steps</h2>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold tracking-tight">One stateful run, six deliberate steps</h2>
     <p class="mt-3 text-sm text-slate-500 leading-relaxed">
       The LLM designs and repairs locators. Execution stays deterministic Playwright — so a red result means
       the app, not the model.
@@ -189,7 +197,7 @@
 <section id="deliverables" class="mx-auto max-w-6xl px-5 py-20">
   <div class="max-w-2xl">
     <div class="text-xs uppercase tracking-widest text-accent">Deliverables</div>
-    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Everything a client or auditor asks for</h2>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold tracking-tight">Everything a client or auditor asks for</h2>
     <p class="mt-3 text-sm text-slate-500 leading-relaxed">Generated per run, downloadable from the console or the API. No proprietary format, no lock-in.</p>
   </div>
 
@@ -243,7 +251,7 @@
 <section id="pricing" class="mx-auto max-w-6xl px-5 py-20">
   <div class="max-w-2xl">
     <div class="text-xs uppercase tracking-widest text-accent">Pricing</div>
-    <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Priced per audit, not per seat</h2>
+    <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold tracking-tight">Priced per audit, not per seat</h2>
     <p class="mt-3 text-sm text-slate-500 leading-relaxed">Every tier includes the full deliverable bundle. Audit caps exist because each run is a real browser and an LLM plan — never "unlimited".</p>
   </div>
 

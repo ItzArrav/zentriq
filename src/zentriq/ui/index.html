@@ -4,19 +4,28 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zentriq — Autonomous AI QA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F131C'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%234CD7F6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
         colors: {
-          ink: "#0B0F17",
-          panel: "#121826",
-          line: "#1E293B",
-          accent: "#22D3EE",
+          ink: "#0F131C",
+          panel: "#181C24",
+          panel2: "#1C2028",
+          raised: "#262A33",
+          line: "#2C3545",
+          accent: "#4CD7F6",
+          accent2: "#06B6D4",
         },
         fontFamily: {
-          mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+          sans: ['"Instrument Sans"', "system-ui", "sans-serif"],
+          display: ['"Mulish"', "system-ui", "sans-serif"],
+          mono: ['"Source Code Pro"', "ui-monospace", "SFMono-Regular", "monospace"],
         },
       },
     },
@@ -29,6 +38,9 @@
   @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   .pulse-dot { animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .view-tab.active { background: rgba(76, 215, 246, 0.10); color: #4CD7F6; }
+  .view-hidden { display: none !important; }
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
@@ -38,9 +50,9 @@
   <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
-        <div class="h-8 w-8 rounded-lg bg-accent/15 border border-accent/40 grid place-items-center text-accent font-black">Z</div>
+        <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-black">Z</div>
         <div>
-          <div class="text-[15px] font-bold tracking-tight leading-none">Zentriq</div>
+          <div class="text-[15px] font-display font-bold tracking-tight leading-none">Zentriq</div>
           <div class="text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
         </div>
       </a>
@@ -61,7 +73,19 @@
   </div>
 </header>
 
-<div class="max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_350px] gap-5">
+<div class="max-w-[1600px] mx-auto px-5 pt-4">
+  <div class="flex items-center gap-3">
+    <div class="inline-flex rounded-lg border border-line bg-panel p-1 text-xs shrink-0">
+      <button data-view="console" class="view-tab active px-3 py-1.5 rounded-md font-semibold">Console</button>
+      <button data-view="cicd" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">CI/CD</button>
+      <button data-view="mcp" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">MCP</button>
+      <button data-view="memory" class="view-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">Memory</button>
+    </div>
+    <span id="view-hint" class="hidden sm:inline text-[11px] text-slate-600">audit → matrix → evidence</span>
+  </div>
+</div>
+
+<div id="view-console" class="max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_350px] gap-5">
 
   <!-- history -->
   <aside class="order-3 lg:order-1 space-y-3">
@@ -135,13 +159,13 @@
 
     <!-- metrics -->
     <section id="metrics" class="hidden grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5">
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cases</div><div id="m-total" class="text-2xl font-bold mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-emerald-400">Passed</div><div id="m-pass" class="text-2xl font-bold text-emerald-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-rose-400">Failed</div><div id="m-fail" class="text-2xl font-bold text-rose-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-amber-400">Blocked</div><div id="m-blocked" class="text-2xl font-bold text-amber-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-sky-400">Healed</div><div id="m-healed" class="text-2xl font-bold text-sky-400 mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tokens</div><div id="m-tokens" class="text-2xl font-bold mt-1">0</div></div>
-      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cost</div><div id="m-cost" class="text-2xl font-bold mt-1">$0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cases</div><div id="m-total" class="tnum text-2xl font-bold mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-emerald-400">Passed</div><div id="m-pass" class="tnum text-2xl font-bold text-emerald-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-rose-400">Failed</div><div id="m-fail" class="tnum text-2xl font-bold text-rose-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-amber-400">Blocked</div><div id="m-blocked" class="tnum text-2xl font-bold text-amber-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-sky-400">Healed</div><div id="m-healed" class="tnum text-2xl font-bold text-sky-400 mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tokens</div><div id="m-tokens" class="tnum text-2xl font-bold mt-1">0</div></div>
+      <div class="rounded-xl border border-line bg-panel/70 p-3"><div class="text-[10px] uppercase tracking-wider text-slate-500">Cost</div><div id="m-cost" class="tnum text-2xl font-bold mt-1">$0</div></div>
     </section>
 
     <!-- results -->
@@ -164,13 +188,13 @@
       <div class="overflow-x-auto max-h-[62vh]">
         <table class="w-full table-fixed text-left text-xs">
           <colgroup>
-            <col class="w-[64px]" />
-            <col class="w-[44px]" />
-            <col class="w-[132px]" />
+            <col class="w-[70px]" />
+            <col class="w-[40px]" />
+            <col class="w-[104px]" />
             <col />
-            <col class="w-[150px]" />
-            <col class="w-[88px]" />
-            <col class="w-[220px]" />
+            <col class="w-[118px]" />
+            <col class="w-[96px]" />
+            <col class="w-[180px]" />
           </colgroup>
           <thead class="bg-ink/80 text-slate-500 uppercase text-[10px] sticky top-0 z-10">
             <tr>
@@ -220,6 +244,184 @@
     </div>
   </aside>
 </div>
+
+<!-- ============ CI/CD VIEW ============ -->
+<section id="view-cicd" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <div class="text-[10px] uppercase tracking-widest text-accent">Delivery gate</div>
+      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">CI/CD pipeline export</h2>
+      <p class="text-xs text-slate-500 mt-1">Every run ships a pytest suite and a GitHub Actions gate. P0/P1 regressions block the merge.</p>
+    </div>
+    <button id="cicd-refresh" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-300 hover:border-accent/50 transition">Refresh</button>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="rounded-xl border border-line bg-panel p-4">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500">Latest run</div>
+      <div id="cicd-run" class="mt-1 font-mono text-sm text-slate-300 truncate">—</div>
+    </div>
+    <div class="rounded-xl border border-line bg-panel p-4">
+      <div class="text-[10px] uppercase tracking-wider text-rose-400">P0 failures</div>
+      <div id="cicd-p0" class="tnum mt-1 text-2xl font-bold text-rose-400">—</div>
+    </div>
+    <div class="rounded-xl border border-line bg-panel p-4">
+      <div class="text-[10px] uppercase tracking-wider text-amber-300">P1 failures</div>
+      <div id="cicd-p1" class="tnum mt-1 text-2xl font-bold text-amber-300">—</div>
+    </div>
+    <div class="rounded-xl border border-line bg-panel p-4">
+      <div class="text-[10px] uppercase tracking-wider text-slate-500">Gate result</div>
+      <div id="cicd-gate" class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2 py-0.5 rounded border border-line text-slate-400">—</div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-4">
+    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-3">
+        <div class="font-mono text-[11px] text-accent truncate">.github/workflows/zentriq.yml</div>
+        <button id="cicd-copy" class="shrink-0 text-[11px] text-slate-400 hover:text-accent transition">copy</button>
+      </div>
+      <pre id="cicd-yaml" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto max-h-[54vh] leading-relaxed">Select a completed run to load its generated workflow…</pre>
+    </div>
+    <div class="space-y-4">
+      <div class="rounded-2xl border border-line bg-panel p-4">
+        <div class="text-xs font-semibold">Gate policy</div>
+        <ul class="mt-3 space-y-2 text-[11px] text-slate-500">
+          <li class="flex items-center gap-2"><span class="font-mono text-rose-400 w-6">P0</span> failure blocks merge</li>
+          <li class="flex items-center gap-2"><span class="font-mono text-amber-300 w-6">P1</span> failure blocks merge</li>
+          <li class="flex items-center gap-2"><span class="font-mono text-slate-400 w-6">P2</span> reported, non-blocking</li>
+          <li class="flex items-center gap-2"><span class="font-mono text-slate-400 w-6">P3</span> reported, non-blocking</li>
+          <li class="flex items-center gap-2"><span class="font-mono text-accent w-6">UP</span> report + screenshots uploaded</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-line bg-panel p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-semibold">Recent runs</div>
+          <span class="text-[10px] text-slate-600">click to load</span>
+        </div>
+        <div id="cicd-runs" class="space-y-2 text-[11px] text-slate-600">No runs yet.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MCP VIEW ============ -->
+<section id="view-mcp" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <div class="text-[10px] uppercase tracking-widest text-accent">Agent interface</div>
+      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">MCP server</h2>
+      <p class="text-xs text-slate-500 mt-1">Expose audits to Claude Code, Cursor or OpenCode as Model Context Protocol tools.</p>
+    </div>
+    <span class="px-2.5 py-1 rounded border border-accent/30 bg-accent/10 text-accent font-mono text-[11px]">stdio · JSON-RPC</span>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Transport</div><div class="mt-1 font-mono text-sm">stdio</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tools</div><div class="tnum mt-1 text-2xl font-bold">3</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Auth</div><div class="mt-1 font-mono text-[11px] text-slate-300">workspace API key</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">API base</div><div class="mt-1 font-mono text-[11px] text-slate-300 truncate" id="mcp-base">/api/v1</div></div>
+  </div>
+
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
+    <div class="space-y-3">
+      <div class="rounded-2xl border border-line bg-panel p-4">
+        <div class="flex items-center justify-between">
+          <div class="font-mono text-[12px] text-accent">zentriq_run_audit</div>
+          <span class="text-[10px] px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-mono">write</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">Crawl, plan P0–P3, execute in Playwright with one bounded heal, and return artifact paths.</p>
+        <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">url*</span>
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">context=""</span>
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">role_or_state="guest"</span>
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">max_cases=12</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-line bg-panel p-4">
+        <div class="flex items-center justify-between">
+          <div class="font-mono text-[12px] text-accent">zentriq_get_run</div>
+          <span class="text-[10px] px-2 py-0.5 rounded border border-line bg-ink text-slate-400 font-mono">read</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">Fetch a stored run by id: status, elapsed time, full plan JSON and every case result.</p>
+        <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">run_id*</span>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-line bg-panel p-4">
+        <div class="flex items-center justify-between">
+          <div class="font-mono text-[12px] text-accent">zentriq_search_defects</div>
+          <span class="text-[10px] px-2 py-0.5 rounded border border-line bg-ink text-slate-400 font-mono">read</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">Query the workspace defect memory (failures, healed locators, testability findings) with hybrid retrieval.</p>
+        <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">query*</span>
+          <span class="px-2 py-0.5 rounded bg-ink border border-line">top_k=5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+        <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+          <div class="text-xs font-semibold">Client config</div>
+          <button id="mcp-copy" class="text-[11px] text-slate-400 hover:text-accent transition">copy</button>
+        </div>
+        <pre id="mcp-config" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto leading-relaxed">{
+  "mcpServers": {
+    "zentriq": {
+      "command": "zentriq",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+      </div>
+      <div class="rounded-xl border border-line bg-panel p-4 text-[11px] text-slate-500 leading-relaxed">
+        <div class="text-slate-300 font-semibold mb-1">Works from the repo</div>
+        <span class="font-mono text-slate-300">zentriq mcp</span> starts the stdio server with the same <span class="font-mono">DATABASE_URL</span> and bootstrap workspace as the API.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMORY VIEW ============ -->
+<section id="view-memory" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <div class="text-[10px] uppercase tracking-widest text-accent">RAG</div>
+      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">Defect memory</h2>
+      <p class="text-xs text-slate-500 mt-1">Failures, healed locators and testability findings recalled per workspace and domain before planning.</p>
+    </div>
+    <form id="memory-form" class="flex w-full sm:w-auto gap-2">
+      <input id="memory-query" placeholder="login validation, checkout error, 401…" class="w-full sm:w-72 bg-ink border border-line rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-accent/60" />
+      <button class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Search</button>
+    </form>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Memories</div><div id="mem-total" class="tnum mt-1 text-2xl font-bold">0</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Retrieved</div><div id="mem-retrieved" class="tnum mt-1 text-2xl font-bold">0</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Best similarity</div><div id="mem-sim" class="tnum mt-1 text-2xl font-bold">—</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Domains</div><div id="mem-domains" class="tnum mt-1 text-2xl font-bold">0</div></div>
+  </div>
+
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
+    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+        <div class="text-xs font-semibold">Retrieved records</div>
+        <span id="mem-meta" class="text-[10px] font-mono text-slate-600"></span>
+      </div>
+      <div id="mem-results" class="p-4 space-y-2 text-[11px] text-slate-600">Run a search to inspect the workspace memory.</div>
+    </div>
+    <div class="rounded-2xl border border-line bg-panel overflow-hidden">
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+        <div class="text-xs font-semibold">Prompt injection block</div>
+        <span class="text-[10px] text-slate-600">exact planner input</span>
+      </div>
+      <pre id="mem-injection" class="p-4 text-[10px] font-mono text-slate-400 overflow-auto max-h-[48vh] leading-relaxed whitespace-pre-wrap">—</pre>
+    </div>
+  </div>
+</section>
 
 <!-- key modal -->
 <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
@@ -298,7 +500,8 @@ async function boot() {
   try {
     S.me = await api("/api/v1/me");
     renderMe();
-    await loadHistory();
+    const runs = await loadHistory();
+    if (runs && runs.length && !S.plan) await loadRun(runs[0].id);
   } catch (err) {
     openKeyModal(err.message);
   }
@@ -337,6 +540,7 @@ async function loadHistory() {
     </button>`;
   }).join("");
   el.querySelectorAll("[data-run]").forEach((btn) => btn.onclick = () => loadRun(btn.dataset.run));
+  return data.runs;
 }
 $("#refresh-history").onclick = () => loadHistory();
 
@@ -449,6 +653,7 @@ function handleEvent(ev) {
       $("#m-cost").textContent = "$" + Number(p.cost_usd || 0).toFixed(4);
     }
     if (p.plan && !S.plan) { S.plan = p.plan; renderRows(); updateMetrics(); }
+    cicdLoaded = false; memLoaded = false;
     loadRun(S.runId).then(() => loadHistory());
   }
   if (ev.type === "run_failed") {
@@ -498,7 +703,7 @@ function statusBadge(status, healed) {
     NOT_RUN: "bg-slate-700/30 text-slate-400 border-slate-600/40",
   };
   return `<span class="px-1.5 py-0.5 rounded border font-mono text-[10px] ${map[status] || map.NOT_RUN}">${esc(status.replace("_", " "))}</span>` +
-    (healed ? ' <span class="px-1 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[9px] font-mono">healed</span>' : "");
+    (healed ? ` <span class="px-1 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[9px] font-mono">${status === "PASS" ? "healed" : "heal tried"}</span>` : "");
 }
 
 function priorityBadge(p) {
@@ -520,7 +725,7 @@ function renderRows() {
       <td class="px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
       <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div></td>
       <td class="px-3 py-2.5 font-mono text-[10px] text-slate-500"><div class="truncate">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
-      <td class="px-3 py-2.5 whitespace-nowrap">${statusBadge(tc.status, tc.healed)}</td>
+      <td class="px-3 py-2.5"><div class="flex flex-col items-start gap-1">${statusBadge(tc.status, tc.healed)}</div></td>
       <td class="px-3 py-2.5 text-slate-400 break-words"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
     </tr>`).join("");
   body.querySelectorAll("[data-case]").forEach((tr) => {
@@ -696,6 +901,8 @@ async function loadRun(runId) {
     $("#inspector-body").classList.add("hidden");
     $("#inspector-empty").classList.remove("hidden");
     if (S.plan) {
+      const firstFail = S.plan.test_cases.find((c) => c.status === "FAIL");
+      if (firstFail) { S.selected = firstFail; showCase(firstFail); }
       renderRows();
       updateMetrics();
     }
@@ -717,6 +924,188 @@ async function loadRun(runId) {
     $("#status-line").textContent = "Could not load run: " + err.message;
   }
 }
+
+/* ---------- views: CI/CD, MCP, memory ---------- */
+const VIEW_NOTES = {
+  console: "audit → matrix → evidence",
+  cicd: "generated suite + merge gate",
+  mcp: "agent access over MCP",
+  memory: "pgvector recall for planning",
+};
+let cicdLoaded = false;
+let cicdYaml = "";
+let memLoaded = false;
+
+function switchView(name) {
+  if (!VIEW_NOTES[name]) return;
+  document.querySelectorAll(".view-tab").forEach((b) => {
+    const active = b.dataset.view === name;
+    b.classList.toggle("active", active);
+    b.classList.toggle("font-semibold", active);
+    b.classList.toggle("text-slate-400", !active);
+  });
+  ["console", "cicd", "mcp", "memory"].forEach((v) => {
+    const el = document.getElementById("view-" + v);
+    if (el) el.classList.toggle("view-hidden", v !== name);
+  });
+  const hint = document.getElementById("view-hint");
+  if (hint) hint.textContent = VIEW_NOTES[name];
+  if (name === "cicd") loadCicd();
+  if (name === "mcp") loadMcp();
+  if (name === "memory") loadMemory();
+}
+document.querySelectorAll(".view-tab").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
+
+async function apiText(path) {
+  const res = await fetch(path, { headers: { "X-API-Key": S.key } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.text();
+}
+
+function copyWithFeedback(btn, text) {
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.textContent;
+    btn.textContent = "copied ✓";
+    btn.classList.add("text-accent");
+    setTimeout(() => { btn.textContent = original; btn.classList.remove("text-accent"); }, 1200);
+  });
+}
+
+async function loadCicd(force = false) {
+  if (cicdLoaded && !force) return;
+  cicdLoaded = true;
+  const runsEl = $("#cicd-runs");
+  try {
+    const data = await api("/api/v1/runs?limit=6");
+    const runs = data.runs || [];
+    if (!runs.length) {
+      runsEl.innerHTML = '<div class="text-slate-600">No runs yet. Start an audit in the Console tab.</div>';
+      return;
+    }
+    runsEl.innerHTML = runs.map((r) => {
+      const c = r.counts || {};
+      const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
+      return `<button data-gate="${esc(r.id)}" class="w-full flex items-center justify-between gap-2 rounded-lg border border-line/70 bg-ink/40 px-2.5 py-2 hover:border-accent/40 transition">
+        <span class="truncate font-mono text-[10px] text-slate-300">${esc(r.id.slice(0, 8))} · ${esc((r.url || "").replace(/^https?:\/\//, "").slice(0, 26))}</span>
+        <span class="shrink-0 font-mono text-[10px] ${tone}">${c.PASS || 0}P/${c.FAIL || 0}F</span>
+      </button>`;
+    }).join("");
+    runsEl.querySelectorAll("[data-gate]").forEach((b) => (b.onclick = () => loadGate(b.dataset.gate)));
+    const latest = runs.find((r) => r.status === "COMPLETED");
+    if (latest) await loadGate(latest.id);
+    else runsEl.insertAdjacentHTML("afterbegin", '<div class="text-amber-300/80 mb-1">No completed run yet.</div>');
+  } catch (err) {
+    runsEl.innerHTML = `<div class="text-rose-400">Could not load runs: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadGate(runId) {
+  try {
+    const detail = await api(`/api/v1/runs/${runId}`);
+    const cases = (detail.plan && detail.plan.test_cases) || [];
+    const fails = cases.filter((c) => c.status === "FAIL");
+    const p0 = fails.filter((c) => c.priority === "P0").length;
+    const p1 = fails.filter((c) => c.priority === "P1").length;
+    $("#cicd-run").textContent = runId.slice(0, 8);
+    $("#cicd-p0").textContent = p0;
+    $("#cicd-p1").textContent = p1;
+    const gate = $("#cicd-gate");
+    const blocked = p0 + p1 > 0;
+    gate.textContent = blocked ? "BLOCKED" : "PASS";
+    gate.className = "mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2 py-0.5 rounded border " +
+      (blocked
+        ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
+        : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300");
+    cicdYaml = await apiText(`/api/v1/runs/${runId}/artifacts/workflow`);
+    $("#cicd-yaml").textContent = cicdYaml;
+  } catch (err) {
+    $("#cicd-yaml").textContent = "Could not load workflow: " + err.message;
+  }
+}
+$("#cicd-refresh").onclick = () => loadCicd(true);
+$("#cicd-copy").onclick = () => copyWithFeedback($("#cicd-copy"), cicdYaml);
+
+function mcpConfigText() {
+  return '{\n  "mcpServers": {\n    "zentriq": {\n      "command": "zentriq",\n      "args": ["mcp"]\n    }\n  }\n}';
+}
+
+function loadMcp() {
+  const base = document.getElementById("mcp-base");
+  if (base) base.textContent = location.origin + "/api/v1";
+  const cfg = document.getElementById("mcp-config");
+  if (cfg) cfg.textContent = mcpConfigText();
+}
+$("#mcp-copy").onclick = () => copyWithFeedback($("#mcp-copy"), mcpConfigText());
+
+function parseMemory(line) {
+  const m = line.match(/^\[([a-z]+)\]\s+([\s\S]*?)\s+—\s+([\s\S]*?)\s+\(similarity\s+([\d.]+),\s+([^)]+)\)\s*$/);
+  if (!m) return { kind: "memory", title: line, content: "", sim: null, domain: "" };
+  return { kind: m[1], title: m[2], content: m[3], sim: parseFloat(m[4]), domain: m[5] };
+}
+
+async function loadMemory(force = false) {
+  if (S.me) $("#mem-total").textContent = S.me.rag_memories;
+  if (memLoaded && !force) return;
+  memLoaded = true;
+  const input = $("#memory-query");
+  if (!input.value) {
+    try {
+      const latest = (await api("/api/v1/runs?limit=1")).runs[0];
+      input.value = latest ? new URL(latest.url).hostname : "accessibility";
+    } catch {
+      input.value = "accessibility";
+    }
+  }
+  await searchMemory(input.value);
+}
+
+async function searchMemory(query) {
+  const resultsEl = $("#mem-results");
+  if (!query || !query.trim()) return;
+  resultsEl.innerHTML = '<div class="text-slate-600">Searching workspace memory…</div>';
+  try {
+    const data = await api("/api/v1/rag/search?top_k=12&q=" + encodeURIComponent(query));
+    const rows = data.results || [];
+    $("#mem-retrieved").textContent = rows.length;
+    $("#mem-meta").textContent = rows.length ? `q="${query}"` : "";
+    const sims = rows.map((r) => parseMemory(r).sim).filter((v) => v != null);
+    $("#mem-sim").textContent = sims.length ? Math.max(...sims).toFixed(2) : "—";
+    const domains = new Set(rows.map((r) => parseMemory(r).domain).filter(Boolean));
+    $("#mem-domains").textContent = domains.size;
+    $("#mem-injection").textContent = rows.length
+      ? rows.map((r, i) => `${i + 1}. ${r}`).join("\n")
+      : "No memories matched this query.";
+
+    if (!rows.length) {
+      resultsEl.innerHTML = '<div class="text-slate-600">No memories yet. Failed cases, heals and testability findings are written after each run.</div>';
+      return;
+    }
+    resultsEl.innerHTML = rows.map((line) => {
+      const m = parseMemory(line);
+      const kindTone = m.kind === "failure" ? "text-rose-300 border-rose-500/30 bg-rose-500/10"
+        : m.kind === "heal" ? "text-sky-300 border-sky-500/30 bg-sky-500/10"
+        : m.kind === "testability" ? "text-amber-300 border-amber-500/30 bg-amber-500/10"
+        : "text-slate-300 border-line bg-ink";
+      return `<div class="rounded-lg border border-line bg-ink/50 p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded border font-mono text-[9px] uppercase ${kindTone}">${esc(m.kind)}</span>
+          <span class="text-[11px] text-slate-200 font-medium">${esc(m.title)}</span>
+          <span class="ml-auto font-mono text-[10px] text-slate-500">${m.sim != null ? m.sim.toFixed(2) : ""}</span>
+        </div>
+        <div class="mt-1.5 text-[11px] text-slate-500 leading-relaxed break-words">${esc(m.content)}</div>
+        ${m.domain ? `<div class="mt-1 font-mono text-[9px] text-slate-600">${esc(m.domain)}</div>` : ""}
+      </div>`;
+    }).join("");
+  } catch (err) {
+    resultsEl.innerHTML = `<div class="text-rose-400">Search failed: ${esc(err.message)}</div>`;
+  }
+}
+
+$("#memory-form").onsubmit = (e) => {
+  e.preventDefault();
+  searchMemory($("#memory-query").value);
+};
 
 boot();
 </script>
