@@ -286,7 +286,7 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
       <a href="/services" class="hover:text-ink">Services</a>
       <a href="/#method" class="hover:text-ink">Method</a>
       <a href="/#console" class="hover:text-ink">Console</a>
-      <a href="/#deliverables" class="hover:text-ink">Deliverables</a>
+      <a href="/compare" class="hover:text-ink">Compare</a>
       <a href="/#pricing" class="hover:text-ink">Pricing</a>
     </nav>
     <div class="flex items-center gap-3">
