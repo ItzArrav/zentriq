@@ -3,284 +3,274 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Zentriq — QA evidence, written down</title>
-<meta name="description" content="Zentriq runs a real QA audit on your staging URL: P0–P3 matrix, Playwright execution, bounded self-healing, an Excel workbook, a pytest suite and a CI gate." />
-<meta property="og:title" content="Zentriq — QA evidence, written down" />
-<meta property="og:description" content="One run. A test matrix, real browser evidence, an Excel audit and a suite you keep." />
+<title>Zentriq — QA audits for B2B SaaS</title>
+<meta name="description" content="Zentriq writes and runs the QA audit your team would: P0–P3 matrix, real browser execution, an Excel workbook, a pytest suite and a CI gate — in one run." />
+<meta property="og:title" content="Zentriq — QA audits for B2B SaaS" />
+<meta property="og:description" content="One run: test matrix, real browser evidence, Excel audit, pytest suite, CI gate." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141414'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23F3EFE4' stroke-width='6' fill='none' stroke-linecap='square'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
         colors: {
-          paper: "#F3EFE4",
-          sheet: "#FBF8F0",
-          ink: "#141414",
-          muted: "#5B574C",
-          rule: "#D8D2C2",
-          accent: "#E8441F",
-          good: "#157F4B",
-          bad: "#B3261E",
-          warn: "#8A5A00",
+          white: "#FFFFFF",
+          ink: "#171717",
+          muted: "#525252",
+          faint: "#737373",
+          line: "#E5E5E5",
+          wash: "#FAFAF9",
+          mark: "#E4F87A",
+          good: "#15803D",
+          bad: "#B91C1C",
         },
         fontFamily: {
-          display: ['"Instrument Serif"', "Georgia", "serif"],
-          sans: ['"Instrument Sans"', "Helvetica Neue", "Arial", "sans-serif"],
-          mono: ['"Source Code Pro"', "ui-monospace", "monospace"],
+          sans: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
+          mono: ['"Geist Mono"', "ui-monospace", "monospace"],
         },
-        maxWidth: { shell: "1200px" },
-        borderRadius: { DEFAULT: "3px", sm: "2px", md: "4px" },
+        maxWidth: { shell: "1120px" },
+        borderRadius: { DEFAULT: "4px", sm: "3px", md: "5px", lg: "8px" },
       },
     },
   };
 </script>
 <style>
   html { color-scheme: light; }
-  body { background-image: radial-gradient(rgba(20,20,20,0.035) 0.6px, transparent 0.6px); background-size: 4px 4px; }
   .tnum { font-variant-numeric: tabular-nums; }
-  .rule-strong { border-color: #141414; }
-  .serif-i { font-style: italic; }
-  details[open] summary .chev { transform: rotate(45deg); }
-  .chev { transition: transform .15s ease; }
-  a.underline-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  a.underline-link:hover { color: #E8441F; }
-  ::selection { background: #F6C9BB; }
+  .mark { background: #E4F87A; box-shadow: -0.18em 0 0 #E4F87A, 0.18em 0 0 #E4F87A; }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+  a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
+  a.link:hover { text-decoration-color: #171717; }
+  ::selection { background: #E4F87A; color: #171717; }
+  details[open] summary .x { transform: rotate(45deg); }
+  .x { transition: transform .15s ease; }
 </style>
 </head>
-<body class="bg-paper text-ink antialiased font-sans">
+<body class="bg-white text-ink font-sans antialiased">
 
-<header class="border-b border-ink">
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-line">
   <div class="mx-auto max-w-shell px-6 h-16 flex items-center justify-between gap-6">
-    <div class="flex items-baseline gap-4">
-      <a href="/" class="font-display text-[26px] leading-none tracking-tight">Zentriq</a>
-      <span class="hidden sm:inline font-mono text-[9px] uppercase tracking-[0.18em] text-muted">Quality engineering, on rails</span>
-    </div>
-    <nav class="hidden md:flex items-center gap-7 text-[12px] text-muted">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="h-6 w-6 rounded-[3px] bg-ink grid place-items-center text-mark text-[12px] font-bold">Z</span>
+      <span class="text-[17px] font-medium tracking-[-0.02em]">zentriq</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-[13.5px] text-muted">
       <a href="#method" class="hover:text-ink">Method</a>
-      <a href="#exhibit" class="hover:text-ink">Console</a>
+      <a href="#console" class="hover:text-ink">Console</a>
       <a href="#deliverables" class="hover:text-ink">Deliverables</a>
       <a href="#pricing" class="hover:text-ink">Pricing</a>
       <a href="#faq" class="hover:text-ink">FAQ</a>
     </nav>
-    <div class="flex items-center gap-5">
-      <a href="/docs" class="hidden sm:inline underline-link text-[12px]">Docs</a>
-      <a href="/app" class="h-9 px-4 inline-flex items-center bg-ink text-paper text-[12px] font-medium hover:bg-accent transition-colors">Run an audit</a>
+    <div class="flex items-center gap-3">
+      <a href="/docs" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink mr-2">Docs</a>
+      <a href="/app" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
     </div>
   </div>
 </header>
 
 <main>
   <!-- hero -->
-  <section class="mx-auto max-w-shell px-6 pt-16 pb-14 lg:pt-24">
-    <div class="grid lg:grid-cols-12 gap-12 items-start">
-      <div class="lg:col-span-7">
-        <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">Autonomous QA · one run</div>
-        <h1 class="mt-5 font-display text-[48px] leading-[0.98] tracking-[-0.02em] sm:text-[64px] lg:text-[76px]">
-          The audit your QA lead would write.
-          <span class="serif-i text-muted">In one run.</span>
-        </h1>
-        <p class="mt-7 max-w-[36rem] text-[15px] leading-7 text-muted">
-          Point it at a staging URL. Zentriq prunes the DOM, recalls past defects, writes the P0–P3 matrix,
-          runs it in a real browser with a single bounded self-heal, and hands you the workbook,
-          the pytest suite and the CI gate.
-        </p>
-        <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-          <a href="/app" class="h-10 px-5 inline-flex items-center bg-ink text-paper text-[12.5px] font-medium hover:bg-accent transition-colors">Run an audit</a>
-          <a href="#exhibit" class="underline-link text-[12.5px]">See the console</a>
-        </div>
-        <dl class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-y-4 border-t border-rule pt-4">
-          <div><dt class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Cases</dt><dd class="tnum mt-1 text-[15px]">12–20 / run</dd></div>
-          <div><dt class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Workbook</dt><dd class="tnum mt-1 text-[15px]">4 sheets</dd></div>
-          <div><dt class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Self-heal</dt><dd class="tnum mt-1 text-[15px]">1 bounded retry</dd></div>
-          <div><dt class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Lock-in</dt><dd class="mt-1 text-[15px]">None</dd></div>
-        </dl>
+  <section class="mx-auto max-w-shell px-6 pt-16 pb-14 sm:pt-20">
+    <div class="max-w-[820px]">
+      <div class="eyebrow">QA audits for B2B SaaS</div>
+      <h1 class="mt-5 text-[44px] leading-[1.02] tracking-[-0.035em] font-medium sm:text-[58px] lg:text-[66px]">
+        The QA audit your team
+        would write.
+        <span class="mark">In one run.</span>
+      </h1>
+      <p class="mt-7 max-w-[600px] text-[15px] leading-7 text-muted">
+        Point Zentriq at a staging URL. It crawls the app, writes a P0–P3 test matrix, runs it in a real
+        browser with one bounded self-heal, and hands back the workbook, the pytest suite and the CI gate.
+      </p>
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <a href="/app" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
+        <a href="#console" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a real run</a>
       </div>
-
-      <!-- specimen: looks like a printed audit sheet, not a UI card -->
-      <div class="lg:col-span-5">
-        <figure>
-          <div class="bg-sheet border border-ink shadow-[7px_7px_0_0_rgba(20,20,20,0.08)]">
-            <div class="px-5 pt-4 pb-3 border-b border-rule flex items-start justify-between gap-4">
-              <div>
-                <div class="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">Zentriq audit</div>
-                <div class="font-display text-[22px] leading-tight mt-1">Swag Labs — login</div>
-              </div>
-              <div class="text-right font-mono text-[9px] text-muted leading-4">
-                RUN 2c1894a8<br />COMPLETED · 54.0s
-              </div>
-            </div>
-            <table class="w-full text-[10.5px] font-mono tnum">
-              <thead>
-                <tr class="text-[9px] uppercase tracking-wider text-muted border-b border-rule">
-                  <th class="text-left px-5 py-2 font-normal">ID</th>
-                  <th class="text-left py-2 font-normal">P</th>
-                  <th class="text-left py-2 font-normal">Case</th>
-                  <th class="text-right px-5 py-2 font-normal">Result</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-rule/70">
-                <tr><td class="px-5 py-2">TC-001</td><td>P0</td><td>Smoke / load</td><td class="px-5 text-right text-good">PASS</td></tr>
-                <tr><td class="px-5 py-2">TC-002</td><td>P1</td><td>Login click</td><td class="px-5 text-right text-good">PASS</td></tr>
-                <tr><td class="px-5 py-2">TC-003</td><td>P1</td><td>Empty submit</td><td class="px-5 text-right text-good">PASS</td></tr>
-                <tr><td class="px-5 py-2">TC-004</td><td>P2</td><td>Username, 256 chars</td><td class="px-5 text-right text-good">PASS</td></tr>
-                <tr><td class="px-5 py-2">TC-005</td><td>P2</td><td>XSS payload</td><td class="px-5 text-right text-good">PASS</td></tr>
-                <tr><td class="px-5 py-2">TC-006</td><td>P3</td><td>Accessible names + H1</td><td class="px-5 text-right text-bad">FAIL</td></tr>
-              </tbody>
-            </table>
-            <div class="px-5 py-3 border-t border-rule flex items-center justify-between font-mono text-[9px] text-muted">
-              <span>5 pass · 1 fail · 0 blocked</span>
-              <span>gpt-4o-mini · $0.0010</span>
-            </div>
-            <div class="px-5 py-2 border-t border-dashed border-rule flex items-center gap-4 font-mono text-[9px] text-muted">
-              <span class="text-accent">report.xlsx</span><span>suite.py</span><span>zentriq.yml</span><span class="ml-auto">↓</span>
-            </div>
-          </div>
-          <figcaption class="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-            Fig. 01 — generated audit, real run
-          </figcaption>
-        </figure>
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-faint">
+        <span>P0–P3 matrix</span><span class="text-line">·</span><span>Playwright execution</span><span class="text-line">·</span><span>Excel + pytest + CI</span><span class="text-line">·</span><span>No lock-in</span>
       </div>
     </div>
   </section>
 
-  <!-- gap -->
-  <section class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-8">
-      <div class="md:col-span-3">
-        <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">01 — The gap</div>
+  <!-- evidence band -->
+  <section class="mx-auto max-w-shell px-6 pb-16">
+    <div class="border border-line rounded-[4px]">
+      <div class="px-6 h-11 border-b border-line flex items-center justify-between">
+        <span class="eyebrow">What every run includes</span>
+        <span class="font-mono text-[10px] text-faint">12–20 cases · 4-sheet workbook · 1 bounded heal</span>
       </div>
-      <div class="md:col-span-9 grid sm:grid-cols-3 gap-x-10 gap-y-8">
-        <div>
-          <h3 class="font-display text-[21px] leading-tight">The 40-tab spreadsheet</h3>
-          <p class="mt-2 text-[12px] leading-6 text-muted">Coverage lives in someone's head. Evidence is a screenshot in Slack. Nobody can reproduce it a week later.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-line sm:divide-x">
+        <div class="p-6">
+          <div class="font-mono text-[10px] text-faint">01</div>
+          <div class="mt-3 text-[15px] font-medium">Risk-based matrix</div>
+          <p class="mt-2 text-[12.5px] leading-6 text-muted">Smoke, validation, BVA/ECP, negative and XSS probes, responsive and accessibility.</p>
         </div>
-        <div>
-          <h3 class="font-display text-[21px] leading-tight">Tests that rot</h3>
-          <p class="mt-2 text-[12px] leading-6 text-muted">One label change and the suite is red. Debugging eats the sprint, so the tests get skipped, then deleted.</p>
+        <div class="p-6">
+          <div class="font-mono text-[10px] text-faint">02</div>
+          <div class="mt-3 text-[15px] font-medium">Real browser evidence</div>
+          <p class="mt-2 text-[12.5px] leading-6 text-muted">Headless Chromium, per-case screenshots, console and network telemetry.</p>
         </div>
-        <div>
-          <h3 class="font-display text-[21px] leading-tight">Hand-over is the work</h3>
-          <p class="mt-2 text-[12px] leading-6 text-muted">Agencies and founders don't need another dashboard. They need a matrix, screenshots and a suite they can keep.</p>
+        <div class="p-6">
+          <div class="font-mono text-[10px] text-faint">03</div>
+          <div class="mt-3 text-[15px] font-medium">Auditor-grade workbook</div>
+          <p class="mt-2 text-[12.5px] leading-6 text-muted">Summary and chart, full matrix, defects triage, testability findings.</p>
+        </div>
+        <div class="p-6">
+          <div class="font-mono text-[10px] text-faint">04</div>
+          <div class="mt-3 text-[15px] font-medium">Code you keep</div>
+          <p class="mt-2 text-[12.5px] leading-6 text-muted">A runnable pytest suite and a GitHub Actions gate, generated per run.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- problem -->
+  <section class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-16">
+      <div class="max-w-[640px]">
+        <div class="eyebrow">The problem</div>
+        <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.08] tracking-[-0.03em] font-medium">
+          Three taxes every release pays.
+        </h2>
+        <p class="mt-4 text-[14px] leading-7 text-muted">
+          Maintenance, velocity and evidence. None of them show up on the roadmap, and all of them slow the release down.
+        </p>
+      </div>
+      <div class="mt-12 grid md:grid-cols-3 gap-x-10 gap-y-8">
+        <div class="border-t border-ink pt-5">
+          <div class="font-mono text-[10px] text-faint">01</div>
+          <h3 class="mt-3 text-[17px] font-medium">The maintenance tax</h3>
+          <p class="mt-2 text-[13px] leading-6 text-muted">One UI tweak and the suite is red. Engineers spend the sprint fixing locators instead of shipping.</p>
+        </div>
+        <div class="border-t border-ink pt-5">
+          <div class="font-mono text-[10px] text-faint">02</div>
+          <h3 class="mt-3 text-[17px] font-medium">The velocity tax</h3>
+          <p class="mt-2 text-[13px] leading-6 text-muted">Features sit in staging waiting for someone to click through them. QA becomes the queue before every release.</p>
+        </div>
+        <div class="border-t border-ink pt-5">
+          <div class="font-mono text-[10px] text-faint">03</div>
+          <h3 class="mt-3 text-[17px] font-medium">The evidence tax</h3>
+          <p class="mt-2 text-[13px] leading-6 text-muted">When something breaks, the proof is a screenshot in Slack. Nobody can reproduce it, so nobody trusts the result.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- method -->
-  <section id="method" class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-8">
-      <div class="md:col-span-3">
-        <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">02 — Method</div>
-        <p class="mt-3 max-w-[15rem] text-[12px] leading-6 text-muted">The model designs and repairs locators. Execution stays deterministic Playwright.</p>
-      </div>
-      <div class="md:col-span-9">
-        <div class="border-t border-ink">
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-rule items-baseline">
-            <span class="font-mono text-[10px] text-accent">01</span>
-            <span class="font-display text-[20px]">Crawl</span>
-            <span class="text-[12px] leading-6 text-muted">Prune the DOM to ~120 controls and capture console, page and 4xx/5xx telemetry.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">120 elements</span>
-          </div>
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-rule items-baseline">
-            <span class="font-mono text-[10px] text-accent">02</span>
-            <span class="font-display text-[20px]">Recall</span>
-            <span class="text-[12px] leading-6 text-muted">Retrieve failures, heals and testability notes from pgvector, per workspace and domain.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">defect memory</span>
-          </div>
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-rule items-baseline">
-            <span class="font-mono text-[10px] text-accent">03</span>
-            <span class="font-display text-[20px]">Plan</span>
-            <span class="text-[12px] leading-6 text-muted">Strict JSON: P0–P3, BVA/ECP, negative and XSS probes, responsive and accessibility checks.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">schema-locked</span>
-          </div>
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-rule items-baseline">
-            <span class="font-mono text-[10px] text-accent">04</span>
-            <span class="font-display text-[20px]">Execute</span>
-            <span class="text-[12px] leading-6 text-muted">Role, label, placeholder, text or test-id locators. Every case starts from a clean load.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">headless chromium</span>
-          </div>
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-rule items-baseline">
-            <span class="font-mono text-[10px] text-accent">05</span>
-            <span class="font-display text-[20px]">Heal</span>
-            <span class="text-[12px] leading-6 text-muted">One retry, locator drift only. Crashes, auth walls and 5xx are never healed over.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">bounded</span>
-          </div>
-          <div class="grid grid-cols-[2.5rem_7rem_1fr] sm:grid-cols-[3rem_9rem_1fr_9rem] gap-x-4 py-4 border-b border-ink items-baseline">
-            <span class="font-mono text-[10px] text-accent">06</span>
-            <span class="font-display text-[20px]">Report</span>
-            <span class="text-[12px] leading-6 text-muted">Workbook, markdown plan, pytest suite, CI workflow, screenshots and a machine-readable plan.</span>
-            <span class="hidden sm:block font-mono text-[9px] uppercase tracking-wider text-muted text-right">5 artifacts</span>
+  <section id="method" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-16">
+      <div class="grid md:grid-cols-12 gap-8">
+        <div class="md:col-span-4">
+          <div class="eyebrow">Method</div>
+          <h2 class="mt-4 text-[32px] sm:text-[38px] leading-[1.05] tracking-[-0.03em] font-medium">Six steps, one stateful run.</h2>
+          <p class="mt-4 max-w-[19rem] text-[13px] leading-6 text-muted">The model plans and repairs locators. Execution stays deterministic Playwright, so a red result means the app.</p>
+        </div>
+        <div class="md:col-span-8">
+          <div class="border-t border-ink">
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+              <span class="font-mono text-[10px] text-faint">01</span><span class="text-[15px] font-medium">Crawl</span>
+              <span class="text-[12.5px] leading-6 text-muted">Prune the DOM to ~120 controls, capture console, page and 4xx/5xx telemetry.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">pruned DOM</span>
+            </div>
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+              <span class="font-mono text-[10px] text-faint">02</span><span class="text-[15px] font-medium">Recall</span>
+              <span class="text-[12.5px] leading-6 text-muted">Retrieve past failures, heals and testability notes from pgvector, per workspace and domain.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">defect memory</span>
+            </div>
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+              <span class="font-mono text-[10px] text-faint">03</span><span class="text-[15px] font-medium">Plan</span>
+              <span class="text-[12.5px] leading-6 text-muted">Strict JSON: priorities, BVA/ECP, negative and XSS payloads, responsive and accessibility checks.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">schema-locked</span>
+            </div>
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+              <span class="font-mono text-[10px] text-faint">04</span><span class="text-[15px] font-medium">Execute</span>
+              <span class="text-[12.5px] leading-6 text-muted">Role, label, placeholder, text or test-id locators. Every case starts from a clean load.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">headless chromium</span>
+            </div>
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+              <span class="font-mono text-[10px] text-faint">05</span><span class="text-[15px] font-medium">Heal</span>
+              <span class="text-[12.5px] leading-6 text-muted">One retry, locator drift only. Crashes, auth walls and 5xx are never healed over.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">bounded</span>
+            </div>
+            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-ink items-baseline">
+              <span class="font-mono text-[10px] text-faint">06</span><span class="text-[15px] font-medium">Report</span>
+              <span class="text-[12.5px] leading-6 text-muted">Workbook, markdown plan, pytest suite, CI workflow, screenshots and machine-readable JSON.</span>
+              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">5 artifacts</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- exhibit -->
-  <section id="exhibit" class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14">
+  <!-- console exhibit -->
+  <section id="console" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-16">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">03 — Exhibit</div>
-          <h2 class="mt-2 font-display text-[36px] sm:text-[44px] leading-none tracking-[-0.01em]">The console, mid-run</h2>
+        <div class="max-w-[640px]">
+          <div class="eyebrow">The console</div>
+          <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">
+            Every case inspectable. <span class="text-faint">Every failure evidenced.</span>
+          </h2>
         </div>
-        <a href="/app" class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted hover:text-accent">open /app →</a>
+        <a href="/app" class="link font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Open /app →</a>
       </div>
 
-      <figure class="mt-8">
-        <div class="border border-ink bg-ink p-1.5">
-          <div class="flex items-center justify-between px-2 h-6 font-mono text-[9px] text-[#8A8A85]">
-            <span>zentriq / console</span>
-            <span>localhost:8000/app</span>
+      <figure class="mt-9">
+        <div class="rounded-[5px] border border-line overflow-hidden bg-ink">
+          <div class="h-8 flex items-center gap-1.5 px-3.5 bg-[#0F0F0F] border-b border-[#262626]">
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="ml-3 font-mono text-[9.5px] text-[#8A8A85]">localhost:8000/app</span>
+            <span class="ml-auto font-mono text-[9.5px] text-[#8A8A85]">zentriq</span>
           </div>
-          <img src="/assets/console.png" alt="Zentriq console: test matrix with a failing case and its inspector" class="block w-full" loading="lazy" />
+          <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" class="block w-full" loading="lazy" />
         </div>
-        <figcaption class="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-          Fig. 02 — matrix, inspector, failure evidence, deliverables
+        <figcaption class="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+          Live run — matrix, inspector, failure screenshot, deliverables
         </figcaption>
       </figure>
     </div>
   </section>
 
   <!-- deliverables -->
-  <section id="deliverables" class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-10">
+  <section id="deliverables" class="border-t border-line bg-wash">
+    <div class="mx-auto max-w-shell px-6 py-16 grid md:grid-cols-12 gap-10">
       <div class="md:col-span-4">
-        <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">04 — Deliverables</div>
-        <h2 class="mt-2 font-display text-[34px] leading-tight tracking-[-0.01em]">What lands in the client's inbox</h2>
-        <p class="mt-4 text-[12px] leading-6 text-muted">Every run produces the same package. No proprietary viewer, no export step.</p>
-        <a href="/docs" class="mt-5 inline-block underline-link text-[12px]">API &amp; CLI reference</a>
+        <div class="eyebrow">Deliverables</div>
+        <h2 class="mt-4 text-[30px] sm:text-[36px] leading-[1.06] tracking-[-0.03em] font-medium">What the client receives.</h2>
+        <p class="mt-4 text-[13px] leading-6 text-muted">The same package every run. No proprietary viewer, no export step.</p>
+        <a href="/docs" class="link mt-5 inline-block text-[13px]">API &amp; CLI reference</a>
       </div>
       <div class="md:col-span-8">
-        <table class="w-full text-left">
-          <tbody class="divide-y divide-rule border-y border-ink">
-            <tr>
-              <td class="py-4 pr-4 align-top font-mono text-[11px] text-good whitespace-nowrap">report.xlsx</td>
-              <td class="py-4 pl-4 text-[12px] leading-6 text-muted">Executive summary and chart, full matrix with conditional formatting, defects + telemetry triage, testability audit.</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 align-top font-mono text-[11px] text-accent whitespace-nowrap">test_zentriq_suite.py</td>
-              <td class="py-4 pl-4 text-[12px] leading-6 text-muted">One Playwright test per case with real locators and assertions. Commit it, extend it, run it without paying tokens.</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 align-top font-mono text-[11px] text-warn whitespace-nowrap">zentriq.yml</td>
-              <td class="py-4 pl-4 text-[12px] leading-6 text-muted">GitHub Actions gate that installs Chromium, runs the suite on PRs and uploads reports and screenshots.</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 align-top font-mono text-[11px] text-muted whitespace-nowrap">plan.json · screenshots</td>
-              <td class="py-4 pl-4 text-[12px] leading-6 text-muted">Stable JSON for your tooling, full-page evidence per failure, and a markdown plan for PRs or hand-off.</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="mt-8 border border-rule bg-sheet">
-          <div class="px-4 py-2 border-b border-rule font-mono text-[9px] uppercase tracking-[0.16em] text-muted">generated gate</div>
-          <pre class="p-4 font-mono text-[10.5px] leading-5 text-ink/80 overflow-x-auto">name: Zentriq QA Suite
+        <div class="border border-line rounded-[4px] bg-white overflow-hidden">
+          <table class="w-full text-left">
+            <tbody class="divide-y divide-line">
+              <tr>
+                <td class="py-4 px-5 align-top font-mono text-[11px] text-good whitespace-nowrap w-[200px]">report.xlsx</td>
+                <td class="py-4 px-5 text-[12.5px] leading-6 text-muted">Executive summary with chart, full matrix and conditional formatting, defects + telemetry triage, testability audit.</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 align-top font-mono text-[11px] whitespace-nowrap">test_zentriq_suite.py</td>
+                <td class="py-4 px-5 text-[12.5px] leading-6 text-muted">One Playwright test per case with real locators and assertions. Runs forever without spending tokens.</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 align-top font-mono text-[11px] whitespace-nowrap">zentriq.yml</td>
+                <td class="py-4 px-5 text-[12.5px] leading-6 text-muted">GitHub Actions gate that installs Chromium, runs the suite on PRs and uploads artifacts.</td>
+              </tr>
+              <tr>
+                <td class="py-4 px-5 align-top font-mono text-[11px] whitespace-nowrap">plan.json · screenshots</td>
+                <td class="py-4 px-5 text-[12.5px] leading-6 text-muted">Machine-readable plan for your tooling, full-page evidence per failure, markdown for PRs and hand-off.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre class="mt-5 border border-line rounded-[4px] bg-white p-5 font-mono text-[11px] leading-6 text-ink/80 overflow-x-auto">name: Zentriq QA Suite
 on: [pull_request, workflow_dispatch]
 jobs:
   zentriq-qa:
@@ -289,157 +279,156 @@ jobs:
       - uses: actions/checkout@v4
       - run: playwright install --with-deps chromium
       - run: pytest tests -v --junitxml=artifacts/junit.xml</pre>
-        </div>
       </div>
     </div>
   </section>
 
   <!-- trust -->
-  <section class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-6">
-      <div><div class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Network</div><p class="mt-2 text-[12px] leading-6 text-ink/80">SSRF-guarded target and subresources: loopback, RFC1918, link-local, metadata.</p></div>
-      <div><div class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Guardrails</div><p class="mt-2 text-[12px] leading-6 text-ink/80">Delete, logout, checkout and purchase flows are reported BLOCKED, never executed.</p></div>
-      <div><div class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Tenancy</div><p class="mt-2 text-[12px] leading-6 text-ink/80">Hashed keys, monthly quotas, per-workspace runs, artifacts and memory.</p></div>
-      <div><div class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Cost</div><p class="mt-2 text-[12px] leading-6 text-ink/80">Token and dollar spend per run and per workspace, in the API and console.</p></div>
+  <section class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-7">
+      <div><div class="eyebrow">Network</div><p class="mt-2 text-[12.5px] leading-6 text-muted">SSRF guard on the target and every subresource: loopback, RFC1918, metadata.</p></div>
+      <div><div class="eyebrow">Guardrails</div><p class="mt-2 text-[12.5px] leading-6 text-muted">Delete, logout, checkout and purchase flows are reported BLOCKED, never executed.</p></div>
+      <div><div class="eyebrow">Tenancy</div><p class="mt-2 text-[12.5px] leading-6 text-muted">Hashed keys, monthly quotas, workspace-scoped runs, artifacts and memory.</p></div>
+      <div><div class="eyebrow">Cost</div><p class="mt-2 text-[12.5px] leading-6 text-muted">Token and dollar spend per run and per workspace, visible in the API.</p></div>
     </div>
   </section>
 
   <!-- pricing -->
-  <section id="pricing" class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">05 — Pricing</div>
-          <h2 class="mt-2 font-display text-[34px] leading-none tracking-[-0.01em]">Priced per audit, not per seat</h2>
+  <section id="pricing" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-16">
+      <div class="flex flex-wrap items-end justify-between gap-5">
+        <div class="max-w-[560px]">
+          <div class="eyebrow">Pricing</div>
+          <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">Priced per audit, not per seat.</h2>
         </div>
-        <p class="max-w-[24rem] text-[12px] leading-6 text-muted">Every tier includes the full bundle. Caps exist because each run is a real browser and an LLM plan.</p>
+        <p class="max-w-[330px] text-[12.5px] leading-6 text-muted">Every tier includes the full bundle. Caps exist because each run is a real browser and an LLM plan.</p>
       </div>
 
-      <div class="mt-8 overflow-x-auto">
-        <table class="w-full min-w-[720px] text-left text-[12px]">
+      <div class="mt-10 overflow-x-auto">
+        <table class="w-full min-w-[760px] text-left text-[13px]">
           <thead>
             <tr class="border-y border-ink">
-              <th class="py-3 pr-4 w-[190px] font-mono text-[9px] uppercase tracking-[0.14em] text-muted font-normal">Plan</th>
-              <th class="py-3 px-4 font-display text-[22px] font-normal">Starter</th>
-              <th class="py-3 px-4 font-display text-[22px] font-normal bg-[#EAE4D6]">Pro</th>
-              <th class="py-3 px-4 font-display text-[22px] font-normal">Agency</th>
+              <th class="py-3.5 pr-4 w-[200px] eyebrow font-normal">Plan</th>
+              <th class="py-3.5 px-4 text-[16px] font-medium">Starter</th>
+              <th class="py-3.5 px-4 text-[16px] font-medium bg-[#F1FBD3]">Pro</th>
+              <th class="py-3.5 px-4 text-[16px] font-medium">Agency</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-rule">
+          <tbody class="divide-y divide-line">
             <tr>
-              <td class="py-4 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Price / month</td>
-              <td class="py-4 px-4"><span class="tnum text-[20px]">₹1,499</span><span class="ml-2 font-mono text-[9px] text-muted">$19</span></td>
-              <td class="py-4 px-4 bg-[#EAE4D6]"><span class="tnum text-[20px] font-semibold">₹3,999</span><span class="ml-2 font-mono text-[9px] text-muted">$49</span></td>
-              <td class="py-4 px-4"><span class="tnum text-[20px]">₹9,999</span><span class="ml-2 font-mono text-[9px] text-muted">$119</span></td>
+              <td class="py-5 pr-4 eyebrow">Price / month</td>
+              <td class="py-5 px-4"><span class="tnum text-[21px]">₹1,499</span><span class="ml-2 font-mono text-[10px] text-faint">$19</span></td>
+              <td class="py-5 px-4 bg-[#F1FBD3]"><span class="tnum text-[21px] font-medium">₹3,999</span><span class="ml-2 font-mono text-[10px] text-faint">$49</span></td>
+              <td class="py-5 px-4"><span class="tnum text-[21px]">₹9,999</span><span class="ml-2 font-mono text-[10px] text-faint">$119</span></td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Audits / month</td>
-              <td class="py-3 px-4 tnum">25</td>
-              <td class="py-3 px-4 tnum bg-[#EAE4D6]">80</td>
-              <td class="py-3 px-4 tnum">250</td>
+              <td class="py-4 pr-4 eyebrow">Audits / month</td>
+              <td class="py-4 px-4 tnum">25</td>
+              <td class="py-4 px-4 tnum bg-[#F1FBD3]">80</td>
+              <td class="py-4 px-4 tnum">250</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Cases / run</td>
-              <td class="py-3 px-4 tnum">15</td>
-              <td class="py-3 px-4 tnum bg-[#EAE4D6]">25</td>
-              <td class="py-3 px-4 tnum">30</td>
+              <td class="py-4 pr-4 eyebrow">Cases / run</td>
+              <td class="py-4 px-4 tnum">15</td>
+              <td class="py-4 px-4 tnum bg-[#F1FBD3]">25</td>
+              <td class="py-4 px-4 tnum">30</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">Workbook + suite + CI</td>
-              <td class="py-3 px-4">Included</td>
-              <td class="py-3 px-4 bg-[#EAE4D6]">Included</td>
-              <td class="py-3 px-4">Included</td>
+              <td class="py-4 pr-4 eyebrow">Workbook + suite + CI</td>
+              <td class="py-4 px-4">Included</td>
+              <td class="py-4 px-4 bg-[#F1FBD3]">Included</td>
+              <td class="py-4 px-4">Included</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">MCP + role/state</td>
-              <td class="py-3 px-4 text-muted">—</td>
-              <td class="py-3 px-4 bg-[#EAE4D6]">Included</td>
-              <td class="py-3 px-4">Included</td>
+              <td class="py-4 pr-4 eyebrow">MCP + role/state</td>
+              <td class="py-4 px-4 text-faint">—</td>
+              <td class="py-4 px-4 bg-[#F1FBD3]">Included</td>
+              <td class="py-4 px-4">Included</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">White-label reports</td>
-              <td class="py-3 px-4 text-muted">—</td>
-              <td class="py-3 px-4 bg-[#EAE4D6] text-muted">—</td>
-              <td class="py-3 px-4">Included</td>
+              <td class="py-4 pr-4 eyebrow">White-label reports</td>
+              <td class="py-4 px-4 text-faint">—</td>
+              <td class="py-4 px-4 bg-[#F1FBD3] text-faint">—</td>
+              <td class="py-4 px-4">Included</td>
             </tr>
             <tr class="border-t border-ink">
-              <td class="py-4"></td>
-              <td class="py-4 px-4"><a href="/app" class="inline-flex h-8 px-3 items-center border border-ink text-[11px] hover:bg-ink hover:text-paper transition-colors">Start</a></td>
-              <td class="py-4 px-4 bg-[#EAE4D6]"><a href="/app" class="inline-flex h-8 px-3 items-center bg-ink text-paper text-[11px] hover:bg-accent transition-colors">Run Pro</a></td>
-              <td class="py-4 px-4"><a href="/app" class="inline-flex h-8 px-3 items-center border border-ink text-[11px] hover:bg-ink hover:text-paper transition-colors">Talk to us</a></td>
+              <td class="py-5"></td>
+              <td class="py-5 px-4"><a href="/app" class="inline-flex h-9 px-3.5 items-center rounded-[4px] border border-ink text-[12.5px] hover:bg-ink hover:text-white transition-colors">Start</a></td>
+              <td class="py-5 px-4 bg-[#F1FBD3]"><a href="/app" class="inline-flex h-9 px-3.5 items-center rounded-[4px] bg-ink text-white text-[12.5px] hover:bg-black transition-colors">Run Pro</a></td>
+              <td class="py-5 px-4"><a href="/app" class="inline-flex h-9 px-3.5 items-center rounded-[4px] border border-ink text-[12.5px] hover:bg-ink hover:text-white transition-colors">Talk to us</a></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="mt-4 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">One-off full audit ₹2,499 / $29 — credits toward the first month.</p>
+      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">One-off full audit ₹2,499 / $29 — credits toward the first month.</p>
     </div>
   </section>
 
   <!-- faq -->
-  <section id="faq" class="border-t border-ink">
-    <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-10">
+  <section id="faq" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-16 grid md:grid-cols-12 gap-10">
       <div class="md:col-span-4">
-        <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">06 — FAQ</div>
-        <h2 class="mt-2 font-display text-[32px] leading-tight tracking-[-0.01em]">Questions engineers ask</h2>
-        <p class="mt-3 text-[12px] leading-6 text-muted">No marketing answers. Limitations stay in.</p>
+        <div class="eyebrow">FAQ</div>
+        <h2 class="mt-4 text-[30px] leading-[1.08] tracking-[-0.03em] font-medium">Questions engineers ask.</h2>
+        <p class="mt-3 text-[12.5px] leading-6 text-muted">No marketing answers. Limitations stay in.</p>
       </div>
       <div class="md:col-span-8 border-t border-ink">
-        <details class="group py-4 border-b border-rule">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[13px] list-none">
+        <details class="group py-4 border-b border-line">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
             Does the AI click whatever it wants?
-            <span class="chev text-accent text-lg leading-none">+</span>
+            <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12px] leading-6 text-muted">No. The planner emits a strict JSON contract — action, locator strategy, target, data, expected result — and the executor only performs those. Hallucinated locators are dropped in a grounding pass against the crawled DOM.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">No. The planner emits a strict JSON contract — action, locator strategy, target, data, expected result — and the executor only performs those. Hallucinated locators are dropped in a grounding pass against the crawled DOM.</p>
         </details>
-        <details class="group py-4 border-b border-rule">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[13px] list-none">
+        <details class="group py-4 border-b border-line">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
             What stops self-healing from hiding real bugs?
-            <span class="chev text-accent text-lg leading-none">+</span>
+            <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12px] leading-6 text-muted">One attempt, locator drift only. A renamed button can heal; a 500, a crash or a missing control cannot. Every heal is flagged with its reason in the console and the workbook row.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">One attempt, locator drift only. A renamed button can heal; a 500, a crash or a missing control cannot. Every heal is flagged with its reason in the console and the workbook.</p>
         </details>
-        <details class="group py-4 border-b border-rule">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[13px] list-none">
+        <details class="group py-4 border-b border-line">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
             Can it reach internal staging behind a VPN?
-            <span class="chev text-accent text-lg leading-none">+</span>
+            <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12px] leading-6 text-muted">Self-host it. Zentriq ships as Docker Compose (API + Postgres/pgvector). Private targets are blocked by default for hosted use; <span class="font-mono text-[11px]">ZENTRIQ_ALLOW_PRIVATE_TARGETS=true</span> is for trusted networks only.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">Self-host it. Zentriq ships as Docker Compose (API + Postgres/pgvector). Private targets are blocked by default for hosted use; <span class="font-mono text-[11.5px]">ZENTRIQ_ALLOW_PRIVATE_TARGETS=true</span> is for trusted networks only.</p>
         </details>
-        <details class="group py-4 border-b border-rule">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[13px] list-none">
+        <details class="group py-4 border-b border-line">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
             Do I need my own LLM key?
-            <span class="chev text-accent text-lg leading-none">+</span>
+            <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12px] leading-6 text-muted">Hosted plans include usage. Self-hosted brings an OpenRouter key; without one the deterministic planner still completes the pipeline with a heuristic plan.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">Hosted plans include usage. Self-hosted brings an OpenRouter key; without one the deterministic planner still completes the pipeline with a heuristic plan.</p>
         </details>
         <details class="group py-4">
-          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[13px] list-none">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
             What about login walls and OTPs?
-            <span class="chev text-accent text-lg leading-none">+</span>
+            <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12px] leading-6 text-muted">Cases requiring credentials, seeded data or human verification are marked BLOCKED with explicit preconditions — never faked as passing.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">Cases requiring credentials, seeded data or human verification are marked BLOCKED with explicit preconditions — never faked as passing.</p>
         </details>
       </div>
     </div>
   </section>
 
   <!-- cta -->
-  <section class="border-t border-ink">
+  <section class="bg-ink text-white">
     <div class="mx-auto max-w-shell px-6 py-16 grid md:grid-cols-12 gap-8 items-end">
-      <h2 class="md:col-span-8 font-display text-[40px] sm:text-[52px] leading-[1.02] tracking-[-0.02em]">
-        Your next release deserves <span class="serif-i text-accent">better evidence.</span>
+      <h2 class="md:col-span-8 text-[34px] sm:text-[46px] leading-[1.04] tracking-[-0.03em] font-medium">
+        Ship the release with <span class="mark text-ink">evidence</span>, not optimism.
       </h2>
-      <div class="md:col-span-4 flex md:justify-end items-center gap-6">
-        <a href="/app" class="h-10 px-5 inline-flex items-center bg-ink text-paper text-[12.5px] font-medium hover:bg-accent transition-colors">Open the console</a>
-        <a href="/docs" class="underline-link text-[12.5px]">Docs</a>
+      <div class="md:col-span-4 flex md:justify-end items-center gap-5">
+        <a href="/app" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-mark text-ink text-[13.5px] font-medium hover:bg-[#d8ef5f]">Open the console</a>
+        <a href="/docs" class="text-[13.5px] text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">Docs</a>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="border-t border-ink">
-  <div class="mx-auto max-w-shell px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-    <span>Zentriq — quality engineering, on rails</span>
+<footer class="bg-white border-t border-line">
+  <div class="mx-auto max-w-shell px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+    <span>Zentriq — QA audits for B2B SaaS</span>
     <div class="flex items-center gap-6">
       <a href="/app" class="hover:text-ink">Console</a>
       <a href="/docs" class="hover:text-ink">Docs</a>

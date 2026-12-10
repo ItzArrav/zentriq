@@ -4,29 +4,29 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zentriq — Autonomous AI QA</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F131C'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%234CD7F6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A0A0A'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
         colors: {
-          ink: "#121212",
-          panel: "#1A1A19",
-          panel2: "#1F1F1D",
-          raised: "#2A2A27",
-          line: "#33332F",
-          accent: "#FF5C39",
-          accent2: "#E8441F",
+          ink: "#0A0A0A",
+          panel: "#141414",
+          panel2: "#191919",
+          raised: "#222222",
+          line: "#2A2A2A",
+          accent: "#E4F87A",
+          accent2: "#D8EF5F",
         },
         borderRadius: { sm: "2px", DEFAULT: "3px", md: "4px", lg: "6px", xl: "8px" },
         fontFamily: {
-          sans: ['"Instrument Sans"', "system-ui", "sans-serif"],
-          display: ['"Mulish"', "system-ui", "sans-serif"],
-          mono: ['"Source Code Pro"', "ui-monospace", "SFMono-Regular", "monospace"],
+          sans: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
+          display: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
+          mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
         },
       },
     },
@@ -42,10 +42,10 @@
   .tnum { font-variant-numeric: tabular-nums; }
   .view-tab { border-bottom: 1px solid transparent; color: #8a8a84; transition: color .12s ease; }
   .view-tab:hover { color: #d8d8d2; }
-  .view-tab.active { color: #FF5C39; border-bottom-color: #FF5C39; }
+  .view-tab.active { color: #E4F87A; border-bottom-color: #E4F87A; }
   .view-hidden { display: none !important; }
   .phase { color: #6f6f68; transition: color .12s ease; }
-  .phase[data-state="active"] { color: #FF5C39; }
+  .phase[data-state="active"] { color: #E4F87A; }
   .phase[data-state="done"] { color: #34D399; }
   .phase[data-state="failed"] { color: #FB7185; }
 </style>

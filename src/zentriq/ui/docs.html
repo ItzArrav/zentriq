@@ -4,82 +4,83 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zentriq — Docs</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141414'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23F3EFE4' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        colors: {
-          paper: "#F3EFE4", sheet: "#FBF8F0", ink: "#141414", muted: "#5B574C",
-          rule: "#D8D2C2", accent: "#E8441F", good: "#157F4B", bad: "#B3261E", warn: "#8A5A00",
-        },
+        colors: { ink: "#171717", muted: "#525252", faint: "#737373", line: "#E5E5E5", wash: "#FAFAF9", mark: "#E4F87A", good: "#15803D", bad: "#B91C1C" },
         fontFamily: {
-          display: ['"Instrument Serif"', "Georgia", "serif"],
-          sans: ['"Instrument Sans"', "Helvetica Neue", "Arial", "sans-serif"],
-          mono: ['"Source Code Pro"', "ui-monospace", "monospace"],
+          sans: ['"Geist"', "ui-sans-serif", "system-ui", "sans-serif"],
+          mono: ['"Geist Mono"', "ui-monospace", "monospace"],
         },
-        maxWidth: { shell: "1100px" },
-        borderRadius: { DEFAULT: "3px", sm: "2px", md: "4px" },
+        maxWidth: { shell: "1080px" },
+        borderRadius: { DEFAULT: "4px", sm: "3px", md: "5px" },
       },
     },
   };
 </script>
 <style>
   html { color-scheme: light; }
-  body { background-image: radial-gradient(rgba(20,20,20,0.035) 0.6px, transparent 0.6px); background-size: 4px 4px; }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
   .tnum { font-variant-numeric: tabular-nums; }
-  ::selection { background: #F6C9BB; }
+  a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
+  a.link:hover { text-decoration-color: #171717; }
+  ::selection { background: #E4F87A; color: #171717; }
 </style>
 </head>
-<body class="bg-paper text-ink antialiased font-sans">
+<body class="bg-white text-ink antialiased font-sans">
 
-<header class="border-b border-ink">
-  <div class="mx-auto max-w-shell px-6 h-14 flex items-center justify-between">
-    <div class="flex items-baseline gap-4">
-      <a href="/" class="font-display text-[24px] leading-none tracking-tight">Zentriq</a>
-      <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">Docs</span>
+<header class="border-b border-line">
+  <div class="mx-auto max-w-shell px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="h-6 w-6 rounded-[3px] bg-ink grid place-items-center text-mark text-[12px] font-bold">Z</span>
+        <span class="text-[17px] font-medium tracking-[-0.02em]">zentriq</span>
+      </a>
+      <span class="eyebrow">Docs</span>
     </div>
-    <div class="flex items-center gap-5 text-[12px]">
-      <a href="/" class="underline-link" style="text-underline-offset:4px">Home</a>
-      <a href="/app" class="h-8 px-3.5 inline-flex items-center bg-ink text-paper text-[11.5px] hover:bg-accent transition-colors">Console</a>
+    <div class="flex items-center gap-5 text-[13px]">
+      <a href="/" class="text-muted hover:text-ink">Home</a>
+      <a href="/app" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] hover:bg-black">Console</a>
     </div>
   </div>
 </header>
 
 <main class="mx-auto max-w-shell px-6 py-12 grid lg:grid-cols-[180px_minmax(0,1fr)] gap-12">
-  <nav class="hidden lg:block sticky top-8 self-start text-[11px]">
-    <div class="font-mono text-[9px] uppercase tracking-[0.16em] text-muted mb-3">On this page</div>
-    <div class="space-y-2 border-l border-rule pl-3">
-      <a href="#quickstart" class="block text-muted hover:text-accent">Quickstart</a>
-      <a href="#cli" class="block text-muted hover:text-accent">CLI</a>
-      <a href="#api" class="block text-muted hover:text-accent">HTTP API</a>
-      <a href="#mcp" class="block text-muted hover:text-accent">MCP server</a>
-      <a href="#config" class="block text-muted hover:text-accent">Configuration</a>
-      <a href="#security" class="block text-muted hover:text-accent">Security</a>
-      <a href="#deploy" class="block text-muted hover:text-accent">Deploy</a>
+  <nav class="hidden lg:block sticky top-8 self-start">
+    <div class="eyebrow mb-3">On this page</div>
+    <div class="space-y-2 border-l border-line pl-3 text-[12px]">
+      <a href="#quickstart" class="block text-muted hover:text-ink">Quickstart</a>
+      <a href="#cli" class="block text-muted hover:text-ink">CLI</a>
+      <a href="#api" class="block text-muted hover:text-ink">HTTP API</a>
+      <a href="#mcp" class="block text-muted hover:text-ink">MCP server</a>
+      <a href="#config" class="block text-muted hover:text-ink">Configuration</a>
+      <a href="#security" class="block text-muted hover:text-ink">Security</a>
+      <a href="#deploy" class="block text-muted hover:text-ink">Deploy</a>
     </div>
   </nav>
 
   <div class="space-y-14 min-w-0">
     <section>
-      <div class="font-mono text-[9px] uppercase tracking-[0.2em] text-accent">Reference</div>
-      <h1 class="mt-3 font-display text-[46px] leading-[1.02] tracking-[-0.02em]">Zentriq documentation</h1>
-      <p class="mt-4 max-w-[40rem] text-[13px] leading-6 text-muted">Run it, integrate it, self-host it. Everything below is the actual surface area — no hidden endpoints.</p>
+      <div class="eyebrow">Reference</div>
+      <h1 class="mt-4 text-[42px] leading-[1.05] tracking-[-0.035em] font-medium">Zentriq documentation</h1>
+      <p class="mt-4 max-w-[40rem] text-[13.5px] leading-7 text-muted">Run it, integrate it, self-host it. This is the actual surface area — no hidden endpoints.</p>
     </section>
 
     <section id="quickstart" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">Quickstart</h2>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted">Docker Compose brings up Postgres + pgvector and the app.</p>
-      <pre class="mt-4 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">cp .env.example .env        # set OPENROUTER_API_KEY
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">Quickstart</h2>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Docker Compose brings up Postgres + pgvector and the app.</p>
+      <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">cp .env.example .env        # set OPENROUTER_API_KEY
 docker compose up -d --build
 # landing  -> http://localhost:8000
 # console  -> http://localhost:8000/app</pre>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted">The console asks for the workspace key: <span class="font-mono text-[11px] text-ink">ZENTRIQ_BOOTSTRAP_API_KEY</span> from <span class="font-mono text-[11px] text-ink">.env</span>.</p>
-      <pre class="mt-3 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">uv sync --all-groups
+      <p class="mt-3 text-[13px] leading-6 text-muted">The console asks for the workspace key: <span class="font-mono text-[12px] text-ink">ZENTRIQ_BOOTSTRAP_API_KEY</span> from <span class="font-mono text-[12px] text-ink">.env</span>.</p>
+      <pre class="mt-3 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">uv sync --all-groups
 uv run playwright install chromium
 docker compose up -d db
 uv run zentriq initdb
@@ -87,8 +88,8 @@ uv run zentriq serve --reload</pre>
     </section>
 
     <section id="cli" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">CLI</h2>
-      <pre class="mt-4 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">zentriq audit https://staging.yourapp.com --max-cases 15
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">CLI</h2>
+      <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">zentriq audit https://staging.yourapp.com --max-cases 15
 zentriq audit https://staging.yourapp.com --fail-on-fail   # CI gate
 zentriq serve --host 0.0.0.0 --port 8000
 zentriq initdb            # schema + bootstrap workspace
@@ -97,93 +98,93 @@ zentriq mcp               # stdio MCP server</pre>
     </section>
 
     <section id="api" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">HTTP API</h2>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted">Workspace-scoped with <span class="font-mono text-[11px] text-ink">X-API-Key</span>.</p>
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">HTTP API</h2>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Workspace-scoped with <span class="font-mono text-[12px] text-ink">X-API-Key</span>.</p>
       <div class="mt-4 overflow-x-auto">
-        <table class="w-full text-left text-[11.5px] border-y border-ink">
+        <table class="w-full text-left text-[12.5px] border-y border-ink">
           <thead>
-            <tr class="font-mono text-[9px] uppercase tracking-[0.14em] text-muted border-b border-rule">
-              <th class="py-2.5 pr-4 font-normal">Method</th><th class="py-2.5 pr-4 font-normal">Path</th><th class="py-2.5 font-normal">Purpose</th>
+            <tr class="eyebrow border-b border-line">
+              <th class="py-3 pr-4 font-normal">Method</th><th class="py-3 pr-4 font-normal">Path</th><th class="py-3 font-normal">Purpose</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-rule">
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/me</td><td class="py-2.5 text-muted">Workspace, quota, spend, RAG size</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-accent">POST</td><td class="py-2.5 pr-4 font-mono">/api/v1/runs</td><td class="py-2.5 text-muted">Queue an audit</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/runs</td><td class="py-2.5 text-muted">Run history</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/runs/{id}</td><td class="py-2.5 text-muted">Run + plan + artifact links</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/runs/{id}/events</td><td class="py-2.5 text-muted">SSE stream with replay</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/runs/{id}/artifacts/{name}</td><td class="py-2.5 text-muted">report · bundle · pytest · markdown · workflow</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-good">GET</td><td class="py-2.5 pr-4 font-mono">/api/v1/rag/search?q=</td><td class="py-2.5 text-muted">Query defect memory</td></tr>
-            <tr><td class="py-2.5 pr-4 font-mono text-accent">POST</td><td class="py-2.5 pr-4 font-mono">/api/v1/workspaces</td><td class="py-2.5 text-muted">Provision a tenant (X-Admin-Token)</td></tr>
+          <tbody class="divide-y divide-line">
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/me</td><td class="py-3 text-muted">Workspace, quota, spend, RAG size</td></tr>
+            <tr><td class="py-3 pr-4 font-mono">POST</td><td class="py-3 pr-4 font-mono">/api/v1/runs</td><td class="py-3 text-muted">Queue an audit</td></tr>
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/runs</td><td class="py-3 text-muted">Run history</td></tr>
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/runs/{id}</td><td class="py-3 text-muted">Run + plan + artifact links</td></tr>
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/runs/{id}/events</td><td class="py-3 text-muted">SSE stream with replay</td></tr>
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/runs/{id}/artifacts/{name}</td><td class="py-3 text-muted">report · bundle · pytest · markdown · workflow</td></tr>
+            <tr><td class="py-3 pr-4 font-mono text-good">GET</td><td class="py-3 pr-4 font-mono">/api/v1/rag/search?q=</td><td class="py-3 text-muted">Query defect memory</td></tr>
+            <tr><td class="py-3 pr-4 font-mono">POST</td><td class="py-3 pr-4 font-mono">/api/v1/workspaces</td><td class="py-3 text-muted">Provision a tenant (X-Admin-Token)</td></tr>
           </tbody>
         </table>
       </div>
-      <pre class="mt-4 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">curl -X POST http://localhost:8000/api/v1/runs \
+      <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">curl -X POST http://localhost:8000/api/v1/runs \
   -H "X-API-Key: $ZQ_KEY" -H "Content-Type: application/json" \
   -d '{"url":"https://staging.yourapp.com","max_cases":15}'</pre>
     </section>
 
     <section id="mcp" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">MCP server</h2>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted">Expose audits to Claude Code, Cursor or OpenCode as tools.</p>
-      <pre class="mt-4 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">{
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">MCP server</h2>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Expose audits to Claude Code, Cursor or OpenCode as tools.</p>
+      <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">{
   "mcpServers": {
     "zentriq": { "command": "zentriq", "args": ["mcp"] }
   }
 }</pre>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted"><span class="font-mono text-[11px] text-ink">zentriq_run_audit</span> · <span class="font-mono text-[11px] text-ink">zentriq_get_run</span> · <span class="font-mono text-[11px] text-ink">zentriq_search_defects</span></p>
+      <p class="mt-3 text-[13px] leading-6 text-muted"><span class="font-mono text-[12px] text-ink">zentriq_run_audit</span> · <span class="font-mono text-[12px] text-ink">zentriq_get_run</span> · <span class="font-mono text-[12px] text-ink">zentriq_search_defects</span></p>
     </section>
 
     <section id="config" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">Configuration</h2>
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">Configuration</h2>
       <div class="mt-4 overflow-x-auto">
-        <table class="w-full text-left text-[11.5px] border-y border-ink">
+        <table class="w-full text-left text-[12.5px] border-y border-ink">
           <thead>
-            <tr class="font-mono text-[9px] uppercase tracking-[0.14em] text-muted border-b border-rule">
-              <th class="py-2.5 pr-4 font-normal">Variable</th><th class="py-2.5 pr-4 font-normal">Default</th><th class="py-2.5 font-normal">Notes</th>
+            <tr class="eyebrow border-b border-line">
+              <th class="py-3 pr-4 font-normal">Variable</th><th class="py-3 pr-4 font-normal">Default</th><th class="py-3 font-normal">Notes</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-rule font-mono text-[10.5px]">
-            <tr><td class="py-2.5 pr-4">DATABASE_URL</td><td class="py-2.5 pr-4 text-muted">postgresql+asyncpg://…</td><td class="py-2.5 font-sans text-muted">Postgres 16 + pgvector</td></tr>
-            <tr><td class="py-2.5 pr-4">OPENROUTER_API_KEY</td><td class="py-2.5 pr-4 text-muted">empty</td><td class="py-2.5 font-sans text-muted">Empty ⇒ deterministic fallback</td></tr>
-            <tr><td class="py-2.5 pr-4">ZENTRIQ_PLANNER_MODEL</td><td class="py-2.5 pr-4 text-muted">openai/gpt-4o-mini</td><td class="py-2.5 font-sans text-muted">Any OpenRouter JSON model</td></tr>
-            <tr><td class="py-2.5 pr-4">ZENTRIQ_MAX_CONCURRENCY</td><td class="py-2.5 pr-4 text-muted">2</td><td class="py-2.5 font-sans text-muted">Chromium is the cost driver</td></tr>
-            <tr><td class="py-2.5 pr-4">ZENTRIQ_RUN_TIMEOUT_SEC</td><td class="py-2.5 pr-4 text-muted">240</td><td class="py-2.5 font-sans text-muted">Hard per-run budget</td></tr>
-            <tr><td class="py-2.5 pr-4">ZENTRIQ_ALLOW_PRIVATE_TARGETS</td><td class="py-2.5 pr-4 text-muted">false</td><td class="py-2.5 font-sans text-muted">Trusted networks only</td></tr>
+          <tbody class="divide-y divide-line font-mono text-[11.5px]">
+            <tr><td class="py-3 pr-4">DATABASE_URL</td><td class="py-3 pr-4 text-muted">postgresql+asyncpg://…</td><td class="py-3 font-sans text-muted">Postgres 16 + pgvector</td></tr>
+            <tr><td class="py-3 pr-4">OPENROUTER_API_KEY</td><td class="py-3 pr-4 text-muted">empty</td><td class="py-3 font-sans text-muted">Empty ⇒ deterministic fallback</td></tr>
+            <tr><td class="py-3 pr-4">ZENTRIQ_PLANNER_MODEL</td><td class="py-3 pr-4 text-muted">openai/gpt-4o-mini</td><td class="py-3 font-sans text-muted">Any OpenRouter JSON model</td></tr>
+            <tr><td class="py-3 pr-4">ZENTRIQ_MAX_CONCURRENCY</td><td class="py-3 pr-4 text-muted">2</td><td class="py-3 font-sans text-muted">Chromium is the cost driver</td></tr>
+            <tr><td class="py-3 pr-4">ZENTRIQ_RUN_TIMEOUT_SEC</td><td class="py-3 pr-4 text-muted">240</td><td class="py-3 font-sans text-muted">Hard per-run budget</td></tr>
+            <tr><td class="py-3 pr-4">ZENTRIQ_ALLOW_PRIVATE_TARGETS</td><td class="py-3 pr-4 text-muted">false</td><td class="py-3 font-sans text-muted">Trusted networks only</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <section id="security" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">Security model</h2>
-      <ul class="mt-4 space-y-2 text-[12px] leading-6 text-muted list-none">
-        <li class="border-l-2 border-accent pl-3">SSRF validation on the target and every browser subresource.</li>
-        <li class="border-l-2 border-rule pl-3">Destructive actions blocked at plan and execute time.</li>
-        <li class="border-l-2 border-rule pl-3">Hashed API keys, revocation, quotas, workspace-scoped artifacts.</li>
-        <li class="border-l-2 border-rule pl-3">Per-case and per-run timeouts; interrupted runs fail on restart.</li>
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">Security model</h2>
+      <ul class="mt-4 space-y-3 text-[13px] leading-6 text-muted">
+        <li class="border-l-2 border-ink pl-3">SSRF validation on the target and every browser subresource.</li>
+        <li class="border-l-2 border-line pl-3">Destructive actions blocked at plan and execute time.</li>
+        <li class="border-l-2 border-line pl-3">Hashed API keys, revocation, quotas, workspace-scoped artifacts.</li>
+        <li class="border-l-2 border-line pl-3">Per-case and per-run timeouts; interrupted runs fail on restart.</li>
       </ul>
     </section>
 
     <section id="deploy" class="scroll-mt-8">
-      <h2 class="font-display text-[28px] leading-none">Deploy</h2>
-      <p class="mt-3 text-[12.5px] leading-6 text-muted">Put Caddy or Nginx in front for TLS, keep one app process (in-process queue), and raise concurrency only with memory headroom.</p>
-      <pre class="mt-4 border border-rule bg-sheet p-4 overflow-x-auto font-mono text-[11px] leading-6 text-ink/85">zentriq.duckdns.org {
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">Deploy</h2>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Put Caddy or Nginx in front for TLS, keep one app process (in-process queue), and raise concurrency only with memory headroom.</p>
+      <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">zentriq.duckdns.org {
     reverse_proxy 127.0.0.1:8000
 }</pre>
     </section>
 
-    <section class="border-t border-ink pt-5 flex items-center justify-between text-[11px]">
-      <a href="/" class="underline-link" style="text-underline-offset:4px">← Back to site</a>
-      <a href="/api/docs" class="underline-link" style="text-underline-offset:4px">OpenAPI reference</a>
+    <section class="border-t border-line pt-5 flex items-center justify-between text-[12.5px]">
+      <a href="/" class="link">← Back to site</a>
+      <a href="/api/docs" class="link">OpenAPI reference</a>
     </section>
   </div>
 </main>
 
-<footer class="border-t border-ink">
-  <div class="mx-auto max-w-shell px-6 py-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted flex items-center justify-between">
-    <span>Zentriq — quality engineering, on rails</span>
-    <span>docs</span>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-shell px-6 py-5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint flex items-center justify-between">
+    <span>Zentriq — QA audits for B2B SaaS</span>
+    <span>Docs</span>
   </div>
 </footer>
 </body>
