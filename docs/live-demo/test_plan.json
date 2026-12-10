@@ -1,0 +1,114 @@
+{
+  "product": "web",
+  "target_url": "https://example.com/",
+  "role_or_state": "guest",
+  "application_summary": "End-to-end web application QA audit",
+  "risk_areas": [
+    "Accessibility",
+    "Navigation"
+  ],
+  "telemetry_triage": [],
+  "testability_findings": [
+    {
+      "area": "Accessibility",
+      "issue": "Missing H1 element",
+      "impact": "Impacts SEO and accessibility for screen readers",
+      "fix_recommendation": "Add an H1 element to the page."
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "priority": "P0",
+      "category": "Smoke",
+      "technique": "Smoke",
+      "role_or_state": "guest",
+      "title": "Smoke check for page load",
+      "preconditions": "",
+      "test_data": "",
+      "steps": [
+        "Load the page at https://example.com/"
+      ],
+      "action_type": "smoke_check",
+      "locator_strategy": "none",
+      "target_locator": "",
+      "expected_result": "Page loads with zero uncaught page errors and zero 5xx responses",
+      "automation_notes": "",
+      "status": "PASS",
+      "healed": false,
+      "heal_note": "",
+      "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+      "screenshot_path": ""
+    },
+    {
+      "id": "TC-002",
+      "priority": "P1",
+      "category": "Functional",
+      "technique": "Navigation",
+      "role_or_state": "guest",
+      "title": "Verify navigation to Learn more link",
+      "preconditions": "",
+      "test_data": "",
+      "steps": [
+        "Click on the 'Learn more' link"
+      ],
+      "action_type": "click_element",
+      "locator_strategy": "text",
+      "target_locator": "Learn more",
+      "expected_result": "Navigates to https://iana.org/help/example-domains with zero uncaught page errors and zero 5xx responses",
+      "automation_notes": "",
+      "status": "PASS",
+      "healed": false,
+      "heal_note": "",
+      "actual_result": "Clicked 'Learn more' (URL https://example.com/ -> https://example.com/).",
+      "screenshot_path": ""
+    },
+    {
+      "id": "TC-003",
+      "priority": "P1",
+      "category": "Functional",
+      "technique": "Navigation",
+      "role_or_state": "guest",
+      "title": "Verify that the page has no console errors",
+      "preconditions": "",
+      "test_data": "",
+      "steps": [
+        "Load the page at https://example.com/"
+      ],
+      "action_type": "verify_error_handling",
+      "locator_strategy": "url",
+      "target_locator": "",
+      "expected_result": "Page loads with zero uncaught page errors and zero 5xx responses",
+      "automation_notes": "",
+      "status": "PASS",
+      "healed": false,
+      "heal_note": "",
+      "actual_result": "Reloaded https://example.com cleanly (0 page errors, 0 5xx; 0 console errors, 4 requests).",
+      "screenshot_path": ""
+    },
+    {
+      "id": "TC-004",
+      "priority": "P3",
+      "category": "Accessibility",
+      "technique": "Accessibility",
+      "role_or_state": "guest",
+      "title": "Check for accessible names and heading structure",
+      "preconditions": "",
+      "test_data": "",
+      "steps": [
+        "Check for accessible names on interactive controls",
+        "Check for H1 element presence"
+      ],
+      "action_type": "accessibility_check",
+      "locator_strategy": "none",
+      "target_locator": "",
+      "expected_result": "All interactive controls have accessible names AND the page exposes an H1",
+      "automation_notes": "",
+      "status": "FAIL",
+      "healed": false,
+      "heal_note": "",
+      "actual_result": "AssertionError: Accessibility findings: no H1 element | healer: no grounded alternative locator found",
+      "screenshot_path": "tc-004.png"
+    }
+  ]
+}
