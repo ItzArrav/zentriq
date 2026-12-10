@@ -320,10 +320,36 @@
             <option value="3">3 · two hops</option>
           </select>
         </div>
-        <div id="config-wrap" class="hidden">
-          <label class="text-[10px] uppercase tracking-wider text-slate-500">Product config (JSON)</label>
-          <textarea id="config" rows="3" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[11px] focus:border-accent/70 focus:outline-none"></textarea>
+        <div id="auth-wrap" class="rounded-lg border border-line bg-panel/30 p-3">
+          <label class="flex cursor-pointer items-center gap-2 text-[11.5px] text-slate-300">
+            <input id="auth-enabled" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" />
+            Sign in before auditing
+          </label>
+          <div id="auth-fields" class="mt-3 hidden space-y-3">
+            <div>
+              <label class="text-[10px] uppercase tracking-wider text-slate-500">Login URL <span class="normal-case tracking-normal text-slate-600">(optional, defaults to target)</span></label>
+              <input id="auth-url" type="url" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" autocomplete="off" placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="auth-password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+            </div>
+            <details class="rounded border border-line/70 px-3 py-2">
+              <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Selector overrides</summary>
+              <div class="mt-2 grid gap-2 sm:grid-cols-3">
+                <input id="auth-user-sel" placeholder="#email" class="h-9 rounded border border-line bg-ink px-2 font-mono text-[10.5px]" />
+                <input id="auth-pass-sel" placeholder="#password" class="h-9 rounded border border-line bg-ink px-2 font-mono text-[10.5px]" />
+                <input id="auth-submit-sel" placeholder="button[type=submit]" class="h-9 rounded border border-line bg-ink px-2 font-mono text-[10.5px]" />
+              </div>
+              <p class="mt-1.5 text-[10px] text-slate-600">Blank uses common email/password/submit selectors.</p>
+            </details>
+            <p class="text-[10.5px] text-slate-600">Used for this run only; the password is removed from the run record when it finishes.</p>
+          </div>
         </div>
+        <details id="config-wrap" class="rounded-lg border border-line bg-panel/30 px-3 py-2">
+          <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Advanced config (JSON)</summary>
+          <textarea id="config" rows="3" class="mt-2 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[11px] focus:border-accent/70 focus:outline-none"></textarea>
+        </details>
         <div class="space-y-3">
           <div>
             <label class="text-[10px] uppercase tracking-wider text-slate-500">Target URL</label>
@@ -873,6 +899,26 @@ $("#audit-form").onsubmit = async (e) => {
     config.depth = Number(depthEl.value);
     if (config.depth >= 3) config.max_pages = 6;
   }
+  const authEnabled = document.getElementById("auth-enabled");
+  if (authEnabled && authEnabled.checked) {
+    const login = {
+      url: document.getElementById("auth-url").value.trim() || url,
+      username: document.getElementById("auth-username").value.trim(),
+      password: document.getElementById("auth-password").value,
+    };
+    const userSel = document.getElementById("auth-user-sel").value.trim();
+    const passSel = document.getElementById("auth-pass-sel").value.trim();
+    const submitSel = document.getElementById("auth-submit-sel").value.trim();
+    if (userSel) login.username_selector = userSel;
+    if (passSel) login.password_selector = passSel;
+    if (submitSel) login.submit_selector = submitSel;
+    if (!login.username || !login.password) {
+      $("#status-line").textContent = "Enter the login username and password, or turn off sign-in.";
+      btn.disabled = false; btn.textContent = "Run audit";
+      return;
+    }
+    config.auth = Object.assign({}, config.auth || {}, { login });
+  }
   try {
     const data = await api("/api/v1/runs", {
       method: "POST",
@@ -900,12 +946,14 @@ $("#audit-form").onsubmit = async (e) => {
     $("#status-line").textContent = "Audit queued. Streaming live events…";
     logEvent({ type: "info", message: "run queued: " + data.run_id });
     connectStream(data.run_id);
+    const pw = document.getElementById("auth-password");
+    if (pw) pw.value = "";
     await loadHistory();
   } catch (err) {
     $("#status-line").textContent = "Error: " + err.message;
     refreshMe();
   } finally {
-    btn.disabled = false; btn.textContent = "Run audit";
+    if (!S.live) { btn.disabled = false; btn.textContent = "Run audit"; }
   }
 };
 
@@ -1598,7 +1646,9 @@ function setProduct(name) {
   if (depthWrap) depthWrap.classList.toggle("hidden", name === "api" || name === "voice");
   const wrap = document.getElementById("config-wrap");
   const ta = document.getElementById("config");
-  if (wrap) wrap.classList.remove("hidden");
+  if (wrap) wrap.open = name === "api" || name === "voice";
+  const authWrap = document.getElementById("auth-wrap");
+  if (authWrap) authWrap.classList.toggle("hidden", name === "api" || name === "voice");
   if (ta) {
     const examples = {
       api: '{"endpoints":[{"method":"GET","path":"/","expected_status":200}],"auth":{"headers":{"Authorization":"Bearer …"}}}',
@@ -1611,6 +1661,10 @@ function setProduct(name) {
   }
 }
 document.querySelectorAll(".prod-tab").forEach((b) => b.onclick = () => setProduct(b.dataset.product));
+const authToggle = document.getElementById("auth-enabled");
+if (authToggle) authToggle.onchange = () => {
+  document.getElementById("auth-fields").classList.toggle("hidden", !authToggle.checked);
+};
 setProduct("web");
 
 function quickStart(url, context) {

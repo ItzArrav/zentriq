@@ -70,7 +70,7 @@ from .security import (
     require_api_key,
     verify_password,
 )
-from .service import create_run_record, run_queue
+from .service import RunConflict, create_run_record, run_queue
 from .site import render_service, render_services_index
 
 settings = get_settings()
@@ -902,6 +902,8 @@ async def create_run(payload: CreateRunRequest, workspace: Workspace = Depends(r
         run = await create_run_record(workspace, payload)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RunConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except PermissionError as exc:
         raise HTTPException(status_code=429, detail=str(exc)) from exc
 

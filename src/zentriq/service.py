@@ -33,6 +33,10 @@ from .security import SSRFGuard
 log = logging.getLogger("zentriq.service")
 
 
+class RunConflict(RuntimeError):
+    """A run for the same URL is already queued or executing."""
+
+
 async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
     settings = get_settings()
     guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
@@ -57,6 +61,19 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
             raise ValueError(
                 f"Target host '{host}' is outside this workspace's allowed crawl domains. "
                 "Update the allowlist in Settings → Crawling."
+            )
+        active = await session.scalar(
+            select(Run.id)
+            .where(
+                Run.workspace_id == ws.id,
+                Run.url == url,
+                Run.status.in_(("QUEUED", "RUNNING")),
+            )
+            .limit(1)
+        )
+        if active is not None:
+            raise RunConflict(
+                "An audit for this URL is already queued or running. Wait for it to finish."
             )
         await consume_audit_credit(session, ws)
         run = Run(
@@ -160,13 +177,20 @@ async def _visual_regression(session, run: Run) -> dict | None:  # noqa: ANN001
 
 async def _perform_login(session_obj, spec: dict, target_url: str) -> None:  # noqa: ANN001
     """Fill and submit a login form so authenticated routes can be audited."""
-    username_selector = str(spec.get("username_selector") or "").strip()
-    password_selector = str(spec.get("password_selector") or "").strip()
-    submit_selector = str(spec.get("submit_selector") or "").strip()
+    username_selector = str(
+        spec.get("username_selector")
+        or "input[type=email], input[name=email], input[name=username], #username, #email"
+    ).strip()
+    password_selector = str(
+        spec.get("password_selector") or "input[type=password], #password"
+    ).strip()
+    submit_selector = str(
+        spec.get("submit_selector") or "button[type=submit], input[type=submit]"
+    ).strip()
     username = str(spec.get("username") or "")
     password = str(spec.get("password") or "")
-    if not (username_selector and password_selector and submit_selector and username and password):
-        log.warning("login spec incomplete; skipping scripted login")
+    if not (username and password):
+        log.warning("login spec missing username/password; skipping scripted login")
         return
     page = await session_obj.new_page()
     try:
@@ -204,6 +228,14 @@ async def _finish_run(
         run.tokens_out = int(usage.get("tokens_out", 0))
         run.cost_usd = float(usage.get("cost_usd", 0.0))
         run.finished_at = datetime.now(UTC)
+        config_now = dict(run.config or {})
+        auth_now = dict(config_now.get("auth") or {})
+        if isinstance(auth_now.get("login"), dict):
+            login_now = dict(auth_now["login"])
+            login_now.pop("password", None)
+            auth_now["login"] = login_now
+            config_now["auth"] = auth_now
+            run.config = config_now
         visual = (
             await _visual_regression(session, run)
             if status == "COMPLETED" and plan is not None
