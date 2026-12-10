@@ -85,6 +85,21 @@ class UsagePeriod(Base):
     __table_args__ = (UniqueConstraint("workspace_id", "period", name="uq_usage_workspace_period"),)
 
 
+class IntegrationRequest(Base):
+    __tablename__ = "integration_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "name", name="uq_integration_request_workspace_name"),
+    )
+
+
 class Run(Base):
     __tablename__ = "runs"
 

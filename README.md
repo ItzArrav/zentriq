@@ -44,7 +44,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
-- **Workspace console** — sidebar shell with an Overview dashboard, live matrix, CI/CD gate, MCP config and RAG memory inspector.
+- **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
+- **Integrations page** — real connection state for API, MCP, webhooks, GitHub Actions/comments, plus per-workspace integration requests stored in Postgres.
 - **Self-serve signup** — email/password accounts with a guided onboarding that starts the first audit; workspace quotas apply.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
 
@@ -135,6 +136,9 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 | `GET` | `/api/v1/runs/{id}/artifacts/{report,bundle,markdown,pytest,workflow,plan_json}` | Protected downloads |
 | `GET` | `/api/v1/runs/{id}/screenshots/{file}` | Failure screenshots |
 | `GET` | `/api/v1/rag/search?q=` | Query the defect memory |
+| `GET` | `/api/v1/integrations` | Real connection state + requested integrations |
+| `POST` | `/api/v1/integrations/requests` | Record a per-workspace integration request |
+| `POST` | `/api/v1/webhooks/pr` | Queue a PR audit (`X-Webhook-Token`); comments on GitHub when configured |
 | `POST` | `/api/v1/workspaces` | Provision a tenant (`X-Admin-Token`), returns its key once |
 | `POST` | `/api/v1/api-keys` | Mint an additional workspace key |
 

@@ -30,11 +30,12 @@ from .db import (
 )
 from .docs_site import render_core_concepts
 from .events import bus
-from .models import ApiKey, RagMemory, Run, Workspace
+from .models import ApiKey, IntegrationRequest, RagMemory, Run, Workspace
 from .rag import retrieve_memories
 from .schemas import (
     CreateRunRequest,
     CreateWorkspaceRequest,
+    IntegrationRequestIn,
     LoginRequest,
     PrWebhookRequest,
     SignupRequest,
@@ -198,6 +199,61 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         "planner_model": settings.zentriq_planner_model,
         "concurrency": settings.zentriq_max_concurrency,
     }
+
+
+@app.get("/api/v1/integrations")
+async def list_integrations(workspace: Workspace = Depends(require_api_key)) -> dict:
+    """Real connection state for the integrations page (no mock statuses)."""
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(IntegrationRequest.name).where(
+                    IntegrationRequest.workspace_id == workspace.id
+                )
+            )
+        ).scalars()
+        requested = sorted(rows)
+        await session.commit()
+    return {
+        "api": {"connected": True, "detail": "REST API + API key"},
+        "mcp": {"connected": True, "detail": "/mcp"},
+        "webhooks": {
+            "connected": bool(settings.zentriq_webhook_token or settings.zentriq_admin_token),
+            "detail": "/api/v1/webhooks/pr",
+        },
+        "github": {
+            "connected": bool(settings.github_token),
+            "detail": "PR comments via GITHUB_TOKEN",
+        },
+        "github_actions": {"connected": True, "detail": ".github/workflows/zentriq.yml"},
+        "requested": requested,
+    }
+
+
+@app.post("/api/v1/integrations/requests", status_code=201)
+async def request_integration(
+    payload: IntegrationRequestIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    name = payload.name.strip()
+    async with get_session() as session:
+        exists = await session.scalar(
+            select(IntegrationRequest.id).where(
+                IntegrationRequest.workspace_id == workspace.id,
+                IntegrationRequest.name == name,
+            )
+        )
+        if exists is None:
+            session.add(IntegrationRequest(workspace_id=workspace.id, name=name))
+            await session.commit()
+        rows = (
+            await session.execute(
+                select(IntegrationRequest.name).where(
+                    IntegrationRequest.workspace_id == workspace.id
+                )
+            )
+        ).scalars()
+        requested = sorted(rows)
+    return {"requested": requested, "name": name}
 
 
 _auth_hits: dict[str, list[float]] = defaultdict(list)

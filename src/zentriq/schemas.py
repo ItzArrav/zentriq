@@ -187,3 +187,7 @@ class PrWebhookRequest(BaseModel):
     pr_number: int = 0
     title: str = ""
     changed_paths: list[str] = Field(default_factory=list)
+
+
+class IntegrationRequestIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
