@@ -1,0 +1,21 @@
+{$ZENTRIQ_DOMAIN:zentriq.duckdns.org} {
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+	}
+
+	request_body {
+		max_size 2MB
+	}
+
+	reverse_proxy app:8000 {
+		transport http {
+			read_timeout 300s
+		}
+	}
+}

@@ -1,0 +1,55 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: zentriq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zentriq}
+      POSTGRES_DB: zentriq
+    volumes:
+      - zentriq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentriq -d zentriq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://zentriq:${POSTGRES_PASSWORD:-zentriq}@db:5432/zentriq
+      ZENTRIQ_DATA_DIR: /app/data
+      # One browser at a time keeps a small EC2 box predictable.
+      ZENTRIQ_MAX_CONCURRENCY: ${ZENTRIQ_MAX_CONCURRENCY:-1}
+    volumes:
+      - zentriq_data:/app/data
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    shm_size: "1gb"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ZENTRIQ_DOMAIN: ${ZENTRIQ_DOMAIN:-zentriq.duckdns.org}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  zentriq_pgdata:
+  zentriq_data:
+  caddy_data:
+  caddy_config:

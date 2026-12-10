@@ -302,6 +302,17 @@
   <main class="order-1 lg:order-2 space-y-4 min-w-0">
     <section class="rounded-xl border border-line bg-panel/70 p-4 fade-in">
       <form id="audit-form" class="space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="product-tabs">
+          <button type="button" data-product="web" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Web</button>
+          <button type="button" data-product="api" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">API</button>
+          <button type="button" data-product="mobile" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Mobile</button>
+          <button type="button" data-product="pr" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">PR</button>
+          <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Voice</button>
+        </div>
+        <div id="config-wrap" class="hidden">
+          <label class="text-[10px] uppercase tracking-wider text-slate-500">Product config (JSON)</label>
+          <textarea id="config" rows="3" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[11px] focus:border-accent/70 focus:outline-none"></textarea>
+        </div>
         <div class="space-y-3">
           <div>
             <label class="text-[10px] uppercase tracking-wider text-slate-500">Target URL</label>
@@ -663,6 +674,7 @@ const S = {
   executed: 0,
   liveTimer: null,
   section: "plans",
+  product: "web",
   runCache: {},
 };
 
@@ -770,6 +782,18 @@ $("#audit-form").onsubmit = async (e) => {
   btn.disabled = true; btn.textContent = "Starting…";
   $("#status-line").textContent = "Validating target, reserving an audit credit and queueing the run…";
   resetRunUI();
+  let config = {};
+  const cfgWrap = document.getElementById("config-wrap");
+  const rawCfg = document.getElementById("config").value.trim();
+  if (rawCfg && cfgWrap && !cfgWrap.classList.contains("hidden")) {
+    try {
+      config = JSON.parse(rawCfg);
+    } catch {
+      $("#status-line").textContent = "Product config must be valid JSON.";
+      btn.disabled = false; btn.textContent = "Run audit";
+      return;
+    }
+  }
   try {
     const data = await api("/api/v1/runs", {
       method: "POST",
@@ -779,6 +803,8 @@ $("#audit-form").onsubmit = async (e) => {
         context: $("#context").value.trim(),
         role_or_state: $("#role").value.trim() || "guest",
         max_cases: parseInt($("#maxcases").value, 10) || 15,
+        product: S.product || "web",
+        config,
       }),
     });
     S.runId = data.run_id;
@@ -1461,7 +1487,28 @@ function renderOverview() {
   }
 }
 
+function setProduct(name) {
+  S.product = name;
+  document.querySelectorAll(".prod-tab").forEach((b) => {
+    const on = b.dataset.product === name;
+    b.className = "prod-tab rounded border px-2.5 py-1 text-[11.5px] " +
+      (on ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-slate-400 hover:text-slate-200");
+  });
+  const wrap = document.getElementById("config-wrap");
+  const ta = document.getElementById("config");
+  const show = name === "api" || name === "voice";
+  if (wrap) wrap.classList.toggle("hidden", !show);
+  if (ta) {
+    ta.placeholder = name === "api"
+      ? '{"endpoints":[{"method":"GET","path":"/","expected_status":200}]}'
+      : '{"turns":[{"user_utterance":"Hello","expected_intent_keyword":"hello"}]}';
+  }
+}
+document.querySelectorAll(".prod-tab").forEach((b) => b.onclick = () => setProduct(b.dataset.product));
+setProduct("web");
+
 function quickStart(url, context) {
+  setProduct("web");
   switchView("console");
   document.getElementById("url").value = url;
   document.getElementById("context").value = context || "";

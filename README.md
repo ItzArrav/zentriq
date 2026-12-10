@@ -207,6 +207,17 @@ uv run pytest -q          # 30 tests: planner fallback, strict schema, healer, r
 uv run ruff check src tests
 ```
 
+## Product modes
+
+The console exposes Web, API, Mobile, PR and Voice modes (plus MCP):
+
+- **API** — pass {endpoints:[{method:GET,path:/,expected_status:200}]}; executed with httpx.
+- **Mobile** — same audit engine in a 390x844 touch context.
+- **PR** — preview URL run; P0/P1 failures set gate=BLOCKED in run stats.
+- **Voice** — pass {turns:[{user_utterance:Hello,expected_intent_keyword:hi}]} against an HTTP endpoint.
+
+Deployment: see [docs/DEPLOY.md](docs/DEPLOY.md) (EC2 + Caddy + DuckDNS).
+
 ## Known limitations / next steps
 
 - Single-process queue (documented): horizontal scaling needs a shared queue (Redis/arq) — the service layer

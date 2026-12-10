@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from sqlalchemy import func, select
 
-from .compare import render_compare, render_compare_index
+from .compare import REDIRECTS, render_compare, render_compare_index
 from .config import get_settings
 from .db import (
     create_account,
@@ -139,8 +139,10 @@ async def compare_index() -> str:
     return render_compare_index()
 
 
-@app.get("/compare/{slug}", response_class=HTMLResponse)
-async def compare_detail(slug: str) -> str:
+@app.get("/compare/{slug}")
+async def compare_detail(slug: str):
+    if slug in REDIRECTS:
+        return RedirectResponse(f"/compare/{REDIRECTS[slug]}", status_code=308)
     html = render_compare(slug)
     if html is None:
         raise HTTPException(status_code=404, detail="Comparison not found")

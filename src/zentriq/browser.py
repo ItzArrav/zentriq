@@ -78,9 +78,10 @@ class Telemetry:
 class BrowserSession:
     """One Chromium instance per audit run; pages share the guarded context."""
 
-    def __init__(self, guard: SSRFGuard, headless: bool = True) -> None:
+    def __init__(self, guard: SSRFGuard, headless: bool = True, mobile: bool = False) -> None:
         self.guard = guard
         self.headless = headless
+        self.mobile = mobile
         self._pw = None
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
@@ -91,12 +92,19 @@ class BrowserSession:
             headless=self.headless,
             args=["--disable-dev-shm-usage", "--no-sandbox"],
         )
+        viewport = {"width": 390, "height": 844} if self.mobile else {"width": 1366, "height": 800}
+        user_agent = (
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
+            "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 Zentriq/0.1"
+            if self.mobile
+            else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 Zentriq/0.1"
+        )
         self._context = await self._browser.new_context(
-            viewport={"width": 1366, "height": 800},
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 Zentriq/0.1"
-            ),
+            viewport=viewport,
+            user_agent=user_agent,
+            is_mobile=self.mobile,
+            has_touch=self.mobile,
             ignore_https_errors=True,
         )
         self._context.set_default_timeout(9000)

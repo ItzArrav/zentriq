@@ -34,6 +34,7 @@ class QAState(TypedDict, total=False):
     context: str
     role_or_state: str
     max_cases: int
+    product: str
     session: Any
     page: Any
     shots_dir: Any
@@ -144,6 +145,7 @@ async def plan_node(state: QAState) -> dict:
         rag_history=state.get("rag_history", []),
         max_cases=state["max_cases"],
     )
+    plan.product = state.get("product", "web")  # type: ignore[assignment]
     _add_usage(state["holder"], usage)
     state["holder"]["plan"] = plan
     state["holder"]["planner_used_llm"] = used_llm

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import shutil
 import time
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import delete, select
 
@@ -48,6 +50,8 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
             context=req.context.strip(),
             role_or_state=req.role_or_state.strip() or "guest",
             max_cases=req.max_cases or settings.zentriq_max_cases,
+            product=req.product,
+            config=req.config or {},
             status="QUEUED",
         )
         session.add(run)
@@ -104,8 +108,14 @@ async def _finish_run(
             run.artifact_dir = artifact_dir
         if plan is not None:
             run.plan = plan.model_dump(mode="json")
+            gate = None
+            if plan.product == "pr":
+                p0p1 = [c for c in plan.test_cases if c.status == "FAIL" and c.priority in ("P0", "P1")]
+                gate = "BLOCKED" if p0p1 else "PASS"
             run.stats = {
                 "counts": plan.counts(),
+                "product": plan.product,
+                "gate": gate,
                 "model": usage.get("model"),
                 "via": usage.get("via"),
                 "planner_ms": usage.get("plan_ms"),
@@ -145,6 +155,12 @@ async def process_run(run_id: uuid.UUID) -> None:
         context = run.context
         role_or_state = run.role_or_state
         max_cases = run.max_cases
+        product = run.product or "web"
+        config = run.config or {}
+
+    if product in ("api", "voice"):
+        await run_http_product(run_id, url, product, config)
+        return
 
     run_dir = settings.runs_dir / str(run_id)
     shots_dir = run_dir / "screenshots"
@@ -175,7 +191,7 @@ async def process_run(run_id: uuid.UUID) -> None:
 
         guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
         await guard.validate_target(url)
-        session_obj = BrowserSession(guard, headless=settings.zentriq_headless)
+        session_obj = BrowserSession(guard, headless=settings.zentriq_headless, mobile=(product == "mobile"))
         await session_obj.start()
 
         state = {
@@ -185,6 +201,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             "context": context,
             "role_or_state": role_or_state,
             "max_cases": max_cases,
+            "product": product,
             "session": session_obj,
             "page": None,
             "shots_dir": str(shots_dir),
@@ -356,3 +373,120 @@ async def get_active_api_key_workspace(raw_key: str) -> Workspace | None:
         if key is None or key.revoked:
             return None
         return await session.get(Workspace, key.workspace_id)
+
+
+async def run_http_product(run_id: uuid.UUID, url: str, product: str, config: dict) -> None:
+    """API and voice products: build a plan, execute over HTTP, export the same artifacts."""
+    from .product_runner import build_api_plan, build_voice_plan, execute_api, execute_voice
+    from .reporter import generate_report
+    from .scaffolder import export_bundle
+
+    settings = get_settings()
+    started = time.perf_counter()
+    run_dir = settings.runs_dir / str(run_id)
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    await bus.emit(
+        str(run_id),
+        "run_started",
+        phase="init",
+        message=f"{product} audit started for {url}",
+        payload={"url": url, "product": product},
+    )
+    try:
+        plan = build_voice_plan(url, config) if product == "voice" else build_api_plan(url, config)
+        await bus.emit(
+            str(run_id),
+            "plan",
+            phase="plan",
+            message=f"{len(plan.test_cases)} {product} checks prepared",
+            payload={
+                "summary": plan.application_summary,
+                "risk_areas": plan.risk_areas,
+                "counts": plan.counts(),
+                "used_llm": False,
+                "model": None,
+                "cases": [tc.model_dump(mode="json") for tc in plan.test_cases],
+            },
+        )
+        plan = await (execute_voice(plan) if product == "voice" else execute_api(plan))
+        for tc in plan.test_cases:
+            await bus.emit(
+                str(run_id),
+                "case_end",
+                phase="execute",
+                message=f"{tc.id} {tc.status} — {tc.actual_result[:160]}",
+                payload={
+                    "case_id": tc.id,
+                    "priority": tc.priority,
+                    "status": tc.status,
+                    "title": tc.title,
+                    "actual_result": tc.actual_result[:600],
+                    "counts": plan.counts(),
+                },
+            )
+
+        elapsed = time.perf_counter() - started
+        usage = {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "via": "http"}
+        await _persist_plan(run_id, plan)
+        await _finish_run(
+            run_id, status="COMPLETED", plan=plan, usage=usage, elapsed=elapsed, artifact_dir=str(run_dir)
+        )
+
+        meta = {
+            "model": None,
+            "via": "http",
+            "elapsed_sec": round(elapsed, 2),
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "cost_usd": 0.0,
+            "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        }
+        report = run_dir / "zentriq_report.xlsx"
+        generate_report(plan, report, meta=meta, snapshot={})
+        export_bundle(plan, run_dir, meta=meta)
+        (run_dir / "test_plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
+        zip_path = Path(shutil.make_archive(str(settings.runs_dir / f"zentriq_{run_id}"), "zip", root_dir=str(run_dir)))
+        await bus.emit(
+            str(run_id),
+            "artifacts",
+            phase="report",
+            message="Deliverables ready",
+            payload={"report": report.name, "bundle": zip_path.name},
+        )
+        counts = plan.counts()
+        await bus.emit(
+            str(run_id),
+            "run_completed",
+            phase="done",
+            message=(
+                f"Audit complete in {elapsed:.1f}s — {counts.get('PASS', 0)} passed, "
+                f"{counts.get('FAIL', 0)} failed"
+            ),
+            payload={
+                "counts": counts,
+                "elapsed_sec": round(elapsed, 2),
+                "tokens_in": 0,
+                "tokens_out": 0,
+                "cost_usd": 0.0,
+                "plan": plan.model_dump(mode="json"),
+            },
+        )
+    except Exception as exc:  # noqa: BLE001
+        elapsed = time.perf_counter() - started
+        await _finish_run(
+            run_id,
+            status="FAILED",
+            plan=None,
+            usage={},
+            elapsed=elapsed,
+            error=f"{type(exc).__name__}: {exc}"[:2000],
+            artifact_dir=str(run_dir),
+        )
+        await bus.emit(
+            str(run_id),
+            "run_failed",
+            phase="done",
+            message=f"{type(exc).__name__}: {exc}"[:400],
+            payload={"error": str(exc)[:1000]},
+        )

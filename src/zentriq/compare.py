@@ -1,4 +1,4 @@
-"""Comparison pages: Zentriq against the common alternatives."""
+"""Comparison pages: Zentriq against common QA approaches (no vendor names)."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from .site import _chrome
 
 COMPARISONS: list[dict] = [
     {
-        "slug": "playwright",
-        "title": "Zentriq vs Playwright",
-        "short": "An audit product on top of Playwright, not a replacement for it.",
-        "intro": "Playwright is the execution engine. Zentriq adds the part teams usually build by hand: test design, evidence, reporting and a maintained starting suite.",
-        "other": "Playwright",
+        "slug": "scripted-frameworks",
+        "title": "Zentriq vs scripted suites",
+        "short": "An audit product on top of the same browser automation you already use.",
+        "intro": "Open-source browser frameworks are the execution engine. Zentriq adds what teams usually build by hand: test design, evidence, reporting and a maintained starter suite.",
+        "other": "Scripted suites",
         "rows": [
             ("What it is", "Audit product with planner, executor and deliverables", "Browser automation framework"),
             ("Test design", "Generated P0–P3 matrix with expected results", "Written and maintained by your engineers"),
-            ("Execution", "Deterministic Playwright under the hood", "Playwright, bring your own structure"),
+            ("Execution", "Deterministic browser automation", "Framework code you structure yourself"),
             ("Self-healing", "One bounded retry on locator drift, logged", "None by default"),
             ("Excel audit workbook", "Four sheets, formulas and chart", "Not included"),
             ("Runnable suite + CI gate", "Exported pytest suite and GitHub Actions", "You build and maintain both"),
@@ -27,27 +27,6 @@ COMPARISONS: list[dict] = [
         "owin": "You already have a mature QA platform and only need raw browser automation.",
     },
     {
-        "slug": "cypress",
-        "title": "Zentriq vs Cypress",
-        "short": "Same job, different starting point.",
-        "intro": "Cypress gives you a JavaScript test runner. Zentriq gives you the audit that decides what to test — and exports a suite your CI can run.",
-        "other": "Cypress",
-        "rows": [
-            ("What it is", "Audit product with deliverables", "JavaScript end-to-end test runner"),
-            ("Language", "Python for the platform; exported pytest", "JavaScript / TypeScript"),
-            ("Test design", "Generated P0–P3 matrix", "Hand-written specs"),
-            ("Self-healing", "One bounded retry, recorded", "None by default"),
-            ("Excel audit workbook", "Included", "Not included"),
-            ("CI gate", "Generated GitHub Actions workflow", "You configure it"),
-            ("Defect memory", "Per workspace and domain", "Not included"),
-            ("Accessibility checks", "Automated on every run", "Plugins and manual work"),
-            ("Time to first audit", "Minutes", "Project setup plus spec writing"),
-            ("Cost model", "From ₹1,499 / $19 per month", "Free, plus engineering time"),
-        ],
-        "zwin": "You need an audit trail and a runnable suite without a frontend-heavy test project.",
-        "owin": "Your team is JavaScript-first and wants component-level testing in the same runner.",
-    },
-    {
         "slug": "manual-qa",
         "title": "Zentriq vs manual QA",
         "short": "The spreadsheet, with execution and evidence attached.",
@@ -55,7 +34,7 @@ COMPARISONS: list[dict] = [
         "other": "Manual QA",
         "rows": [
             ("Test design", "P0–P3 with techniques and expected results", "Checklists and tribal knowledge"),
-            ("Execution", "Headless Chromium, every run", "A person, when there is time"),
+            ("Execution", "Headless browser, every run", "A person, when there is time"),
             ("Evidence", "Screenshots, console, network, timings", "Screenshots in chat"),
             ("Regression", "Exported pytest suite", "Re-run by hand"),
             ("Coverage drift", "Re-planned each run", "Depends on the tester"),
@@ -70,7 +49,7 @@ COMPARISONS: list[dict] = [
         "slug": "hosted-ai-qa",
         "title": "Zentriq vs hosted AI QA",
         "short": "Same category, different deliverable and deployment.",
-        "intro": "Hosted AI QA platforms (QA.tech, Momentic and similar) run agents in their cloud. Zentriq is built around an auditable workbook, exported code and a self-hosted option.",
+        "intro": "Hosted AI QA platforms run agents in their cloud. Zentriq is built around an auditable workbook, exported code and a self-hosted option.",
         "other": "Hosted AI QA",
         "rows": [
             ("Deployment", "Self-host with Docker, or hosted", "Vendor cloud"),
@@ -88,6 +67,7 @@ COMPARISONS: list[dict] = [
 ]
 
 BY_SLUG = {c["slug"]: c for c in COMPARISONS}
+REDIRECTS = {"playwright": "scripted-frameworks", "cypress": "scripted-frameworks"}
 
 
 def _row(dim: str, z: str, o: str) -> str:
@@ -116,7 +96,7 @@ def render_compare_index() -> str:
   </section>
   <section class="mx-auto max-w-shell px-6 pb-16"><div class="border-t border-ink">{rows}</div></section>
 </main>"""
-    return _chrome("Compare", "Compare Zentriq against Playwright, Cypress, manual QA and hosted AI QA platforms.", body)
+    return _chrome("Compare", "Compare Zentriq against scripted suites, manual QA and hosted AI QA platforms.", body)
 
 
 def render_compare(slug: str) -> str | None:
