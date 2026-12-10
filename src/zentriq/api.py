@@ -157,7 +157,7 @@ async def compare_index() -> str:
     return render_compare_index()
 
 
-@app.get("/compare/{slug}")
+@app.get("/compare/{slug}", response_class=HTMLResponse)
 async def compare_detail(slug: str):
     if slug in REDIRECTS:
         return RedirectResponse(f"/compare/{REDIRECTS[slug]}", status_code=308)

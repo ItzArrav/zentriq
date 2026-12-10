@@ -135,8 +135,8 @@ def render_compare(slug: str) -> str | None:
 
   <section class="border-t border-line">
     <div class="mx-auto max-w-shell px-6 py-12 grid sm:grid-cols-2 gap-8">
-      <div class="border-t border-ink pt-4"><div class="eyebrow">Zentriq wins when</div><p class="mt-2 text-[13px] leading-6 text-muted">{c['zwin']}</p></div>
-      <div class="border-t border-line pt-4"><div class="eyebrow">{c['other']} wins when</div><p class="mt-2 text-[13px] leading-6 text-muted">{c['owin']}</p></div>
+      <div class="border-t border-ink pt-4"><div class="eyebrow">Where Zentriq fits</div><p class="mt-2 text-[13px] leading-6 text-muted">{c['zwin']}</p></div>
+      <div class="border-t border-line pt-4"><div class="eyebrow">Where {c['other']} fits</div><p class="mt-2 text-[13px] leading-6 text-muted">{c['owin']}</p></div>
     </div>
   </section>
 
