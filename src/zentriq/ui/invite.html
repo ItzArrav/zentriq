@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Accept invite · Zentriq</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/site.css" />
+<style>
+  body { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+</style>
+</head>
+<body class="bg-white text-ink antialiased">
+<header class="border-b border-line">
+  <div class="mx-auto flex h-16 max-w-shell items-center justify-between px-6">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="grid h-6 w-6 place-items-center rounded-[3px] bg-ink text-[12px] font-bold text-mark">Z</span>
+      <span class="text-[17px] font-medium tracking-[-0.02em]">zentriq</span>
+    </a>
+    <a href="/login" class="text-[13px] text-muted hover:text-ink">Sign in</a>
+  </div>
+</header>
+<main class="mx-auto max-w-md px-6 py-16">
+  <div class="eyebrow">Workspace invite</div>
+  <h1 class="mt-3 text-[32px] font-medium leading-tight tracking-[-0.03em]">Join the workspace</h1>
+  <p id="invite-sub" class="mt-3 text-[13.5px] leading-6 text-muted">Set a password for your account.</p>
+  <form id="invite-form" class="mt-6 space-y-4">
+    <div>
+      <label class="eyebrow">Password</label>
+      <input id="invite-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-11 w-full rounded border border-line px-3 text-[14px] focus:border-ink focus:outline-none" />
+    </div>
+    <div>
+      <label class="eyebrow">Repeat password</label>
+      <input id="invite-password2" type="password" required minlength="8" class="mt-1 h-11 w-full rounded border border-line px-3 text-[14px] focus:border-ink focus:outline-none" />
+    </div>
+    <div id="invite-error" class="hidden rounded border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700"></div>
+    <button id="invite-submit" class="h-11 w-full rounded bg-ink text-[13px] font-medium text-white hover:bg-black">Create account</button>
+  </form>
+  <div id="invite-done" class="hidden mt-8 rounded border border-line bg-wash p-5">
+    <div class="text-[14px] font-medium">Account created</div>
+    <p class="mt-1 text-[12.5px] leading-6 text-muted">Sign in with your email and the password you just set.</p>
+    <a href="/login" class="mt-3 inline-flex h-9 items-center rounded bg-ink px-4 text-[12.5px] font-medium text-white">Go to sign in</a>
+  </div>
+</main>
+<script>
+  const token = new URLSearchParams(location.search).get("token") || "";
+  const form = document.getElementById("invite-form");
+  const error = document.getElementById("invite-error");
+  const submit = document.getElementById("invite-submit");
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    error.classList.add("hidden");
+    const password = document.getElementById("invite-password").value;
+    if (password !== document.getElementById("invite-password2").value) {
+      error.textContent = "Passwords do not match.";
+      error.classList.remove("hidden");
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Creating account…";
+    try {
+      const res = await fetch("/api/v1/invites/accept", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invite could not be accepted.");
+      form.classList.add("hidden");
+      document.getElementById("invite-done").classList.remove("hidden");
+      document.getElementById("invite-sub").textContent = `You joined ${data.workspace}.`;
+      if (data.email) localStorage.setItem("zq_invite_email", data.email);
+    } catch (err) {
+      error.textContent = err.message;
+      error.classList.remove("hidden");
+      submit.disabled = false;
+      submit.textContent = "Create account";
+    }
+  };
+</script>
+</body>
+</html>

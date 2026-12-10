@@ -102,33 +102,53 @@ async def _first_visible(locator: Locator) -> Locator | None:
     return None
 
 
-async def resolve_locator(page: Page, strategy: str, target: str) -> Locator | None:
+async def _resolve_in(scope, strategy: str, target: str) -> Locator | None:
     target = (target or "").strip()
     if not target:
         return None
     try:
         if strategy == "test_id":
-            found = await _first_visible(page.get_by_test_id(target))
+            found = await _first_visible(scope.get_by_test_id(target))
             if found is not None:
                 return found
             for selector in (f'[data-test="{target}"]', f'[data-testid="{target}"]'):
-                found = await _first_visible(page.locator(selector))
+                found = await _first_visible(scope.locator(selector))
                 if found is not None:
                     return found
             return None
         if strategy == "label":
-            return await _first_visible(page.get_by_label(target, exact=False))
+            return await _first_visible(scope.get_by_label(target, exact=False))
         if strategy == "placeholder":
-            return await _first_visible(page.get_by_placeholder(target, exact=False))
+            return await _first_visible(scope.get_by_placeholder(target, exact=False))
         if strategy == "text":
-            return await _first_visible(page.get_by_text(target, exact=False))
+            return await _first_visible(scope.get_by_text(target, exact=False))
         if strategy == "role":
             for role in ("button", "link", "tab", "checkbox", "radio", "menuitem", "textbox", "combobox"):
-                found = await _first_visible(page.get_by_role(role, name=target, exact=False))
+                found = await _first_visible(scope.get_by_role(role, name=target, exact=False))
                 if found is not None:
                     return found
     except Exception:
         return None
+    return None
+
+
+async def resolve_locator(page: Page, strategy: str, target: str) -> Locator | None:
+    found = await _resolve_in(page, strategy, target)
+    if found is not None:
+        return found
+    try:
+        frames = page.frames
+    except Exception:  # noqa: BLE001
+        return None
+    for frame in frames:
+        if frame == page.main_frame:
+            continue
+        try:
+            found = await _resolve_in(frame, strategy, target)
+            if found is not None:
+                return found
+        except Exception:  # noqa: BLE001
+            continue
     return None
 
 
@@ -290,6 +310,17 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
 
     if tc.action_type in ("fill_and_submit", "fill_only"):
         value = (tc.test_data or "")[:300]
+        if tag == "input":
+            input_type = (await locator.get_attribute("type") or "").lower()
+            if input_type == "file":
+                import tempfile
+
+                suffix = ".txt"
+                handle = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+                handle.write((tc.test_data or "Zentriq upload fixture").encode("utf-8"))
+                handle.close()
+                await locator.set_input_files(handle.name, timeout=7000)
+                return f"Uploaded a generated fixture to '{tc.target_locator}'."
         if tag == "select":
             try:
                 options = await locator.locator("option").count()

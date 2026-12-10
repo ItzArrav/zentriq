@@ -1824,6 +1824,10 @@ const SETTINGS_TABS = [
   ["network", "Network"],
   ["knowledge", "Knowledge"],
   ["crawling", "Crawling"],
+  ["reviews", "Reviews"],
+  ["labels", "Labels"],
+  ["os", "OS tools"],
+  ["testdata", "Test data"],
   ["keys", "API keys"],
   ["members", "Members"],
   ["billing", "Billing"],
@@ -1844,6 +1848,140 @@ function settingsTabRow(active) {
   </div>`;
 }
 
+
+async function renderSettingsReviews(panel) {
+  const cfg = await api("/api/v1/settings");
+  panel.innerHTML = `<div class="max-w-[720px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Reviews</div>
+      <p class="mt-1 max-w-[600px] text-[11.5px] leading-5 text-slate-500">Rules applied to pull-request audits: skip paths that cannot be tested, and choose what lands on the PR.</p>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <label class="text-[10px] uppercase tracking-wider text-slate-500">Skip paths (comma separated)</label>
+      <input id="review-skip" value="${esc((cfg.skip_paths || []).join(", "))}" placeholder="docs/, migrations/, .github/" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
+      <label class="mt-4 block text-[10px] uppercase tracking-wider text-slate-500">PR comment mode</label>
+      <select id="review-mode" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">
+        <option value="summary">Summary + failures</option>
+        <option value="failures">Only when there are failures</option>
+        <option value="off">Do not comment</option>
+      </select>
+      <button id="review-save" class="mt-4 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save rules</button>
+      <span id="review-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+    </div>
+  </div>`;
+  document.getElementById("review-mode").value = cfg.comment_mode || "summary";
+  document.getElementById("review-save").onclick = async () => {
+    const skip = document.getElementById("review-skip").value.split(",").map((v) => v.trim()).filter(Boolean);
+    await api("/api/v1/settings", {
+      method: "PATCH",
+      body: JSON.stringify({ skip_paths: skip, comment_mode: document.getElementById("review-mode").value }),
+    });
+    document.getElementById("review-msg").textContent = "Saved";
+  };
+}
+
+async function renderSettingsLabels(panel) {
+  const labels = (await api("/api/v1/labels")).labels || [];
+  const rows = labels.map((l) => `<div class="flex items-center justify-between gap-3 px-4 py-3">
+    <span class="text-[12.5px] text-slate-200">${esc(l.name)}</span>
+    <button data-del-label="${esc(l.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+  </div>`).join("");
+  panel.innerHTML = `<div class="max-w-[640px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Labels</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Group runs and cases by team, flow or release.</p>
+    </div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No labels yet.</div>'}</div>
+    <form id="label-form" class="flex gap-2">
+      <input id="label-name" required placeholder="e.g. checkout" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
+      <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add label</button>
+    </form>
+  </div>`;
+  panel.querySelectorAll("[data-del-label]").forEach((b) => b.onclick = async () => {
+    await api(`/api/v1/labels/${b.dataset.delLabel}`, { method: "DELETE" });
+    await renderSettingsLabels(panel);
+  });
+  document.getElementById("label-form").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/v1/labels", { method: "POST", body: JSON.stringify({ name: document.getElementById("label-name").value.trim() }) });
+      await renderSettingsLabels(panel);
+    } catch (err) {
+      document.getElementById("label-name").setCustomValidity(err.message);
+      document.getElementById("label-name").reportValidity();
+      document.getElementById("label-name").setCustomValidity("");
+    }
+  };
+}
+
+async function renderSettingsOsTools(panel) {
+  const messages = (await api("/api/v1/inbox")).messages || [];
+  const rows = messages.map((m) => `<div class="px-4 py-3">
+    <div class="flex items-baseline justify-between gap-3">
+      <span class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">${esc(m.channel)}</span>
+      <span class="font-mono text-[9.5px] text-slate-600">${esc((m.received_at || "").replace("T", " ").slice(0, 16))}</span>
+    </div>
+    <div class="mt-1 text-[12.5px] text-slate-200">${esc(m.subject || "(no subject)")}</div>
+    <div class="text-[11px] text-slate-500">${esc(m.sender || "unknown sender")}</div>
+    <div class="mt-1 whitespace-pre-wrap text-[11.5px] leading-5 text-slate-400">${esc((m.body || "").slice(0, 400))}</div>
+  </div>`).join("");
+  panel.innerHTML = `<div class="max-w-[760px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">OS tools</div>
+      <p class="mt-1 max-w-[620px] text-[11.5px] leading-5 text-slate-500">Inbound email/SMS inbox for flow testing. Point your provider or app webhook at the endpoint below; messages appear here for assertions.</p>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Inbound webhook</div>
+      <div class="mt-2 break-all font-mono text-[10.5px] text-slate-300">POST /api/v1/inbox/email &nbsp;|&nbsp; /api/v1/inbox/sms &nbsp;·&nbsp; header X-API-Key</div>
+    </div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No messages yet.</div>'}</div>
+    <form id="inbox-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">Body</label><textarea id="inbox-body" rows="2" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]">Code: 482913</textarea></div>
+      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Send test message</button></div>
+    </form>
+  </div>`;
+  document.getElementById("inbox-form").onsubmit = async (e) => {
+    e.preventDefault();
+    await api("/api/v1/inbox/email", {
+      method: "POST",
+      body: JSON.stringify({
+        sender: document.getElementById("inbox-sender").value,
+        subject: document.getElementById("inbox-subject").value,
+        body: document.getElementById("inbox-body").value,
+      }),
+    });
+    await renderSettingsOsTools(panel);
+  };
+}
+
+async function renderSettingsTestData(panel) {
+  panel.innerHTML = `<div class="max-w-[720px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Test data</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Generate values for forms and API checks without touching production data.</p>
+    </div>
+    <form id="data-form" class="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-panel/40 p-5">
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Kind</label><select id="data-kind" class="mt-1 h-10 rounded border border-line bg-ink px-3 text-[12.5px]"><option value="email">Email</option><option value="name">Name</option><option value="phone">Phone</option><option value="card">Card</option><option value="uuid">UUID</option><option value="date">Date</option><option value="text">Text</option></select></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Count</label><input id="data-count" type="number" value="5" min="1" max="50" class="mt-1 h-10 w-24 rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Generate</button>
+    </form>
+    <pre id="data-out" class="min-h-[80px] whitespace-pre-wrap rounded-lg border border-line bg-panel/40 p-4 font-mono text-[11.5px] text-slate-300"></pre>
+  </div>`;
+  document.getElementById("data-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await api("/api/v1/test-data", {
+      method: "POST",
+      body: JSON.stringify({
+        kind: document.getElementById("data-kind").value,
+        count: Number(document.getElementById("data-count").value),
+      }),
+    });
+    document.getElementById("data-out").textContent = (res.values || []).join("\\n");
+  };
+}
+
 async function renderSettingsPanel(tab) {
   const panel = document.getElementById("set-panel");
   if (!panel) return;
@@ -1854,6 +1992,10 @@ async function renderSettingsPanel(tab) {
     if (tab === "models") return await renderSettingsModels(panel);
     if (tab === "devices") return await renderSettingsDevices(panel);
     if (tab === "network") return await renderSettingsNetwork(panel);
+    if (tab === "reviews") return await renderSettingsReviews(panel);
+    if (tab === "labels") return await renderSettingsLabels(panel);
+    if (tab === "os") return await renderSettingsOsTools(panel);
+    if (tab === "testdata") return await renderSettingsTestData(panel);
     if (tab === "knowledge") return await renderSettingsKnowledge(panel);
     if (tab === "crawling") return await renderSettingsCrawling(panel);
     if (tab === "keys") return await renderSettingsKeys(panel);
@@ -2137,18 +2279,33 @@ async function renderSettingsKeys(panel) {
 
 async function renderSettingsMembers(panel) {
   const members = (await api("/api/v1/members")).members || [];
+  const invites = (await api("/api/v1/invites")).invites || [];
+  const pending = invites.filter((i) => !i.used_at);
   const rows = members.map((m) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="grid h-7 w-7 place-items-center rounded-full border border-line bg-ink font-mono text-[9px] text-slate-400">${esc((m.email || "?").slice(0, 2).toUpperCase())}</span>
     <span class="text-[12.5px] text-slate-200">${esc(m.email)}</span>
     <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(m.role)}</span>
     <span class="min-w-0 flex-1 font-mono text-[9.5px] text-slate-600">${m.has_password ? "password set" : "no password"}</span>
   </div>`).join("");
+  const inviteRows = pending.map((i) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
+    <span class="text-[12px] text-slate-300">${esc(i.email)}</span>
+    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(i.role)}</span>
+    <span class="min-w-0 flex-1 font-mono text-[9.5px] text-slate-600">expires ${esc((i.expires_at || "").slice(0, 10))}</span>
+    <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-amber-300">pending</span>
+  </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Members</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Add a teammate with a password they can change after signing in. Each email is a single account across workspaces.</p>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Invite a teammate with a one-time link, or add them with a temporary password. Each email is a single account across workspaces.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows}</div>
+    ${inviteRows ? `<div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${inviteRows}</div>` : ""}
+    <form id="invite-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Invite email</label><input id="invite-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="invite-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div class="flex items-end"><button class="h-10 w-full rounded border border-line px-4 text-[12px] text-slate-200 hover:border-accent/50">Create invite link</button></div>
+      <div id="invite-link" class="hidden sm:col-span-3 rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[10.5px] text-accent"></div>
+    </form>
     <form id="member-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
       <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
       <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
@@ -2156,6 +2313,30 @@ async function renderSettingsMembers(panel) {
       <div class="sm:col-span-3"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add member</button><span id="member-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span></div>
     </form>
   </div>`;
+  document.getElementById("invite-form").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api("/api/v1/invites", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("invite-email").value.trim(),
+          role: document.getElementById("invite-role").value,
+        }),
+      });
+      const link = location.origin + res.invite_url;
+      const box = document.getElementById("invite-link");
+      box.textContent = link;
+      box.classList.remove("hidden");
+      try { await navigator.clipboard.writeText(link); } catch { /* manual copy */ }
+      await renderSettingsMembers(panel);
+      const again = document.getElementById("invite-link");
+      if (again) { again.textContent = link; again.classList.remove("hidden"); }
+    } catch (err) {
+      document.getElementById("invite-email").setCustomValidity(err.message);
+      document.getElementById("invite-email").reportValidity();
+      document.getElementById("invite-email").setCustomValidity("");
+    }
+  };
   document.getElementById("member-form").onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -2499,12 +2680,68 @@ async function renderSection(kind) {
 
   if (kind === "automations") {
     const item = (title, desc, href, action) => `<div class="flex flex-col gap-2 rounded-lg border border-line bg-panel/40 p-5"><div class="text-[14px] font-medium text-slate-200">${title}</div><p class="text-[12px] leading-6 text-slate-500">${desc}</p><a href="${href}" class="mt-2 text-[12px] text-accent/90 hover:text-accent">${action} →</a></div>`;
-    body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
-      ${item("GitHub Actions gate", "Run the generated pytest suite on every pull request and upload the evidence.", "/docs#deploy", "Read the setup")}
-      ${item("MCP server", "Let Claude Code, Cursor or OpenCode start audits and query memory.", "/app", "Open configs")}
-      ${item("HTTP API", "Trigger runs from your own backend, deploy hook or scheduler.", "/api/docs", "Open the API")}
-      ${item("Generated workflow", "Every completed run ships a zentriq.yml tailored to its suite.", "/docs", "See an example")}
+    const cfg = await api("/api/v1/settings");
+    const schedules = (await api("/api/v1/schedules")).schedules || [];
+    const rows = schedules.map((sch) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
+      <span class="text-[12.5px] text-slate-200">${esc(sch.name)}</span>
+      <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-slate-500">${esc(sch.url)}</span>
+      <span class="font-mono text-[9.5px] text-slate-500">${sch.interval_minutes}m</span>
+      <span class="font-mono text-[9.5px] ${sch.enabled ? "text-emerald-400" : "text-slate-600"}">${sch.enabled ? "on" : "paused"}</span>
+      <span class="font-mono text-[9.5px] text-slate-600">next ${esc((sch.next_run_at || "").replace("T", " ").slice(5, 16))}</span>
+      <button data-toggle-schedule="${esc(sch.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">${sch.enabled ? "pause" : "resume"}</button>
+      <button data-del-schedule="${esc(sch.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+    </div>`).join("");
+    body.innerHTML = `<div class="max-w-[1040px] space-y-6">
+      <div class="grid gap-4 md:grid-cols-2">
+        ${item("GitHub Actions gate", "Run the generated pytest suite on every pull request and upload the evidence.", "/docs#deploy", "Read the setup")}
+        ${item("MCP server", "Let Claude Code, Cursor or OpenCode start audits and query memory.", "/app", "Open configs")}
+        ${item("HTTP API", "Trigger runs from your own backend, deploy hook or scheduler.", "/api/docs", "Open the API")}
+        ${item("Generated workflow", "Every completed run ships a zentriq.yml tailored to its suite.", "/docs", "See an example")}
+      </div>
+      <div>
+        <div class="flex items-baseline justify-between"><div class="text-[13px] font-medium text-slate-200">Scheduled audits</div><span class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600">${schedules.length} schedules</span></div>
+        <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No schedules yet.</div>'}</div>
+        <form id="schedule-form" class="mt-3 grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-5">
+          <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="schedule-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+          <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Product</label><select id="schedule-product" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="pr">PR</option></select></div>
+          <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Every</label><select id="schedule-interval" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></div>
+          <div class="flex items-end"><button class="h-10 w-full rounded bg-accent px-3 text-[12px] font-semibold text-ink">Schedule</button></div>
+        </form>
+      </div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5">
+        <div class="text-[13px] font-medium text-slate-200">Outbound webhook</div>
+        <p class="mt-1 text-[11.5px] leading-5 text-slate-500">POST a JSON summary to your endpoint when a run completes (status, counts, gate, visual diff).</p>
+        <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input id="webhook-url" value="${esc(cfg.webhook_url || "")}" placeholder="https://hooks.example.com/zentriq" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[11px]" />
+          <button id="webhook-save" class="h-10 rounded border border-line px-4 text-[12px] text-slate-200 hover:border-accent/50">Save</button>
+        </div>
+        <div id="webhook-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+      </div>
     </div>`;
+    body.querySelectorAll("[data-del-schedule]").forEach((b) => b.onclick = async () => {
+      await api(`/api/v1/schedules/${b.dataset.delSchedule}`, { method: "DELETE" });
+      renderSection("automations");
+    });
+    body.querySelectorAll("[data-toggle-schedule]").forEach((b) => b.onclick = async () => {
+      await api(`/api/v1/schedules/${b.dataset.toggleSchedule}`, { method: "PATCH" });
+      renderSection("automations");
+    });
+    document.getElementById("schedule-form").onsubmit = async (e) => {
+      e.preventDefault();
+      await api("/api/v1/schedules", {
+        method: "POST",
+        body: JSON.stringify({
+          url: document.getElementById("schedule-url").value.trim(),
+          product: document.getElementById("schedule-product").value,
+          interval_minutes: Number(document.getElementById("schedule-interval").value),
+        }),
+      });
+      renderSection("automations");
+    };
+    document.getElementById("webhook-save").onclick = async () => {
+      await api("/api/v1/settings", { method: "PATCH", body: JSON.stringify({ webhook_url: document.getElementById("webhook-url").value.trim() }) });
+      document.getElementById("webhook-msg").textContent = "Saved";
+    };
     return;
   }
 

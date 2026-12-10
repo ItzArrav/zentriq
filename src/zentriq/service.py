@@ -7,7 +7,7 @@ import logging
 import shutil
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -25,7 +25,7 @@ from .db import (
 )
 from .events import bus
 from .graph import zentriq_graph
-from .models import KnowledgeItem, Run, RunCase, Workspace
+from .models import KnowledgeItem, Run, RunCase, Schedule, Workspace
 from .rag import remember_plan
 from .schemas import CreateRunRequest, TestPlan
 from .security import SSRFGuard
@@ -207,6 +207,36 @@ async def _perform_login(session_obj, spec: dict, target_url: str) -> None:  # n
         await page.close()
 
 
+
+async def _send_outbound_webhook(run: Run, plan: TestPlan, elapsed: float) -> None:
+    async with get_session() as session:
+        workspace = await session.get(Workspace, run.workspace_id)
+        target = str((workspace.settings or {}).get("webhook_url") or "").strip()
+    if not target:
+        return
+    payload = {
+        "event": "run.completed",
+        "run_id": str(run.id),
+        "workspace_id": str(run.workspace_id),
+        "url": run.url,
+        "product": run.product,
+        "status": run.status,
+        "counts": plan.counts(),
+        "elapsed_sec": round(elapsed, 2),
+        "gate": (run.stats or {}).get("gate"),
+        "visual_diff_pct": (run.stats or {}).get("visual_diff_pct"),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            await client.post(
+                target,
+                json=payload,
+                headers={"X-Zentriq-Event": "run.completed"},
+            )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("outbound webhook failed for %s: %s", run.id, exc)
+
+
 async def _finish_run(
     run_id: uuid.UUID,
     *,
@@ -279,6 +309,7 @@ async def _finish_run(
         await session.commit()
 
     if plan is not None:
+        await _send_outbound_webhook(run_obj, plan, elapsed)
         try:
             async with get_session() as session:
                 await remember_plan(session, (await session.get(Run, run_id)).workspace_id, plan)
@@ -392,7 +423,15 @@ async def process_run(run_id: uuid.UUID) -> None:
             "product": product,
             "planner_model": ws_settings.get("planner_model"),
             "healer_model": ws_settings.get("healer_model"),
-            "changed_paths": config.get("changed_paths") or [],
+            "changed_paths": [
+                path
+                for path in (config.get("changed_paths") or [])
+                if not any(
+                    str(path).startswith(skip)
+                    for skip in (ws_settings.get("skip_paths") or [])
+                    if skip
+                )
+            ],
             "depth": int(config.get("depth") or 1),
             "max_pages": int(config.get("max_pages") or 3),
             "session": session_obj,
@@ -507,6 +546,7 @@ class RunQueue:
         stale = await fail_stale_runs()
         if stale:
             log.warning("Marked %s interrupted runs as FAILED", stale)
+        self._scheduler = asyncio.create_task(self._schedule_loop())
         for i in range(max(1, settings.zentriq_max_concurrency)):
             self._workers.append(asyncio.create_task(self._worker(i)))
         log.info("Run queue started with %s workers", len(self._workers))
@@ -521,9 +561,66 @@ class RunQueue:
             except (asyncio.CancelledError, Exception):
                 pass
         self._workers.clear()
+        scheduler = getattr(self, "_scheduler", None)
+        if scheduler is not None:
+            scheduler.cancel()
+            try:
+                await scheduler
+            except (asyncio.CancelledError, Exception):
+                pass
 
     async def enqueue(self, run_id: uuid.UUID) -> None:
         await self._queue.put(run_id)
+
+    async def _schedule_loop(self) -> None:
+        while not self._stopping:
+            try:
+                await self._run_due_schedules()
+            except Exception as exc:  # noqa: BLE001
+                log.warning("scheduler tick failed: %s", exc)
+            await asyncio.sleep(20)
+
+    async def _run_due_schedules(self) -> None:
+        now = datetime.now(UTC)
+        async with get_session() as session:
+            due = (
+                await session.execute(
+                    select(Schedule).where(Schedule.enabled.is_(True), Schedule.next_run_at <= now)
+                )
+            ).scalars().all()
+            ids = [item.id for item in due]
+            await session.commit()
+        for schedule_id in ids:
+            async with get_session() as session:
+                schedule = await session.get(Schedule, schedule_id)
+                if schedule is None or not schedule.enabled:
+                    continue
+                workspace = await session.get(Workspace, schedule.workspace_id)
+                if workspace is None:
+                    continue
+                request = CreateRunRequest(
+                    url=schedule.url,
+                    product=schedule.product,  # type: ignore[arg-type]
+                    max_cases=int((schedule.config or {}).get("max_cases") or 10),
+                    context=str((schedule.config or {}).get("context") or ""),
+                    config=dict(schedule.config or {}),
+                )
+                try:
+                    run = await create_run_record(workspace, request)
+                except RunConflict:
+                    schedule.next_run_at = now + timedelta(minutes=5)
+                    await session.commit()
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("scheduled run failed for %s: %s", schedule.id, exc)
+                    schedule.next_run_at = now + timedelta(minutes=schedule.interval_minutes)
+                    await session.commit()
+                    continue
+                schedule.last_run_at = now
+                schedule.last_run_id = run.id
+                schedule.next_run_at = now + timedelta(minutes=schedule.interval_minutes)
+                await session.commit()
+            await self._queue.put(run.id)
 
     async def _worker(self, index: int) -> None:
         while not self._stopping:
@@ -690,12 +787,19 @@ async def run_http_product(
 async def _maybe_comment(run: Run, plan: TestPlan) -> None:
     token = get_settings().github_token.strip()
     config = run.config or {}
+    async with get_session() as session:
+        workspace = await session.get(Workspace, run.workspace_id)
+        mode = str((workspace.settings or {}).get("comment_mode") or "summary")
+    if mode == "off":
+        return
     repo = str(config.get("repo") or "").strip()
     number = config.get("pr_number") or 0
     if not token or not repo or not number:
         return
     counts = plan.counts()
     fails = [c for c in plan.test_cases if c.status == "FAIL"][:5]
+    if mode == "failures" and not fails:
+        return
     rows = "\n".join(f"| {c.id} | {c.priority} | {c.title} | {c.actual_result[:120]} |" for c in fails) or "| — | — | No failures | — |"
     body = (
         "## Zentriq audit\n\n"

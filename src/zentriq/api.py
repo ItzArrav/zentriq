@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import secrets
 import time
 import uuid
 from collections import defaultdict
@@ -38,10 +40,14 @@ from .models import (
     ApiKey,
     Application,
     DevicePreset,
+    InboxMessage,
     IntegrationRequest,
+    Invite,
     KnowledgeItem,
+    Label,
     RagMemory,
     Run,
+    Schedule,
     User,
     Workspace,
 )
@@ -54,12 +60,17 @@ from .schemas import (
     CreateWorkspaceRequest,
     DeviceIn,
     IntegrationRequestIn,
+    InviteAcceptIn,
+    InviteIn,
     KnowledgeIn,
+    LabelIn,
     LoginRequest,
     MemberIn,
     PrWebhookRequest,
+    ScheduleIn,
     SettingsIn,
     SignupRequest,
+    TestDataIn,
     WorkspaceRename,
 )
 from .security import (
@@ -131,6 +142,11 @@ async def docs() -> str:
 @app.get("/signup", response_class=HTMLResponse)
 async def signup_page() -> str:
     return _page("signup.html")
+
+
+@app.get("/invite", response_class=HTMLResponse)
+async def invite_page() -> str:
+    return _page("invite.html")
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -369,6 +385,9 @@ async def read_settings(workspace: Workspace = Depends(require_api_key)) -> dict
         "planner_model": current.get("planner_model") or settings.zentriq_planner_model,
         "healer_model": current.get("healer_model") or settings.zentriq_healer_model,
         "allowed_domains": current.get("allowed_domains") or [],
+        "webhook_url": current.get("webhook_url") or "",
+        "skip_paths": current.get("skip_paths") or [],
+        "comment_mode": current.get("comment_mode") or "summary",
         "defaults": {
             "planner_model": settings.zentriq_planner_model,
             "healer_model": settings.zentriq_healer_model,
@@ -395,6 +414,21 @@ async def update_settings(
             current["planner_model"] = payload.planner_model.strip()[:120] or None
         if payload.healer_model is not None:
             current["healer_model"] = payload.healer_model.strip()[:120] or None
+        if payload.webhook_url is not None:
+            hook = payload.webhook_url.strip()
+            if hook and not hook.startswith(("http://", "https://")):
+                raise HTTPException(status_code=422, detail="Webhook URL must be http(s)")
+            current["webhook_url"] = hook[:2048]
+        if payload.skip_paths is not None:
+            current["skip_paths"] = [
+                path.strip()[:200] for path in payload.skip_paths[:50] if path.strip()
+            ]
+        if payload.comment_mode is not None:
+            current["comment_mode"] = payload.comment_mode
+        if payload.load_requests is not None:
+            current["load_requests"] = payload.load_requests
+        if payload.load_concurrency is not None:
+            current["load_concurrency"] = payload.load_concurrency
         if payload.allowed_domains is not None:
             cleaned: list[str] = []
             for raw in payload.allowed_domains[:50]:
@@ -413,6 +447,9 @@ async def update_settings(
         "planner_model": result.get("planner_model") or settings.zentriq_planner_model,
         "healer_model": result.get("healer_model") or settings.zentriq_healer_model,
         "allowed_domains": result.get("allowed_domains") or [],
+        "webhook_url": result.get("webhook_url") or "",
+        "skip_paths": result.get("skip_paths") or [],
+        "comment_mode": result.get("comment_mode") or "summary",
     }
 
 
@@ -803,6 +840,300 @@ async def network_info(workspace: Workspace = Depends(require_api_key)) -> dict:
         "allowed_domains": current.get("allowed_domains") or [],
         "note": "Audits originate from this address. Add it to private-network allowlists.",
     }
+
+
+@app.get("/api/v1/schedules")
+async def list_schedules(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(Schedule)
+                .where(Schedule.workspace_id == workspace.id)
+                .order_by(Schedule.created_at)
+            )
+        ).scalars().all()
+        items = [
+            {
+                "id": str(s.id),
+                "name": s.name,
+                "url": s.url,
+                "product": s.product,
+                "interval_minutes": s.interval_minutes,
+                "enabled": s.enabled,
+                "next_run_at": s.next_run_at.isoformat() if s.next_run_at else None,
+                "last_run_at": s.last_run_at.isoformat() if s.last_run_at else None,
+                "last_run_id": str(s.last_run_id) if s.last_run_id else None,
+            }
+            for s in rows
+        ]
+        await session.commit()
+    return {"schedules": items}
+
+
+@app.post("/api/v1/schedules", status_code=201)
+async def create_schedule(
+    payload: ScheduleIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    from datetime import UTC, datetime, timedelta
+
+    parsed = urlparse(payload.url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status_code=422, detail="Schedule URL must be http(s)")
+    now = datetime.now(UTC)
+    async with get_session() as session:
+        row = Schedule(
+            workspace_id=workspace.id,
+            name=payload.name.strip() or "Scheduled audit",
+            url=payload.url.strip(),
+            product=payload.product,
+            config=payload.config or {},
+            interval_minutes=payload.interval_minutes,
+            enabled=True,
+            next_run_at=now + timedelta(minutes=payload.interval_minutes),
+        )
+        session.add(row)
+        await session.commit()
+        await session.refresh(row)
+        data = {
+            "id": str(row.id),
+            "name": row.name,
+            "url": row.url,
+            "product": row.product,
+            "interval_minutes": row.interval_minutes,
+            "enabled": row.enabled,
+            "next_run_at": row.next_run_at.isoformat() if row.next_run_at else None,
+            "last_run_at": None,
+            "last_run_id": None,
+        }
+    return data
+
+
+@app.patch("/api/v1/schedules/{schedule_id}")
+async def toggle_schedule(
+    schedule_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    async with get_session() as session:
+        row = await session.get(Schedule, schedule_id)
+        if row is None or row.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Schedule not found")
+        row.enabled = not row.enabled
+        enabled = row.enabled
+        await session.commit()
+    return {"id": str(schedule_id), "enabled": enabled}
+
+
+@app.delete("/api/v1/schedules/{schedule_id}", status_code=204)
+async def delete_schedule(
+    schedule_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)
+) -> None:
+    async with get_session() as session:
+        row = await session.get(Schedule, schedule_id)
+        if row is None or row.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Schedule not found")
+        await session.delete(row)
+        await session.commit()
+
+
+@app.get("/api/v1/labels")
+async def list_labels(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(Label).where(Label.workspace_id == workspace.id).order_by(Label.name)
+            )
+        ).scalars().all()
+        items = [{"id": str(label.id), "name": label.name} for label in rows]
+        await session.commit()
+    return {"labels": items}
+
+
+@app.post("/api/v1/labels", status_code=201)
+async def create_label(payload: LabelIn, workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        exists = await session.scalar(
+            select(Label.id).where(
+                Label.workspace_id == workspace.id, Label.name == payload.name.strip()
+            )
+        )
+        if exists:
+            raise HTTPException(status_code=409, detail="Label already exists")
+        row = Label(workspace_id=workspace.id, name=payload.name.strip())
+        session.add(row)
+        await session.commit()
+        await session.refresh(row)
+        data = {"id": str(row.id), "name": row.name}
+    return data
+
+
+@app.delete("/api/v1/labels/{label_id}", status_code=204)
+async def delete_label(label_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        row = await session.get(Label, label_id)
+        if row is None or row.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Label not found")
+        await session.delete(row)
+        await session.commit()
+
+
+@app.get("/api/v1/invites")
+async def list_invites(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(Invite).where(Invite.workspace_id == workspace.id).order_by(Invite.created_at.desc())
+            )
+        ).scalars().all()
+        items = [
+            {
+                "id": str(i.id),
+                "email": i.email,
+                "role": i.role,
+                "expires_at": i.expires_at.isoformat() if i.expires_at else None,
+                "used_at": i.used_at.isoformat() if i.used_at else None,
+            }
+            for i in rows
+        ]
+        await session.commit()
+    return {"invites": items}
+
+
+@app.post("/api/v1/invites", status_code=201)
+async def create_invite(payload: InviteIn, workspace: Workspace = Depends(require_api_key)) -> dict:
+    from datetime import UTC, datetime, timedelta
+
+    token = secrets.token_urlsafe(24)
+    async with get_session() as session:
+        row = Invite(
+            workspace_id=workspace.id,
+            email=payload.email.strip().lower(),
+            role=payload.role,
+            token_hash=hashlib.sha256(token.encode("utf-8")).hexdigest(),
+            expires_at=datetime.now(UTC) + timedelta(days=7),
+        )
+        session.add(row)
+        await session.commit()
+    return {
+        "email": payload.email.strip().lower(),
+        "role": payload.role,
+        "invite_url": f"/invite?token={token}",
+        "expires_in_days": 7,
+    }
+
+
+@app.post("/api/v1/invites/accept")
+async def accept_invite(payload: InviteAcceptIn) -> dict:
+    from datetime import UTC, datetime
+
+    token_hash = hashlib.sha256(payload.token.strip().encode("utf-8")).hexdigest()
+    async with get_session() as session:
+        invite = await session.scalar(select(Invite).where(Invite.token_hash == token_hash))
+        if invite is None or invite.used_at is not None:
+            raise HTTPException(status_code=404, detail="Invite is invalid or already used")
+        if invite.expires_at and invite.expires_at < datetime.now(UTC):
+            raise HTTPException(status_code=410, detail="Invite has expired")
+        existing = await session.scalar(select(User.id).where(User.email == invite.email))
+        if existing is not None:
+            raise HTTPException(status_code=409, detail="That email already has an account")
+        session.add(
+            User(
+                workspace_id=invite.workspace_id,
+                email=invite.email,
+                role=invite.role,
+                password_hash=hash_password(payload.password),
+            )
+        )
+        invite.used_at = datetime.now(UTC)
+        workspace = await session.get(Workspace, invite.workspace_id)
+        email = invite.email
+        name = workspace.name if workspace else "workspace"
+        await session.commit()
+    return {"ok": True, "email": email, "workspace": name}
+
+
+@app.post("/api/v1/inbox/{channel}", status_code=201)
+async def receive_inbox(
+    channel: str,
+    request: Request,
+    workspace: Workspace = Depends(require_api_key),
+) -> dict:
+    if channel not in ("email", "sms"):
+        raise HTTPException(status_code=422, detail="channel must be email or sms")
+    try:
+        payload = await request.json()
+    except Exception:
+        form = await request.form()
+        payload = dict(form)
+    sender = str(payload.get("from") or payload.get("sender") or "")[:320]
+    subject = str(payload.get("subject") or "")[:320]
+    body = str(payload.get("body") or payload.get("text") or payload.get("message") or "")[:20000]
+    async with get_session() as session:
+        row = InboxMessage(
+            workspace_id=workspace.id, channel=channel, sender=sender, subject=subject, body=body
+        )
+        session.add(row)
+        await session.commit()
+        await session.refresh(row)
+        data = {
+            "id": str(row.id),
+            "channel": row.channel,
+            "sender": row.sender,
+            "subject": row.subject,
+            "body": row.body,
+            "received_at": row.received_at.isoformat() if row.received_at else "",
+        }
+    return data
+
+
+@app.get("/api/v1/inbox")
+async def list_inbox(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(InboxMessage)
+                .where(InboxMessage.workspace_id == workspace.id)
+                .order_by(InboxMessage.received_at.desc())
+                .limit(50)
+            )
+        ).scalars().all()
+        items = [
+            {
+                "id": str(m.id),
+                "channel": m.channel,
+                "sender": m.sender,
+                "subject": m.subject,
+                "body": m.body,
+                "received_at": m.received_at.isoformat() if m.received_at else "",
+            }
+            for m in rows
+        ]
+        await session.commit()
+    return {"messages": items}
+
+
+@app.post("/api/v1/test-data")
+async def generate_test_data(payload: TestDataIn) -> dict:
+    import random
+    from datetime import date, timedelta
+
+    first = ["Avery", "Jordan", "Riya", "Noah", "Mira", "Ethan", "Zara", "Kai"]
+    last = ["Sharma", "Chen", "Patel", "Garcia", "Muller", "Okafor", "Silva", "Kim"]
+    values: list[str] = []
+    for _ in range(payload.count):
+        if payload.kind == "email":
+            values.append(f"qa+{secrets.token_hex(3)}@example.test")
+        elif payload.kind == "name":
+            values.append(f"{random.choice(first)} {random.choice(last)}")
+        elif payload.kind == "phone":
+            values.append(f"+1 555 01{random.randint(0, 99):02d}")
+        elif payload.kind == "card":
+            values.append("4242 4242 4242 4242")
+        elif payload.kind == "uuid":
+            values.append(str(uuid.uuid4()))
+        elif payload.kind == "date":
+            values.append((date.today() + timedelta(days=random.randint(0, 30))).isoformat())
+        else:
+            values.append("".join(random.choice("abcdefghijklmnopqrstuvwxyz ") for _ in range(40)).strip())
+    return {"kind": payload.kind, "values": values}
 
 
 _auth_hits: dict[str, list[float]] = defaultdict(list)

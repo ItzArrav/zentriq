@@ -217,6 +217,11 @@ class SettingsIn(BaseModel):
     planner_model: str | None = Field(default=None, max_length=120)
     healer_model: str | None = Field(default=None, max_length=120)
     allowed_domains: list[str] | None = None
+    webhook_url: str | None = Field(default=None, max_length=2048)
+    skip_paths: list[str] | None = None
+    comment_mode: Literal["summary", "failures", "off"] | None = None
+    load_requests: int | None = Field(default=None, ge=0, le=200)
+    load_concurrency: int | None = Field(default=None, ge=1, le=20)
 
 
 class MemberIn(BaseModel):
@@ -235,3 +240,30 @@ class DeviceIn(BaseModel):
     height: int = Field(default=844, ge=200, le=3000)
     user_agent: str = Field(default="", max_length=400)
     is_default: bool = False
+
+
+class ScheduleIn(BaseModel):
+    name: str = Field(default="Scheduled audit", max_length=120)
+    url: str = Field(min_length=8, max_length=2048)
+    product: Literal["web", "api", "mobile", "pr"] = "web"
+    interval_minutes: int = Field(default=1440, ge=5, le=43200)
+    config: dict = Field(default_factory=dict)
+
+
+class LabelIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+class InviteIn(BaseModel):
+    email: str = Field(min_length=5, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    role: Literal["owner", "member"] = "member"
+
+
+class InviteAcceptIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class TestDataIn(BaseModel):
+    kind: Literal["email", "name", "phone", "card", "uuid", "date", "text"] = "email"
+    count: int = Field(default=5, ge=1, le=50)
