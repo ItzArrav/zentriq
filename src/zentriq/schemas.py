@@ -188,6 +188,7 @@ class PrWebhookRequest(BaseModel):
     repo: str = ""
     pr_number: int = 0
     title: str = ""
+    head_sha: str = ""
     changed_paths: list[str] = Field(default_factory=list)
 
 
@@ -267,3 +268,11 @@ class InviteAcceptIn(BaseModel):
 class TestDataIn(BaseModel):
     kind: Literal["email", "name", "phone", "card", "uuid", "date", "text"] = "email"
     count: int = Field(default=5, ge=1, le=50)
+
+
+class CheckoutIn(BaseModel):
+    plan: Literal["starter", "pro", "agency"]
+
+
+class DomainIn(BaseModel):
+    domain: str = Field(min_length=3, max_length=253, pattern=r"^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")

@@ -31,6 +31,18 @@ class Settings(BaseSettings):
     zentriq_admin_token: str = "dev-admin-token-change-me"
     zentriq_webhook_token: str = ""
     github_token: str = ""
+    github_app_id: str = ""
+    github_app_private_key: str = ""
+    github_webhook_secret: str = ""
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_price_starter: str = ""
+    stripe_price_pro: str = ""
+    stripe_price_agency: str = ""
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    public_base_url: str = "http://localhost:8000"
     zentriq_default_monthly_audits: int = 30
 
     # --- execution ---------------------------------------------------------

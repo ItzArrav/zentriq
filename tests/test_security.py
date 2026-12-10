@@ -110,3 +110,64 @@ async def test_hostname_is_normalised_before_resolution(monkeypatch):
     security._resolve_cache.clear()
     assert await host_is_public("WWW.LinkedIn.COM.") is True
     assert seen["host"] == "www.linkedin.com"
+
+
+def test_stripe_signature_verification(monkeypatch):
+    import hashlib
+    import hmac
+    from types import SimpleNamespace
+
+    from zentriq import billing
+
+    monkeypatch.setattr(
+        billing,
+        "get_settings",
+        lambda: SimpleNamespace(stripe_webhook_secret="whsec_test", razorpay_webhook_secret="rzp_test"),
+    )
+    payload = b'{"type":"checkout.session.completed"}'
+    timestamp = "1700000000"
+    signature = hmac.new(
+        b"whsec_test", f"{timestamp}.".encode() + payload, hashlib.sha256
+    ).hexdigest()
+    assert billing.verify_stripe_signature(payload, f"t={timestamp},v1={signature}")
+    assert not billing.verify_stripe_signature(payload, "t=1,v1=deadbeef")
+
+
+def test_billing_event_parsing(monkeypatch):
+    from zentriq import billing
+
+    event = {
+        "type": "checkout.session.completed",
+        "data": {"object": {"metadata": {"workspace_id": "abc", "plan": "pro"}}},
+    }
+    assert billing.plan_from_event(event, "stripe") == ("abc", "pro")
+    razor = {
+        "event": "payment.captured",
+        "payload": {"payment": {"entity": {"notes": {"workspace_id": "abc", "plan": "starter"}}}},
+    }
+    assert billing.plan_from_event(razor, "razorpay") == ("abc", "starter")
+
+
+def test_github_app_jwt(monkeypatch):
+    from types import SimpleNamespace
+
+    import jwt
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from zentriq import github_app
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    ).decode()
+    monkeypatch.setattr(
+        github_app,
+        "get_settings",
+        lambda: SimpleNamespace(github_app_id="12345", github_app_private_key=pem),
+    )
+    token = github_app.app_jwt()
+    decoded = jwt.decode(token, key.public_key(), algorithms=["RS256"], options={"verify_exp": False})
+    assert decoded["iss"] == "12345"

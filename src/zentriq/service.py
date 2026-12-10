@@ -237,6 +237,43 @@ async def _send_outbound_webhook(run: Run, plan: TestPlan, elapsed: float) -> No
         log.warning("outbound webhook failed for %s: %s", run.id, exc)
 
 
+
+async def _maybe_check_run(run: Run, plan: TestPlan) -> None:
+    from . import github_app
+
+    if not github_app.configured():
+        return
+    config = run.config or {}
+    repo = str(config.get("repo") or "").strip()
+    head_sha = str(config.get("head_sha") or "").strip()
+    if not repo or not head_sha:
+        return
+    counts = plan.counts()
+    gate = (run.stats or {}).get("gate")
+    failed = [c for c in plan.test_cases if c.status == "FAIL"]
+    conclusion = "failure" if gate == "BLOCKED" else "success"
+    summary = (
+        f"{counts.get('PASS', 0)} passed, {counts.get('FAIL', 0)} failed, "
+        f"{counts.get('BLOCKED', 0)} blocked. Gate: {gate or 'n/a'}."
+    )
+    if failed:
+        summary += "\n\n" + "\n".join(
+            f"- {c.id} {c.priority}: {c.title} — {c.actual_result[:160]}" for c in failed[:5]
+        )
+    base = get_settings().public_base_url.rstrip("/")
+    try:
+        await github_app.create_check_run(
+            repo=repo,
+            head_sha=head_sha,
+            conclusion=conclusion,
+            title=f"Zentriq: {counts.get('FAIL', 0)} failed",
+            summary=summary,
+            details_url=f"{base}/app",
+        )
+    except Exception as exc:  # noqa: BLE001
+        log.warning("GitHub check run failed for %s: %s", run.id, exc)
+
+
 async def _finish_run(
     run_id: uuid.UUID,
     *,
@@ -318,6 +355,7 @@ async def _finish_run(
             log.warning("RAG ingest failed for %s: %s", run_id, exc)
         if plan.product == "pr":
             await _maybe_comment(run_obj, plan)
+            await _maybe_check_run(run_obj, plan)
 
 
 async def process_run(run_id: uuid.UUID) -> None:

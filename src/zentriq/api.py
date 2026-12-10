@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, func, select, update
 
+from . import billing, github_app
 from .compare import REDIRECTS, render_compare, render_compare_index
 from .config import get_settings
 from .db import (
@@ -50,6 +51,7 @@ from .models import (
     Run,
     Schedule,
     User,
+    VerifiedDomain,
     Workspace,
 )
 from .rag import retrieve_memories
@@ -57,9 +59,11 @@ from .schemas import (
     AdminQuotaUpdate,
     ApplicationIn,
     AssistantIn,
+    CheckoutIn,
     CreateRunRequest,
     CreateWorkspaceRequest,
     DeviceIn,
+    DomainIn,
     IntegrationRequestIn,
     InviteAcceptIn,
     InviteIn,
@@ -270,8 +274,10 @@ async def list_integrations(workspace: Workspace = Depends(require_api_key)) -> 
             "detail": "/api/v1/webhooks/pr",
         },
         "github": {
-            "connected": bool(settings.github_token),
-            "detail": "PR comments via GITHUB_TOKEN",
+            "connected": bool(settings.github_token or github_app.configured()),
+            "detail": "PR comments + check runs"
+            if github_app.configured()
+            else "PR comments via GITHUB_TOKEN",
         },
         "github_actions": {"connected": True, "detail": ".github/workflows/zentriq.yml"},
         "requested": requested,
@@ -1137,6 +1143,177 @@ async def generate_test_data(payload: TestDataIn) -> dict:
     return {"kind": payload.kind, "values": values}
 
 
+@app.get("/api/v1/billing/status")
+async def billing_status(workspace: Workspace = Depends(require_api_key)) -> dict:
+    return {
+        "plan": workspace.plan,
+        "limits": billing.PLAN_LIMITS,
+        "plans_inr": billing.PLAN_PRICES_INR,
+        "stripe": {
+            "configured": billing.stripe_enabled(),
+            "test_mode": billing.stripe_test_mode(),
+        },
+        "razorpay": {
+            "configured": billing.razorpay_enabled(),
+            "test_mode": billing.razorpay_test_mode(),
+        },
+    }
+
+
+@app.post("/api/v1/billing/checkout")
+async def billing_checkout(
+    payload: CheckoutIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    plan = payload.plan
+    if billing.stripe_enabled():
+        try:
+            url = await billing.stripe_checkout(workspace, plan)
+        except ValueError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return {"provider": "stripe", "checkout_url": url, "test_mode": billing.stripe_test_mode()}
+    if billing.razorpay_enabled():
+        try:
+            order = await billing.razorpay_order(workspace, plan)
+        except ValueError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return {"provider": "razorpay", **order, "test_mode": billing.razorpay_test_mode()}
+    raise HTTPException(
+        status_code=503,
+        detail="No billing provider configured. Set STRIPE_SECRET_KEY + price ids, or RAZORPAY_KEY_ID/SECRET.",
+    )
+
+
+@app.post("/api/v1/webhooks/billing/stripe")
+async def stripe_webhook(request: Request) -> dict:
+    raw = await request.body()
+    if not billing.verify_stripe_signature(raw, request.headers.get("stripe-signature")):
+        raise HTTPException(status_code=400, detail="Invalid Stripe signature")
+    import json as _json
+
+    try:
+        event = _json.loads(raw)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail="Invalid JSON") from exc
+    target = billing.plan_from_event(event, "stripe")
+    if target is None:
+        return {"ok": True, "ignored": True}
+    workspace_id, plan = target
+    async with get_session() as session:
+        workspace = await session.get(Workspace, uuid.UUID(workspace_id))
+        if workspace is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        workspace.plan = plan
+        workspace.monthly_audit_limit = billing.PLAN_LIMITS[plan]
+        await session.commit()
+    return {"ok": True, "plan": plan}
+
+
+@app.post("/api/v1/webhooks/billing/razorpay")
+async def razorpay_webhook(request: Request) -> dict:
+    raw = await request.body()
+    if not billing.verify_razorpay_signature(raw, request.headers.get("x-razorpay-signature")):
+        raise HTTPException(status_code=400, detail="Invalid Razorpay signature")
+    import json as _json
+
+    try:
+        event = _json.loads(raw)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail="Invalid JSON") from exc
+    target = billing.plan_from_event(event, "razorpay")
+    if target is None:
+        return {"ok": True, "ignored": True}
+    workspace_id, plan = target
+    async with get_session() as session:
+        workspace = await session.get(Workspace, uuid.UUID(workspace_id))
+        if workspace is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        workspace.plan = plan
+        workspace.monthly_audit_limit = billing.PLAN_LIMITS[plan]
+        await session.commit()
+    return {"ok": True, "plan": plan}
+
+
+@app.get("/api/v1/domains")
+async def list_domains(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(VerifiedDomain)
+                .where(VerifiedDomain.workspace_id == workspace.id)
+                .order_by(VerifiedDomain.created_at)
+            )
+        ).scalars().all()
+        items = [
+            {
+                "id": str(d.id),
+                "domain": d.domain,
+                "token": d.token,
+                "verified": d.verified_at is not None,
+            }
+            for d in rows
+        ]
+        await session.commit()
+    return {"domains": items}
+
+
+@app.post("/api/v1/domains", status_code=201)
+async def create_domain(payload: DomainIn, workspace: Workspace = Depends(require_api_key)) -> dict:
+    domain = payload.domain.strip().lower()
+    token = f"zentriq-verify={uuid.uuid4().hex}"
+    async with get_session() as session:
+        exists = await session.scalar(
+            select(VerifiedDomain.id).where(
+                VerifiedDomain.workspace_id == workspace.id, VerifiedDomain.domain == domain
+            )
+        )
+        if exists:
+            raise HTTPException(status_code=409, detail="Domain already added")
+        row = VerifiedDomain(workspace_id=workspace.id, domain=domain, token=token)
+        session.add(row)
+        await session.commit()
+        await session.refresh(row)
+        data = {"id": str(row.id), "domain": row.domain, "token": row.token, "verified": False}
+    return data
+
+
+@app.post("/api/v1/domains/{domain_id}/verify")
+async def verify_domain(domain_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> dict:
+    import dns.resolver
+
+    async with get_session() as session:
+        row = await session.get(VerifiedDomain, domain_id)
+        if row is None or row.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Domain not found")
+        try:
+            answers = dns.resolver.resolve(row.domain, "TXT", lifetime=8)
+            records = []
+            for answer in answers:
+                records.append("".join(part.decode() for part in answer.strings))
+            found = any(row.token in record for record in records)
+        except Exception:  # noqa: BLE001
+            found = False
+        if not found:
+            raise HTTPException(
+                status_code=400,
+                detail=f"TXT record not found. Add TXT {row.domain} = {row.token}",
+            )
+        from datetime import UTC, datetime
+
+        row.verified_at = datetime.now(UTC)
+        await session.commit()
+    return {"id": str(domain_id), "verified": True}
+
+
+@app.delete("/api/v1/domains/{domain_id}", status_code=204)
+async def delete_domain(domain_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        row = await session.get(VerifiedDomain, domain_id)
+        if row is None or row.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Domain not found")
+        await session.delete(row)
+        await session.commit()
+
+
 _auth_hits: dict[str, list[float]] = defaultdict(list)
 
 
@@ -1301,6 +1478,7 @@ async def pr_webhook(
             config={
                 "repo": payload.repo,
                 "pr_number": payload.pr_number,
+                "head_sha": payload.head_sha,
                 "changed_paths": payload.changed_paths,
             },
         ),
