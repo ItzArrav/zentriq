@@ -40,6 +40,9 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
   (`test_id` → `label` → `role` → `placeholder` → `text`) + observable `expected_result`.
 - **Bounded self-healing** — a LangGraph `execute → heal → execute` cycle fires once on locator drift only.
   A failed heal is recorded, screenshotted, and reported; HTTP 5xx / app crashes are never "healed over".
+- **Visual regression** — the landing screenshot is diffed against the previous completed run of the
+  same URL; the changed-pixel percentage and a diff image ship with the run.
+- **WCAG scan** — axe-core (bundled) runs at WCAG 2.0/2.1 A/AA alongside heuristic a11y checks.
 - **RAG defect memory** — failures, healed locators and testability findings are embedded into Postgres
   (pgvector) per workspace + domain, then recalled on later runs to add regression coverage.
 - **Guardrails** — destructive controls (delete, logout, checkout, purchase, pay) are blocked at plan *and*
@@ -225,7 +228,15 @@ The console exposes Web, API, Mobile, PR and Voice modes (plus MCP):
 - **PR** — preview URL run; P0/P1 failures set `gate=BLOCKED` in run stats.
 - **Voice** — pass `{"turns":[{"user_utterance":"Hello","expected_intent_keyword":"hi"}]}` against an HTTP endpoint.
 
-Every mode accepts `auth` in the run config:
+Every mode accepts `auth` in the run config. Scripted login:
+
+```json
+{"auth": {"login": {"url": "https://app.test/login", "username_selector": "#email",
+  "password_selector": "#password", "submit_selector": "button[type=submit]",
+  "username": "qa@test.dev", "password": "…"}}}
+```
+
+Header/cookie injection:
 
 ```json
 {"auth": {"headers": {"Authorization": "Bearer …"}, "cookies": {"session": "…"}}}
