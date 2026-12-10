@@ -32,6 +32,7 @@ from .db import (
 )
 from .docs_site import render_core_concepts
 from .events import bus
+from .llm import LLMClient
 from .models import (
     ApiKey,
     Application,
@@ -46,6 +47,7 @@ from .rag import retrieve_memories
 from .schemas import (
     AdminQuotaUpdate,
     ApplicationIn,
+    AssistantIn,
     CreateRunRequest,
     CreateWorkspaceRequest,
     IntegrationRequestIn,
@@ -610,6 +612,92 @@ async def reset_knowledge_graph(workspace: Workspace = Depends(require_api_key))
     return {"deleted": result.rowcount or 0}
 
 
+ASSISTANT_SCHEMA = {
+    "type": "object",
+    "properties": {"answer": {"type": "string"}},
+    "required": ["answer"],
+    "additionalProperties": False,
+}
+
+
+@app.post("/api/v1/assistant")
+async def ask_assistant(
+    payload: AssistantIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    """Answer questions from this workspace's recent runs; deterministic fallback included."""
+    async with get_session() as session:
+        runs = (
+            await session.execute(
+                select(Run)
+                .where(Run.workspace_id == workspace.id)
+                .order_by(Run.created_at.desc())
+                .limit(6)
+            )
+        ).scalars().all()
+        latest = next((r for r in runs if r.status == "COMPLETED" and r.plan), None)
+        usage = await get_usage(session, workspace.id)
+        await session.commit()
+
+    lines = [
+        f"Workspace: {workspace.name} ({workspace.plan}), audits {usage.audits_used}/{workspace.monthly_audit_limit}.",
+    ]
+    for run in runs:
+        counts = (run.stats or {}).get("counts") or {}
+        bits = " ".join(f"{k}={v}" for k, v in counts.items() if k != "TOTAL")
+        lines.append(
+            f"- {run.created_at:%Y-%m-%d %H:%M} {run.product} {run.status} {run.url} "
+            f"cases={counts.get('TOTAL', 0)} {bits}".strip()
+        )
+    fallback = "No completed audits yet. Run an audit and I can summarise failures and coverage."
+    if latest:
+        cases = (latest.plan or {}).get("test_cases", [])
+        fails = [c for c in cases if c.get("status") == "FAIL"][:5]
+        counts = (latest.stats or {}).get("counts") or {}
+        fallback = (
+            f"Latest completed audit: {latest.url} — {counts.get('TOTAL', 0)} cases, "
+            f"{counts.get('PASS', 0)} passed, {counts.get('FAIL', 0)} failed, "
+            f"{counts.get('BLOCKED', 0)} blocked."
+        )
+        if fails:
+            fallback += " Failures: " + "; ".join(
+                f"{c.get('id')} {c.get('title', '')[:80]}" for c in fails
+            )
+        lines.append("Latest plan cases:")
+        for case in cases[:20]:
+            lines.append(
+                f"- {case.get('id')} {case.get('priority')} {case.get('status')} "
+                f"{case.get('title', '')[:100]} | {str(case.get('actual_result', ''))[:160]}"
+            )
+
+    question = payload.question.strip()
+    answer = fallback
+    model_used = None
+    try:
+        client = LLMClient(settings)
+        resp = await client.chat(
+            system=(
+                "You are Zentriq's QA assistant. Answer only from the workspace context below. "
+                "Be concise (max 120 words), name run ids or case ids when relevant, and say when the "
+                "context is insufficient."
+            ),
+            user="\n".join(lines) + f"\n\nQuestion: {question}",
+            model=settings.zentriq_planner_model,
+            schema=ASSISTANT_SCHEMA,
+            schema_name="zentriq_answer",
+            temperature=0.2,
+            max_tokens=600,
+        )
+        import json as _json
+
+        parsed = _json.loads(resp.content)
+        if parsed.get("answer"):
+            answer = str(parsed["answer"]).strip()
+            model_used = resp.model
+    except Exception:  # noqa: BLE001 - fallback must always answer
+        pass
+    return {"answer": answer, "model": model_used, "runs": len(runs)}
+
+
 _auth_hits: dict[str, list[float]] = defaultdict(list)
 
 
@@ -743,6 +831,8 @@ def _run_summary(run: Run) -> dict:
         "error": run.error,
         "product": run.product,
         "depth": int((run.config or {}).get("depth", 1) or 1),
+        "stats": run.stats or {},
+        "gate": (run.stats or {}).get("gate"),
     }
 
 

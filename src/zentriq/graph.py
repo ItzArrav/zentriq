@@ -37,6 +37,7 @@ class QAState(TypedDict, total=False):
     product: str
     planner_model: str | None
     healer_model: str | None
+    changed_paths: list[str]
     depth: int
     max_pages: int
     session: Any
@@ -157,6 +158,8 @@ async def plan_node(state: QAState) -> dict:
         rag_history=state.get("rag_history", []),
         max_cases=state["max_cases"],
         model=state.get("planner_model"),
+        product=state.get("product", "web"),
+        changed_paths=state.get("changed_paths", []),
     )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
     _add_usage(state["holder"], usage)

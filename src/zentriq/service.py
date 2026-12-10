@@ -253,6 +253,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             "product": product,
             "planner_model": ws_settings.get("planner_model"),
             "healer_model": ws_settings.get("healer_model"),
+            "changed_paths": config.get("changed_paths") or [],
             "depth": int(config.get("depth") or 1),
             "max_pages": int(config.get("max_pages") or 3),
             "session": session_obj,

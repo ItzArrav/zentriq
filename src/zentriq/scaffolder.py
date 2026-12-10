@@ -41,7 +41,7 @@ def _test_body(tc: TestCase) -> list[str]:
         ]
         return lines
 
-    if tc.action_type == "viewport_check":
+    if tc.action_type in ("viewport_check", "mobile_check"):
         lines += [
             "    page.set_viewport_size({'width': 390, 'height': 844})",
             "    page.wait_for_timeout(500)",

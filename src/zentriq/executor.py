@@ -15,6 +15,33 @@ from .security import is_safe_label
 
 MAX_CASE_SECONDS = 45.0
 
+MOBILE_JS = """
+() => {
+  const visible = (el) => {
+    const style = window.getComputedStyle(el);
+    if (!style || style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const nodes = Array.from(document.querySelectorAll(
+    'a[href], button, input, select, textarea, [role="button"]'
+  )).filter(visible);
+  const small = nodes.filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width < 44 || r.height < 44;
+  });
+  return {
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    targets: nodes.length,
+    small: small.length,
+    samples: small.slice(0, 5).map((el) => (
+      el.getAttribute('aria-label') || el.innerText || el.tagName
+    ).trim().slice(0, 40))
+  };
+}
+"""
+
 A11Y_JS = """
 () => {
   const visible = (el) => {
@@ -155,6 +182,25 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
         return (
             f"Reloaded {target} cleanly (0 page errors, 0 5xx; "
             f"{len(telemetry.console_errors)} console errors, {telemetry.request_count} requests)."
+        )
+
+    if tc.action_type == "mobile_check":
+        await page.set_viewport_size({"width": 390, "height": 844})
+        await page.wait_for_timeout(700)
+        metrics = await page.evaluate(MOBILE_JS)
+        await page.set_viewport_size({"width": 1366, "height": 800})
+        problems: list[str] = []
+        overflow = metrics["scrollWidth"] - metrics["innerWidth"]
+        if overflow > 2:
+            problems.append(f"horizontal overflow of {overflow}px")
+        if metrics["small"]:
+            samples = ", ".join(metrics["samples"])[:120]
+            problems.append(f"{metrics['small']} tap targets under 44px ({samples})")
+        if problems:
+            raise AssertionError("Mobile findings: " + "; ".join(problems))
+        return (
+            f"No horizontal overflow and {metrics['targets']} tap targets meet 44px "
+            "at 390x844."
         )
 
     if tc.action_type == "viewport_check":

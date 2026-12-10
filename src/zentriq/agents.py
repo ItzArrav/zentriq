@@ -24,7 +24,7 @@ from .schemas import (
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 FILL_ACTIONS = {"fill_and_submit", "fill_only"}
 CLICK_ACTIONS = {"click_element", "verify_navigation"}
-PAGE_ACTIONS = {"smoke_check", "viewport_check", "accessibility_check"}
+PAGE_ACTIONS = {"smoke_check", "viewport_check", "accessibility_check", "mobile_check"}
 NON_FILLABLE = {"submit", "button", "checkbox", "radio", "hidden", "file", "image", "reset"}
 
 
@@ -137,6 +137,7 @@ AUTOMATION MAPPING
   * verify_error_handling -> reload/observe that a detected runtime error does not reproduce
   * viewport_check -> responsive layout assertion (target_locator "")
   * accessibility_check -> accessible names/heading structure assertion (target_locator "")
+  * mobile_check -> 390x844 touch viewport: no horizontal overflow and 44px tap targets (target_locator "")
 - fill_only / fill_and_submit are ONLY for text-like fields (text, email, password, search, textarea,
   select). Never fill a button, link, or input[type=submit|button|checkbox|radio] — use click_element.
 - Page-level actions (smoke_check, viewport_check, accessibility_check) MUST use locator_strategy "none"
@@ -627,6 +628,124 @@ def _normalise(plan: TestPlan, max_cases: int, snapshot: dict | None = None) -> 
     return plan
 
 
+
+def _ensure_mobile_check(plan: TestPlan) -> None:
+    """Deterministic mobile assertion: viewport reflow plus 44px tap targets."""
+    if any(tc.action_type == "mobile_check" for tc in plan.test_cases):
+        return
+    numbers = [int(tc.id.split("-")[-1]) for tc in plan.test_cases if tc.id.startswith("TC-")]
+    idx = (max(numbers) if numbers else 0) + 1
+    plan.test_cases.append(
+        _mk(
+            idx,
+            "P1",
+            "UI/Responsive",
+            "Responsive / tap targets",
+            "Mobile viewport: no horizontal overflow and 44px tap targets",
+            role=plan.role_or_state or "guest",
+            expected=(
+                "At 390x844 the document does not scroll horizontally and every visible interactive "
+                "control is at least 44x44 CSS pixels."
+            ),
+            action="mobile_check",
+            strategy="none",
+            steps=[
+                "Resize to 390x844 with touch enabled",
+                "Measure scrollWidth vs innerWidth",
+                "Measure every visible interactive element against 44x44",
+            ],
+            notes="Added automatically for mobile audits.",
+        )
+    )
+
+
+def _ensure_changed_paths(plan: TestPlan, target_url: str, changed_paths: list[str]) -> None:
+    """PR audits: make sure every changed route gets an explicit load case."""
+    from urllib.parse import urljoin, urlparse
+
+    base = urlparse(target_url)
+    existing = {tc.target_locator.strip() for tc in plan.test_cases if tc.locator_strategy == "url"}
+    numbers = [int(tc.id.split("-")[-1]) for tc in plan.test_cases if tc.id.startswith("TC-")]
+    idx = (max(numbers) if numbers else 0) + 1
+    added = 0
+    for raw in changed_paths:
+        path = str(raw or "").strip()
+        if not path or added >= 5:
+            continue
+        candidate = path if "://" in path else urljoin(target_url, path)
+        parsed = urlparse(candidate)
+        if parsed.scheme not in ("http", "https") or parsed.netloc != base.netloc:
+            continue
+        clean = parsed._replace(fragment="").geturl()
+        if clean in existing:
+            continue
+        plan.test_cases.append(
+            _mk(
+                idx,
+                "P1",
+                "Smoke",
+                "Changed route",
+                f"Changed route loads: {parsed.path or '/'}",
+                role=plan.role_or_state or "guest",
+                expected=(
+                    f"{clean} loads with a rendered document, zero uncaught page errors "
+                    "and zero HTTP 5xx responses."
+                ),
+                action="verify_navigation",
+                strategy="url",
+                target=clean,
+                steps=[f"Navigate to {clean}", "Wait for DOM + network", "Assert title and telemetry"],
+                notes="Added from the pull request's changed files.",
+            )
+        )
+        existing.add(clean)
+        idx += 1
+        added += 1
+
+
+def _augment_plan(
+    plan: TestPlan,
+    snapshot: dict,
+    product: str = "web",
+    changed_paths: list[str] | None = None,
+) -> None:
+    _ensure_site_pages(plan, snapshot)
+    if product == "mobile":
+        _ensure_mobile_check(plan)
+    if product == "pr" and changed_paths:
+        _ensure_changed_paths(plan, snapshot.get("url", ""), changed_paths)
+
+
+
+def _fit_plan(
+    plan: TestPlan,
+    limit: int,
+    product: str,
+    changed_paths: list[str] | None,
+    snapshot: dict,
+) -> TestPlan:
+    """Normalise, then re-add guaranteed checks that the case limit would truncate."""
+    result = _normalise(plan, limit, snapshot)
+    if product == "mobile":
+        _ensure_mobile_check(result)
+    if product == "pr" and changed_paths:
+        _ensure_changed_paths(result, snapshot.get("url", ""), changed_paths)
+
+    if len(result.test_cases) > limit:
+        def required(case: TestCase) -> bool:
+            return case.action_type == "mobile_check" or case.title.startswith("Changed route")
+
+        keep = [case for case in result.test_cases if required(case)]
+        rest = [case for case in result.test_cases if not required(case)]
+        room = max(0, limit - len(keep))
+        combined = rest[:room] + keep[:limit]
+        combined.sort(key=lambda c: PRIORITY_ORDER.get(c.priority, 9))
+        result.test_cases = combined
+        for index, case in enumerate(result.test_cases, start=1):
+            case.id = f"TC-{index:03d}"
+    return result
+
+
 def _ensure_site_pages(plan: TestPlan, snapshot: dict) -> None:
     """Guarantee one deterministic case per crawled page, LLM or heuristic plan."""
     pages = snapshot.get("site_pages") or []
@@ -677,6 +796,8 @@ async def plan_tests(
     max_cases: int | None = None,
     client: LLMClient | None = None,
     model: str | None = None,
+    product: str = "web",
+    changed_paths: list[str] | None = None,
 ) -> tuple[TestPlan, dict, bool]:
     """Returns (plan, usage, used_llm)."""
     settings = get_settings()
@@ -686,13 +807,15 @@ async def plan_tests(
     if not client.enabled:
         plan = fallback_plan(snapshot, role_or_state, context)
         plan.application_summary += " Set OPENROUTER_API_KEY to enable the LLM planner."
-        _ensure_site_pages(plan, snapshot)
-        return _normalise(plan, limit, snapshot), usage_dict(None), False
+        _augment_plan(plan, snapshot, product, changed_paths)
+        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(None), False
 
     payload = {
         "role_or_state": role_or_state,
         "business_context": context or "End-to-end web application QA audit",
         "max_cases": limit,
+        "product": product,
+        "changed_paths": changed_paths or [],
         "dom_snapshot": {
             "url": snapshot.get("url"),
             "title": snapshot.get("title"),
@@ -707,26 +830,44 @@ async def plan_tests(
     }
     system, user = _render(_planner_prompt, payload)
 
+    chosen = model or settings.zentriq_planner_model
+    default_model = settings.zentriq_planner_model
+    note = ""
     try:
-        resp: LLMResponse = await client.chat(
-            system=system,
-            user=user,
-            model=model or settings.zentriq_planner_model,
-            schema=sanitize_strict_schema(PlannerOutput.model_json_schema()),
-            schema_name="zentriq_test_plan",
-            temperature=0.15,
-            max_tokens=3500,
-        )
+        try:
+            resp: LLMResponse = await client.chat(
+                system=system,
+                user=user,
+                model=chosen,
+                schema=sanitize_strict_schema(PlannerOutput.model_json_schema()),
+                schema_name="zentriq_test_plan",
+                temperature=0.15,
+                max_tokens=3500,
+            )
+        except LLMError:
+            if chosen == default_model:
+                raise
+            resp = await client.chat(
+                system=system,
+                user=user,
+                model=default_model,
+                schema=sanitize_strict_schema(PlannerOutput.model_json_schema()),
+                schema_name="zentriq_test_plan",
+                temperature=0.15,
+                max_tokens=3500,
+            )
+            note = f" Selected model {chosen} was unavailable; used {default_model}."
         raw = _parse_json(resp.content)
         out = PlannerOutput.model_validate(raw)
         plan = TestPlan(**out.model_dump())
-        _ensure_site_pages(plan, snapshot)
-        return _normalise(plan, limit, snapshot), usage_dict(resp), True
+        plan.application_summary += note
+        _augment_plan(plan, snapshot, product, changed_paths)
+        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(resp), True
     except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
         plan = fallback_plan(snapshot, role_or_state, context)
         plan.application_summary += f" LLM planner failed ({type(exc).__name__}); heuristic fallback used."
-        _ensure_site_pages(plan, snapshot)
-        return _normalise(plan, limit, snapshot), usage_dict(None), False
+        _augment_plan(plan, snapshot, product, changed_paths)
+        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(None), False
 
 
 # ---------------------------------------------------------------------------

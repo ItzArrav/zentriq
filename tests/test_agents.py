@@ -1,8 +1,15 @@
 from __future__ import annotations
 
-from zentriq.agents import _normalise, fallback_plan, heuristic_heal
+from zentriq.agents import (
+    _ensure_changed_paths,
+    _ensure_mobile_check,
+    _fit_plan,
+    _normalise,
+    fallback_plan,
+    heuristic_heal,
+)
 from zentriq.llm import sanitize_strict_schema
-from zentriq.schemas import HealPatch, PlannerOutput
+from zentriq.schemas import HealPatch, PlannerOutput, TestPlan
 from zentriq.schemas import TestCase as Case
 
 
@@ -106,3 +113,40 @@ def test_heuristic_heal_rejects_identical_target():
         expected_result="Navigates",
     )
     assert heuristic_heal(tc, [{"name": "Sign in", "text": "Sign in", "label": "", "placeholder": "", "test_id": ""}]) is None
+
+
+def test_mobile_check_is_added_once():
+    plan = TestPlan(target_url="https://example.com")
+    _ensure_mobile_check(plan)
+    _ensure_mobile_check(plan)
+    assert len(plan.test_cases) == 1
+    case = plan.test_cases[0]
+    assert case.action_type == "mobile_check"
+    assert case.locator_strategy == "none"
+    assert case.priority == "P1"
+
+
+def test_changed_paths_become_same_origin_cases():
+    plan = TestPlan(target_url="https://example.com/app")
+    _ensure_changed_paths(
+        plan,
+        "https://example.com/app",
+        ["/checkout", "https://evil.example/x", "/checkout#section", "/cart"],
+    )
+    targets = [c.target_locator for c in plan.test_cases]
+    assert targets == ["https://example.com/checkout", "https://example.com/cart"]
+    assert all(c.action_type == "verify_navigation" for c in plan.test_cases)
+
+
+def test_mobile_check_survives_tight_case_limit(snapshot):
+    plan = fallback_plan(snapshot, role_or_state="guest")
+    fitted = _fit_plan(plan, 3, "mobile", None, snapshot)
+    assert len(fitted.test_cases) <= 3
+    assert any(c.action_type == "mobile_check" for c in fitted.test_cases)
+
+
+def test_changed_routes_survive_tight_case_limit(snapshot):
+    plan = fallback_plan(snapshot, role_or_state="guest")
+    fitted = _fit_plan(plan, 3, "pr", ["/checkout"], snapshot)
+    assert len(fitted.test_cases) <= 3
+    assert any("Changed route" in c.title for c in fitted.test_cases)

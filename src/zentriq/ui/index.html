@@ -387,6 +387,7 @@
         <span class="h-3 w-px bg-line"></span>
         <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
         <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-semibold text-slate-200">$0</b></span>
+        <span id="m-gate" class="hidden items-baseline gap-1.5">pr gate <b id="m-gate-val" class="tnum text-[13px] font-semibold text-rose-400">-</b></span>
         <span id="progress-label" class="ml-auto font-mono text-[10px] text-slate-500">0 / 0</span>
       </div>
       <div class="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-line/50">
@@ -660,6 +661,20 @@
       <button id="key-cancel" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-400">Cancel</button>
       <button id="key-save" class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Save &amp; connect</button>
     </div>
+  </div>
+</div>
+
+<div id="ask-modal" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
+  <div class="w-full max-w-lg space-y-3 rounded-xl border border-line bg-panel p-5">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold">Ask Zentriq</div>
+        <div id="ask-question" class="mt-1 text-[11.5px] text-slate-500"></div>
+      </div>
+      <button id="ask-close" class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500 hover:text-slate-200">close</button>
+    </div>
+    <div id="ask-answer" class="whitespace-pre-wrap text-[12.5px] leading-6 text-slate-300"></div>
+    <div id="ask-model" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600"></div>
   </div>
 </div>
 
@@ -1264,6 +1279,16 @@ async function loadRun(runId) {
       updateMetrics();
     }
     const run = data.run;
+    const gateEl = document.getElementById("m-gate");
+    if (gateEl) {
+      const gate = run.gate || (run.stats || {}).gate;
+      gateEl.classList.toggle("hidden", gate !== "PASS" && gate !== "BLOCKED");
+      const gateVal = document.getElementById("m-gate-val");
+      if (gateVal && gate) {
+        gateVal.textContent = gate;
+        gateVal.className = "tnum text-[13px] font-semibold " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
+      }
+    }
     $("#status-line").textContent = `${run.status} · ${run.url} · ${run.elapsed_sec ?? "?"}s`;
     if (!data.plan) {
       $("#metrics").classList.add("hidden");
@@ -1582,13 +1607,36 @@ document.getElementById("quick-form").onsubmit = (e) => {
   const context = document.getElementById("quick-context").value.trim();
   quickStart(match[0], context || raw.replace(match[0], "").trim());
 };
+const askModal = document.getElementById("ask-modal");
+function closeAsk() {
+  if (askModal) askModal.classList.add("hidden");
+}
+async function askZentriq(question) {
+  if (!askModal) return;
+  document.getElementById("ask-question").textContent = question;
+  document.getElementById("ask-answer").textContent = "Thinking…";
+  document.getElementById("ask-model").textContent = "";
+  askModal.classList.remove("hidden");
+  try {
+    const res = await api("/api/v1/assistant", { method: "POST", body: JSON.stringify({ question }) });
+    document.getElementById("ask-answer").textContent = res.answer || "No answer.";
+    document.getElementById("ask-model").textContent = res.model ? `model ${res.model}` : "answered from workspace data";
+  } catch (err) {
+    document.getElementById("ask-answer").textContent = err.message;
+  }
+}
+if (askModal) {
+  document.getElementById("ask-close").onclick = closeAsk;
+  askModal.onclick = (e) => { if (e.target === askModal) closeAsk(); };
+}
+
 const sideAsk = document.getElementById("side-ask");
 if (sideAsk) sideAsk.onsubmit = (e) => {
   e.preventDefault();
   const raw = e.target.querySelector("input").value.trim();
   const match = raw.match(/https?:\/\/\S+/);
   if (match) quickStart(match[0], raw.replace(match[0], "").trim());
-  else location.href = "/docs";
+  else if (raw) askZentriq(raw);
 };
 const ovSkip = document.getElementById("ov-skip");
 if (ovSkip) ovSkip.onclick = () => {
@@ -2167,6 +2215,49 @@ async function renderSection(kind) {
     chart.innerHTML = `<div class="flex items-center justify-between"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Outcomes · last ${recent.length} runs</div><div class="flex items-center gap-3 font-mono text-[9px] text-slate-500"><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>pass</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>fail</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>blocked</span></div></div>
       <div class="mt-5 flex h-32 items-end gap-1.5">${bars}</div>`;
     body.appendChild(chart);
+
+    const trendRuns = done.slice(0, 15).reverse();
+    const spark = (values, color, fmt) => {
+      if (!values.length) return '<div class="mt-3 text-[11px] text-slate-600">No completed runs yet.</div>';
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const n = values.length;
+      const point = (v, i) => [
+        n === 1 ? 50 : (i / (n - 1)) * 100,
+        30 - ((v - min) / span) * 24,
+      ];
+      const pts = values.map((v, i) => point(v, i).map((x) => x.toFixed(1)).join(",")).join(" ");
+      const dot = values.length === 1
+        ? `<circle cx="${point(values[0], 0)[0]}" cy="${point(values[0], 0)[1].toFixed(1)}" r="2" fill="${color}" />`
+        : "";
+      return `<div class="mt-2 flex items-baseline justify-between">
+          <div class="tnum text-[18px] font-medium text-slate-100">${fmt(values[values.length - 1])}</div>
+          <div class="font-mono text-[9px] text-slate-600">${fmt(min)} – ${fmt(max)}</div>
+        </div>
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" class="mt-1 h-10 w-full" aria-hidden="true">
+          <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+          ${dot}
+        </svg>`;
+    };
+    const trendCard = (label, values, color, fmt) => `<div class="rounded-lg border border-line bg-panel/40 p-4">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">${label}</div>
+      ${spark(values, color, fmt)}
+    </div>`;
+    const passRate = trendRuns.map((r) => {
+      const c = r.counts || {};
+      const t = (c.PASS || 0) + (c.FAIL || 0) + (c.BLOCKED || 0);
+      return t ? Math.round(((c.PASS || 0) / t) * 100) : 0;
+    });
+    const durations = trendRuns.map((r) => Number(r.elapsed_sec || 0));
+    const spends = trendRuns.map((r) => Number(r.cost_usd || 0));
+    const trends = document.createElement("div");
+    trends.className = "mt-4 grid gap-4 sm:grid-cols-3";
+    trends.innerHTML =
+      trendCard("Pass rate", passRate, "#34d399", (v) => v + "%")
+      + trendCard("Duration / run", durations, "#a3e635", (v) => v.toFixed(1) + "s")
+      + trendCard("Spend / run", spends, "#fbbf24", (v) => "$" + v.toFixed(4));
+    body.appendChild(trends);
     return;
   }
 
@@ -2181,6 +2272,17 @@ async function renderSection(kind) {
       byCategory[c.category] = (byCategory[c.category] || 0) + 1;
       byPriority[c.priority] = (byPriority[c.priority] || 0) + 1;
     }
+    const routeCounts = {};
+    for (const c of cases) {
+      const target = c.target_locator || "";
+      const route = target.startsWith("http") ? target : (detail.plan?.target_url || "");
+      if (route) routeCounts[route] = (routeCounts[route] || 0) + 1;
+    }
+    const routes = Object.entries(routeCounts).sort((a, b) => b[1] - a[1]);
+    const routeRows = routes.map(([route, count]) => `<div class="flex items-center justify-between gap-3 py-2">
+      <span class="min-w-0 flex-1 truncate font-mono text-[10.5px] text-slate-400">${esc(route.replace(/^https?:\/\//, ""))}</span>
+      <span class="font-mono text-[10px] text-slate-500">${count} cases</span>
+    </div>`).join("");
     const bar = (label, count) => {
       const pct = cases.length ? Math.round((count / cases.length) * 100) : 0;
       return `<div class="py-2.5"><div class="flex items-center justify-between text-[12px]"><span class="text-slate-300">${esc(label)}</span><span class="font-mono text-[10px] text-slate-500">${count} · ${pct}%</span></div><div class="mt-1.5 h-1 w-full rounded bg-[#242424]"><div class="h-full rounded bg-accent" style="width:${pct}%"></div></div></div>`;
@@ -2188,6 +2290,7 @@ async function renderSection(kind) {
     body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
       <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By category</div><div class="mt-2 divide-y divide-line">${Object.entries(byCategory).map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
       <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By priority</div><div class="mt-2 divide-y divide-line">${Object.entries(byPriority).sort().map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5 md:col-span-2"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Routes covered</div><div class="mt-2 divide-y divide-line">${routeRows || '<div class="py-3 text-[12px] text-slate-500">No routes recorded</div>'}</div></div>
     </div>`;
     return;
   }

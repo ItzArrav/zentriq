@@ -49,7 +49,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
 - **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
 - **Integrations page** — real connection state for API, MCP, webhooks, GitHub Actions/comments, plus per-workspace integration requests stored in Postgres.
-- **Settings** — applications/environments, per-agent model selection, planner/test-agent knowledge, crawl allowlist and knowledge-graph reset, API-key inventory, members, and read-only billing/usage.
+- **Ask Zentriq** — sidebar assistant answers questions from recent runs and the latest plan (LLM with a deterministic fallback).
+- **Settings** — applications/environments, per-agent model selection (with default-model fallback when the chosen model cannot run), planner/test-agent knowledge, crawl allowlist and knowledge-graph reset, API-key inventory, members, and read-only billing/usage.
 - **Self-serve signup** — email/password accounts with a guided onboarding that starts the first audit; workspace quotas apply.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
 
@@ -220,7 +221,7 @@ uv run ruff check src tests
 The console exposes Web, API, Mobile, PR and Voice modes (plus MCP):
 
 - **API** — pass `{"endpoints":[{"method":"GET","path":"/","expected_status":200}]}`; executed with httpx.
-- **Mobile** — same audit engine in a 390x844 touch context with overflow and tap-target checks.
+- **Mobile** — same audit engine in a 390x844 touch context, with horizontal-overflow and 44px tap-target assertions.
 - **PR** — preview URL run; P0/P1 failures set `gate=BLOCKED` in run stats.
 - **Voice** — pass `{"turns":[{"user_utterance":"Hello","expected_intent_keyword":"hi"}]}` against an HTTP endpoint.
 
