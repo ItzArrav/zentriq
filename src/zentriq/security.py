@@ -88,8 +88,13 @@ _PRIVATE_NETS = [
 ]
 
 _resolve_cache: dict[str, tuple[float, bool]] = {}
+_resolve_locks: dict[str, asyncio.Lock] = {}
 _CACHE_TTL = 300.0
 _NEGATIVE_TTL = 5.0
+
+
+class DNSFailure(RuntimeError):
+    """Hostname lookup failed after retries (transient resolver error)."""
 
 
 def _ip_is_public(ip: ipaddress._BaseAddress) -> bool:
@@ -113,20 +118,28 @@ def _literal_ip(host: str) -> ipaddress._BaseAddress | None:
 
 
 def _resolve(host: str) -> list[ipaddress._BaseAddress]:
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except socket.gaierror:
-        return []
-    out: list[ipaddress._BaseAddress] = []
-    for info in infos:
-        addr = info[4][0].split("%")[0]
-        ip = _literal_ip(addr)
-        if ip is not None:
-            out.append(ip)
-    return out
+    """Resolve with retries: Docker's embedded DNS occasionally returns EAI_AGAIN."""
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            infos = socket.getaddrinfo(host, None)
+        except socket.gaierror as exc:
+            last = exc
+            if attempt < 2:
+                time.sleep(0.15 * (attempt + 1))
+            continue
+        out: list[ipaddress._BaseAddress] = []
+        for info in infos:
+            addr = info[4][0].split("%")[0]
+            ip = _literal_ip(addr)
+            if ip is not None:
+                out.append(ip)
+        return out
+    raise DNSFailure(str(last))
 
 
 async def host_is_public(host: str) -> bool:
+    host = host.strip().rstrip(".").lower()
     ip = _literal_ip(host)
     if ip is not None:
         return _ip_is_public(ip)
@@ -136,11 +149,20 @@ async def host_is_public(host: str) -> bool:
         ttl = _CACHE_TTL if cached[1] else _NEGATIVE_TTL
         if now - cached[0] < ttl:
             return cached[1]
-    ips = await asyncio.get_running_loop().run_in_executor(None, _resolve, host)
-    allowed = bool(ips) and all(_ip_is_public(ip) for ip in ips)
-    # DNS hiccups must not poison the cache: negatives expire quickly.
-    _resolve_cache[host] = (now, allowed)
-    return allowed
+    # A page load fires dozens of requests at one host; resolve it once.
+    if len(_resolve_locks) > 512:
+        _resolve_locks.clear()
+    lock = _resolve_locks.setdefault(host, asyncio.Lock())
+    async with lock:
+        cached = _resolve_cache.get(host)
+        if cached:
+            ttl = _CACHE_TTL if cached[1] else _NEGATIVE_TTL
+            if time.monotonic() - cached[0] < ttl:
+                return cached[1]
+        ips = await asyncio.get_running_loop().run_in_executor(None, _resolve, host)
+        allowed = bool(ips) and all(_ip_is_public(ip) for ip in ips)
+        _resolve_cache[host] = (time.monotonic(), allowed)
+        return allowed
 
 
 class SSRFGuard:
@@ -160,10 +182,17 @@ class SSRFGuard:
             raise ValueError("Credentials in URLs are not allowed")
         if self.allow_private:
             return url
-        if not await host_is_public(parsed.hostname):
+        try:
+            public = await host_is_public(parsed.hostname)
+        except DNSFailure as exc:
             raise ValueError(
-                f"Target host '{parsed.hostname}' did not resolve to a public IP "
-                "(DNS failure or private/loopback address); blocked by SSRF protection."
+                f"Could not resolve target host '{parsed.hostname}' — DNS lookup failed after 3 attempts "
+                f"({exc}). Check the hostname or retry in a few seconds."
+            ) from exc
+        if not public:
+            raise ValueError(
+                f"Target host '{parsed.hostname}' resolves to a private, loopback or reserved address; "
+                "blocked by SSRF protection."
             )
         return url
 
@@ -173,7 +202,10 @@ class SSRFGuard:
             return parsed.scheme in ("data", "blob")
         if self.allow_private or not parsed.hostname:
             return True
-        allowed = await host_is_public(parsed.hostname)
+        try:
+            allowed = await host_is_public(parsed.hostname)
+        except DNSFailure:
+            allowed = False
         if not allowed:
             self._denied.add(parsed.hostname)
         return allowed

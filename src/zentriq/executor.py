@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 from playwright.async_api import Locator, Page
 
@@ -188,6 +189,11 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
         )
 
     if tc.locator_strategy == "url" and tc.target_locator.startswith(("http://", "https://")):
+        if urlparse(tc.target_locator).netloc != urlparse(base_url).netloc:
+            raise GuardrailBlocked(
+                "Cross-page navigation is limited to the target origin; "
+                f"'{tc.target_locator}' is a different host."
+            )
         await goto(page, tc.target_locator)
         await page.wait_for_timeout(600)
         if telemetry.server_errors:

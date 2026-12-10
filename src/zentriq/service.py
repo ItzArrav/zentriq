@@ -36,9 +36,11 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
     settings = get_settings()
     guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
     try:
-        url = await asyncio.wait_for(guard.validate_target(req.url), timeout=10)
+        url = await asyncio.wait_for(guard.validate_target(req.url), timeout=30)
     except TimeoutError as exc:
-        raise ValueError("Target host resolution timed out; check the URL and retry") from exc
+        raise ValueError(
+            "DNS lookup for the target is taking too long; check the URL and retry in a moment"
+        ) from exc
 
     async with get_session() as session:
         ws = await session.get(Workspace, workspace.id)
