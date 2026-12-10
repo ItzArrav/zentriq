@@ -23,6 +23,14 @@
   ::selection { background: #E4F87A; color: #171717; }
   details[open] summary .x { transform: rotate(45deg); }
   .x { transition: transform .15s ease; }
+  @media (max-width: 639px) {
+    .method-row { grid-template-columns: 2rem minmax(0, 1fr) !important; row-gap: .25rem; }
+    .method-row > span:nth-child(3) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 639px) {
+    #deliverables td { width: auto !important; white-space: normal !important; overflow-wrap: anywhere; }
+    #deliverables td:first-child { width: 42% !important; }
+  }
 </style>
 </head>
 <body class="bg-white text-ink font-sans antialiased">
@@ -320,32 +328,32 @@
         </div>
         <div class="md:col-span-8">
           <div class="border-t border-ink">
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">01</span><span class="text-[15px] font-medium">Crawl</span>
               <span class="text-[12.5px] leading-6 text-muted">Prune the DOM to ~120 controls, capture console, page and 4xx/5xx telemetry.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">pruned DOM</span>
             </div>
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">02</span><span class="text-[15px] font-medium">Recall</span>
               <span class="text-[12.5px] leading-6 text-muted">Retrieve past failures, heals and testability notes from pgvector, per workspace and domain.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">defect memory</span>
             </div>
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">03</span><span class="text-[15px] font-medium">Plan</span>
               <span class="text-[12.5px] leading-6 text-muted">Strict JSON: priorities, BVA/ECP, negative and XSS payloads, responsive and accessibility checks.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">schema-locked</span>
             </div>
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">04</span><span class="text-[15px] font-medium">Execute</span>
               <span class="text-[12.5px] leading-6 text-muted">Role, label, placeholder, text or test-id locators. Every case starts from a clean load.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">headless chromium</span>
             </div>
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">05</span><span class="text-[15px] font-medium">Heal</span>
               <span class="text-[12.5px] leading-6 text-muted">One retry, locator drift only. Crashes, auth walls and 5xx are never healed over.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">bounded</span>
             </div>
-            <div class="grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-ink items-baseline">
+            <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-ink items-baseline">
               <span class="font-mono text-[10px] text-faint">06</span><span class="text-[15px] font-medium">Report</span>
               <span class="text-[12.5px] leading-6 text-muted">Workbook, markdown plan, pytest suite, CI workflow, screenshots and machine-readable JSON.</span>
               <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">5 artifacts</span>
@@ -390,15 +398,15 @@
   <!-- deliverables -->
   <section id="deliverables" class="border-t border-line bg-wash">
     <div class="mx-auto max-w-shell px-6 py-16 grid md:grid-cols-12 gap-10">
-      <div class="md:col-span-4">
+      <div class="md:col-span-4 min-w-0">
         <div class="eyebrow">Deliverables</div>
         <h2 class="mt-4 text-[30px] sm:text-[36px] leading-[1.06] tracking-[-0.03em] font-medium">What the client receives.</h2>
         <p class="mt-4 text-[13px] leading-6 text-muted">The same package every run. No proprietary viewer, no export step.</p>
         <a href="/docs" class="link mt-5 inline-block text-[13px]">API &amp; CLI reference</a>
       </div>
-      <div class="md:col-span-8">
+      <div class="md:col-span-8 min-w-0">
         <div class="border border-line rounded-[4px] bg-white overflow-hidden">
-          <table class="w-full text-left">
+          <table class="w-full table-fixed text-left">
             <tbody class="divide-y divide-line">
               <tr>
                 <td class="py-4 px-5 align-top font-mono text-[11px] text-good whitespace-nowrap w-[200px]">report.xlsx</td>

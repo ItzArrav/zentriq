@@ -331,7 +331,7 @@
               <input id="auth-url" type="url" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
-              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" autocomplete="off" placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" autocomplete="off" placeholder="" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
               <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="auth-password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
             </div>
             <details class="rounded border border-line/70 px-3 py-2">
@@ -346,14 +346,18 @@
             <p class="text-[10.5px] text-slate-600">Used for this run only; the password is removed from the run record when it finishes.</p>
           </div>
         </div>
+        <label id="admin-login-wrap" class="hidden w-fit cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel/30 px-3 py-2 text-[11.5px] text-slate-300">
+          <input id="use-admin" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" />
+          Sign in as workspace admin
+        </label>
         <details id="config-wrap" class="rounded-lg border border-line bg-panel/30 px-3 py-2">
           <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Advanced config (JSON)</summary>
           <textarea id="config" rows="3" class="mt-2 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[11px] focus:border-accent/70 focus:outline-none"></textarea>
         </details>
         <div class="space-y-3">
           <div>
-            <label class="text-[10px] uppercase tracking-wider text-slate-500">Target URL</label>
-            <input id="url" type="url" required placeholder="https://staging.yourapp.com"
+            <label class="text-[10px] uppercase tracking-wider text-slate-500">Page to audit <span class="normal-case tracking-normal text-slate-600">(optional if a login URL is set)</span></label>
+            <input id="url" type="url" placeholder="https://staging.yourapp.com"
               class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 font-mono text-[13px] placeholder:text-slate-600 focus:border-accent/70 focus:outline-none" />
           </div>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem] items-end">
@@ -795,6 +799,7 @@ async function boot() {
       loadHistory(),
       loadApplications(),
       loadDevices(),
+      loadAdminCredentials(),
     ]);
     S.me = me;
     renderMe();
@@ -866,8 +871,18 @@ $("#refresh-history").onclick = () => loadHistory();
 /* ---------- run ---------- */
 $("#audit-form").onsubmit = async (e) => {
   e.preventDefault();
-  const url = $("#url").value.trim();
   const btn = $("#run-btn");
+  const loginUrlField = document.getElementById("auth-url");
+  const loginUrlValue = loginUrlField ? loginUrlField.value.trim() : "";
+  let url = $("#url").value.trim();
+  if (!url && loginUrlValue) {
+    url = loginUrlValue;
+    $("#url").value = url;
+  }
+  if (!url) {
+    $("#status-line").textContent = "Enter the page to audit, or a login URL to start from.";
+    return;
+  }
   btn.disabled = true; btn.textContent = "Starting…";
   $("#status-line").textContent = "Validating target, reserving an audit credit and queueing the run…";
   resetRunUI();
@@ -898,6 +913,12 @@ $("#audit-form").onsubmit = async (e) => {
   if (depthEl && Number(depthEl.value) > 1) {
     config.depth = Number(depthEl.value);
     if (config.depth >= 3) config.max_pages = 6;
+  }
+  const useAdmin = document.getElementById("use-admin");
+  if (useAdmin && useAdmin.checked) {
+    config.auth = Object.assign({}, config.auth || {}, { use_admin: true });
+    const roleField = document.getElementById("role");
+    if (roleField && ["", "guest"].includes(roleField.value.trim())) roleField.value = "admin";
   }
   const authEnabled = document.getElementById("auth-enabled");
   if (authEnabled && authEnabled.checked) {
@@ -1670,6 +1691,11 @@ const authToggle = document.getElementById("auth-enabled");
 if (authToggle) authToggle.onchange = () => {
   document.getElementById("auth-fields").classList.toggle("hidden", !authToggle.checked);
 };
+const authUrlField = document.getElementById("auth-url");
+if (authUrlField) authUrlField.addEventListener("input", () => {
+  const target = document.getElementById("url");
+  if (target && !target.value.trim() && authUrlField.value.trim()) target.value = authUrlField.value.trim();
+});
 setProduct("web");
 
 function quickStart(url, context) {
@@ -2390,6 +2416,16 @@ async function renderSettingsMembers(panel) {
 }
 
 
+async function loadAdminCredentials() {
+  try {
+    const info = await api("/api/v1/admin-credentials");
+    const wrap = document.getElementById("admin-login-wrap");
+    if (info.configured && wrap) wrap.classList.remove("hidden");
+  } catch {
+    /* optional */
+  }
+}
+
 async function loadDevices() {
   try {
     const { devices } = await api("/api/v1/devices");
@@ -2560,6 +2596,7 @@ async function renderSettingsBilling(panel) {
 
 async function renderSettingsAuthentication(panel) {
   const domains = (await api("/api/v1/domains")).domains || [];
+  const admin = await api("/api/v1/admin-credentials").catch(() => ({ configured: false }));
   const rows = domains.map((d) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-center gap-3">
       <span class="text-[12.5px] text-slate-200">${esc(d.domain)}</span>
@@ -2573,7 +2610,29 @@ async function renderSettingsAuthentication(panel) {
   panel.innerHTML = `<div class="max-w-[820px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Authentication</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Verify domain ownership with a DNS TXT record. Verified domains unlock domain-scoped features and are required before enterprise SSO.</p>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Save an admin login for this workspace, verify domain ownership, and prepare for enterprise SSO.</p>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Admin login</div>
+          <p class="mt-1 text-[11px] text-slate-500">Used when a run enables “Sign in as workspace admin”. Password is encrypted at rest.</p>
+        </div>
+        <span class="font-mono text-[9px] uppercase tracking-[0.1em] ${admin.configured ? "text-emerald-400" : "text-slate-600"}">${admin.configured ? "saved" : "not set"}</span>
+      </div>
+      <form id="admin-login-form" class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">Login URL</label><input id="admin-url" value="${esc(admin.url || "")}" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Admin ID / email</label><input id="admin-username" value="${esc(admin.username || "")}" required class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="admin-password" type="password" placeholder="${admin.configured ? "leave blank to keep" : "required"}" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username selector</label><input id="admin-user-sel" value="${esc(admin.username_selector || "")}" placeholder="#email" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password selector</label><input id="admin-pass-sel" value="${esc(admin.password_selector || "")}" placeholder="#password" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Submit selector</label><input id="admin-submit-sel" value="${esc(admin.submit_selector || "")}" placeholder="button[type=submit]" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div class="flex items-end gap-2 sm:col-span-2">
+          <button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save admin login</button>
+          <button type="button" id="admin-delete" class="h-9 rounded border border-line px-3 text-[11.5px] text-slate-400 hover:text-rose-300">Remove</button>
+          <span id="admin-msg" class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+        </div>
+      </form>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No domains added.</div>'}</div>
     <form id="domain-form" class="flex flex-col gap-2 sm:flex-row">
@@ -2584,6 +2643,32 @@ async function renderSettingsAuthentication(panel) {
       SSO / SAML is not configured in this deployment. Domain verification is the prerequisite; add an OIDC/SAML provider next.
     </div>
   </div>`;
+  document.getElementById("admin-login-form").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/v1/admin-credentials", {
+        method: "PUT",
+        body: JSON.stringify({
+          url: document.getElementById("admin-url").value.trim(),
+          username: document.getElementById("admin-username").value.trim(),
+          password: document.getElementById("admin-password").value,
+          username_selector: document.getElementById("admin-user-sel").value.trim(),
+          password_selector: document.getElementById("admin-pass-sel").value.trim(),
+          submit_selector: document.getElementById("admin-submit-sel").value.trim(),
+        }),
+      });
+      await loadAdminCredentials();
+      await renderSettingsAuthentication(panel);
+    } catch (err) {
+      document.getElementById("admin-msg").textContent = err.message;
+    }
+  };
+  document.getElementById("admin-delete").onclick = async () => {
+    await api("/api/v1/admin-credentials", { method: "DELETE" });
+    const wrap = document.getElementById("admin-login-wrap");
+    if (wrap) wrap.classList.add("hidden");
+    await renderSettingsAuthentication(panel);
+  };
   panel.querySelectorAll("[data-verify-domain]").forEach((b) => b.onclick = async () => {
     try {
       await api(`/api/v1/domains/${b.dataset.verifyDomain}/verify`, { method: "POST" });

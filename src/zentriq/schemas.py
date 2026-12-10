@@ -276,3 +276,12 @@ class CheckoutIn(BaseModel):
 
 class DomainIn(BaseModel):
     domain: str = Field(min_length=3, max_length=253, pattern=r"^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+
+
+class AdminLoginIn(BaseModel):
+    url: str = Field(default="", max_length=2048)
+    username: str = Field(min_length=1, max_length=320)
+    password: str = Field(default="", max_length=256)
+    username_selector: str = Field(default="", max_length=200)
+    password_selector: str = Field(default="", max_length=200)
+    submit_selector: str = Field(default="", max_length=200)

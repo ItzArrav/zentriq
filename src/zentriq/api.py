@@ -56,6 +56,7 @@ from .models import (
 )
 from .rag import retrieve_memories
 from .schemas import (
+    AdminLoginIn,
     AdminQuotaUpdate,
     ApplicationIn,
     AssistantIn,
@@ -78,6 +79,7 @@ from .schemas import (
     TestDataIn,
     WorkspaceRename,
 )
+from .secret_box import encrypt
 from .security import (
     generate_api_key,
     hash_api_key,
@@ -1355,6 +1357,69 @@ async def mailpit_messages(workspace: Workspace = Depends(require_api_key)) -> d
             }
         )
     return {"configured": True, "messages": messages}
+
+
+@app.get("/api/v1/admin-credentials")
+async def get_admin_credentials(workspace: Workspace = Depends(require_api_key)) -> dict:
+    current = dict((workspace.settings or {}).get("admin_login") or {})
+    return {
+        "configured": bool(current.get("username") and current.get("password_enc")),
+        "url": current.get("url") or "",
+        "username": current.get("username") or "",
+        "username_selector": current.get("username_selector") or "",
+        "password_selector": current.get("password_selector") or "",
+        "submit_selector": current.get("submit_selector") or "",
+    }
+
+
+@app.put("/api/v1/admin-credentials")
+async def save_admin_credentials(
+    payload: AdminLoginIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        settings_now = dict(ws.settings or {})
+        current = dict(settings_now.get("admin_login") or {})
+        password_enc = current.get("password_enc") or ""
+        if payload.password:
+            password_enc = encrypt(payload.password)
+        if not password_enc:
+            raise HTTPException(status_code=422, detail="Password is required the first time")
+        current.update(
+            {
+                "url": payload.url.strip(),
+                "username": payload.username.strip(),
+                "password_enc": password_enc,
+                "username_selector": payload.username_selector.strip(),
+                "password_selector": payload.password_selector.strip(),
+                "submit_selector": payload.submit_selector.strip(),
+            }
+        )
+        settings_now["admin_login"] = current
+        ws.settings = settings_now
+        await session.commit()
+    return {
+        "configured": True,
+        "url": current["url"],
+        "username": current["username"],
+        "username_selector": current["username_selector"],
+        "password_selector": current["password_selector"],
+        "submit_selector": current["submit_selector"],
+    }
+
+
+@app.delete("/api/v1/admin-credentials", status_code=204)
+async def delete_admin_credentials(workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        settings_now = dict(ws.settings or {})
+        settings_now.pop("admin_login", None)
+        ws.settings = settings_now
+        await session.commit()
 
 
 _auth_hits: dict[str, list[float]] = defaultdict(list)

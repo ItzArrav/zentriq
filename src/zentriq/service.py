@@ -386,6 +386,30 @@ async def process_run(run_id: uuid.UUID) -> None:
     auth = config.get("auth") or {}
     auth_headers = auth.get("headers") or {}
     auth_cookies = auth.get("cookies") or {}
+    login_spec = auth.get("login") or {}
+    if not login_spec and auth.get("use_admin"):
+        saved = (ws_settings.get("admin_login") or {})
+        if not saved.get("username") or not saved.get("password_enc"):
+            raise ValueError(
+                "Admin login is enabled but no saved credentials exist. "
+                "Save them in Settings -> Authentication."
+            )
+        from .secret_box import decrypt
+
+        login_spec = {
+            "url": saved.get("url") or url,
+            "username": saved.get("username") or "",
+            "password": decrypt(saved["password_enc"]),
+            "username_selector": saved.get("username_selector") or "",
+            "password_selector": saved.get("password_selector") or "",
+            "submit_selector": saved.get("submit_selector") or "",
+        }
+        auth = dict(auth)
+        auth["login"] = login_spec
+        config = dict(config)
+        config["auth"] = auth
+    if auth.get("use_admin") and role_or_state in ("", "guest"):
+        role_or_state = "admin"
 
     if product in ("api", "voice"):
         await run_http_product(run_id, url, product, config, auth_headers)
@@ -438,7 +462,6 @@ async def process_run(run_id: uuid.UUID) -> None:
             user_agent=str(device.get("user_agent") or "") or None,
         )
         await session_obj.start()
-        login_spec = auth.get("login") or {}
         if login_spec:
             try:
                 await _perform_login(session_obj, login_spec, url)
