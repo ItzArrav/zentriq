@@ -676,6 +676,7 @@ async def plan_tests(
     rag_history: list[str] | None = None,
     max_cases: int | None = None,
     client: LLMClient | None = None,
+    model: str | None = None,
 ) -> tuple[TestPlan, dict, bool]:
     """Returns (plan, usage, used_llm)."""
     settings = get_settings()
@@ -710,10 +711,11 @@ async def plan_tests(
         resp: LLMResponse = await client.chat(
             system=system,
             user=user,
-            model=settings.zentriq_planner_model,
+            model=model or settings.zentriq_planner_model,
             schema=sanitize_strict_schema(PlannerOutput.model_json_schema()),
             schema_name="zentriq_test_plan",
             temperature=0.15,
+            max_tokens=3500,
         )
         raw = _parse_json(resp.content)
         out = PlannerOutput.model_validate(raw)
@@ -778,6 +780,7 @@ async def propose_heal(
     elements: list[dict],
     *,
     client: LLMClient | None = None,
+    model: str | None = None,
 ) -> tuple[HealPatch | None, dict]:
     settings = get_settings()
     client = client or LLMClient(settings)
@@ -802,7 +805,7 @@ async def propose_heal(
         resp = await client.chat(
             system=system,
             user=user,
-            model=settings.zentriq_healer_model,
+            model=model or settings.zentriq_healer_model,
             schema=sanitize_strict_schema(HealPatch.model_json_schema()),
             schema_name="zentriq_heal_patch",
             temperature=0.1,

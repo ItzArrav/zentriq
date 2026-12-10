@@ -196,3 +196,28 @@ class IntegrationRequestIn(BaseModel):
 class AdminQuotaUpdate(BaseModel):
     monthly_audit_limit: int = Field(ge=1, le=10000)
     reset_usage: bool = False
+
+
+class ApplicationIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    url: str = Field(min_length=8, max_length=2048)
+    environment: Literal["development", "staging", "production"] = "production"
+    is_default: bool = False
+
+
+class KnowledgeIn(BaseModel):
+    kind: Literal["assistant", "test_agent"] = "assistant"
+    title: str = Field(min_length=2, max_length=160)
+    body: str = Field(min_length=2, max_length=4000)
+
+
+class SettingsIn(BaseModel):
+    planner_model: str | None = Field(default=None, max_length=120)
+    healer_model: str | None = Field(default=None, max_length=120)
+    allowed_domains: list[str] | None = None
+
+
+class MemberIn(BaseModel):
+    email: str = Field(min_length=5, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=128)
+    role: Literal["owner", "member"] = "member"

@@ -35,6 +35,8 @@ class QAState(TypedDict, total=False):
     role_or_state: str
     max_cases: int
     product: str
+    planner_model: str | None
+    healer_model: str | None
     depth: int
     max_pages: int
     session: Any
@@ -154,6 +156,7 @@ async def plan_node(state: QAState) -> dict:
         role_or_state=state["role_or_state"],
         rag_history=state.get("rag_history", []),
         max_cases=state["max_cases"],
+        model=state.get("planner_model"),
     )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
     _add_usage(state["holder"], usage)
@@ -270,7 +273,9 @@ async def heal_node(state: QAState) -> dict:
     holder = state["holder"]
 
     elements = await live_elements(state["page"])
-    patch, usage = await propose_heal(tc, state.get("last_error", ""), elements)
+    patch, usage = await propose_heal(
+        tc, state.get("last_error", ""), elements, model=state.get("healer_model")
+    )
     _add_usage(holder, usage)
 
     healed = bool(

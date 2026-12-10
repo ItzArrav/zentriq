@@ -83,6 +83,12 @@ docker compose -f docker-compose.prod.yml exec db psql -U zentriq -d zentriq \
   -c "select id, name, plan, monthly_audit_limit from workspaces;"
 ```
 
+## Model cost note
+
+The Models page shows the workspace's OpenRouter balance. On a near-zero balance only the default
+openai/gpt-4o-mini is affordable; larger models return HTTP 402 and the planner falls back to the
+deterministic heuristic. Top up OpenRouter before offering model choice in a demo.
+
 ## Guardrails before sharing the link
 
 - Trial signups are capped at **5 audits**; failed/interrupted runs are refunded automatically.

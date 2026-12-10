@@ -39,6 +39,9 @@ async def init_db() -> None:
             text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS quota_refunded BOOLEAN DEFAULT FALSE")
         )
         await conn.execute(
+            text("ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS settings JSONB DEFAULT '{}'::jsonb")
+        )
+        await conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_rag_embedding ON rag_memories "
                 "USING hnsw (embedding vector_cosine_ops)"

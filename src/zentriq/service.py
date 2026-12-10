@@ -9,6 +9,7 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 from sqlalchemy import delete, select
@@ -24,7 +25,7 @@ from .db import (
 )
 from .events import bus
 from .graph import zentriq_graph
-from .models import Run, RunCase, Workspace
+from .models import KnowledgeItem, Run, RunCase, Workspace
 from .rag import remember_plan
 from .schemas import CreateRunRequest, TestPlan
 from .security import SSRFGuard
@@ -46,6 +47,17 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
         ws = await session.get(Workspace, workspace.id)
         if ws is None:
             raise PermissionError("Workspace not found")
+        allowed = [
+            d.strip().lower().lstrip(".")
+            for d in ((ws.settings or {}).get("allowed_domains") or [])
+            if isinstance(d, str) and d.strip()
+        ]
+        host = (urlparse(url).hostname or "").lower()
+        if allowed and not any(host == d or host.endswith("." + d) for d in allowed):
+            raise ValueError(
+                f"Target host '{host}' is outside this workspace's allowed crawl domains. "
+                "Update the allowlist in Settings → Crawling."
+            )
         await consume_audit_credit(session, ws)
         run = Run(
             workspace_id=ws.id,
@@ -168,6 +180,15 @@ async def process_run(run_id: uuid.UUID) -> None:
         max_cases = run.max_cases
         product = run.product or "web"
         config = run.config or {}
+        ws = await session.get(Workspace, workspace_id)
+        ws_settings = (ws.settings or {}) if ws else {}
+        knowledge = (
+            await session.execute(
+                select(KnowledgeItem)
+                .where(KnowledgeItem.workspace_id == workspace_id)
+                .order_by(KnowledgeItem.created_at)
+            )
+        ).scalars().all()
 
     auth = config.get("auth") or {}
     auth_headers = auth.get("headers") or {}
@@ -220,10 +241,18 @@ async def process_run(run_id: uuid.UUID) -> None:
             "run_id": str(run_id),
             "workspace_id": str(workspace_id),
             "url": url,
-            "context": context,
+            "context": context
+            + (
+                "\n\nWorkspace knowledge (customer-provided, authoritative):\n"
+                + "\n".join(f"- [{k.kind}] {k.title}: {k.body}" for k in knowledge[:20])
+                if knowledge
+                else ""
+            ),
             "role_or_state": role_or_state,
             "max_cases": max_cases,
             "product": product,
+            "planner_model": ws_settings.get("planner_model"),
+            "healer_model": ws_settings.get("healer_model"),
             "depth": int(config.get("depth") or 1),
             "max_pages": int(config.get("max_pages") or 3),
             "session": session_obj,

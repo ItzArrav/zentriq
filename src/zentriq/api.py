@@ -9,10 +9,12 @@ import uuid
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlparse
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 
 from .compare import REDIRECTS, render_compare, render_compare_index
 from .config import get_settings
@@ -30,15 +32,28 @@ from .db import (
 )
 from .docs_site import render_core_concepts
 from .events import bus
-from .models import ApiKey, IntegrationRequest, RagMemory, Run, Workspace
+from .models import (
+    ApiKey,
+    Application,
+    IntegrationRequest,
+    KnowledgeItem,
+    RagMemory,
+    Run,
+    User,
+    Workspace,
+)
 from .rag import retrieve_memories
 from .schemas import (
     AdminQuotaUpdate,
+    ApplicationIn,
     CreateRunRequest,
     CreateWorkspaceRequest,
     IntegrationRequestIn,
+    KnowledgeIn,
     LoginRequest,
+    MemberIn,
     PrWebhookRequest,
+    SettingsIn,
     SignupRequest,
     WorkspaceRename,
 )
@@ -289,6 +304,312 @@ async def admin_set_quota(
         }
 
 
+# ---------------------------------------------------------------------------
+# Workspace settings, applications, knowledge, members
+# ---------------------------------------------------------------------------
+
+_balance_cache: dict[str, float | None] = {"value": None, "at": 0.0}
+
+
+async def _openrouter_balance() -> float | None:
+    """Remaining OpenRouter credit, so the Models page can explain 402 fallbacks."""
+    if not settings.openrouter_api_key:
+        return None
+    if time.time() - _balance_cache["at"] < 120:
+        return _balance_cache["value"]
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            resp = await client.get(
+                "https://openrouter.ai/api/v1/credits",
+                headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+            )
+        if resp.status_code != 200:
+            return None
+        data = resp.json().get("data") or {}
+        value = round(float(data.get("total_credits", 0)) - float(data.get("total_usage", 0)), 4)
+        _balance_cache.update({"value": value, "at": time.time()})
+        return value
+    except Exception:  # noqa: BLE001
+        return None
+
+
+MODEL_CATALOG: list[dict] = [
+    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini", "note": "default, cheapest"},
+    {"id": "openai/gpt-4.1-mini", "label": "GPT-4.1 mini", "note": "better instructions, needs credit"},
+    {"id": "openai/gpt-4o", "label": "GPT-4o", "note": "stronger reasoning, needs credit"},
+    {"id": "meta-llama/llama-3.3-70b-instruct", "label": "Llama 3.3 70B", "note": "open weights, needs credit"},
+    {"id": "mistralai/mistral-small-3.2-24b-instruct", "label": "Mistral Small 3.2", "note": "fast, needs credit"},
+]
+
+
+def _app_dict(app: Application) -> dict:
+    return {
+        "id": str(app.id),
+        "name": app.name,
+        "url": app.url,
+        "environment": app.environment,
+        "is_default": app.is_default,
+        "created_at": app.created_at.isoformat() if app.created_at else "",
+    }
+
+
+@app.get("/api/v1/settings")
+async def read_settings(workspace: Workspace = Depends(require_api_key)) -> dict:
+    current = dict(workspace.settings or {})
+    return {
+        "planner_model": current.get("planner_model") or settings.zentriq_planner_model,
+        "healer_model": current.get("healer_model") or settings.zentriq_healer_model,
+        "allowed_domains": current.get("allowed_domains") or [],
+        "defaults": {
+            "planner_model": settings.zentriq_planner_model,
+            "healer_model": settings.zentriq_healer_model,
+        },
+        "models": MODEL_CATALOG,
+    }
+
+
+@app.get("/api/v1/settings/balance")
+async def openrouter_balance() -> dict:
+    return {"balance_usd": await _openrouter_balance()}
+
+
+@app.patch("/api/v1/settings")
+async def update_settings(
+    payload: SettingsIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        current = dict(ws.settings or {})
+        if payload.planner_model is not None:
+            current["planner_model"] = payload.planner_model.strip()[:120] or None
+        if payload.healer_model is not None:
+            current["healer_model"] = payload.healer_model.strip()[:120] or None
+        if payload.allowed_domains is not None:
+            cleaned: list[str] = []
+            for raw in payload.allowed_domains[:50]:
+                host = raw.strip().lower()
+                if "://" in host:
+                    host = (urlparse(host).hostname or "").lower()
+                host = host.lstrip(".").split("/")[0]
+                if host and host not in cleaned:
+                    cleaned.append(host[:253])
+            current["allowed_domains"] = cleaned
+        ws.settings = current
+        await session.commit()
+        await session.refresh(ws)
+        result = dict(ws.settings or {})
+    return {
+        "planner_model": result.get("planner_model") or settings.zentriq_planner_model,
+        "healer_model": result.get("healer_model") or settings.zentriq_healer_model,
+        "allowed_domains": result.get("allowed_domains") or [],
+    }
+
+
+@app.get("/api/v1/applications")
+async def list_applications(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(Application)
+                .where(Application.workspace_id == workspace.id)
+                .order_by(Application.created_at)
+            )
+        ).scalars().all()
+        apps = [_app_dict(a) for a in rows]
+        await session.commit()
+    return {"applications": apps}
+
+
+@app.post("/api/v1/applications", status_code=201)
+async def create_application(
+    payload: ApplicationIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    parsed = urlparse(payload.url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status_code=422, detail="Application URL must be http(s) with a hostname")
+    async with get_session() as session:
+        if payload.is_default:
+            await session.execute(
+                update(Application)
+                .where(Application.workspace_id == workspace.id)
+                .values(is_default=False)
+            )
+        app = Application(
+            workspace_id=workspace.id,
+            name=payload.name.strip(),
+            url=payload.url.strip(),
+            environment=payload.environment,
+            is_default=payload.is_default,
+        )
+        session.add(app)
+        await session.commit()
+        await session.refresh(app)
+        data = _app_dict(app)
+    return data
+
+
+@app.delete("/api/v1/applications/{app_id}", status_code=204)
+async def delete_application(app_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        app = await session.get(Application, app_id)
+        if app is None or app.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Application not found")
+        await session.delete(app)
+        await session.commit()
+
+
+@app.get("/api/v1/knowledge")
+async def list_knowledge(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(KnowledgeItem)
+                .where(KnowledgeItem.workspace_id == workspace.id)
+                .order_by(KnowledgeItem.created_at)
+            )
+        ).scalars().all()
+        items = [
+            {
+                "id": str(k.id),
+                "kind": k.kind,
+                "title": k.title,
+                "body": k.body,
+                "created_at": k.created_at.isoformat() if k.created_at else "",
+            }
+            for k in rows
+        ]
+        await session.commit()
+    return {"items": items}
+
+
+@app.post("/api/v1/knowledge", status_code=201)
+async def create_knowledge(
+    payload: KnowledgeIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    async with get_session() as session:
+        item = KnowledgeItem(
+            workspace_id=workspace.id,
+            kind=payload.kind,
+            title=payload.title.strip(),
+            body=payload.body.strip(),
+        )
+        session.add(item)
+        await session.commit()
+        await session.refresh(item)
+        data = {
+            "id": str(item.id),
+            "kind": item.kind,
+            "title": item.title,
+            "body": item.body,
+            "created_at": item.created_at.isoformat() if item.created_at else "",
+        }
+    return data
+
+
+@app.delete("/api/v1/knowledge/{item_id}", status_code=204)
+async def delete_knowledge(item_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        item = await session.get(KnowledgeItem, item_id)
+        if item is None or item.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Knowledge item not found")
+        await session.delete(item)
+        await session.commit()
+
+
+@app.get("/api/v1/members")
+async def list_members(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(User).where(User.workspace_id == workspace.id).order_by(User.id)
+            )
+        ).scalars().all()
+        members = [
+            {
+                "id": str(u.id),
+                "email": u.email,
+                "role": u.role,
+                "has_password": bool(u.password_hash),
+                "created_at": u.created_at.isoformat() if u.created_at else "",
+            }
+            for u in rows
+        ]
+        await session.commit()
+    return {"members": members}
+
+
+@app.post("/api/v1/members", status_code=201)
+async def add_member(payload: MemberIn, workspace: Workspace = Depends(require_api_key)) -> dict:
+    email = payload.email.strip().lower()
+    if await find_account(email) is not None:
+        raise HTTPException(status_code=409, detail="That email already has an account")
+    async with get_session() as session:
+        user = User(
+            workspace_id=workspace.id,
+            email=email,
+            role=payload.role,
+            password_hash=hash_password(payload.password),
+        )
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+        data = {
+            "id": str(user.id),
+            "email": user.email,
+            "role": user.role,
+            "has_password": True,
+            "created_at": user.created_at.isoformat() if user.created_at else "",
+        }
+    return data
+
+
+@app.get("/api/v1/api-keys")
+async def list_api_keys(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(ApiKey)
+                .where(ApiKey.workspace_id == workspace.id)
+                .order_by(ApiKey.created_at.desc())
+            )
+        ).scalars().all()
+        keys = [
+            {
+                "id": str(k.id),
+                "name": k.name,
+                "prefix": k.prefix,
+                "revoked": k.revoked,
+                "created_at": k.created_at.isoformat() if k.created_at else "",
+                "last_used_at": k.last_used_at.isoformat() if k.last_used_at else None,
+            }
+            for k in rows
+        ]
+        await session.commit()
+    return {"keys": keys}
+
+
+@app.delete("/api/v1/api-keys/{key_id}", status_code=204)
+async def revoke_api_key(key_id: uuid.UUID, workspace: Workspace = Depends(require_api_key)) -> None:
+    async with get_session() as session:
+        key = await session.get(ApiKey, key_id)
+        if key is None or key.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="API key not found")
+        key.revoked = True
+        await session.commit()
+
+
+@app.delete("/api/v1/knowledge-graph")
+async def reset_knowledge_graph(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        result = await session.execute(
+            delete(RagMemory).where(RagMemory.workspace_id == workspace.id)
+        )
+        await session.commit()
+    return {"deleted": result.rowcount or 0}
+
+
 _auth_hits: dict[str, list[float]] = defaultdict(list)
 
 
@@ -420,6 +741,8 @@ def _run_summary(run: Run) -> dict:
         "tokens_out": run.tokens_out,
         "cost_usd": round(run.cost_usd or 0.0, 4),
         "error": run.error,
+        "product": run.product,
+        "depth": int((run.config or {}).get("depth", 1) or 1),
     }
 
 

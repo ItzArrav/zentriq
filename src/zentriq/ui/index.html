@@ -310,6 +310,10 @@
           <button type="button" data-product="pr" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">PR</button>
           <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Voice</button>
         </div>
+        <div id="app-wrap" class="hidden">
+          <label class="text-[10px] uppercase tracking-wider text-slate-500">Application</label>
+          <select id="app-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
+        </div>
         <label id="depth-wrap" class="flex w-fit items-center gap-2 text-[11.5px] text-slate-400">
           <input id="depth2" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" />
           Follow same-origin links (depth 2)
@@ -746,6 +750,11 @@ async function boot() {
     renderMe();
     const runs = await loadHistory();
     const firstWithPlan = (runs || []).find((r) => r.status === "COMPLETED") || (runs || [])[0];
+    await loadApplications();
+    const appSelect = document.getElementById("app-select");
+    if (appSelect) appSelect.onchange = () => {
+      if (appSelect.value) document.getElementById("url").value = appSelect.value;
+    };
     if (firstWithPlan && !S.plan) await loadRun(firstWithPlan.id);
     switchView("overview");
     renderOverview();
@@ -1624,7 +1633,7 @@ const SECTION_META = {
   insights: ["Analytics", "Insights", "Pass rate, duration and spend across recent runs."],
   coverage: ["Analytics", "Coverage", "Where the latest matrix concentrates."],
   automations: ["Integration", "Automations", "CI, MCP and API entry points for this workspace."],
-  settings: ["Workspace", "Settings", "Workspace name, plan and credentials."],
+  settings: ["Workspace", "Settings", "Workspace configuration, models, knowledge and access."],
   integrations: ["Workspace", "Integrations", "Connect your tools and services to bring testing into your workflow."],
 };
 
@@ -1654,6 +1663,402 @@ async function openCase(runId, caseId) {
   await loadRun(runId);
   const tc = (S.plan?.test_cases || []).find((c) => c.id === caseId);
   if (tc) { S.selected = tc; showCase(tc); renderRows(); }
+}
+
+
+const SETTINGS_TABS = [
+  ["general", "General"],
+  ["applications", "Applications & Envs"],
+  ["models", "Models"],
+  ["knowledge", "Knowledge"],
+  ["crawling", "Crawling"],
+  ["keys", "API keys"],
+  ["members", "Members"],
+  ["billing", "Billing"],
+];
+
+function settingsTabClass(active) {
+  return active
+    ? "rounded border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11.5px] text-accent"
+    : "rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:text-slate-200";
+}
+
+function settingsTabRow(active) {
+  return `<div class="flex flex-wrap items-center gap-1.5 border-b border-line pb-3">
+    ${SETTINGS_TABS.map(([k, l]) => `<button data-stab="${k}" class="${settingsTabClass(k === active)}">${l}</button>`).join("")}
+    <span class="mx-1 h-4 w-px bg-line"></span>
+    <button data-goto="integrations" class="${settingsTabClass(false)}">Integrations</button>
+    <button data-goto="mcp" class="${settingsTabClass(false)}">MCP server</button>
+  </div>`;
+}
+
+async function renderSettingsPanel(tab) {
+  const panel = document.getElementById("set-panel");
+  if (!panel) return;
+  panel.innerHTML = '<div class="py-10 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-slate-600">Loading…</div>';
+  try {
+    if (tab === "general") return renderSettingsGeneral(panel);
+    if (tab === "applications") return await renderSettingsApplications(panel);
+    if (tab === "models") return await renderSettingsModels(panel);
+    if (tab === "knowledge") return await renderSettingsKnowledge(panel);
+    if (tab === "crawling") return await renderSettingsCrawling(panel);
+    if (tab === "keys") return await renderSettingsKeys(panel);
+    if (tab === "members") return await renderSettingsMembers(panel);
+    return renderSettingsBilling(panel);
+  } catch (err) {
+    panel.innerHTML = `<div class="rounded-lg border border-line bg-panel/40 p-5 text-[12.5px] text-rose-300">${esc(err.message)}</div>`;
+  }
+}
+
+function renderSettingsGeneral(panel) {
+  const ws = S.me?.workspace || {};
+  const u = S.me?.usage || {};
+  const used = u.audits_used || 0;
+  const limit = u.audits_limit || 0;
+  panel.innerHTML = `<div class="grid max-w-[880px] gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
+      <label class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
+      <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
+      <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
+      <div class="mt-4 space-y-1 text-[11.5px] text-slate-500">
+        <div>Plan <span class="ml-2 text-slate-300">${esc((ws.plan || "—").toUpperCase())}</span></div>
+        <div>Audits <span class="ml-2 text-slate-300">${used} / ${limit}</span></div>
+      </div>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Access</div>
+      <button id="set-key" class="mt-4 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-500">manage</span></button>
+      <button id="set-theme" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Appearance</span><span class="font-mono text-[10px] text-slate-500">light / dark</span></button>
+      <button id="set-signout" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-rose-300 hover:border-rose-400/40"><span>Sign out</span><span class="font-mono text-[10px] text-slate-500">→</span></button>
+    </div>
+  </div>`;
+  document.getElementById("set-save").onclick = async () => {
+    const name = document.getElementById("set-name").value.trim();
+    if (!name) return;
+    await api("/api/v1/workspace", { method: "PATCH", body: JSON.stringify({ name }) });
+    S.me.workspace.name = name;
+    document.getElementById("side-workspace").textContent = name;
+    renderOverview();
+    document.getElementById("section-sub").textContent = "Saved.";
+  };
+  document.getElementById("set-key").onclick = () => openKeyModal();
+  document.getElementById("set-theme").onclick = () => applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+  document.getElementById("set-signout").onclick = () => { localStorage.removeItem("zq_key"); location.href = "/login"; };
+}
+
+async function renderSettingsApplications(panel) {
+  const apps = (await api("/api/v1/applications")).applications || [];
+  const rows = apps.map((a) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
+    <span class="h-1.5 w-1.5 rounded-full ${a.is_default ? "bg-accent" : "bg-slate-600"}"></span>
+    <span class="text-[12.5px] text-slate-200">${esc(a.name)}</span>
+    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(a.environment)}</span>
+    <span class="min-w-0 flex-1 truncate font-mono text-[10.5px] text-slate-500">${esc(a.url)}</span>
+    <button data-del-app="${esc(a.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+  </div>`).join("");
+  panel.innerHTML = `<div class="max-w-[900px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Applications & environments</div>
+      <p class="mt-1 max-w-[620px] text-[11.5px] leading-5 text-slate-500">Tests belong to an application; environments point the same matrix at development, staging or production. The default shows up in the run form.</p>
+    </div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-10 text-center text-[12px] text-slate-500">No applications yet. Add one below.</div>'}</div>
+    <form id="app-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="app-name" required placeholder="Web app" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="app-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Environment</label><select id="app-env" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option></select></div>
+      <label class="mt-6 flex items-center gap-2 text-[11.5px] text-slate-400"><input id="app-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default application</label>
+      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add application</button></div>
+    </form>
+  </div>`;
+  panel.querySelectorAll("[data-del-app]").forEach((b) => b.onclick = async () => {
+    await api(`/api/v1/applications/${b.dataset.delApp}`, { method: "DELETE" });
+    await loadApplications();
+    await renderSettingsApplications(panel);
+  });
+  document.getElementById("app-form").onsubmit = async (e) => {
+    e.preventDefault();
+    await api("/api/v1/applications", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("app-name").value.trim(),
+        url: document.getElementById("app-url").value.trim(),
+        environment: document.getElementById("app-env").value,
+        is_default: document.getElementById("app-default").checked,
+      }),
+    });
+    await loadApplications();
+    await renderSettingsApplications(panel);
+  };
+}
+
+async function renderSettingsModels(panel) {
+  const cfg = await api("/api/v1/settings");
+  const options = (current, fallback) => {
+    const known = cfg.models.map((m) => m.id);
+    const extra = known.includes(current) || current === fallback ? "" : `<option value="${esc(current)}">Custom · ${esc(current)}</option>`;
+    return `<option value="${esc(fallback)}">Default · ${esc(fallback)}</option>${extra}`
+      + cfg.models.filter((m) => m.id !== fallback).map((m) => `<option value="${esc(m.id)}">${esc(m.label)} — ${esc(m.note)}</option>`).join("");
+  };
+  panel.innerHTML = `<div class="max-w-[640px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Models</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Choose the model for each agent. Defaults come from the deployment environment; overrides apply to new runs in this workspace.</p>
+      <div id="model-balance" class="mt-3 hidden rounded border px-3 py-2 text-[11px]"></div>
+    </div>
+    <div class="space-y-5 rounded-lg border border-line bg-panel/40 p-5">
+      <div>
+        <label class="text-[10px] uppercase tracking-wider text-slate-500">Planner</label>
+        <select id="model-planner" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.planner_model, cfg.defaults.planner_model)}</select>
+        <p class="mt-1.5 text-[10.5px] text-slate-600">Designs the P0–P3 matrix from the live snapshot.</p>
+      </div>
+      <div>
+        <label class="text-[10px] uppercase tracking-wider text-slate-500">Self-healer</label>
+        <select id="model-healer" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.healer_model, cfg.defaults.healer_model)}</select>
+        <p class="mt-1.5 text-[10.5px] text-slate-600">Proposes one bounded locator repair when a step breaks.</p>
+      </div>
+      <button id="model-save" class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save models</button>
+      <span id="model-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+    </div>
+  </div>`;
+  api("/api/v1/settings/balance").then(({ balance_usd }) => {
+    const el = document.getElementById("model-balance");
+    if (!el || balance_usd === null || balance_usd === undefined) return;
+    const low = balance_usd < 0.5;
+    el.className = "mt-3 rounded border px-3 py-2 text-[11px] " + (low ? "border-amber-400/30 text-amber-300" : "border-line text-slate-500");
+    el.textContent = "OpenRouter balance: $" + Number(balance_usd).toFixed(2) + (low ? " — only GPT-4o mini is affordable; add credits to run the other models." : "");
+  });
+  document.getElementById("model-planner").value = cfg.planner_model;
+  document.getElementById("model-healer").value = cfg.healer_model;
+  document.getElementById("model-save").onclick = async () => {
+    await api("/api/v1/settings", {
+      method: "PATCH",
+      body: JSON.stringify({
+        planner_model: document.getElementById("model-planner").value,
+        healer_model: document.getElementById("model-healer").value,
+      }),
+    });
+    document.getElementById("model-msg").textContent = "Saved";
+  };
+}
+
+async function renderSettingsKnowledge(panel) {
+  const items = (await api("/api/v1/knowledge")).items || [];
+  const block = (kind, title, hint) => {
+    const list = items.filter((i) => i.kind === kind);
+    const rows = list.map((i) => `<div class="flex items-start gap-3 px-4 py-3">
+      <div class="min-w-0 flex-1"><div class="text-[12.5px] text-slate-200">${esc(i.title)}</div><div class="mt-0.5 text-[11px] leading-5 text-slate-500">${esc(i.body)}</div></div>
+      <button data-del-knowledge="${esc(i.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+    </div>`).join("");
+    return `<div>
+      <div class="text-[13px] font-medium text-slate-200">${title}</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">${hint}</p>
+      <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-6 text-center text-[11.5px] text-slate-600">Nothing yet.</div>'}</div>
+    </div>`;
+  };
+  panel.innerHTML = `<div class="max-w-[900px] space-y-6">
+    ${block("assistant", "Assistant knowledge", "Project context injected into the planner: product summary, flows, test accounts, what not to touch.")}
+    ${block("test_agent", "Test agent knowledge", "Rules applied while executing: selectors to prefer, known banners, wait conditions.")}
+    <form id="knowledge-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5">
+      <div class="grid gap-3 sm:grid-cols-[10rem_1fr]">
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Agent</label><select id="knowledge-kind" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="assistant">Assistant</option><option value="test_agent">Test agent</option></select></div>
+        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Title</label><input id="knowledge-title" required placeholder="Checkout requires a test card" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      </div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Detail</label><textarea id="knowledge-body" required rows="3" placeholder="Use card 4242 4242 4242 4242; dismiss the cookie banner before asserting." class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]"></textarea></div>
+      <div><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add knowledge</button></div>
+    </form>
+  </div>`;
+  panel.querySelectorAll("[data-del-knowledge]").forEach((b) => b.onclick = async () => {
+    await api(`/api/v1/knowledge/${b.dataset.delKnowledge}`, { method: "DELETE" });
+    await renderSettingsKnowledge(panel);
+  });
+  document.getElementById("knowledge-form").onsubmit = async (e) => {
+    e.preventDefault();
+    await api("/api/v1/knowledge", {
+      method: "POST",
+      body: JSON.stringify({
+        kind: document.getElementById("knowledge-kind").value,
+        title: document.getElementById("knowledge-title").value.trim(),
+        body: document.getElementById("knowledge-body").value.trim(),
+      }),
+    });
+    await renderSettingsKnowledge(panel);
+  };
+}
+
+async function renderSettingsCrawling(panel) {
+  const cfg = await api("/api/v1/settings");
+  const runs = (S.runs || []).filter((r) => ["web", "mobile", "pr"].includes(r.product || "web")).slice(0, 10);
+  const rows = runs.map((r) => {
+    const c = r.counts || {};
+    return `<tr class="border-b border-line last:border-0">
+      <td class="px-4 py-3 font-mono text-[10.5px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
+      <td class="px-4 py-3 font-mono text-[10px] text-slate-500">depth ${r.depth || 1}</td>
+      <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${c.TOTAL || 0} cases</td>
+      <td class="px-4 py-3 font-mono text-[10px] ${r.status === "COMPLETED" ? "text-emerald-400" : r.status === "FAILED" ? "text-rose-400" : "text-amber-300"}">${esc(r.status)}</td>
+      <td class="px-4 py-3 font-mono text-[10px] text-slate-600">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+    </tr>`;
+  }).join("");
+  panel.innerHTML = `<div class="max-w-[980px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Crawling</div>
+      <p class="mt-1 max-w-[640px] text-[11.5px] leading-5 text-slate-500">Control which hosts audits may target and review recent crawls. Depth-2 runs follow same-origin links from the landing page.</p>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Allowed crawl domains</div>
+      <p class="mt-2 text-[11.5px] leading-5 text-slate-500">When set, audits can only target these hosts and their subdomains. Leave empty to allow any public host.</p>
+      <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input id="crawl-domains" value="${esc((cfg.allowed_domains || []).join(", "))}" placeholder="staging.yourapp.com, yourapp.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
+        <button id="crawl-save" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save allowlist</button>
+      </div>
+      <div id="crawl-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+    </div>
+    <div>
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Recent crawls</div>
+      <div class="mt-3 overflow-x-auto rounded-lg border border-line bg-panel/40">
+        <table class="w-full min-w-[640px] text-left"><tbody>${rows || '<tr><td class="px-4 py-8 text-center text-[12px] text-slate-500">No crawls yet.</td></tr>'}</tbody></table>
+      </div>
+    </div>
+    <div class="rounded-lg border border-rose-400/20 bg-panel/40 p-5">
+      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-rose-300">Danger zone</div>
+      <p class="mt-2 text-[11.5px] leading-5 text-slate-500">Reset the knowledge graph deletes recalled defects for this workspace. Use it when the base URL or data model changes.</p>
+      <button id="rag-reset" class="mt-3 h-9 rounded border border-rose-400/40 px-4 text-[12px] text-rose-300 hover:bg-rose-400/10">Reset knowledge graph</button>
+      <div id="rag-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+    </div>
+  </div>`;
+  document.getElementById("crawl-save").onclick = async () => {
+    const raw = document.getElementById("crawl-domains").value;
+    const domains = raw.split(",").map((d) => d.trim()).filter(Boolean);
+    await api("/api/v1/settings", { method: "PATCH", body: JSON.stringify({ allowed_domains: domains }) });
+    document.getElementById("crawl-msg").textContent = domains.length ? `Saved ${domains.length} domain(s)` : "Allowlist cleared";
+  };
+  document.getElementById("rag-reset").onclick = async () => {
+    if (!confirm("Delete all recalled defects for this workspace?")) return;
+    const res = await api("/api/v1/knowledge-graph", { method: "DELETE" });
+    document.getElementById("rag-msg").textContent = `Deleted ${res.deleted} memories`;
+    S.me.rag_memories = 0;
+    renderMe();
+  };
+}
+
+async function renderSettingsKeys(panel) {
+  const keys = (await api("/api/v1/api-keys")).keys || [];
+  const rows = keys.map((k) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
+    <span class="font-mono text-[10.5px] text-slate-300">${esc(k.prefix)}…</span>
+    <span class="text-[11.5px] text-slate-400">${esc(k.name)}</span>
+    <span class="min-w-0 flex-1 font-mono text-[9.5px] uppercase tracking-[0.1em] ${k.revoked ? "text-rose-300" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
+    <span class="font-mono text-[9.5px] text-slate-600">${esc((k.created_at || "").slice(0, 10))}</span>
+    ${k.revoked ? "" : `<button data-revoke="${esc(k.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">revoke</button>`}
+  </div>`).join("");
+  panel.innerHTML = `<div class="max-w-[900px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">API keys</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Service keys for CI and server-side calls. The raw value is shown once at creation.</p>
+    </div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No keys yet.</div>'}</div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <label class="text-[10px] uppercase tracking-wider text-slate-500">New key name</label>
+      <div class="mt-1 flex flex-col gap-2 sm:flex-row">
+        <input id="key-name" placeholder="CI runner" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
+        <button id="key-create" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Create key</button>
+      </div>
+      <div id="key-raw" class="mt-3 hidden rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[11px] text-accent"></div>
+    </div>
+  </div>`;
+  panel.querySelectorAll("[data-revoke]").forEach((b) => b.onclick = async () => {
+    await api(`/api/v1/api-keys/${b.dataset.revoke}`, { method: "DELETE" });
+    await renderSettingsKeys(panel);
+  });
+  document.getElementById("key-create").onclick = async () => {
+    const name = document.getElementById("key-name").value.trim() || "additional";
+    const res = await api(`/api/v1/api-keys?name=${encodeURIComponent(name)}`, { method: "POST" });
+    const box = document.getElementById("key-raw");
+    box.textContent = res.api_key;
+    box.classList.remove("hidden");
+    await renderSettingsKeys(panel);
+    const again = document.getElementById("key-raw");
+    again.textContent = res.api_key;
+    again.classList.remove("hidden");
+  };
+}
+
+async function renderSettingsMembers(panel) {
+  const members = (await api("/api/v1/members")).members || [];
+  const rows = members.map((m) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
+    <span class="grid h-7 w-7 place-items-center rounded-full border border-line bg-ink font-mono text-[9px] text-slate-400">${esc((m.email || "?").slice(0, 2).toUpperCase())}</span>
+    <span class="text-[12.5px] text-slate-200">${esc(m.email)}</span>
+    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(m.role)}</span>
+    <span class="min-w-0 flex-1 font-mono text-[9.5px] text-slate-600">${m.has_password ? "password set" : "no password"}</span>
+  </div>`).join("");
+  panel.innerHTML = `<div class="max-w-[900px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Members</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Add a teammate with a password they can change after signing in. Each email is a single account across workspaces.</p>
+    </div>
+    <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows}</div>
+    <form id="member-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="member-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div class="sm:col-span-3"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add member</button><span id="member-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span></div>
+    </form>
+  </div>`;
+  document.getElementById("member-form").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/v1/members", {
+        method: "POST",
+        body: JSON.stringify({
+          email: document.getElementById("member-email").value.trim(),
+          password: document.getElementById("member-password").value,
+          role: document.getElementById("member-role").value,
+        }),
+      });
+      await renderSettingsMembers(panel);
+    } catch (err) {
+      document.getElementById("member-msg").textContent = err.message;
+    }
+  };
+}
+
+function renderSettingsBilling(panel) {
+  const ws = S.me?.workspace || {};
+  const u = S.me?.usage || {};
+  const used = u.audits_used || 0;
+  const limit = u.audits_limit || 0;
+  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  panel.innerHTML = `<div class="max-w-[640px] space-y-6">
+    <div>
+      <div class="text-[13px] font-medium text-slate-200">Billing</div>
+      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Usage for the current period. This deployment has no billing provider connected; the workspace owner raises the audit limit.</p>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5">
+      <div class="flex items-baseline justify-between"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Plan</div><div class="font-mono text-[10px] uppercase tracking-[0.1em] text-accent">${esc((ws.plan || "trial").toUpperCase())}</div></div>
+      <div class="mt-4 flex items-baseline justify-between text-[11.5px] text-slate-500"><span>Audits</span><span class="text-slate-300">${used} / ${limit}</span></div>
+      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div class="h-full rounded bg-accent" style="width:${pct}%"></div></div>
+      <div class="mt-4 grid grid-cols-2 gap-3 text-[11.5px] text-slate-500">
+        <div>Tokens <span class="ml-1 text-slate-300">${((u.tokens_in || 0) + (u.tokens_out || 0)).toLocaleString()}</span></div>
+        <div>Spend <span class="ml-1 text-slate-300">$${Number(u.cost_usd || 0).toFixed(4)}</span></div>
+        <div>Period <span class="ml-1 text-slate-300">${esc(u.period || "—")}</span></div>
+        <div>Memories <span class="ml-1 text-slate-300">${S.me?.rag_memories ?? 0}</span></div>
+      </div>
+    </div>
+    <div class="rounded-lg border border-line bg-panel/40 p-5 text-[11.5px] leading-6 text-slate-500">
+      Need more audits? Ask the owner to raise the limit with <span class="font-mono text-[10.5px] text-slate-300">POST /api/v1/admin/workspaces/&lt;id&gt;/quota</span> and the admin token. Self-serve checkout is intentionally absent in this deployment.
+    </div>
+  </div>`;
+}
+
+async function loadApplications() {
+  try {
+    const { applications } = await api("/api/v1/applications");
+    const sel = document.getElementById("app-select");
+    const wrap = document.getElementById("app-wrap");
+    if (!sel || !wrap) return;
+    sel.innerHTML = '<option value="">Custom URL</option>' + (applications || []).map((a) => `<option value="${esc(a.url)}">${esc(a.name)} · ${esc(a.environment)}</option>`).join("");
+    wrap.classList.toggle("hidden", !(applications || []).length);
+  } catch {
+    /* applications are optional */
+  }
 }
 
 async function renderSection(kind) {
@@ -1799,38 +2204,21 @@ async function renderSection(kind) {
   }
 
   if (kind === "settings") {
-    const ws = S.me?.workspace || {};
-    const u = S.me?.usage || {};
-    body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
-      <div class="rounded-lg border border-line bg-panel/40 p-5">
-        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
-        <label class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
-        <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
-        <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
-        <div class="mt-4 text-[11.5px] text-slate-500">Plan: <span class="text-slate-300">${esc(ws.plan || "—")}</span></div>
-        <div class="text-[11.5px] text-slate-500">Audits: <span class="text-slate-300">${u.audits_used || 0} / ${u.audits_limit || 0}</span></div>
-      </div>
-      <div class="rounded-lg border border-line bg-panel/40 p-5">
-        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Credentials & access</div>
-        <button id="set-key" class="mt-4 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-500">manage</span></button>
-        <button id="set-integrations" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Integrations</span><span class="font-mono text-[10px] text-slate-500">connect</span></button>
-        <button id="set-theme" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Appearance</span><span class="font-mono text-[10px] text-slate-500">light / dark</span></button>
-        <button id="set-signout" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-rose-300 hover:border-rose-400/40"><span>Sign out</span><span class="font-mono text-[10px] text-slate-500">→</span></button>
-      </div>
-    </div>`;
-    document.getElementById("set-save").onclick = async () => {
-      const name = document.getElementById("set-name").value.trim();
-      if (!name) return;
-      await api("/api/v1/workspace", { method: "PATCH", body: JSON.stringify({ name }) });
-      S.me.workspace.name = name;
-      document.getElementById("side-workspace").textContent = name;
-      renderOverview();
-      document.getElementById("section-sub").textContent = "Saved.";
+    if (!S.stab) S.stab = "general";
+    const drawShell = () => {
+      body.innerHTML = `<div class="max-w-[1040px]">${settingsTabRow(S.stab)}<div id="set-panel" class="mt-6"></div></div>`;
+      body.querySelectorAll("[data-stab]").forEach((b) => b.onclick = () => {
+        S.stab = b.dataset.stab;
+        drawShell();
+        renderSettingsPanel(S.stab);
+      });
+      body.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => {
+        if (b.dataset.goto === "mcp") switchView("mcp");
+        else document.querySelector('[data-section="integrations"]').click();
+      });
     };
-    document.getElementById("set-key").onclick = () => openKeyModal();
-    document.getElementById("set-integrations").onclick = () => document.querySelector('[data-section="integrations"]').click();
-    document.getElementById("set-theme").onclick = () => applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
-    document.getElementById("set-signout").onclick = () => { localStorage.removeItem("zq_key"); location.href = "/login"; };
+    drawShell();
+    await renderSettingsPanel(S.stab);
     return;
   }
 
