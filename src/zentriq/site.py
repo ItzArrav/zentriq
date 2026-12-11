@@ -161,25 +161,52 @@ SERVICES: list[dict] = [
             "zentriq_run_audit tool",
             "zentriq_get_run tool",
             "zentriq_search_defects tool",
-            "stdio transport",
-            "Workspace-scoped API key",
+            "Streamable HTTP and stdio transports",
+            "Workspace-scoped bearer API key",
             "Structured JSON responses",
-            "Artifact paths returned to the agent",
+            "Artifact URLs returned to the agent",
             "Same pipeline as the API",
         ],
         "steps": [
-            ("Register", "Add the server command to your MCP client."),
+            ("Register", "Add the /mcp URL and bearer key to your MCP client."),
             ("Call", "Invoke a tool with a URL or run id."),
-            ("Read", "Get counts, failures and artifact paths back."),
+            ("Poll", "Read status, counts, failures and artifact URLs back."),
             ("Iterate", "Ask the agent to inspect or extend the plan."),
         ],
         "deliverables": [
-            ("MCP config", "Copy-paste client configuration."),
-            ("Tool schemas", "Parameters and return shapes."),
-            ("Run summaries", "Status, counts and failure excerpts."),
-            ("Memory search", "Historical defects for grounding."),
+            ("Hosted endpoint", "Streamable HTTP at /mcp with Bearer auth."),
+            ("Client config", "Copy-paste JSON for Claude, Cursor or OpenCode."),
+            ("Tool schemas", "Run, fetch and memory tools with typed parameters."),
+            ("Workspace scoping", "Per-key tenant isolation and artifact URLs."),
         ],
-        "meta": [("Transport", "stdio"), ("Tools", "3"), ("Auth", "Workspace key")],
+        "meta": [("Transport", "Streamable HTTP · stdio"), ("Tools", "3"), ("Auth", "Workspace key")],
+        "note": "Available on Pro and Agency plans — Starter excludes MCP access.",
+        "extra": """
+  <section class="border-t border-line bg-wash">
+    <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-10">
+      <div class="md:col-span-4">
+        <div class="eyebrow">Connect</div>
+        <h2 class="mt-3 text-[28px] leading-[1.08] tracking-[-0.02em] font-medium">Hosted config.</h2>
+        <p class="mt-4 max-w-[18rem] text-[13px] leading-6 text-muted">Paste this into Claude Code, Cursor or OpenCode. The bearer token is your workspace API key.</p>
+      </div>
+      <div class="md:col-span-8">
+        <pre class="overflow-x-auto rounded-[4px] border border-line bg-white p-5 font-mono text-[11.5px] leading-6 text-ink/85">{
+  "mcpServers": {
+    "zentriq": {
+      "url": "https://zentriq.duckdns.org/mcp",
+      "headers": { "Authorization": "Bearer zq_live_..." }
+    }
+  }
+}</pre>
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-[4px] border border-line bg-white p-4"><div class="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">zentriq_run_audit</div><p class="mt-2 text-[12px] leading-5 text-muted">url, context, role_or_state, max_cases. Queues a run and returns a run_id.</p></div>
+          <div class="rounded-[4px] border border-line bg-white p-4"><div class="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">zentriq_get_run</div><p class="mt-2 text-[12px] leading-5 text-muted">run_id. Returns status, plan, case results and artifact URLs.</p></div>
+          <div class="rounded-[4px] border border-line bg-white p-4"><div class="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">zentriq_search_defects</div><p class="mt-2 text-[12px] leading-5 text-muted">query, top_k. Searches workspace defect memory.</p></div>
+        </div>
+        <p class="mt-4 text-[12px] leading-6 text-muted">Local repo use is still supported with <span class="font-mono text-ink">"command": "zentriq", "args": ["mcp"]</span> over stdio.</p>
+      </div>
+    </div>
+  </section>""",
     },
     {
         "slug": "reporting",
@@ -596,7 +623,7 @@ def render_service(slug: str) -> str | None:
         <div class="eyebrow">At a glance</div>
         <dl class="mt-4 grid grid-cols-1 gap-4">{meta}</dl>
       </div>
-      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Included in every plan</p>
+      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">{s.get('note', 'Included in every plan')}</p>
     </div>
   </section>
 
@@ -629,6 +656,8 @@ def render_service(slug: str) -> str | None:
       <div class="md:col-span-8"><div class="border-t border-ink">{deliverables}</div></div>
     </div>
   </section>
+
+  {s.get('extra', '')}
 
   <section class="border-t border-line">
     <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-10">

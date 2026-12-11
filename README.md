@@ -154,19 +154,37 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 
 ### MCP (Claude Code / Cursor / OpenCode)
 
+Hosted Streamable HTTP endpoint: `https://zentriq.duckdns.org/mcp`
+(authenticate with `Authorization: Bearer <workspace API key>` or `X-API-Key`).
+
+```json
+{
+  "mcpServers": {
+    "zentriq": {
+      "url": "https://zentriq.duckdns.org/mcp",
+      "headers": { "Authorization": "Bearer zq_live_..." }
+    }
+  }
+}
+```
+
+Local stdio from the repository still works:
+
 ```json
 {
   "mcpServers": {
     "zentriq": {
       "command": "zentriq",
-      "args": ["mcp"]
+      "args": ["mcp"],
+      "env": { "ZENTRIQ_BOOTSTRAP_API_KEY": "zq_live_..." }
     }
   }
 }
 ```
 
 Tools: `zentriq_run_audit(url, context, role_or_state, max_cases)`, `zentriq_get_run(run_id)`,
-`zentriq_search_defects(query, top_k)`.
+`zentriq_search_defects(query, top_k)`. Hosted calls to `zentriq_run_audit` queue the run and
+return a `run_id`; poll it with `zentriq_get_run`.
 
 ---
 

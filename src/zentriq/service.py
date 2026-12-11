@@ -323,6 +323,7 @@ async def _finish_run(
                 "gate": gate,
                 "model": usage.get("model"),
                 "via": usage.get("via"),
+                "planner_error": usage.get("error"),
                 "planner_ms": usage.get("plan_ms"),
                 "visual_diff_pct": visual["pct"] if visual else None,
                 "visual_baseline": visual["baseline"] if visual else None,

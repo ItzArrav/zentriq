@@ -114,10 +114,24 @@ zentriq mcp               # stdio MCP server</pre>
 
     <section id="mcp" class="scroll-mt-8">
       <h2 class="text-[26px] font-medium tracking-[-0.02em]">MCP server</h2>
-      <p class="mt-3 text-[13px] leading-6 text-muted">Expose audits to Claude Code, Cursor or OpenCode as tools.</p>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Expose audits to Claude Code, Cursor or OpenCode as tools. Hosted clients use Streamable HTTP at <span class="font-mono text-[12px] text-ink">/mcp</span> with a workspace key.</p>
       <pre class="mt-4 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">{
   "mcpServers": {
-    "zentriq": { "command": "zentriq", "args": ["mcp"] }
+    "zentriq": {
+      "url": "https://zentriq.duckdns.org/mcp",
+      "headers": { "Authorization": "Bearer zq_live_..." }
+    }
+  }
+}</pre>
+      <p class="mt-3 text-[13px] leading-6 text-muted">The key is the same workspace API key used by the console and REST API. Hosted <span class="font-mono text-[12px] text-ink">zentriq_run_audit</span> queues the run and returns a <span class="font-mono text-[12px] text-ink">run_id</span>; poll it with <span class="font-mono text-[12px] text-ink">zentriq_get_run</span>.</p>
+      <p class="mt-4 text-[13px] leading-6 text-muted">Running from the repository over stdio:</p>
+      <pre class="mt-2 overflow-x-auto rounded-[4px] border border-line bg-wash p-5 font-mono text-[11.5px] leading-6 text-ink/85">{
+  "mcpServers": {
+    "zentriq": {
+      "command": "zentriq",
+      "args": ["mcp"],
+      "env": { "ZENTRIQ_BOOTSTRAP_API_KEY": "zq_live_..." }
+    }
   }
 }</pre>
       <p class="mt-3 text-[13px] leading-6 text-muted"><span class="font-mono text-[12px] text-ink">zentriq_run_audit</span> · <span class="font-mono text-[12px] text-ink">zentriq_get_run</span> · <span class="font-mono text-[12px] text-ink">zentriq_search_defects</span></p>
@@ -142,6 +156,7 @@ zentriq mcp               # stdio MCP server</pre>
           </tbody>
         </table>
       </div>
+      <p class="mt-3 text-[12px] leading-6 text-muted">Runs that fall back to the heuristic planner show a <span class="font-mono text-[11.5px] text-ink">heuristic</span> badge in the console. Inspect <span class="font-mono text-[11.5px] text-ink">run.stats.planner_error</span> for the reason; an OpenRouter 402 means the key has insufficient credits for the requested token budget.</p>
     </section>
 
     <section id="security" class="scroll-mt-8">

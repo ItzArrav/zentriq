@@ -419,6 +419,7 @@
         <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
         <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-semibold text-slate-200">$0</b></span>
         <span id="m-gate" class="hidden items-baseline gap-1.5">pr gate <b id="m-gate-val" class="tnum text-[13px] font-semibold text-rose-400">-</b></span>
+        <span id="m-planner" class="hidden items-baseline gap-1.5" title="">planner <b id="m-planner-val" class="tnum text-[13px] font-semibold text-amber-300">heuristic</b></span>
         <span id="progress-label" class="ml-auto font-mono text-[10px] text-slate-500">0 / 0</span>
       </div>
       <div class="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-line/50">
@@ -563,14 +564,14 @@
       <h2 class="font-display text-2xl font-bold tracking-tight mt-1">MCP server</h2>
       <p class="text-xs text-slate-500 mt-1">Expose audits to Claude Code, Cursor or OpenCode as Model Context Protocol tools.</p>
     </div>
-    <span class="px-2.5 py-1 rounded border border-accent/30 bg-accent/10 text-accent font-mono text-[11px]">stdio · JSON-RPC</span>
+    <span class="px-2.5 py-1 rounded border border-accent/30 bg-accent/10 text-accent font-mono text-[11px]">HTTP · Streamable</span>
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Transport</div><div class="mt-1 font-mono text-sm">stdio</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Transport</div><div class="mt-1 font-mono text-sm">Streamable HTTP</div></div>
     <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tools</div><div class="tnum mt-1 text-2xl font-bold">3</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Auth</div><div class="mt-1 font-mono text-[11px] text-slate-300">workspace API key</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">API base</div><div class="mt-1 font-mono text-[11px] text-slate-300 truncate" id="mcp-base">/api/v1</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Auth</div><div class="mt-1 font-mono text-[11px] text-slate-300">Bearer API key</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Endpoint</div><div class="mt-1 font-mono text-[11px] text-slate-300 truncate" id="mcp-base">/mcp</div></div>
   </div>
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
@@ -580,7 +581,7 @@
           <div class="font-mono text-[12px] text-accent">zentriq_run_audit</div>
           <span class="text-[10px] px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 font-mono">write</span>
         </div>
-        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">Crawl, plan P0–P3, execute in Playwright with one bounded heal, and return artifact paths.</p>
+        <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">Queue a crawl → plan → Playwright run with one bounded heal. Hosted calls return a run_id; poll it with <span class="font-mono text-slate-300">zentriq_get_run</span>.</p>
         <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-400">
           <span class="px-2 py-0.5 rounded bg-ink border border-line">url*</span>
           <span class="px-2 py-0.5 rounded bg-ink border border-line">context=""</span>
@@ -620,15 +621,17 @@
         <pre id="mcp-config" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto leading-relaxed">{
   "mcpServers": {
     "zentriq": {
-      "command": "zentriq",
-      "args": ["mcp"]
+      "url": "https://zentriq.duckdns.org/mcp",
+      "headers": {
+        "Authorization": "Bearer zq_live_..."
+      }
     }
   }
 }</pre>
       </div>
       <div class="rounded-xl border border-line bg-panel p-4 text-[11px] text-slate-500 leading-relaxed">
-        <div class="text-slate-300 font-semibold mb-1">Works from the repo</div>
-        <span class="font-mono text-slate-300">zentriq mcp</span> starts the stdio server with the same <span class="font-mono">DATABASE_URL</span> and bootstrap workspace as the API.
+        <div class="text-slate-300 font-semibold mb-1">Hosted endpoint</div>
+        <span class="font-mono text-slate-300">POST /mcp</span> accepts Streamable HTTP with <span class="font-mono text-slate-300">Authorization: Bearer &lt;workspace key&gt;</span>. Running from the repo? <span class="font-mono text-slate-300">zentriq mcp</span> still works over stdio.
       </div>
     </div>
   </div>
@@ -733,6 +736,8 @@ const S = {
   section: "plans",
   product: "web",
   runCache: {},
+  sectionSeq: 0,
+  panelSeq: 0,
 };
 
 function fmtDetail(detail, fallback) {
@@ -789,6 +794,9 @@ $("#key-save").onclick = async () => {
     $("#key-modal").classList.add("hidden");
     setAuthState(true);
     renderMe();
+    // The key may point at a different workspace: reload so runs, usage and
+    // settings are not left showing the previous tenant.
+    location.reload();
   } catch (err) {
     S.key = previous;
     $("#key-error").textContent = err.message;
@@ -990,6 +998,8 @@ function resetRunUI() {
   S.plan = null; S.selected = null; S.logs = []; S.phase = "";
   $("#metrics").classList.add("hidden");
   $("#downloads").classList.add("hidden");
+  const plannerEl = document.getElementById("m-planner");
+  if (plannerEl) plannerEl.classList.add("hidden");
   $("#inspector-body").classList.add("hidden");
   $("#inspector-empty").classList.remove("hidden");
   $("#rows").innerHTML = "";
@@ -1001,11 +1011,45 @@ function resetRunUI() {
 }
 
 function connectStream(runId) {
-  const es = new EventSource(`/api/v1/runs/${runId}/events?key=${encodeURIComponent(S.key)}`);
-  S.es = es;
-  const types = ["run_started", "phase", "snapshot", "rag", "plan", "case_start", "case_end", "case_retry", "heal", "warning", "artifacts", "run_completed", "run_failed"];
-  types.forEach((type) => es.addEventListener(type, (ev) => handleEvent(JSON.parse(ev.data))));
-  es.onerror = () => { /* browser retries automatically */ };
+  const ctrl = new AbortController();
+  S.es = { close: () => ctrl.abort() };
+  fetch(`/api/v1/runs/${runId}/events`, {
+    headers: { "X-API-Key": S.key, Accept: "text/event-stream" },
+    signal: ctrl.signal,
+  })
+    .then(async (res) => {
+      if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let split;
+        while ((split = buffer.indexOf("\n\n")) >= 0) {
+          const chunk = buffer.slice(0, split);
+          buffer = buffer.slice(split + 2);
+          let type = "message";
+          let data = "";
+          chunk.split("\n").forEach((line) => {
+            if (line.startsWith("event:")) type = line.slice(6).trim();
+            else if (line.startsWith("data:")) data += line.slice(5).trimStart();
+          });
+          if (!data) continue;
+          try {
+            const ev = JSON.parse(data);
+            if (!ev.type) ev.type = type;
+            handleEvent(ev);
+          } catch { /* ignore malformed frame */ }
+        }
+      }
+    })
+    .catch((err) => {
+      if (err.name !== "AbortError") {
+        $("#status-line").textContent = "Event stream disconnected: " + err.message;
+      }
+    });
 }
 
 function startLive() {
@@ -1066,6 +1110,11 @@ function handleEvent(ev) {
     setProgress(0, S.total);
     renderRows();
     updateMetrics();
+    const plannerEl = document.getElementById("m-planner");
+    if (plannerEl) {
+      plannerEl.classList.toggle("hidden", p.used_llm !== false);
+      plannerEl.title = p.used_llm === false ? (p.planner_error || "No LLM plan was used for this run.") : "";
+    }
     $("#status-line").textContent = ev.message;
   }
   if (ev.type === "case_start") {
@@ -1399,6 +1448,13 @@ async function loadRun(runId) {
     }
     $("#m-tokens").textContent = ((run.tokens_in || 0) + (run.tokens_out || 0)).toLocaleString();
     $("#m-cost").textContent = "$" + Number(run.cost_usd || 0).toFixed(4);
+    const via = (run.stats || {}).via;
+    const plannerEl = document.getElementById("m-planner");
+    if (plannerEl) {
+      const heuristic = via === "deterministic";
+      plannerEl.classList.toggle("hidden", !heuristic);
+      plannerEl.title = heuristic ? ((run.stats || {}).planner_error || "No LLM plan was used for this run.") : "";
+    }
     $("#downloads").classList.remove("hidden");
     const visualPct = run.stats ? run.stats.visual_diff_pct : null;
     if (visualPct !== undefined && visualPct !== null) {
@@ -1528,12 +1584,19 @@ $("#cicd-refresh").onclick = () => loadCicd(true);
 $("#cicd-copy").onclick = () => copyWithFeedback($("#cicd-copy"), cicdYaml);
 
 function mcpConfigText() {
-  return '{\n  "mcpServers": {\n    "zentriq": {\n      "command": "zentriq",\n      "args": ["mcp"]\n    }\n  }\n}';
+  return JSON.stringify({
+    mcpServers: {
+      zentriq: {
+        url: location.origin + "/mcp",
+        headers: { Authorization: "Bearer " + (S.key || "zq_live_...") },
+      },
+    },
+  }, null, 2);
 }
 
 function loadMcp() {
   const base = document.getElementById("mcp-base");
-  if (base) base.textContent = location.origin + "/api/v1";
+  if (base) base.textContent = location.origin + "/mcp";
   const cfg = document.getElementById("mcp-config");
   if (cfg) cfg.textContent = mcpConfigText();
 }
@@ -1886,16 +1949,18 @@ function settingsTabRow(active) {
 
 
 async function renderSettingsReviews(panel) {
+  const token = panel.dataset.renderToken;
   const cfg = await api("/api/v1/settings");
+  if (stalePanel(panel, token)) return;
   panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Reviews</div>
       <p class="mt-1 max-w-[600px] text-[11.5px] leading-5 text-slate-500">Rules applied to pull-request audits: skip paths that cannot be tested, and choose what lands on the PR.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <label class="text-[10px] uppercase tracking-wider text-slate-500">Skip paths (comma separated)</label>
+      <label for="review-skip" class="text-[10px] uppercase tracking-wider text-slate-500">Skip paths (comma separated)</label>
       <input id="review-skip" value="${esc((cfg.skip_paths || []).join(", "))}" placeholder="docs/, migrations/, .github/" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
-      <label class="mt-4 block text-[10px] uppercase tracking-wider text-slate-500">PR comment mode</label>
+      <label for="review-mode" class="mt-4 block text-[10px] uppercase tracking-wider text-slate-500">PR comment mode</label>
       <select id="review-mode" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">
         <option value="summary">Summary + failures</option>
         <option value="failures">Only when there are failures</option>
@@ -1917,7 +1982,9 @@ async function renderSettingsReviews(panel) {
 }
 
 async function renderSettingsLabels(panel) {
+  const token = panel.dataset.renderToken;
   const labels = (await api("/api/v1/labels")).labels || [];
+  if (stalePanel(panel, token)) return;
   const rows = labels.map((l) => `<div class="flex items-center justify-between gap-3 px-4 py-3">
     <span class="text-[12.5px] text-slate-200">${esc(l.name)}</span>
     <button data-del-label="${esc(l.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
@@ -1951,8 +2018,10 @@ async function renderSettingsLabels(panel) {
 }
 
 async function renderSettingsOsTools(panel) {
+  const token = panel.dataset.renderToken;
   const messages = (await api("/api/v1/inbox")).messages || [];
   const mailpit = await api("/api/v1/mailpit").catch(() => ({ configured: false, messages: [] }));
+  if (stalePanel(panel, token)) return;
   const mailRows = (mailpit.messages || []).map((m) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <span class="text-[12.5px] text-slate-200">${esc(m.subject || "(no subject)")}</span>
@@ -1995,9 +2064,9 @@ async function renderSettingsOsTools(panel) {
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${webhookRows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No webhook messages yet.</div>'}</div>
     <form id="inbox-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-      <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">Body</label><textarea id="inbox-body" rows="2" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]">Code: 482913</textarea></div>
+      <div><label for="inbox-sender" class="text-[10px] uppercase tracking-wider text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <div><label for="inbox-subject" class="text-[10px] uppercase tracking-wider text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <div class="sm:col-span-2"><label for="inbox-body" class="text-[10px] uppercase tracking-wider text-slate-500">Body</label><textarea id="inbox-body" rows="2" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]">Code: 482913</textarea></div>
       <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Send test message</button></div>
     </form>
   </div>`;
@@ -2026,8 +2095,8 @@ async function renderSettingsTestData(panel) {
       <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Generate values for forms and API checks without touching production data.</p>
     </div>
     <form id="data-form" class="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-panel/40 p-5">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Kind</label><select id="data-kind" class="mt-1 h-10 rounded border border-line bg-ink px-3 text-[12.5px]"><option value="email">Email</option><option value="name">Name</option><option value="phone">Phone</option><option value="card">Card</option><option value="uuid">UUID</option><option value="date">Date</option><option value="text">Text</option></select></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Count</label><input id="data-count" type="number" value="5" min="1" max="50" class="mt-1 h-10 w-24 rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+      <div><label for="data-kind" class="text-[10px] uppercase tracking-wider text-slate-500">Kind</label><select id="data-kind" class="mt-1 h-10 rounded border border-line bg-ink px-3 text-[12.5px]"><option value="email">Email</option><option value="name">Name</option><option value="phone">Phone</option><option value="card">Card</option><option value="uuid">UUID</option><option value="date">Date</option><option value="text">Text</option></select></div>
+      <div><label for="data-count" class="text-[10px] uppercase tracking-wider text-slate-500">Count</label><input id="data-count" type="number" value="5" min="1" max="50" class="mt-1 h-10 w-24 rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
       <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Generate</button>
     </form>
     <pre id="data-out" class="min-h-[80px] whitespace-pre-wrap rounded-lg border border-line bg-panel/40 p-4 font-mono text-[11.5px] text-slate-300"></pre>
@@ -2045,9 +2114,14 @@ async function renderSettingsTestData(panel) {
   };
 }
 
+function stalePanel(panel, token) {
+  return panel.dataset.renderToken !== token;
+}
+
 async function renderSettingsPanel(tab) {
   const panel = document.getElementById("set-panel");
   if (!panel) return;
+  panel.dataset.renderToken = String(++S.panelSeq);
   panel.innerHTML = '<div class="py-10 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-slate-600">Loading…</div>';
   try {
     if (tab === "general") return renderSettingsGeneral(panel);
@@ -2078,7 +2152,7 @@ function renderSettingsGeneral(panel) {
   panel.innerHTML = `<div class="grid max-w-[880px] gap-4 md:grid-cols-2">
     <div class="rounded-lg border border-line bg-panel/40 p-5">
       <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
-      <label class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
+      <label for="set-name" class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
       <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
       <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
       <div class="mt-4 space-y-1 text-[11.5px] text-slate-500">
@@ -2108,7 +2182,9 @@ function renderSettingsGeneral(panel) {
 }
 
 async function renderSettingsApplications(panel) {
+  const token = panel.dataset.renderToken;
   const apps = (await api("/api/v1/applications")).applications || [];
+  if (stalePanel(panel, token)) return;
   const rows = apps.map((a) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="h-1.5 w-1.5 rounded-full ${a.is_default ? "bg-accent" : "bg-slate-600"}"></span>
     <span class="text-[12.5px] text-slate-200">${esc(a.name)}</span>
@@ -2123,9 +2199,9 @@ async function renderSettingsApplications(panel) {
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-10 text-center text-[12px] text-slate-500">No applications yet. Add one below.</div>'}</div>
     <form id="app-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="app-name" required placeholder="Web app" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="app-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Environment</label><select id="app-env" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option></select></div>
+      <div><label for="app-name" class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="app-name" required placeholder="Web app" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="app-url" class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="app-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" /></div>
+      <div><label for="app-env" class="text-[10px] uppercase tracking-wider text-slate-500">Environment</label><select id="app-env" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option></select></div>
       <label class="mt-6 flex items-center gap-2 text-[11.5px] text-slate-400"><input id="app-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default application</label>
       <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add application</button></div>
     </form>
@@ -2152,7 +2228,9 @@ async function renderSettingsApplications(panel) {
 }
 
 async function renderSettingsModels(panel) {
+  const token = panel.dataset.renderToken;
   const cfg = await api("/api/v1/settings");
+  if (stalePanel(panel, token)) return;
   const options = (current, fallback) => {
     const known = cfg.models.map((m) => m.id);
     const extra = known.includes(current) || current === fallback ? "" : `<option value="${esc(current)}">Custom · ${esc(current)}</option>`;
@@ -2167,12 +2245,12 @@ async function renderSettingsModels(panel) {
     </div>
     <div class="space-y-5 rounded-lg border border-line bg-panel/40 p-5">
       <div>
-        <label class="text-[10px] uppercase tracking-wider text-slate-500">Planner</label>
+        <label for="model-planner" class="text-[10px] uppercase tracking-wider text-slate-500">Planner</label>
         <select id="model-planner" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.planner_model, cfg.defaults.planner_model)}</select>
         <p class="mt-1.5 text-[10.5px] text-slate-600">Designs the P0–P3 matrix from the live snapshot.</p>
       </div>
       <div>
-        <label class="text-[10px] uppercase tracking-wider text-slate-500">Self-healer</label>
+        <label for="model-healer" class="text-[10px] uppercase tracking-wider text-slate-500">Self-healer</label>
         <select id="model-healer" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.healer_model, cfg.defaults.healer_model)}</select>
         <p class="mt-1.5 text-[10.5px] text-slate-600">Proposes one bounded locator repair when a step breaks.</p>
       </div>
@@ -2202,7 +2280,9 @@ async function renderSettingsModels(panel) {
 }
 
 async function renderSettingsKnowledge(panel) {
+  const token = panel.dataset.renderToken;
   const items = (await api("/api/v1/knowledge")).items || [];
+  if (stalePanel(panel, token)) return;
   const block = (kind, title, hint) => {
     const list = items.filter((i) => i.kind === kind);
     const rows = list.map((i) => `<div class="flex items-start gap-3 px-4 py-3">
@@ -2220,10 +2300,10 @@ async function renderSettingsKnowledge(panel) {
     ${block("test_agent", "Test agent knowledge", "Rules applied while executing: selectors to prefer, known banners, wait conditions.")}
     <form id="knowledge-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5">
       <div class="grid gap-3 sm:grid-cols-[10rem_1fr]">
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Agent</label><select id="knowledge-kind" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="assistant">Assistant</option><option value="test_agent">Test agent</option></select></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Title</label><input id="knowledge-title" required placeholder="Checkout requires a test card" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+        <div><label for="knowledge-kind" class="text-[10px] uppercase tracking-wider text-slate-500">Agent</label><select id="knowledge-kind" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="assistant">Assistant</option><option value="test_agent">Test agent</option></select></div>
+        <div><label for="knowledge-title" class="text-[10px] uppercase tracking-wider text-slate-500">Title</label><input id="knowledge-title" required placeholder="Checkout requires a test card" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
       </div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Detail</label><textarea id="knowledge-body" required rows="3" placeholder="Use card 4242 4242 4242 4242; dismiss the cookie banner before asserting." class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]"></textarea></div>
+      <div><label for="knowledge-body" class="text-[10px] uppercase tracking-wider text-slate-500">Detail</label><textarea id="knowledge-body" required rows="3" placeholder="Use card 4242 4242 4242 4242; dismiss the cookie banner before asserting." class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]"></textarea></div>
       <div><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add knowledge</button></div>
     </form>
   </div>`;
@@ -2246,7 +2326,9 @@ async function renderSettingsKnowledge(panel) {
 }
 
 async function renderSettingsCrawling(panel) {
+  const token = panel.dataset.renderToken;
   const cfg = await api("/api/v1/settings");
+  if (stalePanel(panel, token)) return;
   const runs = (S.runs || []).filter((r) => ["web", "mobile", "pr"].includes(r.product || "web")).slice(0, 10);
   const rows = runs.map((r) => {
     const c = r.counts || {};
@@ -2301,7 +2383,9 @@ async function renderSettingsCrawling(panel) {
 }
 
 async function renderSettingsKeys(panel) {
+  const token = panel.dataset.renderToken;
   const keys = (await api("/api/v1/api-keys")).keys || [];
+  if (stalePanel(panel, token)) return;
   const rows = keys.map((k) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="font-mono text-[10.5px] text-slate-300">${esc(k.prefix)}…</span>
     <span class="text-[11.5px] text-slate-400">${esc(k.name)}</span>
@@ -2316,9 +2400,9 @@ async function renderSettingsKeys(panel) {
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No keys yet.</div>'}</div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <label class="text-[10px] uppercase tracking-wider text-slate-500">New key name</label>
+      <label for="key-name" class="text-[10px] uppercase tracking-wider text-slate-500">New key name</label>
       <div class="mt-1 flex flex-col gap-2 sm:flex-row">
-        <input id="key-name" placeholder="CI runner" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
+        <input id="key-name" name="key_name" placeholder="CI runner" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
         <button id="key-create" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Create key</button>
       </div>
       <div id="key-raw" class="mt-3 hidden rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[11px] text-accent"></div>
@@ -2342,8 +2426,10 @@ async function renderSettingsKeys(panel) {
 }
 
 async function renderSettingsMembers(panel) {
+  const token = panel.dataset.renderToken;
   const members = (await api("/api/v1/members")).members || [];
   const invites = (await api("/api/v1/invites")).invites || [];
+  if (stalePanel(panel, token)) return;
   const pending = invites.filter((i) => !i.used_at);
   const rows = members.map((m) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="grid h-7 w-7 place-items-center rounded-full border border-line bg-ink font-mono text-[9px] text-slate-400">${esc((m.email || "?").slice(0, 2).toUpperCase())}</span>
@@ -2365,15 +2451,15 @@ async function renderSettingsMembers(panel) {
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows}</div>
     ${inviteRows ? `<div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${inviteRows}</div>` : ""}
     <form id="invite-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Invite email</label><input id="invite-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="invite-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div><label for="invite-email" class="text-[10px] uppercase tracking-wider text-slate-500">Invite email</label><input id="invite-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="invite-role" class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="invite-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
       <div class="flex items-end"><button class="h-10 w-full rounded border border-line px-4 text-[12px] text-slate-200 hover:border-accent/50">Create invite link</button></div>
       <div id="invite-link" class="hidden sm:col-span-3 rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[10.5px] text-accent"></div>
     </form>
     <form id="member-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="member-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div><label for="member-email" class="text-[10px] uppercase tracking-wider text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="member-password" class="text-[10px] uppercase tracking-wider text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="member-role" class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="member-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
       <div class="sm:col-span-3"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add member</button><span id="member-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span></div>
     </form>
   </div>`;
@@ -2446,7 +2532,9 @@ async function loadDevices() {
 }
 
 async function renderSettingsDevices(panel) {
+  const token = panel.dataset.renderToken;
   const devices = (await api("/api/v1/devices")).devices || [];
+  if (stalePanel(panel, token)) return;
   const rows = devices.map((d) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="h-1.5 w-1.5 rounded-full ${d.is_default ? "bg-accent" : "bg-slate-600"}"></span>
     <span class="text-[12.5px] text-slate-200">${esc(d.name)}</span>
@@ -2461,9 +2549,9 @@ async function renderSettingsDevices(panel) {
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-10 text-center text-[12px] text-slate-500">No presets yet. Mobile runs use 390×844.</div>'}</div>
     <form id="device-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="device-name" required placeholder="Pixel 8" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div class="grid grid-cols-2 gap-3"><div><label class="text-[10px] uppercase tracking-wider text-slate-500">Width</label><input id="device-width" type="number" value="412" min="200" max="2000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div><div><label class="text-[10px] uppercase tracking-wider text-slate-500">Height</label><input id="device-height" type="number" value="915" min="200" max="3000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div></div>
-      <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">User agent (optional)</label><input id="device-ua" placeholder="Mozilla/5.0 (Linux; Android 14; Pixel 8) …" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+      <div><label for="device-name" class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="device-name" required placeholder="Pixel 8" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div class="grid grid-cols-2 gap-3"><div><label for="device-width" class="text-[10px] uppercase tracking-wider text-slate-500">Width</label><input id="device-width" type="number" value="412" min="200" max="2000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div><div><label for="device-height" class="text-[10px] uppercase tracking-wider text-slate-500">Height</label><input id="device-height" type="number" value="915" min="200" max="3000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div></div>
+      <div class="sm:col-span-2"><label for="device-ua" class="text-[10px] uppercase tracking-wider text-slate-500">User agent (optional)</label><input id="device-ua" placeholder="Mozilla/5.0 (Linux; Android 14; Pixel 8) …" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
       <label class="flex items-center gap-2 text-[11.5px] text-slate-400"><input id="device-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default preset</label>
       <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add preset</button></div>
     </form>
@@ -2491,7 +2579,9 @@ async function renderSettingsDevices(panel) {
 }
 
 async function renderSettingsNetwork(panel) {
+  const token = panel.dataset.renderToken;
   const info = await api("/api/v1/network");
+  if (stalePanel(panel, token)) return;
   panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Network</div>
@@ -2520,9 +2610,11 @@ async function renderSettingsNetwork(panel) {
 }
 
 async function renderSettingsBilling(panel) {
+  const token = panel.dataset.renderToken;
   const ws = S.me?.workspace || {};
   const u = S.me?.usage || {};
   const status = await api("/api/v1/billing/status");
+  if (stalePanel(panel, token)) return;
   const used = u.audits_used || 0;
   const limit = u.audits_limit || 0;
   const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
@@ -2599,8 +2691,10 @@ async function renderSettingsBilling(panel) {
 }
 
 async function renderSettingsAuthentication(panel) {
+  const token = panel.dataset.renderToken;
   const domains = (await api("/api/v1/domains")).domains || [];
   const admin = await api("/api/v1/admin-credentials").catch(() => ({ configured: false }));
+  if (stalePanel(panel, token)) return;
   const rows = domains.map((d) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-center gap-3">
       <span class="text-[12.5px] text-slate-200">${esc(d.domain)}</span>
@@ -2625,12 +2719,12 @@ async function renderSettingsAuthentication(panel) {
         <span class="font-mono text-[9px] uppercase tracking-[0.1em] ${admin.configured ? "text-emerald-400" : "text-slate-600"}">${admin.configured ? "saved" : "not set"}</span>
       </div>
       <form id="admin-login-form" class="mt-4 grid gap-3 sm:grid-cols-2">
-        <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">Login URL</label><input id="admin-url" value="${esc(admin.url || "")}" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Admin ID / email</label><input id="admin-username" value="${esc(admin.username || "")}" required class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="admin-password" type="password" placeholder="${admin.configured ? "leave blank to keep" : "required"}" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username selector</label><input id="admin-user-sel" value="${esc(admin.username_selector || "")}" placeholder="#email" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password selector</label><input id="admin-pass-sel" value="${esc(admin.password_selector || "")}" placeholder="#password" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
-        <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Submit selector</label><input id="admin-submit-sel" value="${esc(admin.submit_selector || "")}" placeholder="button[type=submit]" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div class="sm:col-span-2"><label for="admin-url" class="text-[10px] uppercase tracking-wider text-slate-500">Login URL</label><input id="admin-url" value="${esc(admin.url || "")}" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+        <div><label for="admin-username" class="text-[10px] uppercase tracking-wider text-slate-500">Admin ID / email</label><input id="admin-username" value="${esc(admin.username || "")}" required class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+        <div><label for="admin-password" class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="admin-password" type="password" placeholder="${admin.configured ? "leave blank to keep" : "required"}" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+        <div><label for="admin-user-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Username selector</label><input id="admin-user-sel" value="${esc(admin.username_selector || "")}" placeholder="#email" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label for="admin-pass-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Password selector</label><input id="admin-pass-sel" value="${esc(admin.password_selector || "")}" placeholder="#password" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label for="admin-submit-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Submit selector</label><input id="admin-submit-sel" value="${esc(admin.submit_selector || "")}" placeholder="button[type=submit]" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
         <div class="flex items-end gap-2 sm:col-span-2">
           <button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save admin login</button>
           <button type="button" id="admin-delete" class="h-9 rounded border border-line px-3 text-[11.5px] text-slate-400 hover:text-rose-300">Remove</button>
@@ -2712,6 +2806,7 @@ async function loadApplications() {
 }
 
 async function renderSection(kind) {
+  const seq = ++S.sectionSeq;
   const meta = SECTION_META[kind] || SECTION_META.plans;
   document.getElementById("section-eyebrow").textContent = meta[0];
   document.getElementById("section-title").textContent = meta[1];
@@ -2720,7 +2815,10 @@ async function renderSection(kind) {
   const actions = document.getElementById("section-actions");
   actions.innerHTML = "";
   S.section = kind;
-  if (!S.runs) S.runs = (await api("/api/v1/runs?limit=50")).runs || [];
+  if (!S.runs) {
+    S.runs = (await api("/api/v1/runs?limit=50")).runs || [];
+    if (seq !== S.sectionSeq) return;
+  }
   const runs = S.runs;
 
   if (kind === "plans") {
@@ -2746,6 +2844,7 @@ async function renderSection(kind) {
     const latest = latestCompletedRun();
     if (!latest) { body.innerHTML = sectionTable([], [], "No completed run yet — cases appear after the first audit."); return; }
     const detail = await getRunDetail(latest.id);
+    if (seq !== S.sectionSeq) return;
     const cases = detail.plan?.test_cases || [];
     const rows = cases.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-case-open="${esc(c.id)}">
       <td class="px-4 py-3 font-mono text-[11px] text-accent/80">${esc(c.id)}</td>
@@ -2764,6 +2863,7 @@ async function renderSection(kind) {
     const latest = latestCompletedRun();
     if (!latest) { body.innerHTML = sectionTable([], [], "No failed cases to follow up yet."); return; }
     const detail = await getRunDetail(latest.id);
+    if (seq !== S.sectionSeq) return;
     const fails = (detail.plan?.test_cases || []).filter((c) => c.status === "FAIL");
     const rows = fails.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-todo="${esc(c.id)}">
       <td class="px-4 py-3"><span class="inline-block h-3.5 w-3.5 rounded border border-line"></span></td>
@@ -2867,6 +2967,7 @@ async function renderSection(kind) {
     const latest = latestCompletedRun();
     if (!latest) { body.innerHTML = sectionTable([], [], "Coverage appears after the first completed plan."); return; }
     const detail = await getRunDetail(latest.id);
+    if (seq !== S.sectionSeq) return;
     const cases = detail.plan?.test_cases || [];
     const byCategory = {};
     const byPriority = {};
@@ -2907,6 +3008,7 @@ async function renderSection(kind) {
     const item = (title, desc, href, action) => `<div class="flex flex-col gap-2 rounded-lg border border-line bg-panel/40 p-5"><div class="text-[14px] font-medium text-slate-200">${title}</div><p class="text-[12px] leading-6 text-slate-500">${desc}</p><a href="${href}" class="mt-2 text-[12px] text-accent/90 hover:text-accent">${action} →</a></div>`;
     const cfg = await api("/api/v1/settings");
     const schedules = (await api("/api/v1/schedules")).schedules || [];
+    if (seq !== S.sectionSeq) return;
     const rows = schedules.map((sch) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
       <span class="text-[12.5px] text-slate-200">${esc(sch.name)}</span>
       <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-slate-500">${esc(sch.url)}</span>
@@ -2927,9 +3029,9 @@ async function renderSection(kind) {
         <div class="flex items-baseline justify-between"><div class="text-[13px] font-medium text-slate-200">Scheduled audits</div><span class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600">${schedules.length} schedules</span></div>
         <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No schedules yet.</div>'}</div>
         <form id="schedule-form" class="mt-3 grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-5">
-          <div class="sm:col-span-2"><label class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="schedule-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
-          <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Product</label><select id="schedule-product" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="pr">PR</option></select></div>
-          <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Every</label><select id="schedule-interval" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></div>
+          <div class="sm:col-span-2"><label for="schedule-url" class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="schedule-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+          <div><label for="schedule-product" class="text-[10px] uppercase tracking-wider text-slate-500">Product</label><select id="schedule-product" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="pr">PR</option></select></div>
+          <div><label for="schedule-interval" class="text-[10px] uppercase tracking-wider text-slate-500">Every</label><select id="schedule-interval" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></div>
           <div class="flex items-end"><button class="h-10 w-full rounded bg-accent px-3 text-[12px] font-semibold text-ink">Schedule</button></div>
         </form>
       </div>
@@ -2996,6 +3098,7 @@ async function renderSection(kind) {
       } catch {
         S.integrations = { requested: [] };
       }
+      if (seq !== S.sectionSeq) return;
     }
     const state = S.integrations;
     let requested = new Set(state.requested || []);

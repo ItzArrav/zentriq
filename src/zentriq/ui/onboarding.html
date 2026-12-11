@@ -59,29 +59,29 @@
       <h1 class="text-center text-[22px] font-medium tracking-[-0.02em]">Organization details</h1>
       <form id="org-form" class="mt-7 space-y-4">
         <div>
-          <label class="text-[12.5px] font-medium">Organization name (or company name)</label>
-          <input id="org-name" required placeholder="My organization" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3 text-[13.5px]" />
+          <label for="org-name" class="text-[12.5px] font-medium">Organization name (or company name)</label>
+          <input id="org-name" name="org_name" required placeholder="My organization" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3 text-[13.5px]" />
           <p class="mt-1.5 text-[10.5px] text-faint">Your legal company or business name.</p>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="text-[12.5px] font-medium">Number of employees</label>
-            <select id="org-size" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
+            <label for="org-size" class="text-[12.5px] font-medium">Number of employees</label>
+            <select id="org-size" name="org_size" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
               <option value="">Select range</option><option>1–10</option><option>11–50</option><option>51–200</option><option>201–1000</option><option>1000+</option>
             </select>
           </div>
           <div>
-            <label class="text-[12.5px] font-medium">What is your role</label>
-            <select id="org-role" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
+            <label for="org-role" class="text-[12.5px] font-medium">What is your role</label>
+            <select id="org-role" name="org_role" class="mt-1.5 h-11 w-full rounded-[4px] border border-line bg-white px-3 text-[13.5px]">
               <option value="">Select role</option><option>Founder / CTO</option><option>Engineering manager</option><option>QA / SDET</option><option>Product</option><option>Other</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="text-[12.5px] font-medium">Phone (optional)</label>
+          <label for="org-phone" class="text-[12.5px] font-medium">Phone (optional)</label>
           <div class="mt-1.5 flex">
             <span class="grid h-11 w-14 place-items-center rounded-l-[4px] border border-r-0 border-line bg-wash text-[12px]">+91</span>
-            <input id="org-phone" class="h-11 w-full rounded-r-[4px] border border-line px-3 text-[13.5px]" placeholder="98765 43210" />
+            <input id="org-phone" name="org_phone" class="h-11 w-full rounded-r-[4px] border border-line px-3 text-[13.5px]" placeholder="98765 43210" />
           </div>
         </div>
         <button class="h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Continue</button>
@@ -93,14 +93,14 @@
       <h1 class="text-center text-[22px] font-medium tracking-[-0.02em]">Choose what you want to test</h1>
       <form id="project-form" class="mt-7">
         <div class="flex items-baseline justify-between">
-          <label class="text-[12.5px] font-medium">URL to test</label>
+          <label for="project-url" class="text-[12.5px] font-medium">URL to test</label>
           <a href="/docs" class="text-[11px] text-muted hover:text-ink">More information →</a>
         </div>
         <div class="relative mt-1.5">
           <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
           </span>
-          <input id="project-url" required placeholder="https://staging.yourapp.com" class="h-11 w-full rounded-[4px] border border-line pl-9 pr-3 text-[13.5px]" />
+          <input id="project-url" name="project_url" required placeholder="https://staging.yourapp.com" class="h-11 w-full rounded-[4px] border border-line pl-9 pr-3 text-[13.5px]" />
         </div>
         <p class="mt-2 text-[11px] leading-5 text-muted">Any public URL works. A staging or test environment is best; a login wall is reported as BLOCKED, not faked.</p>
         <button class="mt-5 h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Continue</button>

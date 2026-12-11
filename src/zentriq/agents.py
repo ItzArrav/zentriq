@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
 import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -20,6 +21,8 @@ from .schemas import (
     TestCase,
     TestPlan,
 )
+
+log = logging.getLogger("zentriq.agents")
 
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 FILL_ACTIONS = {"fill_and_submit", "fill_only"}
@@ -864,10 +867,18 @@ async def plan_tests(
         _augment_plan(plan, snapshot, product, changed_paths)
         return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(resp), True
     except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        log.warning(
+            "LLM planner fallback for %s (%s): %s",
+            snapshot.get("url"),
+            type(exc).__name__,
+            str(exc)[:500],
+        )
         plan = fallback_plan(snapshot, role_or_state, context)
         plan.application_summary += f" LLM planner failed ({type(exc).__name__}); heuristic fallback used."
         _augment_plan(plan, snapshot, product, changed_paths)
-        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(None), False
+        usage = usage_dict(None)
+        usage["error"] = f"{type(exc).__name__}: {exc}"[:500]
+        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage, False
 
 
 # ---------------------------------------------------------------------------

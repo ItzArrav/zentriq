@@ -40,6 +40,7 @@ from .docs_site import render_core_concepts
 from .events import bus
 from .knowledge import search as knowledge_search
 from .llm import LLMClient
+from .mcp_server import mcp as mcp_server, remote_app as mcp_remote_app
 from .models import (
     ApiKey,
     Application,
@@ -118,7 +119,9 @@ async def lifespan(app: FastAPI):
     await init_db()
     await run_queue.start()
     try:
-        yield
+        # Start the Streamable HTTP MCP session manager for the mounted /mcp app.
+        async with mcp_server.session_manager.run():
+            yield
     finally:
         await run_queue.stop()
 
@@ -135,6 +138,20 @@ app = FastAPI(
 _STATIC_DIR = Path(__file__).resolve().parent / "ui" / "static"
 if _STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+# Hosted Streamable HTTP MCP. Clients authenticate with Authorization: Bearer
+# or X-API-Key; stdio (`zentriq mcp`) keeps using the bootstrap workspace.
+app.mount("/mcp", mcp_remote_app())
+
+
+@app.middleware("http")
+async def _mcp_trailing_slash(request, call_next):
+    # The mounted MCP app serves its routes from "/", so rewrite the bare
+    # endpoint instead of emitting a 307 (which can downgrade to http behind
+    # a proxy and breaks clients that do not follow redirects on POST).
+    if request.url.path == "/mcp":
+        request.scope["path"] = "/mcp/"
+    return await call_next(request)
 
 
 # ---------------------------------------------------------------------------
@@ -2041,8 +2058,12 @@ def _sse(event: dict) -> str:
 
 
 @app.get("/api/v1/runs/{run_id}/events")
-async def run_events(run_id: str, request: Request, key: str = "") -> StreamingResponse:
-    api_key = key or request.headers.get("x-api-key", "")
+async def run_events(run_id: str, request: Request) -> StreamingResponse:
+    api_key = request.headers.get("x-api-key", "").strip()
+    if not api_key:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            api_key = auth[7:].strip()
     if not api_key:
         raise HTTPException(status_code=401, detail="API key required")
 

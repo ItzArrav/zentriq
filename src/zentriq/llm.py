@@ -9,11 +9,16 @@ Order of attempts:
 from __future__ import annotations
 
 import asyncio
+import logging
+import re
 from dataclasses import dataclass
 
 import httpx
 
 from .config import Settings, get_settings
+
+
+log = logging.getLogger("zentriq.llm")
 
 
 class LLMError(RuntimeError):
@@ -112,6 +117,21 @@ class LLMClient:
         async with httpx.AsyncClient(timeout=self.settings.zentriq_llm_timeout) as client:
             response = await self._post_with_retry(client, f"{base}/chat/completions", payload)
 
+            if response.status_code == 402:
+                # OpenRouter returns 402 when the requested max_tokens exceeds the
+                # remaining credit. Retry once with the affordable budget instead
+                # of dropping straight to the deterministic planner.
+                match = re.search(r"can only afford (\d+)", response.text)
+                affordable = int(match.group(1)) if match else 0
+                current = int(payload.get("max_tokens") or 0)
+                reduced = max(600, min(current - 1, affordable - 120)) if affordable else max(600, current - 800)
+                if reduced < current:
+                    payload["max_tokens"] = reduced
+                    log.warning("OpenRouter credit limit; retrying with max_tokens=%s", reduced)
+                    response = await self._post_with_retry(client, f"{base}/chat/completions", payload)
+                if response.status_code == 402:
+                    raise LLMError(f"OpenRouter 402: {response.text[:400]}")
+
             if response.status_code >= 400 and schema is not None:
                 # Provider/model rejected strict schema -> degrade to json_object.
                 payload["response_format"] = {"type": "json_object"}
@@ -137,8 +157,14 @@ class LLMClient:
                     raise LLMError(f"LLM request failed: {exc}") from exc
                 await asyncio.sleep(0.6)
                 continue
-            if resp.status_code in (429, 502, 503, 504) and attempt < 2:
+            if resp.status_code in (408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524) and attempt < 2:
                 last = resp
+                log.warning(
+                    "LLM transient HTTP %s (attempt %s/3); retrying: %s",
+                    resp.status_code,
+                    attempt + 1,
+                    resp.text[:200],
+                )
                 await asyncio.sleep(2.0 * (attempt + 1))
                 continue
             return resp

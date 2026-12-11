@@ -70,6 +70,8 @@ def _add_usage(holder: dict, usage: dict) -> None:
         agg["via"] = usage["via"]
     if usage.get("model"):
         agg["model"] = usage["model"]
+    if usage.get("error"):
+        agg["error"] = usage["error"]
 
 
 async def crawl_node(state: QAState) -> dict:
@@ -198,6 +200,7 @@ async def plan_node(state: QAState) -> dict:
             "queued": len(queue),
             "used_llm": used_llm,
             "model": usage.get("model"),
+            "planner_error": usage.get("error"),
             "cases": [tc.model_dump(mode="json") for tc in plan.test_cases],
             "counts_by_priority": {
                 p: sum(1 for c in plan.test_cases if c.priority == p) for p in ("P0", "P1", "P2", "P3")
