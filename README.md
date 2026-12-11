@@ -11,10 +11,10 @@ crawl → RAG recall → plan (P0–P3) → execute → bounded heal → report
 
 Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP.
 
-**Live:** <https://zentriq.duckdns.org> — sign up for a 5-audit trial, then open the console.
-(Deployment notes: [`docs/DEPLOY.md`](docs/DEPLOY.md); infrastructure is an Azure Ubuntu VM behind Caddy.)
+**Live:** <https://66-63-179-102.sslip.io> - sign up for a 5-audit trial, then open the console.
+(Deployment notes: [`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md); HostPapa Ubuntu VPS behind nginx + Let's Encrypt.)
 
-![Zentriq console](docs/console.png)
+![Zentriq console](docs/live-console.png)
 
 ---
 
@@ -261,7 +261,7 @@ binary files) are skipped.
 
 If `GITHUB_TOKEN` is set, the finished audit is posted back to the PR as a Markdown comment.
 
-Deployment: see [docs/DEPLOY.md](docs/DEPLOY.md) (EC2 + Caddy + DuckDNS).
+Deployment: see [docs/DEPLOY-VPS.md](docs/DEPLOY-VPS.md) (HostPapa VPS + nginx + Let's Encrypt; Azure/Caddy variant in [DEPLOY.md](docs/DEPLOY.md)).
 
 ### Frontend styles
 
