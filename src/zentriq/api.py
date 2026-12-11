@@ -40,7 +40,8 @@ from .docs_site import render_core_concepts
 from .events import bus
 from .knowledge import search as knowledge_search
 from .llm import LLMClient
-from .mcp_server import mcp as mcp_server, remote_app as mcp_remote_app
+from .mcp_server import mcp as mcp_server
+from .mcp_server import remote_app as mcp_remote_app
 from .models import (
     ApiKey,
     Application,

@@ -17,7 +17,6 @@ import httpx
 
 from .config import Settings, get_settings
 
-
 log = logging.getLogger("zentriq.llm")
 
 
