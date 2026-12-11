@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| URL | `https://66-63-179-102.sslip.io` |
+| URL | `https://zentriq.duckdns.org` |
 | Host | HostPapa Ubuntu VPS, 2 GB RAM / 40 GB disk |
 | Stack | `docker-compose.vps.yml` (app + pgvector + Mailpit) |
 | Proxy | host nginx, separate `server` block |
