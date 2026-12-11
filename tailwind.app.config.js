@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./src/zentriq/ui/index.html"],
+  content: ["./src/zentriq/ui/index.html", "./src/zentriq/ui/admin.html"],
   theme: {
     extend: {
       colors: {
