@@ -61,6 +61,7 @@ from .schemas import (
     AdminKeyIn,
     AdminLoginIn,
     AdminQuotaUpdate,
+    AdminUserIn,
     AdminWorkspaceUpdate,
     ApplicationIn,
     AssistantIn,
@@ -1271,6 +1272,77 @@ async def admin_update_workspace(
             "used": usage.audits_used,
         }
     return data
+
+
+@app.get("/api/v1/admin/workspaces/{workspace_id}/users")
+async def admin_list_users(
+    workspace_id: uuid.UUID, _: None = Depends(require_admin)
+) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(User).where(User.workspace_id == workspace_id).order_by(User.id)
+            )
+        ).scalars().all()
+        users = [
+            {
+                "id": str(u.id),
+                "email": u.email,
+                "role": u.role,
+                "has_password": bool(u.password_hash),
+                "created_at": u.created_at.isoformat() if u.created_at else "",
+            }
+            for u in rows
+        ]
+        await session.commit()
+    return {"users": users}
+
+
+@app.post("/api/v1/admin/workspaces/{workspace_id}/users", status_code=201)
+async def admin_add_user(
+    workspace_id: uuid.UUID,
+    payload: AdminUserIn,
+    _: None = Depends(require_admin),
+) -> dict:
+    email = payload.email.strip().lower()
+    if await find_account(email) is not None:
+        raise HTTPException(status_code=409, detail="That email already has an account")
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace_id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        user = User(
+            workspace_id=ws.id,
+            email=email,
+            role=payload.role,
+            password_hash=hash_password(payload.password),
+        )
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+        data = {
+            "id": str(user.id),
+            "email": user.email,
+            "role": user.role,
+            "has_password": True,
+            "created_at": user.created_at.isoformat() if user.created_at else "",
+        }
+    return data
+
+
+@app.delete("/api/v1/admin/users/{user_id}", status_code=204)
+async def admin_delete_user(user_id: uuid.UUID, _: None = Depends(require_admin)) -> None:
+    async with get_session() as session:
+        user = await session.get(User, user_id)
+        if user is None:
+            raise HTTPException(status_code=404, detail="User not found")
+        count = await session.scalar(
+            select(func.count(User.id)).where(User.workspace_id == user.workspace_id)
+        ) or 0
+        if count <= 1:
+            raise HTTPException(status_code=400, detail="Cannot remove the last user in a workspace")
+        await session.delete(user)
+        await session.commit()
 
 
 @app.get("/api/v1/admin/workspaces/{workspace_id}/keys")
