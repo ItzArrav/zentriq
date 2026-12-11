@@ -1243,6 +1243,124 @@ async def admin_overview(_: None = Depends(require_admin)) -> dict:
     }
 
 
+@app.get("/api/v1/admin/stats")
+async def admin_stats(_: None = Depends(require_admin)) -> dict:
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    start = (now - timedelta(days=13)).replace(hour=0, minute=0, second=0, microsecond=0)
+    async with get_session() as session:
+        workspaces = (await session.execute(select(Workspace))).scalars().all()
+        plan_counts: dict[str, int] = {}
+        for ws in workspaces:
+            plan_counts[ws.plan] = plan_counts.get(ws.plan, 0) + 1
+
+        buckets: dict[str, dict] = {}
+        for offset in range(14):
+            day = (start + timedelta(days=offset)).date().isoformat()
+            buckets[day] = {"date": day, "pass": 0, "fail": 0, "blocked": 0, "runs": 0}
+
+        runs = (
+            await session.execute(select(Run).where(Run.created_at >= start))
+        ).scalars().all()
+        pass_total = fail_total = blocked_total = 0
+        durations: list[float] = []
+        for run in runs:
+            if run.created_at is None:
+                continue
+            bucket = buckets.get(run.created_at.date().isoformat())
+            if bucket is None:
+                continue
+            counts = (run.stats or {}).get("counts") or {}
+            passed = int(counts.get("PASS", 0) or 0)
+            failed = int(counts.get("FAIL", 0) or 0)
+            blocked = int(counts.get("BLOCKED", 0) or 0)
+            bucket["pass"] += passed
+            bucket["fail"] += failed
+            bucket["blocked"] += blocked
+            bucket["runs"] += 1
+            pass_total += passed
+            fail_total += failed
+            blocked_total += blocked
+            if run.elapsed_sec:
+                durations.append(float(run.elapsed_sec))
+
+        status_rows = (
+            await session.execute(select(Run.status, func.count(Run.id)).group_by(Run.status))
+        ).all()
+        await session.commit()
+
+    total_cases = pass_total + fail_total + blocked_total
+    return {
+        "daily": list(buckets.values()),
+        "plan_mix": [
+            {"plan": plan, "count": count} for plan, count in sorted(plan_counts.items())
+        ],
+        "statuses": {status: int(count) for status, count in status_rows},
+        "pass_rate": round(pass_total / total_cases, 4) if total_cases else 0.0,
+        "cases": {"pass": pass_total, "fail": fail_total, "blocked": blocked_total},
+        "avg_duration_sec": round(sum(durations) / len(durations), 1) if durations else 0.0,
+    }
+
+
+@app.get("/api/v1/admin/users")
+async def admin_all_users(_: None = Depends(require_admin)) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(User, Workspace.name, Workspace.plan)
+                .join(Workspace, Workspace.id == User.workspace_id)
+                .order_by(User.created_at.desc())
+            )
+        ).all()
+        users = [
+            {
+                "id": str(user.id),
+                "email": user.email,
+                "role": user.role,
+                "has_password": bool(user.password_hash),
+                "workspace": workspace_name,
+                "workspace_id": str(user.workspace_id),
+                "plan": plan,
+                "created_at": user.created_at.isoformat() if user.created_at else "",
+            }
+            for user, workspace_name, plan in rows
+        ]
+        await session.commit()
+    return {"users": users}
+
+
+@app.get("/api/v1/admin/runs")
+async def admin_all_runs(
+    limit: int = 50, _: None = Depends(require_admin)
+) -> dict:
+    limit = max(1, min(limit, 200))
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(Run, Workspace.name)
+                .join(Workspace, Workspace.id == Run.workspace_id)
+                .order_by(Run.created_at.desc())
+                .limit(limit)
+            )
+        ).all()
+        runs = [
+            {
+                "id": str(run.id),
+                "workspace": name,
+                "url": run.url,
+                "product": run.product,
+                "status": run.status,
+                "counts": (run.stats or {}).get("counts") or {},
+                "elapsed_sec": run.elapsed_sec,
+                "created_at": run.created_at.isoformat() if run.created_at else "",
+            }
+            for run, name in rows
+        ]
+        await session.commit()
+    return {"runs": runs}
+
+
 @app.patch("/api/v1/admin/workspaces/{workspace_id}")
 async def admin_update_workspace(
     workspace_id: uuid.UUID,
