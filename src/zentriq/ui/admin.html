@@ -64,8 +64,16 @@
     <div id="workspaces" class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
       <div class="flex items-center justify-between border-b border-[#2a2a2a] px-4 py-3">
         <div class="text-[13px] font-medium">Workspaces</div>
-        <button id="refresh" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Refresh</button>
+        <div class="flex gap-2"><button id="new-ws-toggle" class="rounded border border-[#E4F87A]/40 px-2.5 py-1 text-[11px] text-[#E4F87A]">New workspace</button><button id="refresh" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Refresh</button></div>
       </div>
+      <form id="new-ws-form" class="hidden grid gap-2 border-b border-[#2a2a2a] bg-[#111] p-4 sm:grid-cols-5">
+        <input id="ws-name" required placeholder="Workspace name" class="h-9 px-2 text-[11.5px]" />
+        <input id="ws-email" type="email" required placeholder="owner@company.com" class="h-9 px-2 text-[11.5px]" />
+        <select id="ws-plan" class="h-9 px-2 text-[11.5px]"><option value="trial">Trial</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="agency">Agency</option></select>
+        <input id="ws-limit" type="number" min="1" value="5" placeholder="limit" class="h-9 px-2 text-[11.5px]" />
+        <button class="h-9 rounded bg-[#E4F87A] px-3 text-[11.5px] font-semibold text-black">Create</button>
+      </form>
+      <div id="new-ws-key" class="hidden break-all border-b border-[#2a2a2a] bg-[#E4F87A]/5 px-4 py-2 font-mono text-[10.5px] text-[#E4F87A]"></div>
       <div class="overflow-x-auto">
         <table>
           <thead><tr><th>Workspace</th><th>Plan</th><th>Audits</th><th>Runs</th><th class="hidden md:table-cell">Users</th><th class="hidden md:table-cell">Keys</th><th class="hidden lg:table-cell">Spend</th><th class="hidden lg:table-cell">Created</th><th></th></tr></thead>
@@ -112,6 +120,21 @@
           <div id="key-raw" class="mt-2 hidden break-all rounded border border-[#E4F87A]/30 bg-[#E4F87A]/5 px-3 py-2 font-mono text-[10.5px] text-[#E4F87A]"></div>
           <p class="mt-2 text-[10.5px] text-[#737373]">A new key is shown once. Revoke replaces the old credential immediately.</p>
         </div>
+      </div>
+
+      <div class="mt-6 border-t border-[#2a2a2a] pt-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="label">Users</div>
+          <span id="user-count" class="mono text-[9.5px] text-[#737373]"></span>
+        </div>
+        <div id="user-list" class="mt-2 divide-y divide-[#1f1f1f] rounded border border-[#2a2a2a]"></div>
+        <form id="user-form" class="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_8rem_auto]">
+          <input id="user-email" type="email" required placeholder="teammate@company.com" class="h-9 px-2 text-[11.5px]" />
+          <input id="user-password" type="password" required minlength="8" placeholder="temp password" class="h-9 px-2 text-[11.5px]" />
+          <select id="user-role" class="h-9 px-2 text-[11.5px]"><option value="member">Member</option><option value="owner">Owner</option></select>
+          <button class="h-9 rounded border border-[#2a2a2a] px-3 text-[11px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Add user</button>
+        </form>
+        <div id="user-msg" class="mono mt-2 text-[9.5px] uppercase tracking-[0.1em] text-[#737373]"></div>
       </div>
     </div>
 
@@ -216,7 +239,7 @@ async function selectWorkspace(id) {
   $("#edit-limit").value = ws.limit;
   $("#edit-add").value = "";
   $("#edit-reset").checked = false;
-  await loadKeys(id);
+  await Promise.all([loadKeys(id), loadUsers(id)]);
   $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -232,6 +255,29 @@ async function loadKeys(id) {
     await adminFetch(`/api/v1/admin/keys/${b.dataset.revoke}`, { method: "DELETE" });
     await loadKeys(state.selected);
     await refresh();
+  });
+}
+
+async function loadUsers(id) {
+  const res = await adminFetch(`/api/v1/admin/workspaces/${id}/users`);
+  const users = res.users || [];
+  $("#user-count").textContent = `${users.length} user${users.length === 1 ? "" : "s"}`;
+  $("#user-list").innerHTML = users.map((u) => `<div class="flex flex-wrap items-center gap-2 px-3 py-2">
+    <span class="text-[11.5px] text-[#d4d4d4]">${esc(u.email)}</span>
+    <span class="mono rounded border border-[#2a2a2a] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.1em] text-[#737373]">${esc(u.role)}</span>
+    <span class="mono text-[9px] text-[#737373]">${u.has_password ? "password" : "no password"}</span>
+    <span class="flex-1"></span>
+    <button data-del-user="${u.id}" class="mono text-[9px] uppercase text-[#737373] hover:text-rose-300">remove</button>
+  </div>`).join("") || '<div class="px-3 py-6 text-center text-[11.5px] text-[#737373]">No users.</div>';
+  document.querySelectorAll("[data-del-user]").forEach((b) => b.onclick = async (e) => {
+    e.stopPropagation();
+    try {
+      await adminFetch(`/api/v1/admin/users/${b.dataset.delUser}`, { method: "DELETE" });
+      await loadUsers(state.selected);
+      await refresh();
+    } catch (err) {
+      $("#user-msg").textContent = err.message;
+    }
   });
 }
 
@@ -254,7 +300,49 @@ $("#login-form").onsubmit = async (e) => {
 };
 $("#logout").onclick = () => { localStorage.removeItem("zq_admin"); token = ""; showLogin(); };
 $("#refresh").onclick = () => refresh();
+$("#new-ws-toggle").onclick = () => $("#new-ws-form").classList.toggle("hidden");
+$("#new-ws-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const res = await adminFetch("/api/v1/workspaces", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("#ws-name").value.trim(),
+        email: $("#ws-email").value.trim(),
+        plan: $("#ws-plan").value,
+        monthly_audit_limit: Number($("#ws-limit").value) || 5,
+      }),
+    });
+    $("#new-ws-key").textContent = `New workspace key (copy now): ${res.api_key}`;
+    $("#new-ws-key").classList.remove("hidden");
+    $("#ws-name").value = ""; $("#ws-email").value = "";
+    await refresh();
+  } catch (err) {
+    $("#new-ws-key").textContent = err.message;
+    $("#new-ws-key").classList.remove("hidden");
+  }
+};
 $("#detail-close").onclick = () => { $("#detail").classList.add("hidden"); state.selected = null; render(state.data); };
+
+$("#user-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await adminFetch(`/api/v1/admin/workspaces/${state.selected}/users`, {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("#user-email").value.trim(),
+        password: $("#user-password").value,
+        role: $("#user-role").value,
+      }),
+    });
+    $("#user-email").value = ""; $("#user-password").value = "";
+    $("#user-msg").textContent = "user added";
+    await loadUsers(state.selected);
+    await refresh();
+  } catch (err) {
+    $("#user-msg").textContent = err.message;
+  }
+};
 
 $("#workspace-form").onsubmit = async (e) => {
   e.preventDefault();
