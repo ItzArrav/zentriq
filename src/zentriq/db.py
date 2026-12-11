@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -11,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from .config import get_settings
 from .models import ApiKey, Base, Run, UsagePeriod, User, Workspace
 from .security import generate_api_key, hash_api_key, key_prefix
+
+log = logging.getLogger("zentriq.db")
 
 _settings = get_settings()
 engine = create_async_engine(_settings.database_url, pool_pre_ping=True, pool_size=10, max_overflow=20)
@@ -27,26 +31,39 @@ def current_period() -> str:
     return datetime.now(UTC).strftime("%Y-%m")
 
 
-async def init_db() -> None:
-    async with engine.begin() as conn:
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        await conn.run_sync(Base.metadata.create_all)
-        # additive migrations for existing deployments
-        await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS product VARCHAR(16) DEFAULT 'web'"))
-        await conn.execute(text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS config JSONB DEFAULT '{}'::jsonb"))
-        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
-        await conn.execute(
-            text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS quota_refunded BOOLEAN DEFAULT FALSE")
-        )
-        await conn.execute(
-            text("ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS settings JSONB DEFAULT '{}'::jsonb")
-        )
-        await conn.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_rag_embedding ON rag_memories "
-                "USING hnsw (embedding vector_cosine_ops)"
-            )
-        )
+async def init_db(retries: int = 30, delay: float = 2.0) -> None:
+    """Create the schema, waiting briefly for Postgres after a host restart."""
+    for attempt in range(1, retries + 1):
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+                await conn.run_sync(Base.metadata.create_all)
+                # additive migrations for existing deployments
+                await conn.execute(
+                    text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS product VARCHAR(16) DEFAULT 'web'")
+                )
+                await conn.execute(
+                    text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS config JSONB DEFAULT '{}'::jsonb")
+                )
+                await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
+                await conn.execute(
+                    text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS quota_refunded BOOLEAN DEFAULT FALSE")
+                )
+                await conn.execute(
+                    text("ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS settings JSONB DEFAULT '{}'::jsonb")
+                )
+                await conn.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_rag_embedding ON rag_memories "
+                        "USING hnsw (embedding vector_cosine_ops)"
+                    )
+                )
+            return
+        except Exception as exc:
+            if attempt >= retries:
+                raise
+            log.warning("database not ready (attempt %s/%s): %s", attempt, retries, exc)
+            await asyncio.sleep(delay)
 
 
 def _slugify(name: str) -> str:
