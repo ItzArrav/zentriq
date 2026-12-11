@@ -1,0 +1,43 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: zentriq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zentriq}
+      POSTGRES_DB: zentriq
+    volumes:
+      - zentriq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentriq -d zentriq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit
+    expose:
+      - "8025"
+      - "1025"
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      ZENTRIQ_DATA_DIR: /app/data
+      MAILPIT_API_URL: http://mailpit:8025
+    volumes:
+      - zentriq_data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    shm_size: "1gb"
+    restart: unless-stopped
+
+volumes:
+  zentriq_pgdata:
+  zentriq_data:
