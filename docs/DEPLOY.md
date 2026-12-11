@@ -1,21 +1,22 @@
-# Deploy Zentriq (Azure VM / EC2, Caddy, automatic HTTPS)
+# Deploy Zentriq (VPS, nginx, automatic HTTPS)
 
 ## Live instance
 
 | | |
 | --- | --- |
-| URL | `https://172-197-248-204.sslip.io` |
-| Host | Azure Ubuntu 24.04, 2 vCPU / 8 GB, 60 GB disk |
-| Stack | `docker-compose.prod.yml` (app + pgvector + Caddy) |
-| TLS | Let's Encrypt via Caddy, `sslip.io` DNS (no domain purchase needed) |
-| Backups | `~/backup.sh` nightly at 03:15, 7-day retention |
+| URL | `https://66-63-179-102.sslip.io` |
+| Host | HostPapa Ubuntu VPS, 2 GB RAM / 40 GB disk |
+| Stack | `docker-compose.vps.yml` (app + pgvector + Mailpit) |
+| Proxy | host nginx, separate `server` block |
+| TLS | Let's Encrypt via certbot, `sslip.io` DNS |
 
-`sslip.io` maps `172-197-248-204.sslip.io` to the VM's public IP, so Caddy can
-request a trusted certificate immediately. When you attach a real domain, change
-`ZENTRIQ_DOMAIN` in `.env`, run `docker compose -f docker-compose.prod.yml up -d`,
-and Caddy provisions the new certificate automatically.
+The current VPS already runs nginx for a portfolio site, so Zentriq is a
+separate nginx `server` block. The full runbook is in
+[`DEPLOY-VPS.md`](DEPLOY-VPS.md).
 
-## Azure (current path)
+The Azure/Caddy variant below is kept as an alternative for a clean VM.
+
+## Azure / Caddy variant
 
 1. **VM**: Ubuntu 24.04, B2s or larger (2 vCPU / 8 GB is comfortable for Chromium + Postgres).
 2. **Networking**: NSG inbound allow **22**, **80**, **443**. Nothing else — Postgres and the app port stay private.
