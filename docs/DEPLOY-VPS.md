@@ -4,15 +4,16 @@
 
 | | |
 | --- | --- |
-| URL | `https://66-63-179-102.sslip.io` |
+| URL | `https://zentriq.duckdns.org` |
 | Host | HostPapa Ubuntu VPS, 2 GB RAM / 40 GB disk |
 | Stack | `docker-compose.vps.yml` (app + pgvector + Mailpit) |
 | Proxy | host nginx, separate `server` block (the VPS already serves a portfolio site) |
-| TLS | Let's Encrypt via certbot, `sslip.io` DNS |
+| TLS | Let's Encrypt via certbot, DuckDNS + `sslip.io` |
 
-`sslip.io` maps `66-63-179-102.sslip.io` to the VPS IP, so no DNS account is
-needed. When you point `zentriq.duckdns.org` (or another domain) at the VPS,
-change `server_name` in the nginx site and rerun certbot.
+Both `zentriq.duckdns.org` and `66-63-179-102.sslip.io` resolve to the VPS and
+are covered by the same Let's Encrypt certificate. sslip.io works without DNS;
+DuckDNS is the public URL. When you add another domain, add it to `server_name`
+and rerun certbot with `--expand`.
 
 ## Why nginx instead of Caddy
 
@@ -57,9 +58,9 @@ Set at minimum in `.env`:
 ```ini
 POSTGRES_PASSWORD=<random-hex>
 DATABASE_URL=postgresql+asyncpg://zentriq:<random-hex>@db:5432/zentriq
-ZENTRIQ_DOMAIN=66-63-179-102.sslip.io
-PUBLIC_BASE_URL=https://66-63-179-102.sslip.io
-OPENROUTER_SITE_URL=https://66-63-179-102.sslip.io
+ZENTRIQ_DOMAIN=zentriq.duckdns.org
+PUBLIC_BASE_URL=https://zentriq.duckdns.org
+OPENROUTER_SITE_URL=https://zentriq.duckdns.org
 OPENROUTER_API_KEY=sk-or-...
 ZENTRIQ_BOOTSTRAP_API_KEY=zq_live_...
 ZENTRIQ_ADMIN_TOKEN=adm_...
@@ -95,7 +96,7 @@ ln -sf /etc/nginx/sites-available/zentriq /etc/nginx/sites-enabled/zentriq
 nginx -t
 systemctl reload nginx
 curl -s -o /dev/null -w '%{http_code}\n' \
-  -H 'Host: 66-63-179-102.sslip.io' http://127.0.0.1/healthz
+  -H 'Host: zentriq.duckdns.org' http://127.0.0.1/healthz
 ```
 
 The config sets `proxy_buffering off` so the console's SSE run stream works.
@@ -103,10 +104,10 @@ The config sets `proxy_buffering off` so the console's SSE run stream works.
 ## 5. TLS
 
 ```bash
-certbot --nginx -d 66-63-179-102.sslip.io \
+certbot --nginx -d zentriq.duckdns.org -d 66-63-179-102.sslip.io \
   --non-interactive --agree-tos --redirect
 nginx -t && systemctl reload nginx
-curl -fsS https://66-63-179-102.sslip.io/healthz
+curl -fsS https://zentriq.duckdns.org/healthz
 ```
 
 ## 6. Demo database and artifacts (optional)
@@ -136,11 +137,11 @@ the key hash in the dump.
 ## 7. Verify
 
 ```bash
-curl -fsS https://66-63-179-102.sslip.io/healthz
+curl -fsS https://zentriq.duckdns.org/healthz
 curl -fsS -o /dev/null -w '%{http_code}\n' \
-  https://66-63-179-102.sslip.io/admin
+  https://zentriq.duckdns.org/admin
 curl -fsS -H "X-Admin-Token: $ZENTRIQ_ADMIN_TOKEN" \
-  https://66-63-179-102.sslip.io/api/v1/admin/overview
+  https://zentriq.duckdns.org/api/v1/admin/overview
 ```
 
 Open `/app` with the bootstrap key and `/admin` with the admin token.
@@ -181,9 +182,12 @@ and stop the VS Code server (`pkill -f vscode-server`) before a long audit if
 needed. The app + Postgres + Chromium fit with swap, but not with many parallel
 runs.
 
-### Switching to DuckDNS
+### DuckDNS and sslip.io
 
-1. Point `zentriq.duckdns.org` at `66.63.179.102` in DuckDNS.
-2. Change `server_name` in `/etc/nginx/sites-available/zentriq`.
-3. `certbot --nginx -d zentriq.duckdns.org --non-interactive --agree-tos --redirect`
+Both `zentriq.duckdns.org` and `66-63-179-102.sslip.io` are live and covered by
+the same certificate. To add another domain:
+
+1. Point the domain at `66.63.179.102`.
+2. Add it to `server_name` in `/etc/nginx/sites-available/zentriq`.
+3. `certbot --nginx -d <new-domain> -d zentriq.duckdns.org -d 66-63-179-102.sslip.io --expand --non-interactive --agree-tos --redirect`
 4. Update `PUBLIC_BASE_URL` and `OPENROUTER_SITE_URL` in `.env`, then restart the app.
