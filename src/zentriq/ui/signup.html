@@ -37,16 +37,16 @@
           <label for="email" class="text-[13.5px] font-medium">Email address</label>
           <span class="text-[10px] px-2 py-1 rounded-[4px] border border-line bg-wash font-mono text-faint">5 free audits</span>
         </div>
-        <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required
           class="mt-2 h-12 w-full rounded-[4px] border border-line bg-white px-3.5 text-[14px] placeholder:text-[#A3A3A3]" />
       </div>
 
       <div>
         <label for="password" class="text-[13.5px] font-medium">Password</label>
         <div class="relative mt-2">
-          <input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required
+          <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required
             class="h-12 w-full rounded-[4px] border border-line bg-white px-3.5 pr-11 text-[14px] placeholder:text-[#A3A3A3]" />
-          <button type="button" id="reveal" class="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-faint hover:text-ink" aria-label="Show password">
+          <button type="button" id="reveal" class="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-faint hover:text-ink" aria-label="Show password" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4.5 w-4.5"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
           </button>
         </div>
@@ -67,8 +67,8 @@
       </button>
 
       <p class="text-center text-[11.5px] leading-5 text-muted">
-        By signing up you agree to the <a href="/docs" class="underline underline-offset-2">Terms of Service</a> and
-        <a href="/docs#security" class="underline underline-offset-2">Privacy Policy</a>.
+        By signing up you agree to the <a href="/terms" class="underline underline-offset-2">Terms of Service</a> and
+        <a href="/privacy" class="underline underline-offset-2">Privacy Policy</a>.
       </p>
     </form>
 
@@ -93,17 +93,6 @@ function fmtDetail(detail, fallback) {
   return fallback;
 }
 const $ = (s) => document.querySelector(s);
-function fmtDetail(detail, fallback) {
-  if (typeof detail === "string" && detail) return detail;
-  if (Array.isArray(detail)) {
-    return detail.map((d) => {
-      const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "field";
-      return `${field}: ${d.msg || "invalid value"}`;
-    }).join(" · ") || fallback;
-  }
-  if (detail && typeof detail === "object") return detail.msg || JSON.stringify(detail);
-  return fallback;
-}
 
 const rules = {
   len: (v) => v.length >= 8,
@@ -122,7 +111,11 @@ $("#password").addEventListener("input", (e) => {
 });
 $("#reveal").onclick = () => {
   const i = $("#password");
-  i.type = i.type === "password" ? "text" : "password";
+  const btn = $("#reveal");
+  const show = i.type === "password";
+  i.type = show ? "text" : "password";
+  btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  btn.setAttribute("aria-pressed", String(show));
 };
 $("#f").onsubmit = async (e) => {
   e.preventDefault();

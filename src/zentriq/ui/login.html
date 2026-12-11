@@ -29,12 +29,21 @@
 
     <form id="f" class="mt-7 space-y-4">
       <div>
-        <label class="text-[13px] font-medium">Email</label>
-        <input id="email" type="email" required autocomplete="email" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3.5 text-[13.5px]" />
+        <label for="email" class="text-[13px] font-medium">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3.5 text-[13.5px]" />
       </div>
       <div>
-        <label class="text-[13px] font-medium">Password</label>
-        <input id="password" type="password" required autocomplete="current-password" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3.5 text-[13.5px]" />
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="password" class="text-[13px] font-medium">Password</label>
+          <a href="/docs#account" class="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Forgot password?</a>
+        </div>
+        <div class="relative mt-1.5">
+          <input id="password" name="password" type="password" required autocomplete="current-password" class="h-11 w-full rounded-[4px] border border-line px-3.5 pr-11 text-[13.5px]" />
+          <button type="button" id="reveal" aria-label="Show password" aria-pressed="false"
+            class="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-faint hover:text-ink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </div>
       </div>
       <div id="error" class="hidden rounded-[4px] border border-[#F5C2C0] bg-[#FDF2F1] px-3 py-2 text-[12.5px] text-[#B91C1C]"></div>
       <button id="submit" class="h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Sign in</button>
@@ -57,6 +66,14 @@ function fmtDetail(detail, fallback) {
   return fallback;
 }
 const $ = (s) => document.querySelector(s);
+const reveal = $("#reveal");
+reveal.onclick = () => {
+  const input = $("#password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  reveal.setAttribute("aria-pressed", String(show));
+};
 $("#f").onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("#submit"), err = $("#error");

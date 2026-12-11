@@ -97,6 +97,9 @@
   .line-clamp-2 { line-height: 1.5 !important; }
 
   .view-hidden { display: none !important; }
+  html[data-auth="false"] #ov-plan,
+  html[data-auth="false"] #side-plan,
+  html[data-auth="false"] #side-signout { display: none !important; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
   .phase[data-state="done"] { color: #34D399; }
@@ -119,7 +122,7 @@
         <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-black">Z</div>
         <div>
           <div class="text-[15px] font-display font-bold tracking-tight leading-none">Zentriq</div>
-          <div class="text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
+          <div class="hidden sm:block text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
         </div>
       </a>
     </div>
@@ -131,7 +134,7 @@
       <a href="/docs" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
         Docs
       </a>
-      <button id="key-btn" class="px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
+      <button id="key-btn" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
         API key
       </button>
     </div>
@@ -162,7 +165,7 @@
   </nav>
   <div class="mt-auto space-y-3 border-t border-line p-4">
     <form id="side-ask" class="relative">
-      <input placeholder="Ask anything…" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
+      <input id="side-ask-input" name="ask" aria-label="Ask anything" placeholder="Ask anything…" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
       <button class="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded bg-accent/90 text-ink" title="Ask">↑</button>
     </form>
     <div>
@@ -301,11 +304,11 @@
           <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Voice</button>
         </div>
         <div id="device-wrap" class="hidden">
-          <label class="text-[10px] uppercase tracking-wider text-slate-500">Device preset</label>
+          <label for="device-select" class="text-[10px] uppercase tracking-wider text-slate-500">Device preset</label>
           <select id="device-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
         </div>
         <div id="app-wrap" class="hidden">
-          <label class="text-[10px] uppercase tracking-wider text-slate-500">Application</label>
+          <label for="app-select" class="text-[10px] uppercase tracking-wider text-slate-500">Application</label>
           <select id="app-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
         </div>
         <div id="depth-wrap" class="flex w-fit items-center gap-2 text-[11.5px] text-slate-400">
@@ -323,12 +326,12 @@
           </label>
           <div id="auth-fields" class="mt-3 hidden space-y-3">
             <div>
-              <label class="text-[10px] uppercase tracking-wider text-slate-500">Login URL <span class="normal-case tracking-normal text-slate-600">(optional, defaults to target)</span></label>
+              <label for="auth-url" class="text-[10px] uppercase tracking-wider text-slate-500">Login URL <span class="normal-case tracking-normal text-slate-600">(optional, defaults to target)</span></label>
               <input id="auth-url" type="url" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
-              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" autocomplete="off" placeholder="" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-              <div><label class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="auth-password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+              <div><label for="auth-username" class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" name="auth_username" autocomplete="off" placeholder="" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+              <div><label for="auth-password" class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="auth-password" name="auth_password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
             </div>
             <details class="rounded border border-line/70 px-3 py-2">
               <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Selector overrides</summary>
@@ -352,18 +355,18 @@
         </details>
         <div class="space-y-3">
           <div>
-            <label class="text-[10px] uppercase tracking-wider text-slate-500">Page to audit <span class="normal-case tracking-normal text-slate-600">(optional if a login URL is set)</span></label>
+            <label for="url" class="text-[10px] uppercase tracking-wider text-slate-500">Page to audit <span class="normal-case tracking-normal text-slate-600">(optional if a login URL is set)</span></label>
             <input id="url" type="url" placeholder="https://staging.yourapp.com"
               class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 font-mono text-[13px] placeholder:text-slate-600 focus:border-accent/70 focus:outline-none" />
           </div>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem] items-end">
             <div>
-              <label class="text-[10px] uppercase tracking-wider text-slate-500">Role / state</label>
+              <label for="role" class="text-[10px] uppercase tracking-wider text-slate-500">Role / state</label>
               <input id="role" type="text" value="guest" placeholder="guest"
                 class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/70 focus:outline-none" />
             </div>
             <div>
-              <label class="text-[10px] uppercase tracking-wider text-slate-500">Max cases</label>
+              <label for="maxcases" class="text-[10px] uppercase tracking-wider text-slate-500">Max cases</label>
               <input id="maxcases" type="number" min="3" max="30" value="15"
                 class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/70 focus:outline-none" />
             </div>
@@ -376,7 +379,7 @@
           </div>
         </div>
         <div>
-          <label class="text-[10px] uppercase tracking-wider text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
+          <label for="context" class="text-[10px] uppercase tracking-wider text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
           <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + pricing + contact form. Focus on validation and error states."
             class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2 text-xs placeholder:text-slate-600 focus:outline-none focus:border-accent/70 resize-y"></textarea>
         </div>
@@ -676,7 +679,10 @@
   <div class="w-full max-w-md rounded-xl border border-line bg-panel p-5 space-y-3">
     <div class="text-sm font-semibold">Workspace API key</div>
     <p class="text-xs text-slate-500">Stored in this browser only. Use the bootstrap key from <span class="font-mono">.env</span> (<span class="font-mono">ZENTRIQ_BOOTSTRAP_API_KEY</span>) or provision a workspace.</p>
-    <input id="key-input" type="password" placeholder="zq_live_…" class="w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-accent/70" />
+    <form onsubmit="return false" class="block">
+      <label for="key-input" class="sr-only">Workspace API key</label>
+      <input id="key-input" name="api_key" type="password" autocomplete="off" placeholder="zq_live_…" class="w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-accent/70" />
+    </form>
     <div id="key-error" class="hidden text-xs text-rose-400"></div>
     <div class="flex justify-end gap-2">
       <button id="key-cancel" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-400">Cancel</button>
@@ -743,6 +749,11 @@ function fmtDetail(detail, fallback) {
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+function setAuthState(authed) {
+  document.documentElement.dataset.auth = authed ? "true" : "false";
+}
+setAuthState(false);
+
 async function api(path, opts = {}) {
   const headers = Object.assign({ "X-API-Key": S.key }, opts.headers || {});
   if (opts.body && !headers["Content-Type"] && !headers["content-type"]) {
@@ -776,6 +787,7 @@ $("#key-save").onclick = async () => {
     S.me = await api("/api/v1/me");
     localStorage.setItem("zq_key", candidate);
     $("#key-modal").classList.add("hidden");
+    setAuthState(true);
     renderMe();
   } catch (err) {
     S.key = previous;
@@ -786,7 +798,7 @@ $("#key-save").onclick = async () => {
 
 /* ---------- bootstrap ---------- */
 async function boot() {
-  if (!S.key) { openKeyModal(); return; }
+  if (!S.key) { setAuthState(false); openKeyModal(); return; }
   try {
     const [me, runs] = await Promise.all([
       api("/api/v1/me"),
@@ -796,6 +808,7 @@ async function boot() {
       loadAdminCredentials(),
     ]);
     S.me = me;
+    setAuthState(true);
     renderMe();
     const firstWithPlan = (runs || []).find((r) => r.status === "COMPLETED") || (runs || [])[0];
     const appSelect = document.getElementById("app-select");
@@ -806,6 +819,7 @@ async function boot() {
     switchView("overview");
     renderOverview();
   } catch (err) {
+    setAuthState(false);
     openKeyModal(err.message);
   }
 }

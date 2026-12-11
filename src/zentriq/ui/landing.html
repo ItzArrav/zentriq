@@ -16,7 +16,7 @@
 <style>
   html { color-scheme: light; scroll-padding-top: 88px; }
   .tnum { font-variant-numeric: tabular-nums; }
-  .mark { background: #E4F87A; box-shadow: -0.18em 0 0 #E4F87A, 0.18em 0 0 #E4F87A; }
+  .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .eyebrow { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
   a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
   a.link:hover { text-decoration-color: #171717; }
@@ -30,6 +30,14 @@
   @media (max-width: 639px) {
     #deliverables td { width: auto !important; white-space: normal !important; overflow-wrap: anywhere; }
     #deliverables td:first-child { width: 42% !important; }
+  }
+  @media (max-width: 767px) {
+    #pricing table th:first-child, #pricing table td:first-child,
+    #compare table th:first-child, #compare table td:first-child {
+      position: sticky; left: 0; z-index: 1; background: #fff;
+      width: 8.5rem !important; white-space: normal !important;
+      box-shadow: 1px 0 0 #E5E5E5;
+    }
   }
 </style>
 </head>
@@ -169,6 +177,25 @@
       <a href="/docs" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink">Docs</a>
       <a href="/login" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink mr-1">Sign in</a>
       <a href="/signup" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
+      <button id="mnav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mnav"
+        class="md:hidden grid h-9 w-9 place-items-center rounded-[4px] border border-line text-muted hover:text-ink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mnav" class="hidden md:hidden border-t border-line bg-white">
+    <div class="mx-auto max-w-shell px-6 py-4">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-[13.5px] text-muted">
+        <a href="/services" class="py-2 hover:text-ink">Product</a>
+        <a href="/services" class="py-2 hover:text-ink">Solutions</a>
+        <a href="/compare" class="py-2 hover:text-ink">Compare</a>
+        <a href="/#pricing" class="py-2 hover:text-ink">Pricing</a>
+        <a href="/docs" class="py-2 hover:text-ink">Docs</a>
+        <a href="/api/docs" class="py-2 hover:text-ink">API reference</a>
+        <a href="/docs/core-concepts/ai-agent-testing" class="py-2 hover:text-ink">Core concepts</a>
+        <a href="/login" class="py-2 hover:text-ink">Sign in</a>
+      </div>
+      <a href="/signup" class="mt-3 h-10 w-full inline-flex items-center justify-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
     </div>
   </div>
 </header>
@@ -178,7 +205,7 @@
   <section class="mx-auto max-w-shell px-6 pt-16 pb-14 sm:pt-20">
     <div class="max-w-[820px]">
       <div class="eyebrow">Autonomous QA audits</div>
-      <h1 class="mt-5 text-[44px] leading-[1.02] tracking-[-0.035em] font-medium sm:text-[58px] lg:text-[66px]">
+      <h1 class="mt-5 text-[44px] leading-[1.14] tracking-[-0.035em] font-medium sm:leading-[1.02] sm:text-[58px] lg:text-[66px]">
         The QA audit your team
         would write.
         <span class="mark">In one run.</span>
@@ -200,8 +227,8 @@
   <!-- evidence band -->
   <section class="mx-auto max-w-shell px-6 pb-16">
     <div class="border border-line rounded-[4px]">
-      <div class="px-6 h-11 border-b border-line flex items-center justify-between">
-        <span class="eyebrow">What every run includes</span>
+      <div class="px-4 py-2.5 sm:px-6 sm:h-11 border-b border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span class="eyebrow whitespace-nowrap">What every run includes</span>
         <span class="font-mono text-[10px] text-faint">12–20 cases · 4-sheet workbook · 1 bounded heal</span>
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-line sm:divide-x">
@@ -383,10 +410,10 @@
             <span class="h-2 w-2 rounded-full bg-[#333]"></span>
             <span class="h-2 w-2 rounded-full bg-[#333]"></span>
             <span class="h-2 w-2 rounded-full bg-[#333]"></span>
-            <span class="ml-3 font-mono text-[9.5px] text-[#8A8A85]">localhost:8000/app</span>
+            <span class="ml-3 font-mono text-[9.5px] text-[#8A8A85]">zentriq.duckdns.org/app</span>
             <span class="ml-auto font-mono text-[9.5px] text-[#8A8A85]">zentriq</span>
           </div>
-          <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" class="block w-full" loading="lazy" />
+          <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" width="1440" height="1000" class="block w-full" loading="lazy" decoding="async" />
         </div>
         <figcaption class="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
           Live run — matrix, inspector, failure screenshot, deliverables
@@ -696,7 +723,10 @@ jobs:
         <li><a href="/docs" class="hover:text-ink">Docs</a></li>
         <li><a href="/api/docs" class="hover:text-ink">API reference</a></li>
         <li><a href="/#pricing" class="hover:text-ink">Pricing</a></li>
+        <li><a href="/login" class="hover:text-ink">Sign in</a></li>
         <li><a href="/healthz" class="hover:text-ink">Status</a></li>
+        <li><a href="/terms" class="hover:text-ink">Terms</a></li>
+        <li><a href="/privacy" class="hover:text-ink">Privacy</a></li>
       </ul>
     </div>
   </div>
@@ -708,5 +738,26 @@ jobs:
   </div>
 </footer>
 
+<script>
+(function () {
+  var toggle = document.getElementById("mnav-toggle");
+  var menu = document.getElementById("mnav");
+  if (!toggle || !menu) return;
+  function setOpen(open) {
+    menu.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  }
+  toggle.addEventListener("click", function () {
+    setOpen(menu.classList.contains("hidden"));
+  });
+  Array.prototype.forEach.call(menu.querySelectorAll("a"), function (a) {
+    a.addEventListener("click", function () { setOpen(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
+</script>
 </body>
 </html>

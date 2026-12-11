@@ -48,6 +48,7 @@
       <a href="#mcp" class="block text-muted hover:text-ink">MCP server</a>
       <a href="#config" class="block text-muted hover:text-ink">Configuration</a>
       <a href="#security" class="block text-muted hover:text-ink">Security</a>
+      <a href="#account" class="block text-muted hover:text-ink">Account &amp; recovery</a>
       <a href="#deploy" class="block text-muted hover:text-ink">Deploy</a>
     </div>
   </nav>
@@ -151,6 +152,17 @@ zentriq mcp               # stdio MCP server</pre>
         <li class="border-l-2 border-line pl-3">Hashed API keys, revocation, quotas, workspace-scoped artifacts.</li>
         <li class="border-l-2 border-line pl-3">Per-case and per-run timeouts; interrupted runs fail on restart.</li>
       </ul>
+    </section>
+
+    <section id="account" class="scroll-mt-8">
+      <h2 class="text-[26px] font-medium tracking-[-0.02em]">Account &amp; recovery</h2>
+      <p class="mt-3 text-[13px] leading-6 text-muted">Accounts sign in with an email and password; the console then stores a workspace API key in this browser. There is no public self-service password reset endpoint.</p>
+      <ul class="mt-4 space-y-3 text-[13px] leading-6 text-muted">
+        <li class="border-l-2 border-ink pl-3">Forgot your password? Ask a workspace owner or the operator of this deployment to re-issue access from <span class="font-mono text-[12px] text-ink">Settings → Members</span>.</li>
+        <li class="border-l-2 border-line pl-3">Lost an API key? Create a replacement in <span class="font-mono text-[12px] text-ink">Settings → API keys</span>, then revoke the old key.</li>
+        <li class="border-l-2 border-line pl-3">Self-hosting? Use <span class="font-mono text-[12px] text-ink">ZENTRIQ_BOOTSTRAP_API_KEY</span> from <span class="font-mono text-[12px] text-ink">.env</span> or provision a new workspace with an admin token.</li>
+      </ul>
+      <p class="mt-3 text-[12px] leading-6 text-muted">See the <a href="/terms" class="underline underline-offset-2">Terms of Service</a> and <a href="/privacy" class="underline underline-offset-2">Privacy Policy</a>.</p>
     </section>
 
     <section id="deploy" class="scroll-mt-8">

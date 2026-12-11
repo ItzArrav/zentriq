@@ -94,7 +94,7 @@ from .security import (
     verify_password,
 )
 from .service import RunConflict, create_run_record, run_queue
-from .site import render_service, render_services_index
+from .site import render_legal, render_service, render_services_index
 
 settings = get_settings()
 
@@ -212,6 +212,22 @@ async def compare_detail(slug: str):
     html = render_compare(slug)
     if html is None:
         raise HTTPException(status_code=404, detail="Comparison not found")
+    return html
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_page() -> str:
+    html = render_legal("terms")
+    if html is None:
+        raise HTTPException(status_code=404, detail="Page not found")
+    return html
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_page() -> str:
+    html = render_legal("privacy")
+    if html is None:
+        raise HTTPException(status_code=404, detail="Page not found")
     return html
 
 

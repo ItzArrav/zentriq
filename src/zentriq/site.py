@@ -258,7 +258,7 @@ _HEAD = """<!doctype html>
 <style>
   html { color-scheme: light; }
   .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
-  .mark { background: #E4F87A; box-shadow: -0.18em 0 0 #E4F87A, 0.18em 0 0 #E4F87A; }
+  .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
   a.link:hover { text-decoration-color: #171717; }
   ::selection { background: #E4F87A; color: #171717; }
@@ -399,7 +399,27 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
 </nav>
     <div class="flex items-center gap-3">
       <a href="/docs" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink mr-2">Docs</a>
+      <a href="/login" class="hidden sm:inline text-[13.5px] text-muted hover:text-ink">Sign in</a>
       <a href="/signup" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
+      <button id="mnav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mnav"
+        class="md:hidden grid h-9 w-9 place-items-center rounded-[4px] border border-line text-muted hover:text-ink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mnav" class="hidden md:hidden border-t border-line bg-white">
+    <div class="mx-auto max-w-shell px-6 py-4">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-[13.5px] text-muted">
+        <a href="/services" class="py-2 hover:text-ink">Product</a>
+        <a href="/services" class="py-2 hover:text-ink">Solutions</a>
+        <a href="/compare" class="py-2 hover:text-ink">Compare</a>
+        <a href="/#pricing" class="py-2 hover:text-ink">Pricing</a>
+        <a href="/docs" class="py-2 hover:text-ink">Docs</a>
+        <a href="/api/docs" class="py-2 hover:text-ink">API reference</a>
+        <a href="/docs/core-concepts/ai-agent-testing" class="py-2 hover:text-ink">Core concepts</a>
+        <a href="/login" class="py-2 hover:text-ink">Sign in</a>
+      </div>
+      <a href="/signup" class="mt-3 h-10 w-full inline-flex items-center justify-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
     </div>
   </div>
 </header>
@@ -448,7 +468,10 @@ _FOOTER = """<footer class="border-t border-line bg-white">
         <li><a href="/docs" class="hover:text-ink">Docs</a></li>
         <li><a href="/api/docs" class="hover:text-ink">API reference</a></li>
         <li><a href="/#pricing" class="hover:text-ink">Pricing</a></li>
+        <li><a href="/login" class="hover:text-ink">Sign in</a></li>
         <li><a href="/healthz" class="hover:text-ink">Status</a></li>
+        <li><a href="/terms" class="hover:text-ink">Terms</a></li>
+        <li><a href="/privacy" class="hover:text-ink">Privacy</a></li>
       </ul>
     </div>
   </div>
@@ -458,7 +481,28 @@ _FOOTER = """<footer class="border-t border-line bg-white">
       <span>Built with LangGraph · Playwright · pgvector</span>
     </div>
   </div>
-</footer>"""
+</footer>
+<script>
+(function () {
+  var toggle = document.getElementById("mnav-toggle");
+  var menu = document.getElementById("mnav");
+  if (!toggle || !menu) return;
+  function setOpen(open) {
+    menu.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  }
+  toggle.addEventListener("click", function () {
+    setOpen(menu.classList.contains("hidden"));
+  });
+  Array.prototype.forEach.call(menu.querySelectorAll("a"), function (a) {
+    a.addEventListener("click", function () { setOpen(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
+</script>"""
 
 
 def _chrome(title: str, description: str, body: str) -> str:
@@ -594,6 +638,146 @@ def render_service(slug: str) -> str | None:
   </section>
 </main>"""
     return _chrome(s["title"], s["lede"], body)
+
+
+LEGAL: dict[str, dict] = {
+    "terms": {
+        "title": "Terms of Service",
+        "description": "Terms for using the Zentriq autonomous QA audit service.",
+        "updated": "11 December 2026",
+        "intro": "These terms cover use of the Zentriq service, console, API and generated audit artifacts. By creating an account or running an audit you agree to them. If you use Zentriq for an organisation, you confirm you are authorised to accept these terms for it.",
+        "sections": [
+            (
+                "The service",
+                [
+                    "Zentriq crawls a target you supply, designs a risk-prioritised test matrix, executes it in a headless browser and returns a workbook, test plan, Playwright suite, CI workflow and evidence.",
+                    "Audits run against the URL and credentials you provide. You must own the target or have explicit permission to test it. Do not point Zentriq at systems you are not authorised to assess.",
+                ],
+            ),
+            (
+                "Accounts and API keys",
+                [
+                    "You are responsible for keeping your workspace API key and console session secure. Keys are stored hashed on the server and shown once when created.",
+                    "You are responsible for activity performed with your workspace key. Tell us promptly if you believe a key has been compromised so it can be revoked.",
+                ],
+            ),
+            (
+                "Acceptable use",
+                [
+                    "Do not use Zentriq to attack, overload or exfiltrate data from a target, to bypass access controls, or to test systems without authorisation. Destructive actions such as delete, logout, checkout, purchase and pay are blocked by the product, but you remain responsible for the targets you choose.",
+                    "Do not attempt to break the service's tenant isolation, quotas, rate limits or SSRF protections.",
+                ],
+            ),
+            (
+                "Plans, quotas and billing",
+                [
+                    "Each plan includes a monthly audit allowance and a per-run case cap. Usage is visible in the console and API. Paid plans renew monthly until cancelled.",
+                    "We may change plan limits with reasonable notice. Credits and one-off audits are applied to the first billing period as described at purchase.",
+                ],
+            ),
+            (
+                "Output and intellectual property",
+                [
+                    "You keep ownership of the target application, your data and the audit artifacts generated for your workspace. You may use the generated suite and reports internally or for client work.",
+                    "Zentriq retains ownership of the platform, prompts, models, pipeline and site content. Do not resell access to the service itself without a written agreement.",
+                ],
+            ),
+            (
+                "Availability, warranty and liability",
+                [
+                    "Zentriq is provided as-is. An audit is evidence, not a guarantee that an application is free of defects or compliant with every standard. AI-assisted test design can miss cases and can produce false positives or negatives; review results before relying on them for a release decision.",
+                    "To the extent permitted by law, Zentriq is not liable for indirect, incidental or consequential loss, lost profits, or lost data. Our aggregate liability for a claim is limited to the amount you paid for the service in the three months before the claim.",
+                ],
+            ),
+            (
+                "Changes and termination",
+                [
+                    "We may update these terms as the service changes. Material changes will be noted on this page with a new date. Continued use after a change means you accept the updated terms.",
+                    "You may stop using the service at any time. We may suspend or terminate access for non-payment, abuse, or a security risk.",
+                ],
+            ),
+            (
+                "Contact",
+                [
+                    "Questions about these terms can be raised through the support channel provided with your account or with the operator of this deployment.",
+                ],
+            ),
+        ],
+    },
+    "privacy": {
+        "title": "Privacy Policy",
+        "description": "How Zentriq handles account, workspace and audit data.",
+        "updated": "11 December 2026",
+        "intro": "This policy explains what Zentriq collects, why it is collected, and how it is scoped and retained. The self-hosted edition stores data in the Postgres database you operate; the hosted edition stores it for the workspace that created it.",
+        "sections": [
+            (
+                "Data we collect",
+                [
+                    "Account data: email address, password hash, workspace name, plan, role and invite status. Passwords are hashed and never stored in plain text.",
+                    "Workspace data: API keys (hashed), applications, device presets, labels, knowledge notes, defect-memory embeddings, usage counters and billing state.",
+                    "Audit data: the target URL, page content and DOM snapshot used to plan a run, execution logs, screenshots, console and network telemetry, generated reports and the test suite.",
+                ],
+            ),
+            (
+                "Why we use it",
+                [
+                    "To authenticate you, run audits, stream progress, produce the deliverables, enforce quotas, prevent abuse, and improve the reliability of the pipeline.",
+                    "Defect memory is embedded per workspace and domain and is recalled only when planning later audits in the same workspace. It is not shared across tenants.",
+                ],
+            ),
+            (
+                "Model providers",
+                [
+                    "If an LLM planner is configured, a pruned snapshot of the target DOM, telemetry and recalled defect notes are sent to the configured model provider to design the test matrix. Do not audit targets containing secrets you are not permitted to send to that provider.",
+                    "Without a model key, Zentriq uses its deterministic planner and no audit content leaves the deployment.",
+                ],
+            ),
+            (
+                "Storage and retention",
+                [
+                    "Audit artifacts and run records are kept for the workspace until deleted by a workspace owner or removed with the deployment. Usage records may be kept longer in aggregate form.",
+                    "Screenshots and logs can contain personal data from the target application. Treat audit artifacts with the same care as the system under test.",
+                ],
+            ),
+            (
+                "Security",
+                [
+                    "Keys are hashed at rest. Network requests are SSRF-validated on the target and every browser subresource. Tenant scoping is enforced on runs, artifacts, memory and settings.",
+                    "No system is perfectly secure. Report a suspected vulnerability through the support channel provided with your account.",
+                ],
+            ),
+            (
+                "Your choices",
+                [
+                    "You can rename or delete workspace content from the console, revoke API keys, and ask a workspace owner to remove your membership.",
+                    "For access, correction or deletion requests, contact the operator of the deployment that holds your workspace data.",
+                ],
+            ),
+        ],
+    },
+}
+
+
+def render_legal(kind: str) -> str | None:
+    doc = LEGAL.get(kind)
+    if doc is None:
+        return None
+    sections = "".join(
+        f'<section class="border-t border-line pt-8"><h2 class="text-[26px] leading-[1.1] tracking-[-0.02em] font-medium">{title}</h2>'
+        + "".join(f'<p class="mt-3 text-[13px] leading-7 text-muted">{para}</p>' for para in paras)
+        + "</section>"
+        for title, paras in doc["sections"]
+    )
+    body = f"""<main class="mx-auto max-w-shell px-6 py-14">
+  <div class="max-w-[760px]">
+    <div class="eyebrow">Legal</div>
+    <h1 class="mt-4 text-[42px] sm:text-[52px] leading-[1.05] tracking-[-0.035em] font-medium">{doc['title']}</h1>
+    <p class="mt-5 max-w-[680px] text-[14px] leading-7 text-muted">{doc['intro']}</p>
+    <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Last updated {doc['updated']}</p>
+  </div>
+  <div class="mt-10 max-w-[760px] space-y-8">{sections}</div>
+</main>"""
+    return _chrome(doc["title"], doc["description"], body)
 
 
 UI_DIR = Path(__file__).parent / "ui"
