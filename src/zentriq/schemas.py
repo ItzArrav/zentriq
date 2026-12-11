@@ -296,3 +296,9 @@ class AdminWorkspaceUpdate(BaseModel):
 
 class AdminKeyIn(BaseModel):
     name: str = Field(default="admin", min_length=1, max_length=60)
+
+
+class AdminUserIn(BaseModel):
+    email: str = Field(min_length=5, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=128)
+    role: Literal["owner", "member"] = "member"
