@@ -7,155 +7,665 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A0A0A'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/static/app.css" />
 <style>
-  body { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; }
-  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
-  .label { font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
-  input, select { background: #0a0a0a; border: 1px solid #2a2a2a; color: #e5e5e5; border-radius: 4px; }
-  input:focus, select:focus { outline: none; border-color: #a3b83a; }
-  table { border-collapse: collapse; width: 100%; }
-  th { text-align: left; font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #737373; font-weight: 400; padding: 10px 12px; border-bottom: 1px solid #2a2a2a; }
-  td { padding: 12px; border-bottom: 1px solid #1f1f1f; font-size: 12.5px; }
-  tr.row { cursor: pointer; }
-  tr.row:hover td { background: #111; }
-  tr.row.active td { background: #151a0a; }
+  :root {
+    --bg: #0a0b0d;
+    --bg-soft: #0e1013;
+    --panel: #131519;
+    --panel-2: #191c21;
+    --panel-3: #21252b;
+    --line: #262a31;
+    --line-soft: #1c2026;
+    --text: #f4f5f7;
+    --muted: #a2a9b3;
+    --dim: #6e7681;
+    --accent: #e4f87a;
+    --accent-soft: rgba(228, 248, 122, .12);
+    --accent-text: #dcef7a;
+    --accent-ink: #0a0b0d;
+    --green: #4ade80;
+    --green-soft: rgba(74, 222, 128, .13);
+    --red: #fb7185;
+    --red-soft: rgba(251, 113, 133, .13);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, .13);
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+    --shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 24px 60px -38px rgba(0, 0, 0, .95);
+    --radius: 18px;
+    color-scheme: dark;
+  }
+  html.light {
+    --bg: #f4f5f2;
+    --bg-soft: #fafbf8;
+    --panel: #ffffff;
+    --panel-2: #f5f6f2;
+    --panel-3: #eceee7;
+    --line: #e2e4dc;
+    --line-soft: #eceee7;
+    --text: #15171a;
+    --muted: #5b626b;
+    --dim: #8a919a;
+    --accent: #d7ef62;
+    --accent-soft: rgba(173, 204, 30, .17);
+    --accent-text: #3f6212;
+    --accent-ink: #101204;
+    --green: #15803d;
+    --green-soft: rgba(21, 128, 61, .10);
+    --red: #be123c;
+    --red-soft: rgba(190, 18, 60, .09);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, .10);
+    --blue: #1d4ed8;
+    --violet: #6d28d9;
+    --shadow: 0 1px 2px rgba(16, 20, 10, .05), 0 20px 44px -34px rgba(16, 20, 10, .35);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  .hidden { display: none !important; }
+  .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace; }
+  .dim { color: var(--dim); }
+  .muted { color: var(--muted); }
+  .right { text-align: right; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .eyebrow {
+    font-family: "Geist Mono", monospace; font-size: 9.5px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--dim);
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- shell ---------- */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: 248px; z-index: 80;
+    background: var(--bg-soft); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; padding: 18px 14px;
+    transition: transform .22s ease, width .22s ease;
+  }
+  .main { margin-left: 248px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 20px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 11px; background: var(--accent);
+    color: var(--accent-ink); display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; flex: none;
+  }
+  .brand-name { display: block; font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+  .brand-tag {
+    display: block; font-family: "Geist Mono", monospace; font-size: 8.5px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 2px;
+  }
+  .nav-label {
+    font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--dim); padding: 0 11px; margin: 12px 0 8px;
+  }
+  .nav { display: grid; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; height: 40px; padding: 0 11px;
+    border-radius: 10px; color: var(--muted); font-size: 13px; cursor: pointer;
+    border: 1px solid transparent; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--panel-2); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+    color: var(--text);
+  }
+  .nav-item.active svg { color: var(--accent-text); }
+  .nav-item .label { flex: 1; }
+  .sidebar-foot {
+    margin-top: auto; display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; height: 68px; display: flex; align-items: center;
+    gap: 14px; padding: 0 28px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px);
+  }
+  .page-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .top-sub {
+    font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--dim); margin-top: 3px;
+  }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .search {
+    display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+    border: 1px solid var(--line); background: var(--panel); border-radius: 10px;
+    min-width: 250px; color: var(--dim);
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search input {
+    border: 0; background: transparent; outline: none; color: var(--text);
+    font-size: 12.5px; width: 100%;
+  }
+  .search input::placeholder { color: var(--dim); }
+  .icon-btn {
+    width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line);
+    background: var(--panel); border-radius: 10px; color: var(--muted); cursor: pointer; flex: none;
+  }
+  .icon-btn:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px; font-family: "Geist Mono", monospace;
+    font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; background: var(--panel);
+    white-space: nowrap;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none;
+  }
+  .menu-btn { display: none; }
+  .view { padding: 26px 28px 64px; max-width: 1520px; width: 100%; margin: 0 auto; }
+
+  /* ---------- headings ---------- */
+  .view-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+    flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .page-h1 {
+    font-size: 28px; line-height: 1.08; letter-spacing: -.035em; font-weight: 650;
+    margin: 6px 0 7px;
+  }
+  .page-sub { font-size: 12.5px; color: var(--muted); max-width: 66ch; line-height: 1.6; margin: 0; }
+  .view-head-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .date-pill {
+    display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--panel);
+    color: var(--muted); font-size: 11.5px; white-space: nowrap;
+  }
+
+  /* ---------- cards ---------- */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 18px 20px; border-bottom: 1px solid var(--line-soft); flex-wrap: wrap;
+  }
+  .card-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .card-sub { font-size: 10.5px; color: var(--dim); margin-top: 4px; }
+  .card-body { padding: 20px; }
+
+  /* ---------- KPI ---------- */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .kpi {
+    padding: 18px; border-radius: var(--radius); background: var(--panel);
+    border: 1px solid var(--line); box-shadow: var(--shadow); min-width: 0;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); }
+  .kpi-icon {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); flex: none;
+  }
+  .kpi-icon.tone-accent { color: var(--accent-text); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .kpi-icon.tone-green { color: var(--green); background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+  .kpi-icon.tone-amber { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+  .kpi-icon.tone-red { color: var(--red); background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+  .kpi-value { font-size: 26px; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; margin-top: 12px; }
+  .kpi-sub { font-size: 10.5px; color: var(--dim); margin-top: 5px; }
+  .bar { height: 6px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+
+  /* ---------- layout helpers ---------- */
+  .grid-2 { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .stack { display: grid; gap: 14px; }
+
+  /* ---------- charts ---------- */
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+  .empty-chart {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; height: 220px; color: var(--dim); font-size: 12px;
+  }
+  .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  .donut {
+    width: 168px; height: 168px; border-radius: 50%; position: relative;
+    display: grid; place-items: center; flex: none;
+  }
+  .donut::after { content: ""; position: absolute; inset: 19px; border-radius: 50%; background: var(--panel); }
+  .donut-center { position: relative; z-index: 2; text-align: center; }
+  .donut-num { font-size: 30px; font-weight: 650; letter-spacing: -.04em; line-height: 1; }
+  .donut-cap { font-family: "Geist Mono", monospace; font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 5px; }
+  .plan-list { display: grid; gap: 9px; min-width: 150px; flex: 1; }
+  .plan-row { display: flex; align-items: center; gap: 9px; font-size: 12px; }
+  .plan-dot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  .plan-name { color: var(--muted); flex: 1; }
+  .plan-count { color: var(--text); }
+
+  /* ---------- tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; font-family: "Geist Mono", monospace; font-size: 9.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-weight: 500;
+    padding: 11px 18px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  tbody td { padding: 13px 18px; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+  .ws-name { font-size: 12.5px; font-weight: 500; }
+  .ws-row { cursor: pointer; }
+  .usage-cell { display: flex; align-items: center; gap: 9px; min-width: 140px; }
+  .usage-cell .bar { flex: 1; min-width: 66px; }
+  .res.pass { color: var(--green); }
+  .res.fail { color: var(--red); }
+  .res.blocked { color: var(--amber); }
+
+  /* ---------- badges & buttons ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-family: "Geist Mono", monospace;
+    font-size: 9px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px;
+    border-radius: 7px; border: 1px solid var(--line); color: var(--muted);
+    background: var(--panel-2); white-space: nowrap;
+  }
+  .badge.accent { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-soft); }
+  .badge.green { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); background: var(--green-soft); }
+  .badge.red { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); background: var(--red-soft); }
+  .badge.amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, transparent); background: var(--amber-soft); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px;
+    padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+  .btn.primary:hover { filter: brightness(.96); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 32%, transparent); background: transparent; }
+  .btn.danger:hover { background: var(--red-soft); }
+  .btn.sm { height: 30px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .link-danger {
+    background: none; border: 0; color: var(--dim); font-family: "Geist Mono", monospace;
+    font-size: 9px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; padding: 4px;
+  }
+  .link-danger:hover { color: var(--red); }
+
+  /* ---------- forms ---------- */
+  .input, .select {
+    height: 38px; width: 100%; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg-soft); color: var(--text); font-size: 12.5px; outline: none;
+    font-family: inherit;
+  }
+  .input::placeholder { color: var(--dim); }
+  .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field { display: block; }
+  .field > span {
+    display: block; font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--dim); margin-bottom: 6px;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; }
+  .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; grid-column: 1 / -1; }
+  .form-msg {
+    font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--dim);
+  }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding-top: 20px; }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .inline-form { display: flex; gap: 8px; margin-top: 10px; }
+  .inline-form .input { flex: 1; }
+  .raw-key {
+    margin-top: 10px; padding: 12px; border-radius: 10px; display: grid; gap: 7px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft);
+  }
+  .raw-key code { font-family: "Geist Mono", monospace; font-size: 10.5px; color: var(--accent-text); word-break: break-all; }
+
+  /* ---------- empty ---------- */
+  .empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 46px 20px; color: var(--dim); font-size: 12px;
+  }
+
+  /* ---------- quota list ---------- */
+  .quota-list { display: grid; gap: 15px; }
+  .quota-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; margin-bottom: 7px; }
+  .quota-top span:first-child { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quota-top span:last-child { color: var(--dim); font-family: "Geist Mono", monospace; font-size: 10px; white-space: nowrap; }
+
+  /* ---------- drawer ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, .55); backdrop-filter: blur(2px);
+    z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw);
+    background: var(--bg-soft); border-left: 1px solid var(--line); z-index: 70;
+    transform: translateX(101%); transition: transform .24s ease; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 20px; border-bottom: 1px solid var(--line); flex: none;
+  }
+  .drawer-title { font-size: 17px; font-weight: 600; letter-spacing: -.02em; margin-top: 5px; }
+  .drawer-id { font-size: 9.5px; margin-top: 4px; word-break: break-all; }
+  .drawer-body { overflow-y: auto; padding: 20px; display: grid; gap: 20px; }
+  .drawer-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mini-stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+  .mini-stat b { display: block; font-size: 14px; margin-top: 4px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drawer-block { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
+  .drawer-block:last-child { border-bottom: 0; padding-bottom: 0; }
+  .drawer-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .list { display: grid; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .list-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--panel); }
+  .list-row > div:first-child { min-width: 0; flex: 1; }
+  .hint { font-size: 10.5px; color: var(--dim); margin: 0; }
+  .skeleton { padding: 14px; color: var(--dim); font-size: 11px; text-align: center; background: var(--panel); }
+
+  /* ---------- integrations ---------- */
+  .integration { padding: 18px; display: grid; gap: 10px; align-content: start; }
+  .integration-top { display: flex; align-items: center; justify-content: space-between; }
+  .integration-icon {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .integration.on .integration-icon { color: var(--accent-text); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .integration-name { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .integration-desc { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0; }
+  .integration-link { font-size: 10.5px; color: var(--dim); display: inline-flex; align-items: center; gap: 5px; }
+  .integration-link:hover { color: var(--accent-text); }
+  .runtime-list { display: grid; }
+  .runtime-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 12px; }
+  .runtime-row:last-child { border-bottom: 0; }
+  .runtime-row span:first-child { color: var(--muted); white-space: nowrap; }
+  .runtime-row span:last-child { font-family: "Geist Mono", monospace; font-size: 11px; text-align: right; word-break: break-all; }
+  .notes { display: grid; gap: 13px; }
+  .note { display: flex; gap: 10px; align-items: flex-start; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .note svg { flex: none; color: var(--accent-text); margin-top: 1px; }
+  .note p { margin: 0; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 18px);
+    background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    padding: 11px 16px; border-radius: 10px; font-size: 12px; z-index: 100;
+    opacity: 0; pointer-events: none; transition: .2s; box-shadow: var(--shadow); max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
+
+  /* ---------- login ---------- */
+  .login-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.05fr .95fr; background: var(--bg); }
+  .login-brand {
+    position: relative; overflow: hidden; background: var(--accent); color: #0c0e06;
+    padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .login-brand::before {
+    content: ""; position: absolute; width: 540px; height: 540px; border-radius: 50%;
+    border: 1px solid rgba(10, 12, 4, .16); right: -170px; top: -130px;
+  }
+  .login-brand::after {
+    content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%;
+    border: 1px solid rgba(10, 12, 4, .16); right: -80px; bottom: -140px;
+  }
+  .login-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; font-size: 17px; position: relative; z-index: 1; }
+  .login-logo .mark {
+    width: 36px; height: 36px; border-radius: 11px; background: #0c0e06; color: var(--accent);
+    display: grid; place-items: center; font-weight: 800;
+  }
+  .login-eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; opacity: .62; position: relative; z-index: 1; }
+  .login-h1 {
+    font-size: clamp(30px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -.045em;
+    font-weight: 650; margin: 14px 0 16px; max-width: 15ch; position: relative; z-index: 1;
+  }
+  .login-p { font-size: 13.5px; line-height: 1.65; max-width: 42ch; opacity: .78; position: relative; z-index: 1; }
+  .login-stats { display: flex; gap: 30px; position: relative; z-index: 1; margin-top: 30px; flex-wrap: wrap; }
+  .login-stat b { display: block; font-size: 22px; letter-spacing: -.03em; }
+  .login-stat span { font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .login-foot { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; position: relative; z-index: 1; }
+  .login-form-wrap { display: grid; place-items: center; padding: 32px; }
+  .login-card { width: 100%; max-width: 380px; }
+  .login-badge {
+    display: inline-flex; align-items: center; gap: 7px; font-family: "Geist Mono", monospace;
+    font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim);
+    border: 1px solid var(--line); padding: 5px 9px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .login-card h2 { font-size: 24px; letter-spacing: -.03em; margin: 0 0 8px; }
+  .login-card p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0 0 20px; }
+  .login-card .field { margin-bottom: 12px; }
+  .login-error {
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 9px; font-size: 11.5px;
+    border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+    background: var(--red-soft); color: var(--red);
+  }
+  .login-hint { font-size: 10px; color: var(--dim); margin-top: 12px; text-align: center; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1280px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1080px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 761px) and (max-width: 1024px) {
+    .sidebar { width: 76px; padding: 16px 10px; }
+    .main { margin-left: 76px; }
+    .brand { justify-content: center; padding: 4px 0 20px; }
+    .brand-text, .nav-label, .nav-item .label, .nav-item .badge { display: none; }
+    .nav-item { justify-content: center; padding: 0; }
+    .sidebar-foot .nav-item { justify-content: center; }
+  }
+  @media (max-width: 900px) {
+    .login-wrap { grid-template-columns: 1fr; }
+    .login-brand { display: none; }
+  }
+  @media (max-width: 760px) {
+    .sidebar { transform: translateX(-101%); width: 248px; padding: 18px 14px; }
+    .sidebar.open { transform: none; }
+    .main { margin-left: 0; }
+    .topbar { height: 60px; padding: 0 16px; gap: 10px; }
+    .menu-btn { display: grid; }
+    .view { padding: 18px 16px 52px; }
+    .search { display: none; }
+    .status-pill { display: none; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .grid-4 { grid-template-columns: 1fr; }
+    .kpi { padding: 14px; }
+    .kpi-value { font-size: 21px; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-2 { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    .page-h1 { font-size: 24px; }
+    .drawer-stats { grid-template-columns: repeat(2, 1fr); }
+    .card-head { padding: 15px 16px; }
+    .card-body { padding: 16px; }
+    thead th, tbody td { padding-left: 14px; padding-right: 14px; }
+    .view-head-actions { width: 100%; }
+    .view-head-actions .btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
-<body class="min-h-screen">
-<header class="sticky top-0 z-20 border-b border-[#2a2a2a] bg-[#0a0a0a]/95 backdrop-blur">
-  <div class="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-5">
-    <a href="/" class="flex items-center gap-2.5">
-      <span class="grid h-7 w-7 place-items-center rounded bg-[#E4F87A] text-[12px] font-black text-black">Z</span>
-      <span class="text-[15px] font-semibold tracking-tight">Zentriq</span>
-      <span class="mono rounded border border-[#2a2a2a] px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#8a8a84]">admin</span>
-    </a>
-    <div class="flex items-center gap-3">
-      <a href="#workspaces" class="text-[12px] text-[#8a8a84] hover:text-white">Workspaces</a>
-      <a href="#runs" class="text-[12px] text-[#8a8a84] hover:text-white">Runs</a>
-      <a href="/app" class="text-[12px] text-[#8a8a84] hover:text-white">Console</a>
-      <button id="logout" class="hidden rounded border border-[#2a2a2a] px-3 py-1.5 text-[11.5px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Sign out</button>
-    </div>
-  </div>
-</header>
+<body>
 
-<main class="mx-auto max-w-[1400px] px-5 py-8">
-  <section id="login" class="mx-auto mt-16 max-w-md rounded-lg border border-[#2a2a2a] bg-[#111] p-6">
-    <div class="label">Platform access</div>
-    <h1 class="mt-2 text-[26px] font-semibold tracking-tight">Admin sign in</h1>
-    <p class="mt-2 text-[12.5px] leading-6 text-[#8a8a84]">Enter the 26-character owner token from <span class="mono">ZENTRIQ_ADMIN_TOKEN</span> in <span class="mono">.env</span>.</p>
-    <form id="login-form" class="mt-5 space-y-3">
-      <input id="token" type="password" required placeholder="adm_..." class="h-11 w-full px-3 font-mono text-[12px]" />
-      <div id="login-error" class="hidden rounded border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-300"></div>
-      <button class="h-11 w-full rounded bg-[#E4F87A] text-[12.5px] font-semibold text-black">Enter</button>
+<!-- ============ LOGIN ============ -->
+<div id="login" class="login-wrap hidden">
+  <section class="login-brand">
+    <div class="login-logo"><span class="mark">Z</span> Zentriq</div>
+    <div>
+      <div class="login-eyebrow">Platform administration</div>
+      <h1 class="login-h1">Operate every workspace from one place.</h1>
+      <p class="login-p">Plans, quotas, API keys and users — with audit throughput and model spend in view.</p>
+      <div class="login-stats">
+        <div class="login-stat"><b>5</b><span>Console modes</span></div>
+        <div class="login-stat"><b>14d</b><span>Run history</span></div>
+        <div class="login-stat"><b>1</b><span>Owner token</span></div>
+      </div>
+    </div>
+    <div class="login-foot">Zentriq · owner console</div>
+  </section>
+  <section class="login-form-wrap">
+    <form id="login-form" class="login-card">
+      <div class="login-badge">Admin access</div>
+      <h2>Sign in</h2>
+      <p>Enter the 26-character owner token from <span class="mono">ZENTRIQ_ADMIN_TOKEN</span> in <span class="mono">.env</span>.</p>
+      <label class="field">
+        <span>Owner token</span>
+        <input id="token" type="password" required placeholder="adm_..." class="input" autocomplete="current-password" />
+      </label>
+      <div id="login-error" class="login-error hidden"></div>
+      <button class="btn primary" style="width:100%;height:42px">Enter console</button>
+      <p class="login-hint">The token is stored locally in this browser only.</p>
     </form>
   </section>
+</div>
 
-  <section id="panel" class="hidden space-y-6">
-    <div class="flex flex-wrap items-end justify-between gap-3">
+<!-- ============ APP ============ -->
+<div id="app" class="shell hidden">
+  <aside id="sidebar" class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark">Z</span>
+      <span class="brand-text">
+        <span class="brand-name">Zentriq</span>
+        <span class="brand-tag">admin console</span>
+      </span>
+    </a>
+    <div class="nav-label">Platform</div>
+    <nav id="nav" class="nav"></nav>
+    <div id="sidebar-foot" class="sidebar-foot"></div>
+  </aside>
+  <div id="sidebar-overlay" class="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-action="toggle-sidebar" aria-label="Open navigation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
       <div>
-        <div class="label">Platform</div>
-        <h1 class="mt-1 text-[26px] font-semibold tracking-tight">Admin</h1>
-        <p class="text-[12px] text-[#8a8a84]">Workspaces, quotas, API keys and recent runs.</p>
+        <div id="top-title" class="page-title">Overview</div>
+        <div id="top-sub" class="top-sub">Platform health</div>
       </div>
-      <div id="config" class="flex flex-wrap gap-2"></div>
-    </div>
-
-    <div id="totals" class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"></div>
-
-    <div id="workspaces" class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
-      <div class="flex items-center justify-between border-b border-[#2a2a2a] px-4 py-3">
-        <div class="text-[13px] font-medium">Workspaces</div>
-        <div class="flex gap-2"><button id="new-ws-toggle" class="rounded border border-[#E4F87A]/40 px-2.5 py-1 text-[11px] text-[#E4F87A]">New workspace</button><button id="refresh" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Refresh</button></div>
-      </div>
-      <form id="new-ws-form" class="hidden grid gap-2 border-b border-[#2a2a2a] bg-[#111] p-4 sm:grid-cols-5">
-        <input id="ws-name" required placeholder="Workspace name" class="h-9 px-2 text-[11.5px]" />
-        <input id="ws-email" type="email" required placeholder="owner@company.com" class="h-9 px-2 text-[11.5px]" />
-        <select id="ws-plan" class="h-9 px-2 text-[11.5px]"><option value="trial">Trial</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="agency">Agency</option></select>
-        <input id="ws-limit" type="number" min="1" value="5" placeholder="limit" class="h-9 px-2 text-[11.5px]" />
-        <button class="h-9 rounded bg-[#E4F87A] px-3 text-[11.5px] font-semibold text-black">Create</button>
-      </form>
-      <div id="new-ws-key" class="hidden break-all border-b border-[#2a2a2a] bg-[#E4F87A]/5 px-4 py-2 font-mono text-[10.5px] text-[#E4F87A]"></div>
-      <div class="overflow-x-auto">
-        <table>
-          <thead><tr><th>Workspace</th><th>Plan</th><th>Audits</th><th>Runs</th><th class="hidden md:table-cell">Users</th><th class="hidden md:table-cell">Keys</th><th class="hidden lg:table-cell">Spend</th><th class="hidden lg:table-cell">Created</th><th></th></tr></thead>
-          <tbody id="workspace-rows"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="detail" class="hidden rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div class="label">Selected workspace</div>
-          <div id="detail-name" class="mt-1 text-[15px] font-medium"></div>
-          <div id="detail-id" class="mono text-[10px] text-[#737373]"></div>
+      <div class="top-actions">
+        <div class="search" id="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="global-search" placeholder="Search…" autocomplete="off" />
         </div>
-        <button id="detail-close" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3]">Close</button>
+        <span class="status-pill"><span class="dot"></span>All systems normal</span>
+        <button class="icon-btn" id="theme-btn" data-action="toggle-theme" aria-label="Toggle theme"></button>
+        <div class="avatar" title="Owner">ZA</div>
       </div>
+    </header>
+    <main id="view" class="view"></main>
+  </div>
+</div>
 
-      <div class="mt-5 grid gap-5 lg:grid-cols-2">
-        <form id="workspace-form" class="space-y-3">
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div><label class="label">Plan</label><select id="edit-plan" class="mt-1 h-10 w-full px-3 text-[12.5px]"><option value="trial">Trial</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="agency">Agency</option></select></div>
-            <div><label class="label">Monthly audit limit</label><input id="edit-limit" type="number" min="1" class="mt-1 h-10 w-full px-3 text-[12.5px]" /></div>
-          </div>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div><label class="label">Add audits</label><input id="edit-add" type="number" min="1" placeholder="10" class="mt-1 h-10 w-full px-3 text-[12.5px]" /></div>
-            <label class="mt-6 flex items-center gap-2 text-[12px] text-[#a3a3a3]"><input id="edit-reset" type="checkbox" class="h-3.5 w-3.5 accent-[#E4F87A]" /> Reset usage to zero</label>
-          </div>
-          <div class="flex items-center gap-3">
-            <button class="h-9 rounded bg-[#E4F87A] px-4 text-[12px] font-semibold text-black">Save workspace</button>
-            <span id="workspace-msg" class="mono text-[9.5px] uppercase tracking-[0.1em] text-[#737373]"></span>
-          </div>
-        </form>
-
-        <div>
-          <div class="flex items-center justify-between gap-3">
-            <div class="label">API keys</div>
-            <form id="key-form" class="flex gap-2">
-              <input id="key-name" placeholder="key name" class="h-8 w-32 px-2 text-[11px]" />
-              <button class="h-8 rounded border border-[#2a2a2a] px-2.5 text-[11px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Mint key</button>
-            </form>
-          </div>
-          <div id="key-list" class="mt-2 divide-y divide-[#1f1f1f] rounded border border-[#2a2a2a]"></div>
-          <div id="key-raw" class="mt-2 hidden break-all rounded border border-[#E4F87A]/30 bg-[#E4F87A]/5 px-3 py-2 font-mono text-[10.5px] text-[#E4F87A]"></div>
-          <p class="mt-2 text-[10.5px] text-[#737373]">A new key is shown once. Revoke replaces the old credential immediately.</p>
-        </div>
-      </div>
-
-      <div class="mt-6 border-t border-[#2a2a2a] pt-4">
-        <div class="flex items-center justify-between gap-3">
-          <div class="label">Users</div>
-          <span id="user-count" class="mono text-[9.5px] text-[#737373]"></span>
-        </div>
-        <div id="user-list" class="mt-2 divide-y divide-[#1f1f1f] rounded border border-[#2a2a2a]"></div>
-        <form id="user-form" class="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_8rem_auto]">
-          <input id="user-email" type="email" required placeholder="teammate@company.com" class="h-9 px-2 text-[11.5px]" />
-          <input id="user-password" type="password" required minlength="8" placeholder="temp password" class="h-9 px-2 text-[11.5px]" />
-          <select id="user-role" class="h-9 px-2 text-[11.5px]"><option value="member">Member</option><option value="owner">Owner</option></select>
-          <button class="h-9 rounded border border-[#2a2a2a] px-3 text-[11px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Add user</button>
-        </form>
-        <div id="user-msg" class="mono mt-2 text-[9.5px] uppercase tracking-[0.1em] text-[#737373]"></div>
-      </div>
+<!-- ============ DRAWER ============ -->
+<div id="drawer-overlay" class="overlay"></div>
+<aside id="drawer" class="drawer" aria-hidden="true" aria-label="Workspace management">
+  <div class="drawer-head">
+    <div style="min-width:0">
+      <div class="eyebrow">Workspace</div>
+      <div id="drawer-title" class="drawer-title">—</div>
+      <div id="drawer-id" class="drawer-id mono dim"></div>
     </div>
+    <button class="icon-btn" data-action="close-drawer" aria-label="Close">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</aside>
 
-    <div id="runs" class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
-      <div class="border-b border-[#2a2a2a] px-4 py-3 text-[13px] font-medium">Recent runs</div>
-      <div class="overflow-x-auto">
-        <table>
-          <thead><tr><th>Run</th><th>Workspace</th><th>Target</th><th>Product</th><th>Status</th><th>Result</th><th>Created</th></tr></thead>
-          <tbody id="run-rows"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const state = { data: null, selected: null };
-const $ = (s) => document.querySelector(s);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let token = localStorage.getItem("zq_admin") || "";
+const cap = (s) => String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1);
+const fmtInt = (n) => Number(n || 0).toLocaleString("en-US");
+const fmtMoney = (n) => "$" + Number(n || 0).toFixed(2);
+const fmtDate = (s) => {
+  if (!s) return "—";
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-US", { month: "short", day: "2-digit" });
+};
+const shortUrl = (u) => {
+  try {
+    const x = new URL(u);
+    return x.host + (x.pathname === "/" ? "" : x.pathname);
+  } catch { return u || "—"; }
+};
 
+const ICONS = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  external: '<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 4l3 3M14 7l3 3"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+  check: '<path d="m20 6-11 11-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  dollar: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>',
+  gauge: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/>',
+  play: '<path d="m7 4 13 8-13 8V4Z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7L22 7"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  github: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.5 1.3a12 12 0 0 0-6.4 0C7.4 1.7 6.3 2 6.3 2a4.9 4.9 0 0 0-.1 3.6A5.2 5.2 0 0 0 4.8 9.2c0 5.2 3.1 6.4 6.1 6.7a3.4 3.4 0 0 0-.9 2.6V22"/>'
+};
+function icon(name, size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+
+const NAV = [
+  ["overview", "Overview", "grid"],
+  ["workspaces", "Workspaces", "layers"],
+  ["users", "Users", "users"],
+  ["runs", "Runs", "activity"],
+  ["config", "Config", "sliders"]
+];
+const VIEW_META = {
+  overview: ["Overview", "Platform health"],
+  workspaces: ["Workspaces", "Tenants and quotas"],
+  users: ["Users", "Accounts across tenants"],
+  runs: ["Runs", "Audit history"],
+  config: ["Config", "Integrations and runtime"]
+};
+
+const state = {
+  data: null, stats: null, users: [], runs: [],
+  view: "overview", selected: null, query: "",
+  newWsOpen: false, newKey: "", keyRaw: "",
+  wsUsers: [], wsKeys: [], addUserOpen: false,
+  statusFilter: "all", wsFilter: "all"
+};
+let token = localStorage.getItem("zq_admin") || "";
+let toastTimer = null;
+
+/* ---------- data ---------- */
 async function adminFetch(path, opts = {}) {
   const headers = Object.assign({ "X-Admin-Token": token }, opts.headers || {});
   if (opts.body) headers["Content-Type"] = "application/json";
@@ -163,146 +673,603 @@ async function adminFetch(path, opts = {}) {
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
-  if (res.status === 401) { showLogin("Admin token rejected. Check ZENTRIQ_ADMIN_TOKEN in .env."); throw new Error("Admin token rejected"); }
+  if (res.status === 401) {
+    showLogin("Admin token rejected. Check ZENTRIQ_ADMIN_TOKEN in .env.");
+    throw new Error("Admin token rejected");
+  }
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
   return data;
 }
 
-function showLogin(message) {
-  $("#login").classList.remove("hidden");
-  $("#panel").classList.add("hidden");
-  $("#logout").classList.add("hidden");
-  if (message) { $("#login-error").textContent = message; $("#login-error").classList.remove("hidden"); }
-}
-
-function showPanel() {
-  $("#login").classList.add("hidden");
-  $("#panel").classList.remove("hidden");
-  $("#logout").classList.remove("hidden");
-}
-
-const card = (label, value) => `<div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-3 sm:p-4"><div class="label">${label}</div><div class="mono mt-1.5 text-[18px] sm:text-[22px] font-medium text-white">${value}</div></div>`;
-
-function render(data) {
+async function boot() {
+  const [data, stats, users, runs] = await Promise.all([
+    adminFetch("/api/v1/admin/overview"),
+    adminFetch("/api/v1/admin/stats").catch(() => null),
+    adminFetch("/api/v1/admin/users").catch(() => null),
+    adminFetch("/api/v1/admin/runs?limit=100").catch(() => null)
+  ]);
   state.data = data;
-  $("#totals").innerHTML = [
-    card("Workspaces", data.totals.workspaces),
-    card("Runs", data.totals.runs),
-    card("Users", data.totals.users),
-    card("Audits used", data.totals.audits_used),
-    card("LLM spend", "$" + Number(data.totals.cost_usd || 0).toFixed(4)),
-  ].join("");
-  const cfg = data.config || {};
-  $("#config").innerHTML = [
-    ["GitHub App", cfg.github_app],
-    ["Stripe", cfg.stripe],
-    ["Razorpay", cfg.razorpay],
-    ["Mailpit", cfg.mailpit],
-  ].map(([name, on]) => `<span class="mono rounded border px-2 py-1 text-[9px] uppercase tracking-[0.1em] ${on ? "border-[#E4F87A]/30 text-[#E4F87A]" : "border-[#2a2a2a] text-[#737373]"}">${name} ${on ? "on" : "off"}</span>`).join("");
+  state.stats = stats || {};
+  state.users = (users && users.users) || [];
+  state.runs = (runs && runs.runs) || [];
+  showApp();
+  render();
+}
 
-  $("#workspace-rows").innerHTML = data.workspaces.map((w) => `<tr class="row ${state.selected === w.id ? "active" : ""}" data-ws="${w.id}">
-    <td><div class="text-[12.5px] text-white">${esc(w.name)}</div><div class="mono text-[9.5px] text-[#737373]">${esc(w.slug)}</div></td>
-    <td class="mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4]">${esc(w.plan)}</td>
-    <td class="mono text-[11px]">${w.used} / ${w.limit}</td>
-    <td class="mono text-[11px]">${w.runs}</td>
-    <td class="mono hidden md:table-cell text-[11px]">${w.users}</td>
-    <td class="mono hidden md:table-cell text-[11px]">${w.keys}</td>
-    <td class="mono hidden lg:table-cell text-[11px]">$${Number(w.cost_usd || 0).toFixed(4)}</td>
-    <td class="mono hidden lg:table-cell text-[9.5px] text-[#737373]">${esc((w.created_at || "").slice(0, 10))}</td>
-    <td class="text-right"><button class="rounded border border-[#2a2a2a] px-2 py-1 text-[10px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Manage</button></td>
-  </tr>`).join("");
-  document.querySelectorAll("[data-ws]").forEach((row) => row.onclick = () => selectWorkspace(row.dataset.ws));
+/* ---------- theme ---------- */
+const THEME_KEY = "zq_admin_theme";
+function applyTheme(mode) {
+  const light = mode === "light";
+  document.documentElement.classList.toggle("light", light);
+  localStorage.setItem(THEME_KEY, mode);
+  const tb = $("#theme-btn");
+  if (tb) tb.innerHTML = icon(light ? "moon" : "sun", 17);
+  const sb = $("#theme-btn-side");
+  if (sb) sb.innerHTML = icon(light ? "moon" : "sun", 17) + `<span class="label">${light ? "Dark mode" : "Light mode"}</span>`;
+}
 
-  $("#run-rows").innerHTML = (data.recent_runs || []).map((r) => {
+/* ---------- shell ---------- */
+function renderNav() {
+  $("#nav").innerHTML = NAV.map(([id, label, ic]) =>
+    `<a href="#/${id}" class="nav-item" data-view="${id}">${icon(ic, 18)}<span class="label">${label}</span></a>`
+  ).join("");
+  $("#sidebar-foot").innerHTML = `
+    <button class="nav-item" id="theme-btn-side" data-action="toggle-theme"></button>
+    <a class="nav-item" href="/app" target="_blank" rel="noopener">${icon("external", 18)}<span class="label">Console</span></a>
+    <button class="nav-item" data-action="logout">${icon("logout", 18)}<span class="label">Sign out</span></button>`;
+  applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+}
+
+function showApp() {
+  $("#login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+}
+function showLogin(msg) {
+  closeDrawer();
+  $("#app").classList.add("hidden");
+  $("#login").classList.remove("hidden");
+  if (msg) {
+    $("#login-error").textContent = msg;
+    $("#login-error").classList.remove("hidden");
+  }
+}
+
+function render() {
+  const v = state.view;
+  const meta = VIEW_META[v] || VIEW_META.overview;
+  $("#top-title").textContent = meta[0];
+  $("#top-sub").textContent = meta[1];
+  $$(".nav-item[data-view]").forEach((n) => n.classList.toggle("active", n.dataset.view === v));
+  const searchable = ["workspaces", "users", "runs"].includes(v);
+  $("#search-wrap").classList.toggle("hidden", !searchable);
+  $("#global-search").placeholder = v === "users" ? "Search users…" : v === "runs" ? "Search runs…" : "Search workspaces…";
+  const fn = { overview: viewOverview, workspaces: viewWorkspaces, users: viewUsers, runs: viewRuns, config: viewConfig }[v] || viewOverview;
+  $("#view").innerHTML = fn();
+  bindView(v);
+}
+
+function bindView(v) {
+  const nf = $("#new-ws-form");
+  if (nf) nf.onsubmit = onNewWorkspace;
+  const af = $("#add-user-form");
+  if (af) af.onsubmit = onAddUser;
+  const sf = $("#filter-status");
+  if (sf) { sf.value = state.statusFilter; sf.onchange = () => { state.statusFilter = sf.value; render(); }; }
+  const wf = $("#filter-ws");
+  if (wf) { wf.value = state.wsFilter; wf.onchange = () => { state.wsFilter = wf.value; render(); }; }
+}
+
+/* ---------- helpers ---------- */
+function empty(msg) {
+  return `<div class="empty">${icon("chart", 26)}<span>${esc(msg)}</span></div>`;
+}
+function toast(msg, type = "ok") {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show" + (type === "error" ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
+}
+function kpi(label, value, sub, ic, tone = "", pct = null, barColor = "var(--accent)") {
+  return `<div class="kpi">
+    <div class="kpi-top"><span class="kpi-label">${label}</span><span class="kpi-icon ${tone ? "tone-" + tone : ""}">${icon(ic, 16)}</span></div>
+    <div class="kpi-value">${value}</div>
+    <div class="kpi-sub">${sub}</div>
+    ${pct === null ? "" : `<div class="bar" style="margin-top:12px"><span style="width:${Math.min(100, Math.max(0, pct))}%;background:${barColor}"></span></div>`}
+  </div>`;
+}
+function statusBadge(status) {
+  const s = String(status || "").toUpperCase();
+  const tone = s === "COMPLETED" ? "green" : s === "FAILED" ? "red" : s === "RUNNING" ? "amber" : "";
+  return `<span class="badge ${tone}">${esc(s || "—")}</span>`;
+}
+function planOptions(selected) {
+  return ["trial", "starter", "pro", "agency"].map((p) =>
+    `<option value="${p}" ${p === selected ? "selected" : ""}>${cap(p)}</option>`
+  ).join("");
+}
+
+/* ---------- charts ---------- */
+function stackedBars(daily) {
+  if (!daily || !daily.some((d) => d.pass + d.fail + d.blocked)) {
+    return `<div class="empty-chart">${icon("chart", 28)}<span>No audit runs in this window</span></div>`;
+  }
+  const w = 640, h = 232, padL = 32, padR = 8, padT = 12, padB = 28;
+  const max = Math.max(1, ...daily.map((d) => d.pass + d.fail + d.blocked));
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = daily.length || 14, slot = innerW / n, bw = Math.min(26, slot * 0.56);
+  const y = (v) => padT + innerH - (v / max) * innerH;
+  const grid = [0, .25, .5, .75, 1].map((f) => {
+    const yy = padT + innerH - f * innerH;
+    return `<line x1="${padL}" x2="${w - padR}" y1="${yy}" y2="${yy}" stroke="var(--line-soft)" stroke-width="1"/>` +
+      `<text x="${padL - 8}" y="${yy + 3}" text-anchor="end" font-size="9" fill="var(--dim)" font-family="Geist Mono, monospace">${Math.round(max * f)}</text>`;
+  }).join("");
+  const bars = daily.map((d, i) => {
+    const x = padL + slot * i + (slot - bw) / 2;
+    let base = 0;
+    const segs = [["pass", "var(--green)"], ["fail", "var(--red)"], ["blocked", "var(--amber)"]];
+    const rects = segs.map(([k, color]) => {
+      const v = d[k] || 0;
+      if (!v) return "";
+      const yy = y(base + v);
+      const hh = Math.max(1, y(base) - yy);
+      base += v;
+      return `<rect x="${x}" y="${yy}" width="${bw}" height="${hh}" rx="2" fill="${color}"><title>${d.date}: ${v} ${k}</title></rect>`;
+    }).join("");
+    const label = i % 2 === 0
+      ? `<text x="${x + bw / 2}" y="${h - 9}" text-anchor="middle" font-size="8.5" fill="var(--dim)" font-family="Geist Mono, monospace">${d.date.slice(5)}</text>`
+      : "";
+    return rects + label;
+  }).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart-svg" role="img" aria-label="Daily test case results">${grid}${bars}</svg>`;
+}
+
+const PLAN_COLORS = { trial: "var(--dim)", starter: "var(--blue)", pro: "var(--accent)", agency: "var(--violet)" };
+function planDonut(mix) {
+  const total = (mix || []).reduce((a, m) => a + m.count, 0);
+  if (!total) return empty("No workspaces yet");
+  let acc = 0;
+  const stops = mix.map((m) => {
+    const start = (acc / total) * 360;
+    acc += m.count;
+    const end = (acc / total) * 360;
+    return `${PLAN_COLORS[m.plan] || "var(--panel-3)"} ${start}deg ${end}deg`;
+  }).join(", ");
+  return `<div class="donut-wrap">
+    <div class="donut" style="background:conic-gradient(${stops})">
+      <div class="donut-center"><div class="donut-num">${total}</div><div class="donut-cap">workspaces</div></div>
+    </div>
+    <div class="plan-list">
+      ${mix.map((m) => `<div class="plan-row"><span class="plan-dot" style="background:${PLAN_COLORS[m.plan] || "var(--panel-3)"}"></span><span class="plan-name">${cap(m.plan)}</span><span class="plan-count mono">${m.count}</span></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function runsTable(runs, compact = false) {
+  if (!runs.length) return `<div class="empty">${icon("activity", 24)}<span>No runs yet</span></div>`;
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>Run</th><th>Workspace</th><th class="hide-sm">Target</th>${compact ? "" : '<th class="hide-sm">Product</th>'}<th>Status</th><th>Result</th>${compact ? "" : '<th class="hide-sm">Duration</th>'}<th class="hide-sm">Created</th>
+  </tr></thead><tbody>${runs.map((r) => {
     const c = r.counts || {};
     return `<tr>
-      <td class="mono text-[10px] text-[#d4d4d4]">${esc(r.id.slice(0, 8))}</td>
-      <td class="text-[11.5px] text-[#a3a3a3]">${esc(r.workspace)}</td>
-      <td class="mono max-w-[260px] truncate text-[10.5px] text-[#d4d4d4]">${esc(r.url)}</td>
-      <td class="mono text-[9.5px] uppercase text-[#737373]">${esc(r.product)}</td>
-      <td class="mono text-[9.5px] uppercase ${r.status === "COMPLETED" ? "text-emerald-400" : r.status === "FAILED" ? "text-rose-400" : "text-amber-300"}">${esc(r.status)}</td>
-      <td class="mono text-[10.5px] text-[#a3a3a3]">${c.PASS || 0}P / ${c.FAIL || 0}F / ${c.BLOCKED || 0}B</td>
-      <td class="mono text-[9.5px] text-[#737373]">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+      <td class="mono dim">${esc(String(r.id).slice(0, 8))}</td>
+      <td>${esc(r.workspace)}</td>
+      <td class="mono truncate hide-sm" style="max-width:220px" title="${esc(r.url)}">${esc(shortUrl(r.url))}</td>
+      ${compact ? "" : `<td class="mono dim hide-sm">${esc(r.product)}</td>`}
+      <td>${statusBadge(r.status)}</td>
+      <td class="mono nowrap"><span class="res pass">${c.PASS || 0}</span><span class="dim"> / </span><span class="res fail">${c.FAIL || 0}</span><span class="dim"> / </span><span class="res blocked">${c.BLOCKED || 0}</span></td>
+      ${compact ? "" : `<td class="mono dim hide-sm">${r.elapsed_sec ? Number(r.elapsed_sec).toFixed(1) + "s" : "—"}</td>`}
+      <td class="mono dim hide-sm">${fmtDate(r.created_at)}</td>
     </tr>`;
-  }).join("") || '<tr><td colspan="7" class="py-6 text-center text-[12px] text-[#737373]">No runs yet.</td></tr>';
+  }).join("")}</tbody></table></div>`;
 }
 
-async function selectWorkspace(id) {
+/* ---------- overview ---------- */
+function viewOverview() {
+  const d = state.data || { totals: {}, workspaces: [], recent_runs: [] };
+  const s = state.stats || {};
+  const t = d.totals || {};
+  const daily = s.daily || [];
+  const totalLimit = (d.workspaces || []).reduce((a, w) => a + (w.limit || 0), 0);
+  const usagePct = totalLimit ? Math.round(((t.audits_used || 0) / totalLimit) * 100) : 0;
+  const passRate = Math.round((s.pass_rate || 0) * 1000) / 10;
+  const passColor = passRate >= 80 ? "var(--green)" : passRate >= 50 ? "var(--amber)" : "var(--red)";
+  const passTone = passRate >= 80 ? "green" : passRate >= 50 ? "amber" : "red";
+  const top = [...(d.workspaces || [])]
+    .sort((a, b) => (b.used / (b.limit || 1)) - (a.used / (a.limit || 1)))
+    .slice(0, 5);
+
+  return `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">Platform overview</div>
+      <h1 class="page-h1">Welcome back</h1>
+      <p class="page-sub">Workspace health, audit throughput and model spend across Zentriq.</p>
+    </div>
+    <div class="view-head-actions">
+      <span class="date-pill">${icon("clock", 14)} Last 14 days</span>
+      <button class="btn" data-action="refresh">${icon("refresh", 14)} Refresh</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    ${kpi("Workspaces", fmtInt(t.workspaces), `${(d.workspaces || []).filter((w) => w.plan !== "trial").length} paid · ${(d.workspaces || []).length} total`, "layers", "accent")}
+    ${kpi("Runs", fmtInt(t.runs), `${fmtInt((s.statuses || {}).COMPLETED || 0)} completed`, "activity")}
+    ${kpi("Pass rate", passRate + "%", `${fmtInt((s.cases || {}).pass)} passed cases`, "check", passTone, passRate, passColor)}
+    ${kpi("Audits used", fmtInt(t.audits_used), `${usagePct}% of ${fmtInt(totalLimit)} quota`, "gauge", "", usagePct)}
+    ${kpi("LLM spend", fmtMoney(t.cost_usd), "across all workspaces", "dollar")}
+  </div>
+
+  <div class="grid-2" style="margin-top:14px">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Runs over time</div>
+          <div class="card-sub">Test cases per day, stacked by result</div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i>Pass</span>
+          <span><i style="background:var(--red)"></i>Fail</span>
+          <span><i style="background:var(--amber)"></i>Blocked</span>
+        </div>
+      </div>
+      <div class="card-body">${stackedBars(daily)}</div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">Plan mix</div><div class="card-sub">Workspaces by plan</div></div>
+      </div>
+      <div class="card-body">${planDonut(s.plan_mix || [])}</div>
+    </section>
+  </div>
+
+  <div class="grid-2" style="margin-top:14px">
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">Recent runs</div><div class="card-sub">Latest audits across all workspaces</div></div>
+        <button class="btn sm" data-action="goto" data-view="runs">View all ${icon("chevron", 13)}</button>
+      </div>
+      ${runsTable((d.recent_runs || []).slice(0, 7), true)}
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div><div class="card-title">Quota pressure</div><div class="card-sub">Workspaces closest to their monthly limit</div></div>
+      </div>
+      <div class="card-body">
+        <div class="quota-list">
+          ${top.map((w) => {
+            const pct = w.limit ? Math.min(100, Math.round((w.used / w.limit) * 100)) : 0;
+            const color = pct >= 90 ? "var(--red)" : pct >= 70 ? "var(--amber)" : "var(--accent)";
+            return `<div class="quota-row"><div class="quota-top"><span>${esc(w.name)}</span><span>${w.used} / ${w.limit}</span></div><div class="bar"><span style="width:${pct}%;background:${color}"></span></div></div>`;
+          }).join("") || `<div class="empty">${icon("layers", 24)}<span>No workspaces yet</span></div>`}
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- workspaces ---------- */
+function newWsPanel() {
+  return `<section class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div><div class="card-title">New workspace</div><div class="card-sub">Creates the tenant, owner account and first API key</div></div>
+      <button class="btn sm ghost" data-action="close-new-ws" aria-label="Close">${icon("x", 13)}</button>
+    </div>
+    <form id="new-ws-form" class="card-body form-grid">
+      <label class="field"><span>Name</span><input id="ws-name" class="input" required placeholder="Acme QA" /></label>
+      <label class="field"><span>Owner email</span><input id="ws-email" class="input" type="email" required placeholder="owner@acme.com" /></label>
+      <label class="field"><span>Plan</span><select id="ws-plan" class="select">${planOptions("trial")}</select></label>
+      <label class="field"><span>Monthly audit limit</span><input id="ws-limit" class="input" type="number" min="1" value="5" /></label>
+      <div class="form-actions"><button class="btn primary">Create workspace</button><span id="new-ws-msg" class="form-msg"></span></div>
+      ${state.newKey ? `<div class="raw-key" style="grid-column:1/-1"><div class="eyebrow">Workspace API key — copy now</div><code>${esc(state.newKey)}</code><button type="button" class="btn sm" data-action="copy-new-key">Copy key</button></div>` : ""}
+    </form>
+  </section>`;
+}
+
+function workspaceTable(rows) {
+  if (!rows.length) return empty("No workspaces match this filter");
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>Workspace</th><th>Plan</th><th>Usage</th><th class="hide-sm">Runs</th><th class="hide-sm">Users</th><th class="hide-sm">Keys</th><th class="hide-sm">Spend</th><th class="hide-sm">Created</th><th class="hide-sm"></th>
+  </tr></thead><tbody>${rows.map((w) => {
+    const pct = w.limit ? Math.min(100, Math.round((w.used / w.limit) * 100)) : 0;
+    const color = pct >= 90 ? "var(--red)" : pct >= 70 ? "var(--amber)" : "var(--accent)";
+    return `<tr class="ws-row" data-action="manage" data-id="${w.id}">
+      <td><div class="ws-name">${esc(w.name)}</div><div class="mono dim" style="font-size:9.5px">${esc(w.slug)}</div></td>
+      <td><span class="badge ${w.plan === "pro" ? "accent" : ""}">${esc(w.plan)}</span></td>
+      <td><div class="usage-cell"><div class="bar"><span style="width:${pct}%;background:${color}"></span></div><span class="mono dim" style="font-size:10px">${w.used}/${w.limit}</span></div></td>
+      <td class="mono hide-sm">${fmtInt(w.runs)}</td>
+      <td class="mono hide-sm">${fmtInt(w.users)}</td>
+      <td class="mono hide-sm">${fmtInt(w.keys)}</td>
+      <td class="mono hide-sm">${fmtMoney(w.cost_usd)}</td>
+      <td class="mono dim hide-sm">${fmtDate(w.created_at)}</td>
+      <td class="right hide-sm"><button class="btn sm" data-action="manage" data-id="${w.id}">Manage ${icon("chevron", 12)}</button></td>
+    </tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function viewWorkspaces() {
+  const q = state.query.toLowerCase();
+  const all = state.data.workspaces || [];
+  const rows = all.filter((w) => !q || `${w.name} ${w.slug} ${w.plan}`.toLowerCase().includes(q));
+  return `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">Tenancy</div>
+      <h1 class="page-h1">Workspaces</h1>
+      <p class="page-sub">Create tenants, adjust plans and quotas, and manage API access.</p>
+    </div>
+    <div class="view-head-actions">
+      <button class="btn" data-action="refresh">${icon("refresh", 14)} Refresh</button>
+      <button class="btn primary" data-action="new-ws">${icon("plus", 14)} New workspace</button>
+    </div>
+  </div>
+  ${state.newWsOpen ? newWsPanel() : ""}
+  <section class="card">
+    <div class="card-head">
+      <div><div class="card-title">All workspaces</div><div class="card-sub">${rows.length} of ${all.length} · select a row to manage</div></div>
+    </div>
+    ${workspaceTable(rows)}
+  </section>`;
+}
+
+/* ---------- users ---------- */
+function addUserPanel() {
+  const ws = state.data.workspaces || [];
+  return `<section class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div><div class="card-title">Add user</div><div class="card-sub">Creates a password account in the selected workspace</div></div>
+      <button class="btn sm ghost" data-action="close-add-user" aria-label="Close">${icon("x", 13)}</button>
+    </div>
+    <form id="add-user-form" class="card-body form-grid">
+      <label class="field"><span>Workspace</span><select id="au-ws" class="select">${ws.map((w) => `<option value="${w.id}">${esc(w.name)}</option>`).join("")}</select></label>
+      <label class="field"><span>Email</span><input id="au-email" type="email" class="input" required placeholder="teammate@company.com" /></label>
+      <label class="field"><span>Temp password</span><input id="au-password" type="password" class="input" required minlength="8" placeholder="min 8 characters" /></label>
+      <label class="field"><span>Role</span><select id="au-role" class="select"><option value="member">Member</option><option value="owner">Owner</option></select></label>
+      <div class="form-actions"><button class="btn primary">Add user</button><span id="au-msg" class="form-msg"></span></div>
+    </form>
+  </section>`;
+}
+
+function usersTable(rows) {
+  if (!rows.length) return empty("No users match this filter");
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>User</th><th>Workspace</th><th class="hide-sm">Plan</th><th class="hide-sm">Role</th><th class="hide-sm">Password</th><th class="hide-sm">Created</th><th></th>
+  </tr></thead><tbody>${rows.map((u) => `<tr>
+    <td><div style="font-size:12.5px">${esc(u.email)}</div></td>
+    <td>${esc(u.workspace)}</td>
+    <td class="hide-sm"><span class="badge ${u.plan === "pro" ? "accent" : ""}">${esc(u.plan)}</span></td>
+    <td class="hide-sm"><span class="badge">${esc(u.role)}</span></td>
+    <td class="hide-sm"><span class="badge ${u.has_password ? "green" : ""}">${u.has_password ? "set" : "none"}</span></td>
+    <td class="mono dim hide-sm">${fmtDate(u.created_at)}</td>
+    <td class="right"><button class="btn sm danger" data-action="del-user" data-id="${u.id}">Remove</button></td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+function viewUsers() {
+  const q = state.query.toLowerCase();
+  const rows = state.users.filter((u) => !q || `${u.email} ${u.workspace} ${u.role}`.toLowerCase().includes(q));
+  return `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">Access</div>
+      <h1 class="page-h1">Users</h1>
+      <p class="page-sub">Every account across tenants, with role and password state.</p>
+    </div>
+    <div class="view-head-actions">
+      <button class="btn" data-action="refresh">${icon("refresh", 14)} Refresh</button>
+      <button class="btn primary" data-action="add-user">${icon("plus", 14)} Add user</button>
+    </div>
+  </div>
+  ${state.addUserOpen ? addUserPanel() : ""}
+  <section class="card">
+    <div class="card-head"><div><div class="card-title">All users</div><div class="card-sub">${rows.length} of ${state.users.length}</div></div></div>
+    ${usersTable(rows)}
+  </section>`;
+}
+
+/* ---------- runs ---------- */
+function viewRuns() {
+  const q = state.query.toLowerCase();
+  const rows = state.runs.filter((r) => {
+    if (state.statusFilter !== "all" && r.status !== state.statusFilter) return false;
+    if (state.wsFilter !== "all" && r.workspace !== state.wsFilter) return false;
+    if (q && !`${r.url} ${r.workspace} ${r.status}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const wsNames = [...new Set(state.runs.map((r) => r.workspace))];
+  const statuses = [...new Set(state.runs.map((r) => r.status))];
+  return `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">History</div>
+      <h1 class="page-h1">Runs</h1>
+      <p class="page-sub">The latest audits across every workspace, with pass, fail and blocked counts.</p>
+    </div>
+    <div class="view-head-actions"><button class="btn" data-action="refresh">${icon("refresh", 14)} Refresh</button></div>
+  </div>
+  <section class="card">
+    <div class="card-head">
+      <div><div class="card-title">Audit history</div><div class="card-sub">${rows.length} runs</div></div>
+      <div class="filters">
+        <select id="filter-status" class="select" style="width:150px"><option value="all">All statuses</option>${statuses.map((s) => `<option value="${esc(s)}" ${state.statusFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        <select id="filter-ws" class="select" style="width:170px"><option value="all">All workspaces</option>${wsNames.map((s) => `<option value="${esc(s)}" ${state.wsFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+      </div>
+    </div>
+    ${runsTable(rows)}
+  </section>`;
+}
+
+/* ---------- config ---------- */
+function runtimeRow(label, value) {
+  return `<div class="runtime-row"><span>${esc(label)}</span><span>${esc(value)}</span></div>`;
+}
+function viewConfig() {
+  const cfg = state.data.config || {};
+  const integrations = [
+    ["GitHub App", cfg.github_app, "Check runs and annotations on pull requests.", "github"],
+    ["Stripe", cfg.stripe, "Card checkout for paid plans in test mode.", "card"],
+    ["Razorpay", cfg.razorpay, "UPI and card checkout for paid plans in test mode.", "card"],
+    ["Mailpit", cfg.mailpit, "Local inbox used for OTP and email assertions.", "mail"]
+  ];
+  return `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">Platform</div>
+      <h1 class="page-h1">Config</h1>
+      <p class="page-sub">Integrations, runtime settings and owner-console notes.</p>
+    </div>
+    <div class="view-head-actions"><a class="btn" href="/app">Open console ${icon("external", 13)}</a></div>
+  </div>
+  <div class="grid-4">
+    ${integrations.map(([name, on, desc, ic]) => `<div class="card integration ${on ? "on" : ""}">
+      <div class="integration-top"><span class="integration-icon">${icon(ic, 18)}</span><span class="badge ${on ? "green" : ""}">${on ? "connected" : "off"}</span></div>
+      <div class="integration-name">${name}</div>
+      <p class="integration-desc">${desc}</p>
+      <a class="integration-link" href="https://github.com/ItzArrav/zentriq/blob/main/docs/FREE-STACK.md" target="_blank" rel="noopener">Setup guide ${icon("external", 11)}</a>
+    </div>`).join("")}
+  </div>
+  <div class="grid-2" style="margin-top:14px">
+    <section class="card">
+      <div class="card-head"><div><div class="card-title">Runtime</div><div class="card-sub">Where this console is served from</div></div></div>
+      <div class="card-body runtime-list">
+        ${runtimeRow("API base", location.origin)}
+        ${runtimeRow("Admin auth", "X-Admin-Token header")}
+        ${runtimeRow("Token source", "ZENTRIQ_ADMIN_TOKEN in .env")}
+        ${runtimeRow("Theme", document.documentElement.classList.contains("light") ? "Light" : "Dark")}
+        ${runtimeRow("Console", "/app")}
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><div class="card-title">Owner notes</div><div class="card-sub">How this panel behaves</div></div></div>
+      <div class="card-body notes">
+        <div class="note">${icon("shield", 15)}<p>The admin token is read from the environment and never displayed here.</p></div>
+        <div class="note">${icon("key", 15)}<p>API keys are minted per workspace from <b>Manage → API keys</b> and shown once.</p></div>
+        <div class="note">${icon("alert", 15)}<p>Removing the last user in a workspace is blocked to avoid locking a tenant out.</p></div>
+        <div class="note">${icon("check", 15)}<p>Quota changes take effect immediately for new audit runs.</p></div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- drawer ---------- */
+function renderDrawer(loading = false) {
+  const w = (state.data.workspaces || []).find((x) => x.id === state.selected);
+  if (!w) return;
+  $("#drawer-title").textContent = w.name;
+  $("#drawer-id").textContent = w.id;
+  const pct = w.limit ? Math.min(100, Math.round((w.used / w.limit) * 100)) : 0;
+  const color = pct >= 90 ? "var(--red)" : pct >= 70 ? "var(--amber)" : "var(--accent)";
+
+  const keysHtml = state.wsKeys.length
+    ? state.wsKeys.map((k) => `<div class="list-row">
+        <div><div class="mono" style="font-size:10.5px">${esc(k.prefix)}…</div><div class="dim" style="font-size:9.5px">${esc(k.name)} · ${fmtDate(k.created_at)}</div></div>
+        <span class="badge ${k.revoked ? "red" : "green"}">${k.revoked ? "revoked" : "active"}</span>
+        ${k.revoked ? "" : `<button class="link-danger" data-action="revoke" data-id="${k.id}">Revoke</button>`}
+      </div>`).join("")
+    : `<div class="skeleton">No keys yet</div>`;
+
+  const usersHtml = state.wsUsers.length
+    ? state.wsUsers.map((u) => `<div class="list-row">
+        <div><div style="font-size:11.5px">${esc(u.email)}</div><div class="dim" style="font-size:9.5px">${esc(u.role)} · ${u.has_password ? "password set" : "no password"}</div></div>
+        <button class="link-danger" data-action="del-user" data-id="${u.id}">Remove</button>
+      </div>`).join("")
+    : `<div class="skeleton">No users</div>`;
+
+  $("#drawer-body").innerHTML = `
+    <div class="drawer-stats">
+      <div class="mini-stat"><div class="eyebrow">Plan</div><b>${cap(w.plan)}</b></div>
+      <div class="mini-stat"><div class="eyebrow">Runs</div><b>${fmtInt(w.runs)}</b></div>
+      <div class="mini-stat"><div class="eyebrow">Users</div><b>${fmtInt(w.users)}</b></div>
+      <div class="mini-stat"><div class="eyebrow">Spend</div><b>${fmtMoney(w.cost_usd)}</b></div>
+    </div>
+
+    <div class="drawer-block">
+      <div class="drawer-block-head"><span class="eyebrow">Monthly usage</span><span class="mono dim" style="font-size:10px">${w.used} / ${w.limit}</span></div>
+      <div class="bar"><span style="width:${pct}%;background:${color}"></span></div>
+      <p class="hint">${w.limit - w.used > 0 ? `${w.limit - w.used} audits remaining this period` : "Monthly limit reached"}</p>
+    </div>
+
+    <form id="ws-edit-form" class="drawer-block">
+      <div class="eyebrow">Plan &amp; quota</div>
+      <div class="form-2">
+        <label class="field"><span>Plan</span><select id="edit-plan" class="select">${planOptions(w.plan)}</select></label>
+        <label class="field"><span>Monthly limit</span><input id="edit-limit" type="number" min="1" class="input" value="${w.limit}" /></label>
+      </div>
+      <div class="form-2">
+        <label class="field"><span>Add audits</span><input id="edit-add" type="number" min="1" class="input" placeholder="10" /></label>
+        <label class="check"><input id="edit-reset" type="checkbox" /> Reset usage to zero</label>
+      </div>
+      <div class="form-actions"><button class="btn primary sm">Save changes</button><span id="ws-edit-msg" class="form-msg"></span></div>
+    </form>
+
+    <div class="drawer-block">
+      <div class="drawer-block-head"><span class="eyebrow">API keys</span><span class="mono dim" style="font-size:10px">${state.wsKeys.length}</span></div>
+      <div class="list">${loading ? `<div class="skeleton">Loading keys…</div>` : keysHtml}</div>
+      <form id="key-form" class="inline-form">
+        <input id="key-name" class="input" placeholder="Key name" />
+        <button class="btn sm">${icon("plus", 12)} Mint key</button>
+      </form>
+      ${state.keyRaw ? `<div class="raw-key"><div class="eyebrow">New key — copy now</div><code>${esc(state.keyRaw)}</code><button class="btn sm" data-action="copy-key">Copy key</button></div>` : ""}
+    </div>
+
+    <div class="drawer-block">
+      <div class="drawer-block-head"><span class="eyebrow">Users</span><span class="mono dim" style="font-size:10px">${state.wsUsers.length}</span></div>
+      <div class="list">${loading ? `<div class="skeleton">Loading users…</div>` : usersHtml}</div>
+      <form id="drawer-user-form" class="stack" style="gap:8px">
+        <input id="du-email" type="email" class="input" placeholder="teammate@company.com" required />
+        <input id="du-password" type="password" class="input" placeholder="Temp password (min 8)" minlength="8" required />
+        <div class="inline-form" style="margin-top:0">
+          <select id="du-role" class="select"><option value="member">Member</option><option value="owner">Owner</option></select>
+          <button class="btn sm">Add user</button>
+        </div>
+      </form>
+      <div id="drawer-user-msg" class="form-msg"></div>
+    </div>`;
+
+  const ef = $("#ws-edit-form");
+  if (ef) ef.onsubmit = onSaveWorkspace;
+  const kf = $("#key-form");
+  if (kf) kf.onsubmit = onMintKey;
+  const uf = $("#drawer-user-form");
+  if (uf) uf.onsubmit = onDrawerAddUser;
+}
+
+async function loadWorkspaceDetail(id) {
+  const [keys, users] = await Promise.all([
+    adminFetch(`/api/v1/admin/workspaces/${id}/keys`),
+    adminFetch(`/api/v1/admin/workspaces/${id}/users`)
+  ]);
+  state.wsKeys = keys.keys || [];
+  state.wsUsers = users.users || [];
+  renderDrawer(false);
+}
+
+async function openDrawer(id) {
   state.selected = id;
-  const ws = (state.data.workspaces || []).find((w) => w.id === id);
-  if (!ws) return;
-  render(state.data);
-  $("#detail").classList.remove("hidden");
-  $("#detail-name").textContent = ws.name;
-  $("#detail-id").textContent = ws.id;
-  $("#edit-plan").value = ws.plan;
-  $("#edit-limit").value = ws.limit;
-  $("#edit-add").value = "";
-  $("#edit-reset").checked = false;
-  await Promise.all([loadKeys(id), loadUsers(id)]);
-  $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  state.wsKeys = [];
+  state.wsUsers = [];
+  state.keyRaw = "";
+  $("#drawer").classList.add("open");
+  $("#drawer-overlay").classList.add("open");
+  $("#drawer").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  renderDrawer(true);
+  try { await loadWorkspaceDetail(id); }
+  catch (err) { toast(err.message, "error"); }
+}
+function closeDrawer() {
+  $("#drawer").classList.remove("open");
+  $("#drawer-overlay").classList.remove("open");
+  $("#drawer").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  state.selected = null;
+  state.keyRaw = "";
 }
 
-async function loadKeys(id) {
-  const res = await adminFetch(`/api/v1/admin/workspaces/${id}/keys`);
-  $("#key-list").innerHTML = (res.keys || []).map((k) => `<div class="flex items-center justify-between gap-3 px-3 py-2">
-    <div><span class="mono text-[10.5px] text-[#d4d4d4]">${esc(k.prefix)}…</span> <span class="text-[10.5px] text-[#737373]">${esc(k.name)}</span></div>
-    <span class="mono text-[9px] uppercase ${k.revoked ? "text-rose-400" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
-    ${k.revoked ? "" : `<button data-revoke="${k.id}" class="mono text-[9px] uppercase text-[#737373] hover:text-rose-300">revoke</button>`}
-  </div>`).join("") || '<div class="px-3 py-6 text-center text-[11.5px] text-[#737373]">No keys.</div>';
-  document.querySelectorAll("[data-revoke]").forEach((b) => b.onclick = async (e) => {
-    e.stopPropagation();
-    await adminFetch(`/api/v1/admin/keys/${b.dataset.revoke}`, { method: "DELETE" });
-    await loadKeys(state.selected);
-    await refresh();
-  });
-}
-
-async function loadUsers(id) {
-  const res = await adminFetch(`/api/v1/admin/workspaces/${id}/users`);
-  const users = res.users || [];
-  $("#user-count").textContent = `${users.length} user${users.length === 1 ? "" : "s"}`;
-  $("#user-list").innerHTML = users.map((u) => `<div class="flex flex-wrap items-center gap-2 px-3 py-2">
-    <span class="text-[11.5px] text-[#d4d4d4]">${esc(u.email)}</span>
-    <span class="mono rounded border border-[#2a2a2a] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.1em] text-[#737373]">${esc(u.role)}</span>
-    <span class="mono text-[9px] text-[#737373]">${u.has_password ? "password" : "no password"}</span>
-    <span class="flex-1"></span>
-    <button data-del-user="${u.id}" class="mono text-[9px] uppercase text-[#737373] hover:text-rose-300">remove</button>
-  </div>`).join("") || '<div class="px-3 py-6 text-center text-[11.5px] text-[#737373]">No users.</div>';
-  document.querySelectorAll("[data-del-user]").forEach((b) => b.onclick = async (e) => {
-    e.stopPropagation();
-    try {
-      await adminFetch(`/api/v1/admin/users/${b.dataset.delUser}`, { method: "DELETE" });
-      await loadUsers(state.selected);
-      await refresh();
-    } catch (err) {
-      $("#user-msg").textContent = err.message;
-    }
-  });
-}
-
-async function refresh() {
-  const data = await adminFetch("/api/v1/admin/overview");
-  render(data);
-}
-
-$("#login-form").onsubmit = async (e) => {
+/* ---------- form handlers ---------- */
+async function onNewWorkspace(e) {
   e.preventDefault();
-  token = $("#token").value.trim();
-  try {
-    const data = await adminFetch("/api/v1/admin/overview");
-    localStorage.setItem("zq_admin", token);
-    showPanel();
-    render(data);
-  } catch (err) {
-    showLogin(err.message);
-  }
-};
-$("#logout").onclick = () => { localStorage.removeItem("zq_admin"); token = ""; showLogin(); };
-$("#refresh").onclick = () => refresh();
-$("#new-ws-toggle").onclick = () => $("#new-ws-form").classList.toggle("hidden");
-$("#new-ws-form").onsubmit = async (e) => {
-  e.preventDefault();
+  const msg = $("#new-ws-msg");
   try {
     const res = await adminFetch("/api/v1/workspaces", {
       method: "POST",
@@ -310,42 +1277,45 @@ $("#new-ws-form").onsubmit = async (e) => {
         name: $("#ws-name").value.trim(),
         email: $("#ws-email").value.trim(),
         plan: $("#ws-plan").value,
-        monthly_audit_limit: Number($("#ws-limit").value) || 5,
-      }),
+        monthly_audit_limit: Number($("#ws-limit").value) || 5
+      })
     });
-    $("#new-ws-key").textContent = `New workspace key (copy now): ${res.api_key}`;
-    $("#new-ws-key").classList.remove("hidden");
-    $("#ws-name").value = ""; $("#ws-email").value = "";
-    await refresh();
+    state.newKey = res.api_key;
+    await boot();
+    state.newWsOpen = true;
+    render();
+    toast("Workspace created");
   } catch (err) {
-    $("#new-ws-key").textContent = err.message;
-    $("#new-ws-key").classList.remove("hidden");
+    if (msg) msg.textContent = err.message;
+    toast(err.message, "error");
   }
-};
-$("#detail-close").onclick = () => { $("#detail").classList.add("hidden"); state.selected = null; render(state.data); };
+}
 
-$("#user-form").onsubmit = async (e) => {
+async function onAddUser(e) {
   e.preventDefault();
+  const msg = $("#au-msg");
   try {
-    await adminFetch(`/api/v1/admin/workspaces/${state.selected}/users`, {
+    await adminFetch(`/api/v1/admin/workspaces/${$("#au-ws").value}/users`, {
       method: "POST",
       body: JSON.stringify({
-        email: $("#user-email").value.trim(),
-        password: $("#user-password").value,
-        role: $("#user-role").value,
-      }),
+        email: $("#au-email").value.trim(),
+        password: $("#au-password").value,
+        role: $("#au-role").value
+      })
     });
-    $("#user-email").value = ""; $("#user-password").value = "";
-    $("#user-msg").textContent = "user added";
-    await loadUsers(state.selected);
-    await refresh();
+    state.addUserOpen = false;
+    await boot();
+    render();
+    toast("User added");
   } catch (err) {
-    $("#user-msg").textContent = err.message;
+    if (msg) msg.textContent = err.message;
+    toast(err.message, "error");
   }
-};
+}
 
-$("#workspace-form").onsubmit = async (e) => {
+async function onSaveWorkspace(e) {
   e.preventDefault();
+  const msg = $("#ws-edit-msg");
   const body = { plan: $("#edit-plan").value };
   const limit = Number($("#edit-limit").value);
   if (limit) body.monthly_audit_limit = limit;
@@ -354,36 +1324,162 @@ $("#workspace-form").onsubmit = async (e) => {
   body.reset_usage = $("#edit-reset").checked;
   try {
     await adminFetch(`/api/v1/admin/workspaces/${state.selected}`, { method: "PATCH", body: JSON.stringify(body) });
-    $("#workspace-msg").textContent = "saved";
-    await refresh();
-    await selectWorkspace(state.selected);
+    await boot();
+    await loadWorkspaceDetail(state.selected);
+    toast("Workspace updated");
   } catch (err) {
-    $("#workspace-msg").textContent = err.message;
+    if (msg) msg.textContent = err.message;
+    toast(err.message, "error");
+  }
+}
+
+async function onMintKey(e) {
+  e.preventDefault();
+  const name = $("#key-name").value.trim() || "admin";
+  try {
+    const res = await adminFetch(`/api/v1/admin/workspaces/${state.selected}/keys`, {
+      method: "POST",
+      body: JSON.stringify({ name })
+    });
+    state.keyRaw = res.api_key;
+    await boot();
+    await loadWorkspaceDetail(state.selected);
+    toast("Key minted — copy it now");
+  } catch (err) { toast(err.message, "error"); }
+}
+
+async function onDrawerAddUser(e) {
+  e.preventDefault();
+  const msg = $("#drawer-user-msg");
+  try {
+    await adminFetch(`/api/v1/admin/workspaces/${state.selected}/users`, {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("#du-email").value.trim(),
+        password: $("#du-password").value,
+        role: $("#du-role").value
+      })
+    });
+    await boot();
+    await loadWorkspaceDetail(state.selected);
+    toast("User added");
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+    toast(err.message, "error");
+  }
+}
+
+/* ---------- actions ---------- */
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const a = el.dataset.action;
+  try {
+    if (a === "refresh") {
+      await boot();
+      if (state.selected) await loadWorkspaceDetail(state.selected);
+      toast("Data refreshed");
+    } else if (a === "goto") {
+      setView(el.dataset.view);
+    } else if (a === "new-ws") {
+      state.newWsOpen = true; state.newKey = ""; render();
+    } else if (a === "close-new-ws") {
+      state.newWsOpen = false; state.newKey = ""; render();
+    } else if (a === "add-user") {
+      state.addUserOpen = true; render();
+    } else if (a === "close-add-user") {
+      state.addUserOpen = false; render();
+    } else if (a === "manage") {
+      await openDrawer(el.dataset.id);
+    } else if (a === "close-drawer") {
+      closeDrawer();
+    } else if (a === "toggle-theme") {
+      applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+      if (state.view === "config") render();
+    } else if (a === "toggle-sidebar") {
+      $("#sidebar").classList.toggle("open");
+      $("#sidebar-overlay").classList.toggle("open");
+    } else if (a === "logout") {
+      localStorage.removeItem("zq_admin");
+      token = "";
+      showLogin();
+    } else if (a === "revoke") {
+      if (!confirm("Revoke this API key? Integrations using it will fail.")) return;
+      await adminFetch(`/api/v1/admin/keys/${el.dataset.id}`, { method: "DELETE" });
+      await boot();
+      await loadWorkspaceDetail(state.selected);
+      toast("Key revoked");
+    } else if (a === "del-user") {
+      if (!confirm("Remove this user from the workspace?")) return;
+      await adminFetch(`/api/v1/admin/users/${el.dataset.id}`, { method: "DELETE" });
+      await boot();
+      if (state.selected) await loadWorkspaceDetail(state.selected);
+      toast("User removed");
+    } else if (a === "copy-key") {
+      await navigator.clipboard.writeText(state.keyRaw);
+      toast("Key copied");
+    } else if (a === "copy-new-key") {
+      await navigator.clipboard.writeText(state.newKey);
+      toast("Key copied");
+    }
+  } catch (err) {
+    toast(err.message || "Action failed", "error");
+  }
+});
+
+$("#sidebar-overlay").onclick = () => {
+  $("#sidebar").classList.remove("open");
+  $("#sidebar-overlay").classList.remove("open");
+};
+$("#drawer-overlay").onclick = closeDrawer;
+
+function setView(v) {
+  if (location.hash !== `#/${v}`) location.hash = `#/${v}`;
+  else { state.view = v; render(); }
+}
+window.addEventListener("hashchange", () => {
+  state.view = location.hash.replace(/^#\//, "") || "overview";
+  state.query = "";
+  $("#sidebar").classList.remove("open");
+  $("#sidebar-overlay").classList.remove("open");
+  const gs = $("#global-search");
+  if (gs) gs.value = "";
+  if (!VIEW_META[state.view]) state.view = "overview";
+  render();
+  window.scrollTo(0, 0);
+});
+
+$("#global-search").addEventListener("input", (e) => {
+  state.query = e.target.value;
+  render();
+});
+
+$("#login-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const candidate = $("#token").value.trim();
+  if (!candidate) return;
+  token = candidate;
+  try {
+    await adminFetch("/api/v1/admin/overview");
+    localStorage.setItem("zq_admin", token);
+    $("#login-error").classList.add("hidden");
+    await boot();
+  } catch (err) {
+    token = "";
+    showLogin(err.message || "Sign in failed");
   }
 };
 
-$("#key-form").onsubmit = async (e) => {
-  e.preventDefault();
-  const name = $("#key-name").value.trim() || "admin";
-  const res = await adminFetch(`/api/v1/admin/workspaces/${state.selected}/keys`, { method: "POST", body: JSON.stringify({ name }) });
-  const box = $("#key-raw");
-  box.textContent = res.api_key;
-  box.classList.remove("hidden");
-  $("#key-name").value = "";
-  await loadKeys(state.selected);
-  await refresh();
-  const again = $("#key-raw");
-  again.textContent = res.api_key;
-  again.classList.remove("hidden");
-};
+/* ---------- boot ---------- */
+renderNav();
+applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+state.view = location.hash.replace(/^#\//, "") || "overview";
+if (!VIEW_META[state.view]) state.view = "overview";
 
 (async () => {
   if (!token) { showLogin(); return; }
-  try {
-    const data = await adminFetch("/api/v1/admin/overview");
-    showPanel();
-    render(data);
-  } catch { showLogin(); }
+  try { await boot(); }
+  catch { showLogin(); }
 })();
 </script>
 </body>
