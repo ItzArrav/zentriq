@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import re
 import secrets
@@ -57,8 +58,10 @@ from .models import (
 )
 from .rag import retrieve_memories
 from .schemas import (
+    AdminKeyIn,
     AdminLoginIn,
     AdminQuotaUpdate,
+    AdminWorkspaceUpdate,
     ApplicationIn,
     AssistantIn,
     CheckoutIn,
@@ -93,6 +96,12 @@ from .service import RunConflict, create_run_record, run_queue
 from .site import render_service, render_services_index
 
 settings = get_settings()
+
+
+async def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
+    expected = settings.zentriq_admin_token
+    if not x_admin_token or not hmac.compare_digest(x_admin_token, expected):
+        raise HTTPException(status_code=401, detail="Invalid admin token")
 UI_DIR = Path(__file__).parent / "ui"
 
 
@@ -150,6 +159,11 @@ async def docs() -> str:
 @app.get("/signup", response_class=HTMLResponse)
 async def signup_page() -> str:
     return _page("signup.html")
+
+
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_page() -> str:
+    return _page("admin.html")
 
 
 @app.get("/invite", response_class=HTMLResponse)
@@ -1158,6 +1172,165 @@ async def generate_test_data(payload: TestDataIn) -> dict:
     return {"kind": payload.kind, "values": values}
 
 
+@app.get("/api/v1/admin/overview")
+async def admin_overview(_: None = Depends(require_admin)) -> dict:
+    from sqlalchemy import func as _func
+
+    async with get_session() as session:
+        workspaces = (await session.execute(select(Workspace).order_by(Workspace.created_at))).scalars().all()
+        items = []
+        totals = {"workspaces": len(workspaces), "runs": 0, "users": 0, "audits_used": 0, "cost_usd": 0.0}
+        for ws in workspaces:
+            usage = await get_usage(session, ws.id)
+            runs = await session.scalar(select(_func.count(Run.id)).where(Run.workspace_id == ws.id)) or 0
+            users = await session.scalar(select(_func.count(User.id)).where(User.workspace_id == ws.id)) or 0
+            keys = await session.scalar(
+                select(_func.count(ApiKey.id)).where(ApiKey.workspace_id == ws.id, ApiKey.revoked.is_(False))
+            ) or 0
+            items.append(
+                {
+                    "id": str(ws.id),
+                    "name": ws.name,
+                    "slug": ws.slug,
+                    "plan": ws.plan,
+                    "limit": ws.monthly_audit_limit,
+                    "used": usage.audits_used,
+                    "tokens_in": usage.tokens_in,
+                    "tokens_out": usage.tokens_out,
+                    "cost_usd": round(usage.cost_usd, 4),
+                    "runs": runs,
+                    "users": users,
+                    "keys": keys,
+                    "created_at": ws.created_at.isoformat() if ws.created_at else "",
+                }
+            )
+            totals["runs"] += runs
+            totals["users"] += users
+            totals["audits_used"] += usage.audits_used
+            totals["cost_usd"] = round(totals["cost_usd"] + usage.cost_usd, 4)
+        recent = (
+            await session.execute(
+                select(Run, Workspace.name)
+                .join(Workspace, Workspace.id == Run.workspace_id)
+                .order_by(Run.created_at.desc())
+                .limit(20)
+            )
+        ).all()
+        runs = [
+            {
+                "id": str(run.id),
+                "workspace": name,
+                "url": run.url,
+                "product": run.product,
+                "status": run.status,
+                "counts": (run.stats or {}).get("counts") or {},
+                "created_at": run.created_at.isoformat() if run.created_at else "",
+            }
+            for run, name in recent
+        ]
+        await session.commit()
+    return {
+        "totals": totals,
+        "workspaces": items,
+        "recent_runs": runs,
+        "config": {
+            "github_app": github_app.configured(),
+            "stripe": billing.stripe_enabled(),
+            "razorpay": billing.razorpay_enabled(),
+            "mailpit": bool(settings.mailpit_api_url),
+        },
+    }
+
+
+@app.patch("/api/v1/admin/workspaces/{workspace_id}")
+async def admin_update_workspace(
+    workspace_id: uuid.UUID,
+    payload: AdminWorkspaceUpdate,
+    _: None = Depends(require_admin),
+) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace_id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        if payload.plan is not None:
+            ws.plan = payload.plan
+            if payload.monthly_audit_limit is None:
+                ws.monthly_audit_limit = 5 if payload.plan == "trial" else billing.PLAN_LIMITS.get(payload.plan, ws.monthly_audit_limit)
+        if payload.monthly_audit_limit is not None:
+            ws.monthly_audit_limit = payload.monthly_audit_limit
+        if payload.add_audits:
+            ws.monthly_audit_limit += payload.add_audits
+        usage = await get_usage(session, ws.id)
+        if payload.reset_usage:
+            usage.audits_used = 0
+        await session.commit()
+        data = {
+            "id": str(ws.id),
+            "plan": ws.plan,
+            "limit": ws.monthly_audit_limit,
+            "used": usage.audits_used,
+        }
+    return data
+
+
+@app.get("/api/v1/admin/workspaces/{workspace_id}/keys")
+async def admin_list_keys(
+    workspace_id: uuid.UUID, _: None = Depends(require_admin)
+) -> dict:
+    async with get_session() as session:
+        rows = (
+            await session.execute(
+                select(ApiKey)
+                .where(ApiKey.workspace_id == workspace_id)
+                .order_by(ApiKey.created_at.desc())
+            )
+        ).scalars().all()
+        keys = [
+            {
+                "id": str(k.id),
+                "name": k.name,
+                "prefix": k.prefix,
+                "revoked": k.revoked,
+                "created_at": k.created_at.isoformat() if k.created_at else "",
+                "last_used_at": k.last_used_at.isoformat() if k.last_used_at else None,
+            }
+            for k in rows
+        ]
+        await session.commit()
+    return {"keys": keys}
+
+
+@app.post("/api/v1/admin/workspaces/{workspace_id}/keys", status_code=201)
+async def admin_create_key(
+    workspace_id: uuid.UUID, payload: AdminKeyIn, _: None = Depends(require_admin)
+) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace_id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        raw = generate_api_key()
+        session.add(
+            ApiKey(
+                workspace_id=ws.id,
+                name=payload.name.strip(),
+                prefix=key_prefix(raw),
+                key_hash=hash_api_key(raw),
+            )
+        )
+        await session.commit()
+    return {"api_key": raw, "prefix": key_prefix(raw), "note": "Shown once."}
+
+
+@app.delete("/api/v1/admin/keys/{key_id}", status_code=204)
+async def admin_revoke_key(key_id: uuid.UUID, _: None = Depends(require_admin)) -> None:
+    async with get_session() as session:
+        key = await session.get(ApiKey, key_id)
+        if key is None:
+            raise HTTPException(status_code=404, detail="API key not found")
+        key.revoked = True
+        await session.commit()
+
+
 @app.get("/api/v1/billing/status")
 async def billing_status(workspace: Workspace = Depends(require_api_key)) -> dict:
     return {
@@ -1433,6 +1606,8 @@ async def delete_admin_credentials(workspace: Workspace = Depends(require_api_ke
         settings_now.pop("admin_login", None)
         ws.settings = settings_now
         await session.commit()
+
+
 
 
 _auth_hits: dict[str, list[float]] = defaultdict(list)
