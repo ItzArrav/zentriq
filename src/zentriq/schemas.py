@@ -285,3 +285,14 @@ class AdminLoginIn(BaseModel):
     username_selector: str = Field(default="", max_length=200)
     password_selector: str = Field(default="", max_length=200)
     submit_selector: str = Field(default="", max_length=200)
+
+
+class AdminWorkspaceUpdate(BaseModel):
+    plan: Literal["trial", "starter", "pro", "agency"] | None = None
+    monthly_audit_limit: int | None = Field(default=None, ge=1, le=100000)
+    add_audits: int | None = Field(default=None, ge=1, le=10000)
+    reset_usage: bool = False
+
+
+class AdminKeyIn(BaseModel):
+    name: str = Field(default="admin", min_length=1, max_length=60)
