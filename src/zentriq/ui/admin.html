@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zentriq Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A0A0A'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/app.css" />
+<style>
+  body { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+  .label { font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+  input, select { background: #0a0a0a; border: 1px solid #2a2a2a; color: #e5e5e5; border-radius: 4px; }
+  input:focus, select:focus { outline: none; border-color: #a3b83a; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #737373; font-weight: 400; padding: 10px 12px; border-bottom: 1px solid #2a2a2a; }
+  td { padding: 12px; border-bottom: 1px solid #1f1f1f; font-size: 12.5px; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #111; }
+  tr.row.active td { background: #151a0a; }
+</style>
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-20 border-b border-[#2a2a2a] bg-[#0a0a0a]/95 backdrop-blur">
+  <div class="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-5">
+    <a href="/" class="flex items-center gap-2.5">
+      <span class="grid h-7 w-7 place-items-center rounded bg-[#E4F87A] text-[12px] font-black text-black">Z</span>
+      <span class="text-[15px] font-semibold tracking-tight">Zentriq</span>
+      <span class="mono rounded border border-[#2a2a2a] px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#8a8a84]">admin</span>
+    </a>
+    <div class="flex items-center gap-3">
+      <a href="/app" class="text-[12px] text-[#8a8a84] hover:text-white">Console</a>
+      <button id="logout" class="hidden rounded border border-[#2a2a2a] px-3 py-1.5 text-[11.5px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1400px] px-5 py-8">
+  <section id="login" class="mx-auto mt-16 max-w-md rounded-lg border border-[#2a2a2a] bg-[#111] p-6">
+    <div class="label">Platform access</div>
+    <h1 class="mt-2 text-[26px] font-semibold tracking-tight">Admin sign in</h1>
+    <p class="mt-2 text-[12.5px] leading-6 text-[#8a8a84]">Enter the owner token from <span class="mono">ZENTRIQ_ADMIN_TOKEN</span>.</p>
+    <form id="login-form" class="mt-5 space-y-3">
+      <input id="token" type="password" required placeholder="adm_..." class="h-11 w-full px-3 font-mono text-[12px]" />
+      <div id="login-error" class="hidden rounded border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-300"></div>
+      <button class="h-11 w-full rounded bg-[#E4F87A] text-[12.5px] font-semibold text-black">Enter</button>
+    </form>
+  </section>
+
+  <section id="panel" class="hidden space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="label">Platform</div>
+        <h1 class="mt-1 text-[26px] font-semibold tracking-tight">Admin</h1>
+        <p class="text-[12px] text-[#8a8a84]">Workspaces, quotas, API keys and recent runs.</p>
+      </div>
+      <div id="config" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div id="totals" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+    <div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
+      <div class="flex items-center justify-between border-b border-[#2a2a2a] px-4 py-3">
+        <div class="text-[13px] font-medium">Workspaces</div>
+        <button id="refresh" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Refresh</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Workspace</th><th>Plan</th><th>Audits</th><th>Runs</th><th>Users</th><th>Keys</th><th>Spend</th><th>Created</th></tr></thead>
+          <tbody id="workspace-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="detail" class="hidden rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="label">Selected workspace</div>
+          <div id="detail-name" class="mt-1 text-[15px] font-medium"></div>
+          <div id="detail-id" class="mono text-[10px] text-[#737373]"></div>
+        </div>
+        <button id="detail-close" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3]">Close</button>
+      </div>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-2">
+        <form id="workspace-form" class="space-y-3">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div><label class="label">Plan</label><select id="edit-plan" class="mt-1 h-10 w-full px-3 text-[12.5px]"><option value="trial">Trial</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="agency">Agency</option></select></div>
+            <div><label class="label">Monthly audit limit</label><input id="edit-limit" type="number" min="1" class="mt-1 h-10 w-full px-3 text-[12.5px]" /></div>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div><label class="label">Add audits</label><input id="edit-add" type="number" min="1" placeholder="10" class="mt-1 h-10 w-full px-3 text-[12.5px]" /></div>
+            <label class="mt-6 flex items-center gap-2 text-[12px] text-[#a3a3a3]"><input id="edit-reset" type="checkbox" class="h-3.5 w-3.5 accent-[#E4F87A]" /> Reset usage to zero</label>
+          </div>
+          <div class="flex items-center gap-3">
+            <button class="h-9 rounded bg-[#E4F87A] px-4 text-[12px] font-semibold text-black">Save workspace</button>
+            <span id="workspace-msg" class="mono text-[9.5px] uppercase tracking-[0.1em] text-[#737373]"></span>
+          </div>
+        </form>
+
+        <div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="label">API keys</div>
+            <form id="key-form" class="flex gap-2">
+              <input id="key-name" placeholder="key name" class="h-8 w-32 px-2 text-[11px]" />
+              <button class="h-8 rounded border border-[#2a2a2a] px-2.5 text-[11px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Mint key</button>
+            </form>
+          </div>
+          <div id="key-list" class="mt-2 divide-y divide-[#1f1f1f] rounded border border-[#2a2a2a]"></div>
+          <div id="key-raw" class="mt-2 hidden break-all rounded border border-[#E4F87A]/30 bg-[#E4F87A]/5 px-3 py-2 font-mono text-[10.5px] text-[#E4F87A]"></div>
+          <p class="mt-2 text-[10.5px] text-[#737373]">A new key is shown once. Revoke replaces the old credential immediately.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
+      <div class="border-b border-[#2a2a2a] px-4 py-3 text-[13px] font-medium">Recent runs</div>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Run</th><th>Workspace</th><th>Target</th><th>Product</th><th>Status</th><th>Result</th><th>Created</th></tr></thead>
+          <tbody id="run-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const state = { data: null, selected: null };
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let token = localStorage.getItem("zq_admin") || "";
+
+async function adminFetch(path, opts = {}) {
+  const headers = Object.assign({ "X-Admin-Token": token }, opts.headers || {});
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
+  if (res.status === 401) { showLogin("Admin token rejected."); throw new Error("Unauthorized"); }
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+  return data;
+}
+
+function showLogin(message) {
+  $("#login").classList.remove("hidden");
+  $("#panel").classList.add("hidden");
+  $("#logout").classList.add("hidden");
+  if (message) { $("#login-error").textContent = message; $("#login-error").classList.remove("hidden"); }
+}
+
+function showPanel() {
+  $("#login").classList.add("hidden");
+  $("#panel").classList.remove("hidden");
+  $("#logout").classList.remove("hidden");
+}
+
+const card = (label, value) => `<div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-4"><div class="label">${label}</div><div class="mono mt-2 text-[22px] font-medium text-white">${value}</div></div>`;
+
+function render(data) {
+  state.data = data;
+  $("#totals").innerHTML = [
+    card("Workspaces", data.totals.workspaces),
+    card("Runs", data.totals.runs),
+    card("Users", data.totals.users),
+    card("Audits used", data.totals.audits_used),
+    card("LLM spend", "$" + Number(data.totals.cost_usd || 0).toFixed(4)),
+  ].join("");
+  const cfg = data.config || {};
+  $("#config").innerHTML = [
+    ["GitHub App", cfg.github_app],
+    ["Stripe", cfg.stripe],
+    ["Razorpay", cfg.razorpay],
+    ["Mailpit", cfg.mailpit],
+  ].map(([name, on]) => `<span class="mono rounded border px-2 py-1 text-[9px] uppercase tracking-[0.1em] ${on ? "border-[#E4F87A]/30 text-[#E4F87A]" : "border-[#2a2a2a] text-[#737373]"}">${name} ${on ? "on" : "off"}</span>`).join("");
+
+  $("#workspace-rows").innerHTML = data.workspaces.map((w) => `<tr class="row ${state.selected === w.id ? "active" : ""}" data-ws="${w.id}">
+    <td><div class="text-[12.5px] text-white">${esc(w.name)}</div><div class="mono text-[9.5px] text-[#737373]">${esc(w.slug)}</div></td>
+    <td class="mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4]">${esc(w.plan)}</td>
+    <td class="mono text-[11px]">${w.used} / ${w.limit}</td>
+    <td class="mono text-[11px]">${w.runs}</td>
+    <td class="mono text-[11px]">${w.users}</td>
+    <td class="mono text-[11px]">${w.keys}</td>
+    <td class="mono text-[11px]">$${Number(w.cost_usd || 0).toFixed(4)}</td>
+    <td class="mono text-[9.5px] text-[#737373]">${esc((w.created_at || "").slice(0, 10))}</td>
+  </tr>`).join("");
+  document.querySelectorAll("[data-ws]").forEach((row) => row.onclick = () => selectWorkspace(row.dataset.ws));
+
+  $("#run-rows").innerHTML = (data.recent_runs || []).map((r) => {
+    const c = r.counts || {};
+    return `<tr>
+      <td class="mono text-[10px] text-[#d4d4d4]">${esc(r.id.slice(0, 8))}</td>
+      <td class="text-[11.5px] text-[#a3a3a3]">${esc(r.workspace)}</td>
+      <td class="mono max-w-[260px] truncate text-[10.5px] text-[#d4d4d4]">${esc(r.url)}</td>
+      <td class="mono text-[9.5px] uppercase text-[#737373]">${esc(r.product)}</td>
+      <td class="mono text-[9.5px] uppercase ${r.status === "COMPLETED" ? "text-emerald-400" : r.status === "FAILED" ? "text-rose-400" : "text-amber-300"}">${esc(r.status)}</td>
+      <td class="mono text-[10.5px] text-[#a3a3a3]">${c.PASS || 0}P / ${c.FAIL || 0}F / ${c.BLOCKED || 0}B</td>
+      <td class="mono text-[9.5px] text-[#737373]">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="7" class="py-6 text-center text-[12px] text-[#737373]">No runs yet.</td></tr>';
+}
+
+async function selectWorkspace(id) {
+  state.selected = id;
+  const ws = (state.data.workspaces || []).find((w) => w.id === id);
+  if (!ws) return;
+  render(state.data);
+  $("#detail").classList.remove("hidden");
+  $("#detail-name").textContent = ws.name;
+  $("#detail-id").textContent = ws.id;
+  $("#edit-plan").value = ws.plan;
+  $("#edit-limit").value = ws.limit;
+  $("#edit-add").value = "";
+  $("#edit-reset").checked = false;
+  await loadKeys(id);
+  $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadKeys(id) {
+  const res = await adminFetch(`/api/v1/admin/workspaces/${id}/keys`);
+  $("#key-list").innerHTML = (res.keys || []).map((k) => `<div class="flex items-center justify-between gap-3 px-3 py-2">
+    <div><span class="mono text-[10.5px] text-[#d4d4d4]">${esc(k.prefix)}…</span> <span class="text-[10.5px] text-[#737373]">${esc(k.name)}</span></div>
+    <span class="mono text-[9px] uppercase ${k.revoked ? "text-rose-400" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
+    ${k.revoked ? "" : `<button data-revoke="${k.id}" class="mono text-[9px] uppercase text-[#737373] hover:text-rose-300">revoke</button>`}
+  </div>`).join("") || '<div class="px-3 py-6 text-center text-[11.5px] text-[#737373]">No keys.</div>';
+  document.querySelectorAll("[data-revoke]").forEach((b) => b.onclick = async (e) => {
+    e.stopPropagation();
+    await adminFetch(`/api/v1/admin/keys/${b.dataset.revoke}`, { method: "DELETE" });
+    await loadKeys(state.selected);
+    await refresh();
+  });
+}
+
+async function refresh() {
+  const data = await adminFetch("/api/v1/admin/overview");
+  render(data);
+}
+
+$("#login-form").onsubmit = async (e) => {
+  e.preventDefault();
+  token = $("#token").value.trim();
+  try {
+    const data = await adminFetch("/api/v1/admin/overview");
+    localStorage.setItem("zq_admin", token);
+    showPanel();
+    render(data);
+  } catch (err) {
+    showLogin(err.message);
+  }
+};
+$("#logout").onclick = () => { localStorage.removeItem("zq_admin"); token = ""; showLogin(); };
+$("#refresh").onclick = () => refresh();
+$("#detail-close").onclick = () => { $("#detail").classList.add("hidden"); state.selected = null; render(state.data); };
+
+$("#workspace-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = { plan: $("#edit-plan").value };
+  const limit = Number($("#edit-limit").value);
+  if (limit) body.monthly_audit_limit = limit;
+  const add = Number($("#edit-add").value);
+  if (add) body.add_audits = add;
+  body.reset_usage = $("#edit-reset").checked;
+  try {
+    await adminFetch(`/api/v1/admin/workspaces/${state.selected}`, { method: "PATCH", body: JSON.stringify(body) });
+    $("#workspace-msg").textContent = "saved";
+    await refresh();
+    await selectWorkspace(state.selected);
+  } catch (err) {
+    $("#workspace-msg").textContent = err.message;
+  }
+};
+
+$("#key-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $("#key-name").value.trim() || "admin";
+  const res = await adminFetch(`/api/v1/admin/workspaces/${state.selected}/keys`, { method: "POST", body: JSON.stringify({ name }) });
+  const box = $("#key-raw");
+  box.textContent = res.api_key;
+  box.classList.remove("hidden");
+  $("#key-name").value = "";
+  await loadKeys(state.selected);
+  await refresh();
+  const again = $("#key-raw");
+  again.textContent = res.api_key;
+  again.classList.remove("hidden");
+};
+
+(async () => {
+  if (!token) { showLogin(); return; }
+  try {
+    const data = await adminFetch("/api/v1/admin/overview");
+    showPanel();
+    render(data);
+  } catch { showLogin(); }
+})();
+</script>
+</body>
+</html>
