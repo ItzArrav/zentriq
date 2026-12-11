@@ -11,7 +11,7 @@ crawl → RAG recall → plan (P0–P3) → execute → bounded heal → report
 
 Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP.
 
-**Live:** <https://66-63-179-102.sslip.io> - sign up for a 5-audit trial, then open the console.
+**Live:** <https://zentriq.duckdns.org> - sign up for a 5-audit trial, then open the console.
 (Deployment notes: [`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md); HostPapa Ubuntu VPS behind nginx + Let's Encrypt.)
 
 ![Zentriq console](docs/live-console.png)
