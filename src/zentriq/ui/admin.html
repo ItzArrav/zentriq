@@ -29,6 +29,8 @@
       <span class="mono rounded border border-[#2a2a2a] px-1.5 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#8a8a84]">admin</span>
     </a>
     <div class="flex items-center gap-3">
+      <a href="#workspaces" class="text-[12px] text-[#8a8a84] hover:text-white">Workspaces</a>
+      <a href="#runs" class="text-[12px] text-[#8a8a84] hover:text-white">Runs</a>
       <a href="/app" class="text-[12px] text-[#8a8a84] hover:text-white">Console</a>
       <button id="logout" class="hidden rounded border border-[#2a2a2a] px-3 py-1.5 text-[11.5px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Sign out</button>
     </div>
@@ -39,7 +41,7 @@
   <section id="login" class="mx-auto mt-16 max-w-md rounded-lg border border-[#2a2a2a] bg-[#111] p-6">
     <div class="label">Platform access</div>
     <h1 class="mt-2 text-[26px] font-semibold tracking-tight">Admin sign in</h1>
-    <p class="mt-2 text-[12.5px] leading-6 text-[#8a8a84]">Enter the owner token from <span class="mono">ZENTRIQ_ADMIN_TOKEN</span>.</p>
+    <p class="mt-2 text-[12.5px] leading-6 text-[#8a8a84]">Enter the 26-character owner token from <span class="mono">ZENTRIQ_ADMIN_TOKEN</span> in <span class="mono">.env</span>.</p>
     <form id="login-form" class="mt-5 space-y-3">
       <input id="token" type="password" required placeholder="adm_..." class="h-11 w-full px-3 font-mono text-[12px]" />
       <div id="login-error" class="hidden rounded border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-300"></div>
@@ -57,16 +59,16 @@
       <div id="config" class="flex flex-wrap gap-2"></div>
     </div>
 
-    <div id="totals" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+    <div id="totals" class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"></div>
 
-    <div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
+    <div id="workspaces" class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
       <div class="flex items-center justify-between border-b border-[#2a2a2a] px-4 py-3">
         <div class="text-[13px] font-medium">Workspaces</div>
         <button id="refresh" class="rounded border border-[#2a2a2a] px-2.5 py-1 text-[11px] text-[#a3a3a3] hover:border-[#E4F87A]/50">Refresh</button>
       </div>
       <div class="overflow-x-auto">
         <table>
-          <thead><tr><th>Workspace</th><th>Plan</th><th>Audits</th><th>Runs</th><th>Users</th><th>Keys</th><th>Spend</th><th>Created</th></tr></thead>
+          <thead><tr><th>Workspace</th><th>Plan</th><th>Audits</th><th>Runs</th><th class="hidden md:table-cell">Users</th><th class="hidden md:table-cell">Keys</th><th class="hidden lg:table-cell">Spend</th><th class="hidden lg:table-cell">Created</th><th></th></tr></thead>
           <tbody id="workspace-rows"></tbody>
         </table>
       </div>
@@ -113,7 +115,7 @@
       </div>
     </div>
 
-    <div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
+    <div id="runs" class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f]">
       <div class="border-b border-[#2a2a2a] px-4 py-3 text-[13px] font-medium">Recent runs</div>
       <div class="overflow-x-auto">
         <table>
@@ -138,7 +140,7 @@ async function adminFetch(path, opts = {}) {
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
-  if (res.status === 401) { showLogin("Admin token rejected."); throw new Error("Unauthorized"); }
+  if (res.status === 401) { showLogin("Admin token rejected. Check ZENTRIQ_ADMIN_TOKEN in .env."); throw new Error("Admin token rejected"); }
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
   return data;
 }
@@ -156,7 +158,7 @@ function showPanel() {
   $("#logout").classList.remove("hidden");
 }
 
-const card = (label, value) => `<div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-4"><div class="label">${label}</div><div class="mono mt-2 text-[22px] font-medium text-white">${value}</div></div>`;
+const card = (label, value) => `<div class="rounded-lg border border-[#2a2a2a] bg-[#0f0f0f] p-3 sm:p-4"><div class="label">${label}</div><div class="mono mt-1.5 text-[18px] sm:text-[22px] font-medium text-white">${value}</div></div>`;
 
 function render(data) {
   state.data = data;
@@ -180,10 +182,11 @@ function render(data) {
     <td class="mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4]">${esc(w.plan)}</td>
     <td class="mono text-[11px]">${w.used} / ${w.limit}</td>
     <td class="mono text-[11px]">${w.runs}</td>
-    <td class="mono text-[11px]">${w.users}</td>
-    <td class="mono text-[11px]">${w.keys}</td>
-    <td class="mono text-[11px]">$${Number(w.cost_usd || 0).toFixed(4)}</td>
-    <td class="mono text-[9.5px] text-[#737373]">${esc((w.created_at || "").slice(0, 10))}</td>
+    <td class="mono hidden md:table-cell text-[11px]">${w.users}</td>
+    <td class="mono hidden md:table-cell text-[11px]">${w.keys}</td>
+    <td class="mono hidden lg:table-cell text-[11px]">$${Number(w.cost_usd || 0).toFixed(4)}</td>
+    <td class="mono hidden lg:table-cell text-[9.5px] text-[#737373]">${esc((w.created_at || "").slice(0, 10))}</td>
+    <td class="text-right"><button class="rounded border border-[#2a2a2a] px-2 py-1 text-[10px] text-[#d4d4d4] hover:border-[#E4F87A]/50">Manage</button></td>
   </tr>`).join("");
   document.querySelectorAll("[data-ws]").forEach((row) => row.onclick = () => selectWorkspace(row.dataset.ws));
 
