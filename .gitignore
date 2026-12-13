@@ -12,3 +12,6 @@ runs/
 .ruff_cache/
 .uv/
 *.zip
+node_modules/
+.agents/
+skills-lock.json

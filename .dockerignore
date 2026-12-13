@@ -12,3 +12,6 @@ __pycache__
 *.xlsx
 zentriq-demo.sql
 zentriq-data.tgz
+
+node_modules
+src/zentriq/ui/stageshow
