@@ -13,7 +13,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/static/site.css" />
-<link rel="stylesheet" href="/static/stageshow/console.css" />
 <style>
   html { color-scheme: light; scroll-padding-top: 88px; }
   .tnum { font-variant-numeric: tabular-nums; }
@@ -39,16 +38,6 @@
       width: 8.5rem !important; white-space: normal !important;
       box-shadow: 1px 0 0 #E5E5E5;
     }
-  }
-  .zq-console-host {
-    width: 100%; max-width: 900px; margin-inline: auto;
-    aspect-ratio: 900 / 600; overflow: hidden;
-    border-radius: 10px; background: #0A0A0A;
-    box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.55);
-  }
-  .zq-console-host > div { height: 100%; }
-  @media (max-width: 620px) {
-    .zq-console-host { max-width: 358px; aspect-ratio: 358 / 280; }
   }
 </style>
 </head>
@@ -416,11 +405,15 @@
       </div>
 
       <figure class="mt-9">
-        <div id="zq-console-showcase" class="zq-console-host" role="img"
-          aria-label="Zentriq console running an audit: a test matrix fills with pass and fail cases, the failed accessibility case opens in the inspector, and the report, bundle and plan deliverables appear">
-          <noscript>
-            <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" width="1440" height="1000" class="block w-full" />
-          </noscript>
+        <div class="rounded-[5px] border border-line overflow-hidden bg-ink">
+          <div class="h-8 flex items-center gap-1.5 px-3.5 bg-[#0F0F0F] border-b border-[#262626]">
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="h-2 w-2 rounded-full bg-[#333]"></span>
+            <span class="ml-3 font-mono text-[9.5px] text-[#8A8A85]">zentriq.duckdns.org/app</span>
+            <span class="ml-auto font-mono text-[9.5px] text-[#8A8A85]">zentriq</span>
+          </div>
+          <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" width="1440" height="1000" class="block w-full" loading="lazy" decoding="async" />
         </div>
         <figcaption class="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
           Live run — matrix, inspector, failure screenshot, deliverables
@@ -766,6 +759,5 @@ jobs:
   });
 })();
 </script>
-<script type="module" src="/static/stageshow/console.js"></script>
 </body>
 </html>
