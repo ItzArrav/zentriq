@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
@@ -19,7 +20,9 @@ class Telemetry:
     failed_requests: list[str] = field(default_factory=list)
     server_errors: list[str] = field(default_factory=list)
     blocked_requests: list[str] = field(default_factory=list)
+    slow_requests: list[dict] = field(default_factory=list)
     request_count: int = 0
+    _starts: dict[int, float] = field(default_factory=dict, repr=False)
 
     def reset(self) -> None:
         self.console_errors.clear()
@@ -27,7 +30,9 @@ class Telemetry:
         self.failed_requests.clear()
         self.server_errors.clear()
         self.blocked_requests.clear()
+        self.slow_requests.clear()
         self.request_count = 0
+        self._starts.clear()
 
     def attach(self, page: Page) -> None:
         page.on("console", self._on_console)
@@ -50,6 +55,7 @@ class Telemetry:
 
     def _on_request(self, request) -> None:  # noqa: ANN001
         self.request_count += 1
+        self._starts[id(request)] = time.perf_counter()
 
     def _on_response(self, response) -> None:  # noqa: ANN001
         status = response.status
@@ -57,6 +63,21 @@ class Telemetry:
             self.failed_requests.append(f"{status} {response.url[:200]}")
         if status >= 500:
             self.server_errors.append(f"{status} {response.url[:200]}")
+        request = getattr(response, "request", None)
+        started = self._starts.pop(id(request), None) if request is not None else None
+        if started is not None:
+            duration_ms = int((time.perf_counter() - started) * 1000)
+            if duration_ms >= 1000:
+                self.slow_requests.append(
+                    {
+                        "method": getattr(request, "method", "") or "",
+                        "url": (response.url or "")[:200],
+                        "status": status,
+                        "duration_ms": duration_ms,
+                    }
+                )
+                if len(self.slow_requests) > 20:
+                    self.slow_requests.pop(0)
 
     def as_dict(self) -> dict:
         def uniq(items: list[str], limit: int = 15) -> list[str]:
@@ -72,6 +93,7 @@ class Telemetry:
             "failed_requests": uniq(self.failed_requests, 20),
             "server_errors": uniq(self.server_errors),
             "blocked_requests": uniq(self.blocked_requests),
+            "slow_requests": self.slow_requests[:20],
             "request_count": self.request_count,
         }
 

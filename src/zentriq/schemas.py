@@ -56,6 +56,36 @@ class PlannedCase(BaseModel):
     automation_notes: str = ""
 
 
+class HttpRequestInfo(BaseModel):
+    method: str = ""
+    url: str = ""
+    status: int = 0
+    duration_ms: int = 0
+
+
+class CaseTelemetry(BaseModel):
+    """Browser signals captured for one case, or an explicit not-captured state."""
+
+    captured: bool = False
+    console_errors: list[str] = Field(default_factory=list)
+    page_errors: list[str] = Field(default_factory=list)
+    failed_requests: list[str] = Field(default_factory=list)
+    server_errors: list[str] = Field(default_factory=list)
+    blocked_requests: list[str] = Field(default_factory=list)
+    slow_requests: list[HttpRequestInfo] = Field(default_factory=list)
+    request_count: int = 0
+
+
+class MobileMetrics(BaseModel):
+    viewport: dict[str, int] = Field(default_factory=dict)
+    scroll_width: int = 0
+    inner_width: int = 0
+    overflow_px: int = 0
+    tap_targets: int = 0
+    small_targets: int = 0
+    samples: list[str] = Field(default_factory=list)
+
+
 class TestCase(PlannedCase):
     __test__ = False  # not a pytest test class
 
@@ -64,6 +94,9 @@ class TestCase(PlannedCase):
     heal_note: str = ""
     actual_result: str = "Not executed"
     screenshot_path: str = ""
+    elapsed_ms: int = 0
+    telemetry: CaseTelemetry = Field(default_factory=CaseTelemetry)
+    mobile: MobileMetrics | None = None
 
 
 class TelemetryTriage(BaseModel):

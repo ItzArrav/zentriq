@@ -2058,6 +2058,24 @@ def _sse(event: dict) -> str:
     return f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
 
 
+@app.get("/api/v1/runs/{run_id}/events/history")
+async def run_events_history(
+    run_id: str,
+    workspace: Workspace = Depends(require_api_key),
+    after: int = 0,
+) -> dict:
+    """Persisted event history for the inspection drawer. SSE remains unchanged."""
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+    return {"events": await bus.replay(str(rid), after_seq=max(0, after))}
+
+
 @app.get("/api/v1/runs/{run_id}/events")
 async def run_events(run_id: str, request: Request) -> StreamingResponse:
     api_key = request.headers.get("x-api-key", "").strip()

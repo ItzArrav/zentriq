@@ -252,10 +252,13 @@ async def _maybe_check_run(run: Run, plan: TestPlan) -> None:
     gate = (run.stats or {}).get("gate")
     failed = [c for c in plan.test_cases if c.status == "FAIL"]
     conclusion = "failure" if gate == "BLOCKED" else "success"
+    pr_report = (run.stats or {}).get("pr_report") if plan.product == "pr" else None
     summary = (
         f"{counts.get('PASS', 0)} passed, {counts.get('FAIL', 0)} failed, "
         f"{counts.get('BLOCKED', 0)} blocked. Gate: {gate or 'n/a'}."
     )
+    if pr_report:
+        summary = str(pr_report.get("summary") or summary)
     if failed:
         summary += "\n\n" + "\n".join(
             f"- {c.id} {c.priority}: {c.title} — {c.actual_result[:160]}" for c in failed[:5]
@@ -331,6 +334,23 @@ async def _finish_run(
                 "tokens_out": run.tokens_out,
                 "cost_usd": run.cost_usd,
             }
+            if plan.product == "pr":
+                from .pr_report import build_pr_report
+
+                run.stats["pr_report"] = build_pr_report(
+                    plan,
+                    {
+                        "status": status,
+                        "elapsed_sec": round(elapsed, 2),
+                        "tokens_in": run.tokens_in,
+                        "tokens_out": run.tokens_out,
+                        "cost_usd": run.cost_usd,
+                        "model": usage.get("model"),
+                        "via": usage.get("via"),
+                        "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+                    },
+                    (run.config or {}).get("changed_paths"),
+                )
         if run.started_at is None:
             run.started_at = datetime.now(UTC)
 
@@ -874,15 +894,33 @@ async def _maybe_comment(run: Run, plan: TestPlan) -> None:
     fails = [c for c in plan.test_cases if c.status == "FAIL"][:5]
     if mode == "failures" and not fails:
         return
-    rows = "\n".join(f"| {c.id} | {c.priority} | {c.title} | {c.actual_result[:120]} |" for c in fails) or "| — | — | No failures | — |"
-    body = (
-        "## Zentriq audit\n\n"
-        f"**{counts.get('PASS', 0)} passed · {counts.get('FAIL', 0)} failed · "
-        f"{counts.get('BLOCKED', 0)} blocked**\n\n"
-        "| ID | Priority | Case | Actual |\n| --- | --- | --- | --- |\n"
-        f"{rows}\n\n"
-        f"Full report: run `{run.id}` in the Zentriq console."
-    )
+    if plan.product == "pr":
+        from .pr_report import build_pr_report, format_pr_report
+
+        report = (run.stats or {}).get("pr_report")
+        if not report:
+            report = build_pr_report(
+                plan,
+                {
+                    "status": "COMPLETED",
+                    "elapsed_sec": run.elapsed_sec,
+                    "tokens_in": run.tokens_in,
+                    "tokens_out": run.tokens_out,
+                    "cost_usd": run.cost_usd,
+                },
+                (run.config or {}).get("changed_paths"),
+            )
+        body = format_pr_report(report) + f"\n\nFull report: run `{run.id}` in the Zentriq console."
+    else:
+        rows = "\n".join(f"| {c.id} | {c.priority} | {c.title} | {c.actual_result[:120]} |" for c in fails) or "| — | — | No failures | — |"
+        body = (
+            "## Zentriq audit\n\n"
+            f"**{counts.get('PASS', 0)} passed · {counts.get('FAIL', 0)} failed · "
+            f"{counts.get('BLOCKED', 0)} blocked**\n\n"
+            "| ID | Priority | Case | Actual |\n| --- | --- | --- | --- |\n"
+            f"{rows}\n\n"
+            f"Full report: run `{run.id}` in the Zentriq console."
+        )
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
             await client.post(

@@ -16,7 +16,7 @@ from .config import get_settings
 from .crawler import capture_pages, capture_snapshot
 from .db import get_session
 from .events import bus
-from .executor import attempt_case, finalize_failure, live_elements
+from .executor import attempt_case, capture_case, finalize_failure, live_elements
 from .models import Run
 from .rag import retrieve_memories
 from .reporter import generate_report
@@ -196,6 +196,11 @@ async def plan_node(state: QAState) -> dict:
         payload={
             "summary": plan.application_summary,
             "risk_areas": plan.risk_areas,
+            "product": plan.product,
+            "target_url": plan.target_url,
+            "role_or_state": plan.role_or_state,
+            "testability_findings": [f.model_dump(mode="json") for f in plan.testability_findings],
+            "telemetry_triage": [t.model_dump(mode="json") for t in plan.telemetry_triage],
             "counts": _counts(plan),
             "queued": len(queue),
             "used_llm": used_llm,
@@ -251,16 +256,21 @@ async def execute_node(state: QAState) -> dict:
     started = time.perf_counter()
     result = await attempt_case(page, tc, base_url=state["url"])
     elapsed_ms = int((time.perf_counter() - started) * 1000)
+    tc.telemetry = result.telemetry
+    tc.elapsed_ms = elapsed_ms
+    mobile_capture = state.get("product") == "mobile" or tc.action_type in ("mobile_check", "viewport_check")
 
     if result.status == "PASS":
         tc.status = "PASS"
         tc.actual_result = result.actual
+        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture)
         await _emit_case(rid, tc, holder, elapsed_ms, "PASS")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": page}
 
     if result.status == "BLOCKED":
         tc.status = "BLOCKED"
         tc.actual_result = result.error
+        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture)
         await _emit_case(rid, tc, holder, elapsed_ms, "BLOCKED")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": page}
 
@@ -278,7 +288,7 @@ async def execute_node(state: QAState) -> dict:
         "case_retry",
         phase="execute",
         message=f"{tc.id} failed ({result.error[:160]}) — asking healer for a patched locator",
-        payload={"case_id": tc.id, "error": result.error[:400]},
+        payload={"case_id": tc.id, "error": result.error[:400], "telemetry": result.telemetry.model_dump(mode="json")},
     )
     return {"last_error": result.error, "heal_attempts": 0, "page": page}
 
@@ -351,6 +361,8 @@ async def report_node(state: QAState) -> dict:
         "tokens_out": usage.get("tokens_out", 0),
         "cost_usd": usage.get("cost_usd", 0.0),
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "status": "COMPLETED",
+        "changed_paths": state.get("changed_paths", []),
     }
 
     report_path = run_dir / "zentriq_report.xlsx"
@@ -399,6 +411,8 @@ async def _emit_case(rid: str, tc: TestCase, holder: dict, elapsed_ms: int, stat
             "actual_result": tc.actual_result[:800],
             "screenshot": Path(tc.screenshot_path).name if tc.screenshot_path else None,
             "elapsed_ms": elapsed_ms,
+            "telemetry": tc.telemetry.model_dump(mode="json"),
+            "mobile": tc.mobile.model_dump(mode="json") if tc.mobile else None,
             "counts": _counts(plan),
         },
     )

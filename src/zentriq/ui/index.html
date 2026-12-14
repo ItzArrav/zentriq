@@ -86,8 +86,6 @@
   .nav-item { font-size: 13.5px; padding: 9px 10px; }
   #side-workspace { font-size: 14px; }
   #view-console thead th { padding-top: 12px; padding-bottom: 12px; }
-  #view-console #rows td { padding-top: 14px; padding-bottom: 14px; line-height: 1.5; }
-  #view-console #rows td:first-child { padding-left: 18px; }
   #metrics b { font-size: 15px !important; }
   #view-console input, #view-console textarea { font-size: 13.5px !important; }
   #view-console .nav-item, #view-overview .nav-item { font-size: 13.5px; }
@@ -104,6 +102,171 @@
   .phase[data-state="failed"] { color: #FB7185; }
   .row-running { background: rgba(228, 248, 122, 0.06); box-shadow: inset 2px 0 0 #E4F87A; }
   .row-running td:first-child { color: #E4F87A; }
+
+  /* ---------- inspection / replay ---------- */
+  :root {
+    --zq-panel: #141414;
+    --zq-panel-2: #1a1a1a;
+    --zq-ink: #0A0A0A;
+    --zq-line: #2A2A2A;
+    --zq-text: #e5e5e5;
+    --zq-muted: #8a8a84;
+    --zq-faint: #5f5f5a;
+    --zq-accent: #E4F87A;
+    --zq-accent-soft: rgba(228, 248, 122, 0.12);
+    --zq-pass: #34d399;
+    --zq-pass-soft: rgba(52, 211, 153, 0.1);
+    --zq-fail: #fb7185;
+    --zq-fail-soft: rgba(251, 113, 133, 0.1);
+    --zq-warn: #fbbf24;
+    --zq-warn-soft: rgba(251, 191, 36, 0.1);
+  }
+  html.light {
+    --zq-panel: #fafaf9;
+    --zq-panel-2: #ffffff;
+    --zq-ink: #f7f7f5;
+    --zq-line: #e5e5e5;
+    --zq-text: #171717;
+    --zq-muted: #525252;
+    --zq-faint: #8a8a84;
+    --zq-accent: #3f6212;
+    --zq-accent-soft: #f1fbd3;
+    --zq-pass: #15803d;
+    --zq-pass-soft: #ecfdf3;
+    --zq-fail: #b91c1c;
+    --zq-fail-soft: #fef2f2;
+    --zq-warn: #8a5a00;
+    --zq-warn-soft: #fffbeb;
+  }
+  .starter-chip {
+    border: 1px solid var(--zq-line); border-radius: 4px; padding: 2px 7px;
+    font-size: 10.5px; color: var(--zq-muted); background: transparent;
+  }
+  .starter-chip:hover { border-color: var(--zq-accent); color: var(--zq-accent); }
+  .results-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .results-split[data-mobile="true"] { grid-template-columns: minmax(0, 1fr) 300px; }
+  .step-list { display: flex; flex-direction: column; gap: 6px; max-height: 62vh; overflow-y: auto; padding-right: 2px; }
+  .step-row {
+    display: grid; grid-template-columns: 28px 10px minmax(0, 1fr) auto; gap: 9px;
+    align-items: center; width: 100%; text-align: left; padding: 9px 10px;
+    border: 1px solid var(--zq-line); border-radius: 6px; background: var(--zq-panel-2);
+    color: var(--zq-text); transition: border-color .15s ease, background .15s ease;
+  }
+  .step-row:hover { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); }
+  .step-row[data-selected="true"] { border-color: var(--zq-accent); background: var(--zq-accent-soft); box-shadow: inset 2px 0 0 var(--zq-accent); }
+  .step-row[data-status="RUNNING"] { border-color: color-mix(in srgb, var(--zq-accent) 70%, var(--zq-line)); }
+  .step-index { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  .step-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--zq-faint); }
+  .step-row[data-status="PASS"] .step-mark { background: var(--zq-pass); }
+  .step-row[data-status="FAIL"] .step-mark { background: var(--zq-fail); }
+  .step-row[data-status="BLOCKED"] .step-mark { background: var(--zq-warn); }
+  .step-row[data-status="RUNNING"] .step-mark { background: var(--zq-accent); animation: pulse 1.2s infinite; }
+  .step-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .step-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--zq-text); }
+  .step-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .step-actual { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--zq-muted); }
+  .step-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .step-time { font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-faint); }
+  .step-empty { padding: 28px 12px; text-align: center; font-size: 12px; color: var(--zq-muted); }
+  .assessment-card { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
+  .assessment-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .assessment-title { font-size: 12px; font-weight: 600; color: var(--zq-text); }
+  .assessment-sub { margin-top: 3px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .assessment-summary { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: var(--zq-muted); }
+  .assess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .assess-pair { border: 1px solid var(--zq-line); border-radius: 5px; padding: 8px; background: var(--zq-panel); }
+  .assess-pair div:first-child { font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .assess-pair div:last-child { margin-top: 4px; font-size: 10.5px; line-height: 1.5; color: var(--zq-text); }
+  .assess-pair[data-tone="fail"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); }
+  .assess-pair[data-tone="fail"] div:last-child { color: var(--zq-fail); }
+  .assess-note { margin-top: 8px; border: 1px solid var(--zq-line); border-radius: 5px; padding: 8px; font-size: 10.5px; line-height: 1.5; color: var(--zq-muted); }
+  .assess-note[data-tone="fail"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); background: var(--zq-fail-soft); }
+  .assess-note[data-tone="pass"] { border-color: color-mix(in srgb, var(--zq-pass) 45%, var(--zq-line)); background: var(--zq-pass-soft); }
+  .assess-next { margin-top: 8px; border-left: 2px solid var(--zq-accent); padding: 5px 0 5px 9px; font-size: 10.5px; line-height: 1.5; color: var(--zq-text); }
+  .assess-run { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 5px 12px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; color: var(--zq-faint); }
+  .pr-report { border: 1px solid var(--zq-line); border-radius: 8px; overflow: hidden; background: var(--zq-panel-2); }
+  .pr-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--zq-line); background: var(--zq-panel); }
+  .pr-banner[data-tone="fail"] { background: var(--zq-fail-soft); border-bottom-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
+  .pr-banner[data-tone="warning"] { background: var(--zq-warn-soft); border-bottom-color: color-mix(in srgb, var(--zq-warn) 40%, var(--zq-line)); }
+  .pr-banner[data-tone="pass"] { background: var(--zq-pass-soft); border-bottom-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
+  .pr-badge { font-family: var(--ss-mono, ui-monospace); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; background: var(--zq-accent-soft); color: var(--zq-accent); }
+  .pr-banner[data-tone="fail"] .pr-badge { background: var(--zq-fail); color: #fff; }
+  .pr-banner[data-tone="warning"] .pr-badge { background: var(--zq-warn); color: #171717; }
+  .pr-banner[data-tone="pass"] .pr-badge { background: var(--zq-pass); color: #fff; }
+  .pr-banner-meta { font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .pr-body { padding: 12px; }
+  .pr-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  .pr-section { min-width: 0; }
+  .pr-section h3 { margin: 0 0 6px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .pr-section p, .pr-section li { font-size: 10.5px; line-height: 1.55; color: var(--zq-muted); }
+  .pr-section ul { margin: 0; padding-left: 16px; }
+  .pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pr-stat { border: 1px solid var(--zq-line); border-radius: 4px; padding: 6px; text-align: center; }
+  .pr-stat b { display: block; font-family: var(--ss-mono, ui-monospace); font-size: 14px; color: var(--zq-text); }
+  .pr-stat span { font-family: var(--ss-mono, ui-monospace); font-size: 7.5px; text-transform: uppercase; color: var(--zq-faint); }
+  .pr-http { width: 100%; border-collapse: collapse; font-family: var(--ss-mono, ui-monospace); font-size: 8px; }
+  .pr-http th, .pr-http td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--zq-line); color: var(--zq-muted); }
+  .pr-http th { color: var(--zq-faint); font-weight: 500; }
+  .mobile-preview { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
+  .phone-shell { position: relative; width: 240px; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 34px; background: #151515; border: 1px solid #303030; box-shadow: 0 18px 34px -20px rgba(0,0,0,.7); }
+  .phone-notch { position: absolute; left: 50%; top: 12px; width: 58px; height: 6px; transform: translateX(-50%); border-radius: 999px; background: #050505; z-index: 2; }
+  .phone-screen { position: relative; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 26px; background: #fff; display: grid; place-items: center; }
+  .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .phone-placeholder { padding: 18px; text-align: center; font-size: 10px; line-height: 1.5; color: #737373; }
+  .mobile-meta { margin-top: 10px; display: grid; gap: 5px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .mobile-meta b { color: var(--zq-text); font-weight: 500; }
+  .mobile-finding { border-top: 1px solid var(--zq-line); padding-top: 5px; }
+  .mobile-finding[data-tone="fail"] { color: var(--zq-fail); }
+  .mobile-finding[data-tone="pass"] { color: var(--zq-pass); }
+  #inspection-drawer { order: 4; }
+  .drawer-body { max-height: 42vh; overflow: auto; padding: 12px; }
+  #inspection-drawer[data-open="false"] .drawer-body { display: none; }
+  .drawer-tab { padding: 3px 7px; border: 1px solid var(--zq-line); border-radius: 4px; font-size: 10px; color: var(--zq-muted); }
+  .drawer-tab:hover { color: var(--zq-text); }
+  .drawer-tab[data-active="true"] { border-color: var(--zq-accent); background: var(--zq-accent-soft); color: var(--zq-accent); }
+  .drawer-empty { padding: 18px 8px; text-align: center; font-size: 11.5px; color: var(--zq-muted); }
+  .drawer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .drawer-panel { border: 1px solid var(--zq-line); border-radius: 5px; padding: 9px; background: var(--zq-panel-2); }
+  .drawer-panel h4 { margin: 0 0 5px; font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .drawer-row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--zq-line); font-size: 10px; line-height: 1.45; color: var(--zq-muted); }
+  .drawer-row:last-child { border-bottom: 0; }
+  .drawer-row code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 9px; }
+  .drawer-row[data-tone="fail"] code { color: var(--zq-fail); }
+  .drawer-row[data-tone="warn"] code { color: var(--zq-warn); }
+  .log-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; }
+  .log-line { display: grid; grid-template-columns: 68px 86px minmax(0, 1fr); gap: 7px; padding: 2px 0; border-bottom: 1px solid var(--zq-line); }
+  .log-line time { color: var(--zq-faint); }
+  .log-line b { color: var(--zq-muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .log-line span { color: var(--zq-text); }
+  .log-line[data-selected="true"] span { color: var(--zq-accent); }
+  .graph-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .graph-node { border: 1px solid var(--zq-line); border-radius: 5px; padding: 5px 8px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-faint); background: var(--zq-panel-2); }
+  .graph-node[data-state="active"] { border-color: var(--zq-accent); color: var(--zq-accent); }
+  .graph-node[data-state="done"] { border-color: color-mix(in srgb, var(--zq-pass) 45%, var(--zq-line)); color: var(--zq-pass); }
+  .graph-arrow { color: var(--zq-faint); font-size: 11px; }
+  .graph-cases { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
+  .graph-case { border: 1px solid var(--zq-line); border-radius: 3px; padding: 2px 5px; font-family: var(--ss-mono, ui-monospace); font-size: 8px; color: var(--zq-muted); }
+  .graph-case[data-status="PASS"] { color: var(--zq-pass); }
+  .graph-case[data-status="FAIL"] { color: var(--zq-fail); }
+  .graph-case[data-status="BLOCKED"] { color: var(--zq-warn); }
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .shot-card { border: 1px solid var(--zq-line); border-radius: 5px; overflow: hidden; background: var(--zq-panel-2); }
+  .shot-card h4 { margin: 0; padding: 6px 8px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .shot-card img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #0a0a0a; }
+  .shot-card .shot-fallback { display: none; padding: 16px; text-align: center; font-size: 10.5px; color: var(--zq-muted); }
+  @media (max-width: 1023px) {
+    .results-split[data-mobile="true"] { grid-template-columns: minmax(0, 1fr); }
+    .phone-shell { width: 220px; }
+  }
+  @media (max-width: 640px) {
+    .assess-grid, .pr-grid { grid-template-columns: 1fr; }
+    .step-row { grid-template-columns: 24px 9px minmax(0, 1fr); }
+    .step-side { grid-column: 3; flex-direction: row; align-items: center; justify-content: flex-start; }
+    .step-list { max-height: none; }
+    .drawer-body { max-height: none; }
+    .log-line { grid-template-columns: 58px minmax(0, 1fr); }
+    .log-line time { display: none; }
+  }
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
@@ -298,6 +461,13 @@
           <button type="button" data-product="pr" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">PR</button>
           <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Voice</button>
         </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">Start with</span>
+          <button type="button" class="starter-chip" data-starter="flow">User flow</button>
+          <button type="button" class="starter-chip" data-starter="auth">Auth &amp; forms</button>
+          <button type="button" class="starter-chip" data-starter="mobile">Mobile layout</button>
+          <button type="button" class="starter-chip" data-starter="pr">PR diff</button>
+        </div>
         <div id="device-wrap" class="hidden">
           <label for="device-select" class="text-[10px] uppercase tracking-wider text-slate-500">Device preset</label>
           <select id="device-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
@@ -425,35 +595,27 @@
     <!-- results -->
     <section id="results" class="hidden rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex flex-wrap items-center gap-2">
-        <h2 class="text-sm font-semibold">Test matrix</h2>
+        <h2 class="text-sm font-semibold">Run steps</h2>
         <span id="run-chip" class="text-[10px] font-mono text-slate-500"></span>
         <span id="live-chip" class="hidden items-center gap-1.5 font-mono text-[10px] text-accent"><span class="h-1.5 w-1.5 rounded-full bg-accent pulse-dot"></span><span id="live-elapsed">live 00:00</span></span>
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
           <button data-filter="ALL" class="filter active px-2 py-1 rounded-md text-[11px] border border-line">All</button>
-          <button data-filter="PASS" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-emerald-400">Pass</button>
-          <button data-filter="FAIL" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-rose-400">Fail</button>
+          <button data-filter="PASS" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-emerald-400">Passed</button>
+          <button data-filter="FAIL" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-rose-400">Failed</button>
           <button data-filter="BLOCKED" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-amber-400">Blocked</button>
           <button data-filter="NOT_RUN" class="filter px-2 py-1 rounded-md text-[11px] border border-line text-slate-400">Not run</button>
           <select id="priority-filter" class="bg-ink border border-line rounded-md px-2 py-1 text-[11px] text-slate-300">
             <option value="ALL">P0–P3</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option>
           </select>
-          <input id="search" placeholder="filter…" class="w-24 bg-ink border border-line rounded-md px-2 py-1 text-[11px]" />
+          <input id="search" placeholder="Search steps…" class="w-28 bg-ink border border-line rounded-md px-2 py-1 text-[11px]" />
         </div>
       </div>
-      <div class="overflow-x-auto max-h-[62vh]">
-        <table class="w-full min-w-0 sm:min-w-[560px] table-fixed text-left text-xs">
-          <thead class="bg-ink/80 text-slate-500 uppercase text-[10px] sticky top-0 z-10">
-            <tr>
-              <th class="w-[76px] px-3 py-2.5">ID</th>
-              <th class="w-[36px] px-3 py-2.5">Pri</th>
-              <th class="hidden sm:table-cell px-3 py-2.5">Category</th>
-              <th class="px-3 py-2.5">Test case</th>
-              <th class="px-3 py-2.5">Status</th>
-              <th class="hidden sm:table-cell px-3 py-2.5">Actual</th>
-            </tr>
-          </thead>
-          <tbody id="rows" class="divide-y divide-line/70"></tbody>
-        </table>
+      <div id="pr-report" class="hidden px-4 pt-4"></div>
+      <div id="results-split" class="results-split">
+        <div class="min-w-0">
+          <div id="steps" class="step-list" role="list"></div>
+        </div>
+        <div id="mobile-preview" class="mobile-preview hidden" aria-live="polite"></div>
       </div>
       <div id="downloads" class="hidden px-4 py-3 border-t border-line flex flex-wrap items-center gap-2">
         <span class="text-[11px] text-slate-500 mr-1">Deliverables:</span>
@@ -471,13 +633,13 @@
   <aside class="order-2 lg:order-3 lg:col-span-2 min-[1360px]:col-span-1 space-y-3 min-w-0">
     <div class="rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="flex border-b border-line text-[11px]">
-        <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-semibold text-accent border-b-2 border-accent bg-ink/40">Inspector</button>
-        <button id="tab-log" class="tab flex-1 px-3 py-2.5 text-slate-500 hover:text-slate-300">Live log <span id="log-count" class="text-slate-600"></span></button>
+        <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-semibold text-accent border-b-2 border-accent bg-ink/40">Assessment</button>
+        <button id="tab-log" class="tab flex-1 px-3 py-2.5 text-slate-500 hover:text-slate-300">Run log <span id="log-count" class="text-slate-600"></span></button>
       </div>
 
       <div id="pane-inspector" class="p-4 max-h-[78vh] overflow-y-auto">
         <div id="inspector-empty" class="text-xs text-slate-600 leading-relaxed">
-          Select a test case to inspect its steps, expected result, telemetry and failure screenshot.
+          Select a run step to open its assessment report and evidence.
           <div class="mt-3 rounded-lg border border-line bg-ink/60 p-3">
             <div class="text-slate-400 font-semibold mb-1">Self-healing policy</div>
             One bounded retry, locator drift only. Guardrails block destructive actions (delete, logout, checkout, purchase).
@@ -489,6 +651,26 @@
       <div id="pane-log" class="hidden p-3 max-h-[78vh] overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1"></div>
     </div>
   </aside>
+
+  <!-- inspection drawer -->
+  <section id="inspection-drawer" class="col-span-full rounded-xl border border-line bg-panel/70 overflow-hidden" data-open="false">
+    <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
+      <button id="drawer-toggle" type="button" class="flex items-center gap-2 text-[12px] font-semibold text-slate-200 hover:text-accent" aria-expanded="false" aria-controls="drawer-body">
+        <span class="grid h-4 w-4 place-items-center rounded border border-line text-[9px] text-slate-500" id="drawer-chevron">▸</span>
+        Inspection
+      </button>
+      <span id="drawer-context" class="min-w-0 truncate font-mono text-[10px] text-slate-500">No run selected</span>
+      <div class="ml-auto flex flex-wrap items-center gap-1" id="drawer-tabs">
+        <button type="button" class="drawer-tab" data-drawer-tab="console">Console</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="network">Network</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="page">Page / Locator</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="shots">Screenshots / Diff</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="graph">Graph</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="logs">Logs</button>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </section>
 </div>
 
 <!-- ============ CI/CD VIEW ============ -->
@@ -721,6 +903,12 @@ const S = {
   priority: "ALL",
   query: "",
   logs: [],
+  events: [],
+  eventsLoading: false,
+  eventsError: "",
+  drawerTab: "console",
+  drawerOpen: false,
+  run: null,
   phase: "",
   screenshotCache: new Map(),
   live: false,
@@ -961,6 +1149,8 @@ $("#audit-form").onsubmit = async (e) => {
       }),
     });
     S.runId = data.run_id;
+    S.run = { id: data.run_id, status: "QUEUED", url, product: S.product || "web", counts: {}, stats: {} };
+    S.drawerOpen = true;
     startLive();
     setProgress(0, 0);
     const fill = document.getElementById("progress-fill");
@@ -990,16 +1180,19 @@ function resetRunUI() {
   clearScreenshotCache();
   stopLive();
   setProgress(0, 0);
-  S.plan = null; S.selected = null; S.logs = []; S.phase = "";
+  S.plan = null; S.selected = null; S.run = null; S.logs = []; S.events = []; S.eventsError = ""; S.eventsLoading = false; S.phase = "";
   $("#metrics").classList.add("hidden");
   $("#downloads").classList.add("hidden");
   const plannerEl = document.getElementById("m-planner");
   if (plannerEl) plannerEl.classList.add("hidden");
   $("#inspector-body").classList.add("hidden");
   $("#inspector-empty").classList.remove("hidden");
-  $("#rows").innerHTML = "";
-  $("#pane-log").innerHTML = "";
-  $("#log-count").textContent = "";
+  $("#steps").innerHTML = "";
+  const pr = $("#pr-report");
+  if (pr) { pr.classList.add("hidden"); pr.innerHTML = ""; }
+  renderLogPane();
+  renderMobilePreview();
+  renderDrawer();
   document.querySelectorAll(".phase").forEach((el) => {
     el.dataset.state = "idle";
   });
@@ -1008,6 +1201,12 @@ function resetRunUI() {
 function connectStream(runId) {
   const ctrl = new AbortController();
   S.es = { close: () => ctrl.abort() };
+  S.events = [];
+  S.logs = [];
+  S.eventsError = "";
+  S.eventsLoading = true;
+  renderLogPane();
+  renderDrawer();
   fetch(`/api/v1/runs/${runId}/events`, {
     headers: { "X-API-Key": S.key, Accept: "text/event-stream" },
     signal: ctrl.signal,
@@ -1039,16 +1238,22 @@ function connectStream(runId) {
           } catch { /* ignore malformed frame */ }
         }
       }
+      S.eventsLoading = false;
+      renderDrawer();
     })
     .catch((err) => {
       if (err.name !== "AbortError") {
-        $("#status-line").textContent = "Event stream disconnected: " + err.message;
+        S.eventsLoading = false;
+        S.eventsError = "Event stream disconnected: " + err.message;
+        $("#status-line").textContent = S.eventsError;
+        renderDrawer();
       }
     });
 }
 
 function startLive() {
   S.live = true;
+  if (S.run) S.run.status = "RUNNING";
   S.startedAt = Date.now();
   const chip = document.getElementById("live-chip");
   chip.classList.remove("hidden");
@@ -1080,25 +1285,37 @@ function setProgress(done, total) {
 }
 
 function updateCaseRow(tc) {
-  const tr = document.querySelector(`tr[data-case="${CSS.escape(tc.id)}"]`);
-  if (!tr) return;
-  const statusCell = tr.querySelector('[data-role="status"]');
-  const actualCell = tr.querySelector('[data-role="actual"]');
+  const row = document.querySelector(`.step-row[data-case="${CSS.escape(tc.id)}"]`);
+  if (!row) return;
+  row.dataset.status = tc.status;
+  const statusCell = row.querySelector('[data-role="status"]');
+  const actualCell = row.querySelector('[data-role="actual"]');
+  const timeCell = row.querySelector('[data-role="time"]');
   if (statusCell) statusCell.innerHTML = statusBadge(tc.status, tc.healed);
-  if (actualCell) actualCell.innerHTML = `<span class="line-clamp-2">${esc(tc.actual_result || "")}</span>`;
-  tr.classList.toggle("row-running", tc.status === "RUNNING");
+  if (actualCell) actualCell.textContent = tc.status === "RUNNING" ? "Executing…" : (tc.actual_result || "Not executed yet.");
+  if (timeCell) timeCell.textContent = tc.elapsed_ms ? `${(tc.elapsed_ms / 1000).toFixed(1)}s` : "";
 }
 
 function handleEvent(ev) {
   logEvent(ev);
   if (ev.phase) setPhase(ev.phase);
   const p = ev.payload || {};
+  if (ev.type === "run_started" && S.run) S.run.status = "RUNNING";
 
   if (ev.type === "snapshot") {
     $("#status-line").textContent = ev.message;
   }
   if (ev.type === "plan") {
-    S.plan = { application_summary: p.summary, risk_areas: p.risk_areas || [], test_cases: p.cases || [] };
+    S.plan = {
+      application_summary: p.summary,
+      risk_areas: p.risk_areas || [],
+      test_cases: p.cases || [],
+      product: p.product || (S.run && S.run.product) || "web",
+      target_url: p.target_url || (S.run && S.run.url) || "",
+      role_or_state: p.role_or_state || "guest",
+      testability_findings: p.testability_findings || [],
+      telemetry_triage: p.telemetry_triage || [],
+    };
     $("#metrics").classList.remove("hidden");
     $("#results").classList.remove("hidden");
     S.total = S.plan.test_cases.length;
@@ -1111,6 +1328,7 @@ function handleEvent(ev) {
       plannerEl.title = p.used_llm === false ? (p.planner_error || "No LLM plan was used for this run.") : "";
     }
     $("#status-line").textContent = ev.message;
+    renderDrawer();
   }
   if (ev.type === "case_start") {
     if (S.plan) {
@@ -1118,23 +1336,37 @@ function handleEvent(ev) {
       if (tc) {
         tc.status = "RUNNING";
         updateCaseRow(tc);
-        const tr = document.querySelector(`tr[data-case="${CSS.escape(tc.id)}"]`);
-        if (tr) tr.scrollIntoView({ block: "nearest" });
+        renderRows();
+        const row = document.querySelector(`.step-row[data-case="${CSS.escape(tc.id)}"]`);
+        if (row) row.scrollIntoView({ block: "nearest" });
       }
     }
     setProgress(Math.max(0, (p.index || 1) - 1), S.total || p.total);
     $("#progress-text").textContent = `executing ${p.index}/${p.total}`;
+    renderDrawer();
   }
   if (ev.type === "case_end" && S.plan) {
     const tc = S.plan.test_cases.find((c) => c.id === p.case_id);
     if (tc) {
-      Object.assign(tc, { status: p.status, actual_result: p.actual_result, healed: p.healed, heal_note: p.heal_note, screenshot_path: p.screenshot || tc.screenshot_path });
+      Object.assign(tc, {
+        status: p.status,
+        actual_result: p.actual_result,
+        healed: p.healed,
+        heal_note: p.heal_note,
+        screenshot_path: p.screenshot || tc.screenshot_path,
+        elapsed_ms: p.elapsed_ms || tc.elapsed_ms || 0,
+        telemetry: p.telemetry || tc.telemetry || {},
+        mobile: p.mobile || tc.mobile || null,
+      });
       updateCaseRow(tc);
     }
     const done = S.plan.test_cases.filter((c) => ["PASS", "FAIL", "BLOCKED"].includes(c.status)).length;
     setProgress(done, S.total || S.plan.test_cases.length);
     updateMetrics();
+    renderRows();
     if (S.selected && S.selected.id === p.case_id) showCase(S.selected);
+    renderPrReport();
+    renderDrawer();
   }
   if (ev.type === "heal") {
     $("#status-line").textContent = ev.message;
@@ -1158,6 +1390,9 @@ function handleEvent(ev) {
       $("#m-cost").textContent = "$" + Number(p.cost_usd || 0).toFixed(4);
     }
     if (p.plan && !S.plan) { S.plan = p.plan; renderRows(); updateMetrics(); }
+    if (S.run) S.run = { ...S.run, status: "COMPLETED", counts: p.counts || (S.run.counts || {}), tokens_in: p.tokens_in, tokens_out: p.tokens_out, cost_usd: p.cost_usd };
+    renderPrReport();
+    renderDrawer();
     cicdLoaded = false; memLoaded = false;
     refreshMe();
     loadRun(S.runId).then(() => loadHistory());
@@ -1167,6 +1402,9 @@ function handleEvent(ev) {
     $("#status-line").textContent = "Run failed: " + ev.message;
     $("#run-btn").disabled = false; $("#run-btn").textContent = "Run audit";
     if (S.es) { S.es.close(); S.es = null; }
+    if (S.run) S.run = { ...S.run, status: "FAILED" };
+    renderPrReport();
+    renderDrawer();
     refreshMe();
     loadHistory();
   }
@@ -1191,7 +1429,7 @@ function filteredCases() {
     if (S.filter !== "ALL" && tc.status !== S.filter && !(S.filter === "NOT_RUN" && tc.status === "RUNNING")) return false;
     if (S.priority !== "ALL" && tc.priority !== S.priority) return false;
     if (S.query) {
-      const blob = `${tc.id} ${tc.title} ${tc.category} ${tc.target_locator}`.toLowerCase();
+      const blob = `${tc.id} ${tc.title} ${tc.category} ${tc.technique} ${tc.status} ${tc.target_locator} ${tc.actual_result}`.toLowerCase();
       if (!blob.includes(S.query.toLowerCase())) return false;
     }
     return true;
@@ -1222,33 +1460,133 @@ function priorityBadge(p) {
   return `<span class="font-bold ${c}">${esc(p)}</span>`;
 }
 
-function renderRows() {
-  const rows = filteredCases();
-  const body = $("#rows");
-  if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="7" class="px-3 py-8 text-center text-slate-600">No cases match the current filters.</td></tr>';
-    return;
-  }
-  body.innerHTML = rows.map((tc) => `
-    <tr data-case="${esc(tc.id)}" class="hover:bg-white/[0.03] cursor-pointer ${S.selected && S.selected.id === tc.id ? "bg-accent/5" : ""}">
-      <td class="px-3 py-2.5 font-mono text-accent/90 break-all">${esc(tc.id)}</td>
-      <td class="px-3 py-2.5">${priorityBadge(tc.priority)}</td>
-      <td class="hidden sm:table-cell px-3 py-2.5"><div class="text-slate-300 line-clamp-2">${esc(tc.category)}</div><div class="text-[10px] text-slate-500 line-clamp-2">${esc(tc.technique)}</div></td>
-      <td class="px-3 py-2.5"><div class="text-slate-200 line-clamp-2">${esc(tc.title)}</div><div class="mt-0.5 truncate font-mono text-[9px] text-slate-600">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</div></td>
-      <td class="px-3 py-2.5" data-role="status">${statusBadge(tc.status, tc.healed)}</td>
-      <td class="hidden sm:table-cell px-3 py-2.5 text-slate-400 break-words" data-role="actual"><span class="line-clamp-2">${esc(tc.actual_result || "")}</span></td>
-    </tr>`).join("");
-  body.querySelectorAll("[data-case]").forEach((tr) => {
-    tr.onclick = () => {
-      const tc = S.plan.test_cases.find((c) => c.id === tr.dataset.case);
-      S.selected = tc;
-      showCase(tc);
-      renderRows();
-      switchTab("inspector");
-    };
-  });
+function runCounts() {
+  const cases = (S.plan && S.plan.test_cases) || [];
+  const counts = { TOTAL: cases.length, PASS: 0, FAIL: 0, BLOCKED: 0, NOT_RUN: 0, RUNNING: 0 };
+  cases.forEach((tc) => { if (counts[tc.status] !== undefined) counts[tc.status] += 1; });
+  return counts;
 }
 
+function runStatus() {
+  if (S.run && S.run.status) return S.run.status;
+  if (S.live) return "RUNNING";
+  return S.plan ? "COMPLETED" : "—";
+}
+
+function isMobileAudit() {
+  return (S.plan && S.plan.product === "mobile") || (S.run && S.run.product === "mobile");
+}
+
+function isPrAudit() {
+  return (S.plan && S.plan.product === "pr") || (S.run && S.run.product === "pr");
+}
+
+function caseById(id) {
+  return ((S.plan && S.plan.test_cases) || []).find((tc) => tc.id === id) || null;
+}
+
+function caseNextStep(tc) {
+  if (!tc) return "Select a step to see its next action.";
+  if (tc.status === "RUNNING") return "Execution is in progress. The assessment updates as the case finishes.";
+  if (tc.status === "NOT_RUN") return "Run the audit to execute this step.";
+  if (tc.status === "BLOCKED") return "Provide the missing precondition (authentication, seed data or environment access), then re-run this case.";
+  if (tc.status === "FAIL") {
+    const t = tc.telemetry || {};
+    if (t.captured && (t.server_errors || []).length) return "Fix the captured server/HTTP failure, then re-run this case and the affected flow.";
+    if (t.captured && (t.page_errors || []).length) return "Fix the captured page exception, then re-run this case against the same build.";
+    if (tc.healed) return "The locator was healed. Verify the healed locator in the exported suite and fix the underlying behavior.";
+    return "Fix the observed behavior, then re-run this case. Review the failure evidence before changing the test.";
+  }
+  if (tc.healed) return "Passed after a bounded locator heal. Verify the healed locator in the exported suite.";
+  return "No action required. Keep this step in the regression suite.";
+}
+
+function caseRootCause(tc) {
+  if (!tc) return "";
+  const parts = [];
+  if (tc.status === "FAIL" || tc.status === "BLOCKED") parts.push(tc.actual_result || "");
+  if (tc.heal_note) parts.push(`Heal note: ${tc.heal_note}`);
+  const t = tc.telemetry || {};
+  if (t.captured) {
+    if ((t.page_errors || []).length) parts.push(`Page error: ${t.page_errors[0]}`);
+    if ((t.server_errors || []).length) parts.push(`Server error: ${t.server_errors[0]}`);
+    if (!parts.length && (t.failed_requests || []).length) parts.push(`Failed request: ${t.failed_requests[0]}`);
+  }
+  return parts.filter(Boolean).join("\n");
+}
+
+function telemetrySummary(tc) {
+  const t = (tc && tc.telemetry) || {};
+  if (!t.captured) return "telemetry not captured";
+  return `${t.request_count || 0} requests · ${(t.console_errors || []).length} console · ${(t.failed_requests || []).length} failed`;
+}
+
+function aggregateHttp() {
+  const cases = (S.plan && S.plan.test_cases) || [];
+  let captured = false;
+  const failed = [];
+  const slow = [];
+  cases.forEach((tc) => {
+    const t = tc.telemetry || {};
+    if (t.captured) captured = true;
+    (t.failed_requests || []).forEach((item) => {
+      const [status, ...rest] = String(item).split(" ");
+      failed.push({ case_id: tc.id, status, url: rest.join(" "), kind: "failed", duration_ms: 0 });
+    });
+    (t.server_errors || []).forEach((item) => {
+      const [status, ...rest] = String(item).split(" ");
+      failed.push({ case_id: tc.id, status, url: rest.join(" "), kind: "server", duration_ms: 0 });
+    });
+    (t.slow_requests || []).forEach((row) => {
+      slow.push({ case_id: tc.id, kind: "slow", status: row.status, method: row.method, url: row.url, duration_ms: row.duration_ms });
+    });
+  });
+  return { captured, failed: failed.slice(0, 25), slow: slow.slice(0, 25) };
+}
+
+function renderRows() {
+  const body = $("#steps");
+  if (!body) return;
+  const scroll = body.scrollTop;
+  const rows = S.plan ? filteredCases() : [];
+  if (!S.plan) {
+    body.innerHTML = '<div class="step-empty">Run an audit or load a run to see the step-by-step replay.</div>';
+  } else if (!rows.length) {
+    body.innerHTML = '<div class="step-empty">No steps match the current filters.</div>';
+  } else {
+    body.innerHTML = rows.map((tc) => {
+      const idx = S.plan.test_cases.indexOf(tc) + 1;
+      const duration = tc.elapsed_ms ? `${(tc.elapsed_ms / 1000).toFixed(1)}s` : "";
+      return `<button type="button" class="step-row" role="listitem" data-case="${esc(tc.id)}" data-status="${esc(tc.status)}" data-selected="${S.selected && S.selected.id === tc.id ? "true" : "false"}">
+        <span class="step-index">${String(idx).padStart(2, "0")}</span>
+        <span class="step-mark" aria-hidden="true"></span>
+        <span class="step-main">
+          <span class="step-title">${esc(tc.title)}</span>
+          <span class="step-meta">${esc(tc.id)} · ${esc(tc.priority)} · ${esc(tc.category)} · ${esc(tc.technique)}</span>
+          <span class="step-actual" data-role="actual">${esc(tc.status === "RUNNING" ? "Executing…" : (tc.actual_result || "Not executed yet."))}</span>
+        </span>
+        <span class="step-side">
+          <span data-role="status">${statusBadge(tc.status, tc.healed)}</span>
+          <span class="step-time" data-role="time">${esc(duration)}</span>
+        </span>
+      </button>`;
+    }).join("");
+    body.querySelectorAll("[data-case]").forEach((btn) => {
+      btn.onclick = () => {
+        const tc = caseById(btn.dataset.case);
+        if (!tc) return;
+        S.selected = tc;
+        showCase(tc);
+        renderRows();
+        switchTab("inspector");
+        renderDrawer();
+      };
+    });
+  }
+  body.scrollTop = scroll;
+  renderPrReport();
+  renderMobilePreview();
+}
 function updateMetricsFrom(counts) {
   $("#m-total").textContent = counts.TOTAL || 0;
   $("#m-pass").textContent = counts.PASS || 0;
@@ -1270,18 +1608,44 @@ function updateMetrics() {
 }
 
 async function showCase(tc) {
+  if (!tc) return;
   $("#inspector-empty").classList.add("hidden");
   const body = $("#inspector-body");
   body.classList.remove("hidden");
-  const steps = (tc.steps || []).map((s, i) => `<li><span class="text-slate-600">${i + 1}.</span> ${esc(s)}</li>`).join("");
+  const steps = (tc.steps || []).map((step, i) => `<li><span class="text-slate-600">${i + 1}.</span> ${esc(step)}</li>`).join("");
   const shot = tc.screenshot_path;
+  const cases = (S.plan && S.plan.test_cases) || [];
+  const idx = cases.indexOf(tc) + 1;
+  const counts = runCounts();
+  const root = caseRootCause(tc);
+  const tone = tc.status === "PASS" ? "pass" : tc.status === "FAIL" || tc.status === "BLOCKED" ? "fail" : "";
+  const runSummary = (S.plan && S.plan.application_summary) || "No run summary was recorded for this run.";
+  const gate = (S.run && S.run.stats && S.run.stats.gate) || (S.run && S.run.gate) || "—";
+  const visual = S.run && S.run.stats && S.run.stats.visual_diff_pct;
+  const telemetry = telemetrySummary(tc);
   body.innerHTML = `
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <div class="text-[10px] font-mono text-slate-500">${esc(tc.id)} · ${esc(tc.role_or_state || "")}</div>
-        <div class="text-sm font-semibold mt-0.5">${esc(tc.title)}</div>
+    <div class="assessment-card" data-status="${esc(tc.status)}">
+      <div class="assessment-head">
+        <div>
+          <div class="assessment-title">Assessment report</div>
+          <div class="assessment-sub">${esc(tc.id)} · step ${idx}/${cases.length || 1} · ${esc(runStatus())}</div>
+        </div>
+        ${statusBadge(tc.status, tc.healed)}
       </div>
-      ${statusBadge(tc.status, tc.healed)}
+      <div class="assessment-summary">${esc(runSummary)}</div>
+      <div class="assess-grid">
+        <div class="assess-pair" data-tone="${tone}"><div>Observed behavior</div><div>${esc(tc.actual_result || "Not executed yet.")}</div></div>
+        <div class="assess-pair"><div>Expected outcome</div><div>${esc(tc.expected_result || "—")}</div></div>
+      </div>
+      ${root ? `<div class="assess-note" data-tone="${tone}"><b>Failure / root cause</b><br>${esc(root).replace(/\n/g, "<br>")}</div>` : ""}
+      <div class="assess-next"><b>Actionability / next step</b><br>${esc(caseNextStep(tc))}</div>
+      <div class="assess-run">
+        <span>${esc(tc.priority)} · ${esc(tc.category)} · ${esc(tc.technique)}</span>
+        <span>role ${esc(tc.role_or_state || S.plan && S.plan.role_or_state || "—")}</span>
+        <span>gate ${esc(String(gate))}</span>
+        ${visual !== undefined && visual !== null ? `<span>visual Δ ${esc(String(visual))}%</span>` : ""}
+        <span>${esc(telemetry)}</span>
+      </div>
     </div>
     <div class="flex flex-wrap gap-1.5 text-[10px]">
       <span class="px-2 py-0.5 rounded border border-line bg-ink/60">${esc(tc.priority)}</span>
@@ -1292,23 +1656,19 @@ async function showCase(tc) {
       <div><span class="text-slate-500">Action</span> <span class="font-mono text-accent/90">${esc(tc.action_type)}</span></div>
       <div><span class="text-slate-500">Locator</span> <span class="font-mono text-slate-300">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</span></div>
       ${tc.test_data ? `<div><span class="text-slate-500">Data</span> <span class="font-mono text-slate-300 break-all">${esc(tc.test_data)}</span></div>` : ""}
-      <div><span class="text-slate-500">Expected</span> <div class="text-slate-300 mt-0.5">${esc(tc.expected_result)}</div></div>
-      ${tc.heal_note ? `<div class="text-sky-300"><span class="text-sky-500">Heal</span> ${esc(tc.heal_note)}</div>` : ""}
+      ${tc.preconditions ? `<div><span class="text-slate-500">Preconditions</span> <span class="text-slate-300">${esc(tc.preconditions)}</span></div>` : ""}
     </div>
     <div>
       <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Steps</div>
       <ol class="text-[11px] text-slate-300 space-y-1 leading-relaxed">${steps || "<li class='text-slate-600'>—</li>"}</ol>
     </div>
-    <div>
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Actual result</div>
-      <div class="text-[11px] text-slate-300 bg-ink/60 border border-line rounded-lg p-2.5 whitespace-pre-wrap break-words">${esc(tc.actual_result || "Not executed yet.")}</div>
-    </div>
     ${shot ? `<div>
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Failure screenshot</div>
-      <img data-shot="${esc(shot)}" alt="failure screenshot" class="rounded-lg border border-line w-full" />
+      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Captured screenshot</div>
+      <div class="shot-card"><img data-shot="${esc(shot)}" alt="captured screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback">Screenshot unavailable for this step.</div></div>
     </div>` : ""}
   `;
   if (shot) loadScreenshot(body.querySelector("[data-shot]"), shot);
+  renderDrawer();
 }
 
 function clearScreenshotCache() {
@@ -1316,35 +1676,435 @@ function clearScreenshotCache() {
   S.screenshotCache.clear();
 }
 
+function showShotFallback(img) {
+  const fallback = img.parentElement && img.parentElement.querySelector(".shot-fallback");
+  if (fallback) fallback.style.display = "block";
+  img.remove();
+}
+
 async function loadScreenshot(img, filename) {
+  if (!img || !filename) return;
   try {
     let url = S.screenshotCache.get(filename);
     if (!url) {
       const res = await fetch(`/api/v1/runs/${S.runId}/screenshots/${encodeURIComponent(filename)}`, { headers: { "X-API-Key": S.key } });
-      if (!res.ok) { img.remove(); return; }
+      if (!res.ok) { showShotFallback(img); return; }
       url = URL.createObjectURL(await res.blob());
       S.screenshotCache.set(filename, url);
     }
     img.src = url;
-  } catch { img.remove(); }
+  } catch { showShotFallback(img); }
+}
+
+async function loadArtifactImage(img, name) {
+  if (!img || !S.runId) return;
+  const key = `artifact:${name}`;
+  try {
+    let url = S.screenshotCache.get(key);
+    if (!url) {
+      const res = await fetch(`/api/v1/runs/${S.runId}/artifacts/${name}`, { headers: { "X-API-Key": S.key } });
+      if (!res.ok) { showShotFallback(img); return; }
+      url = URL.createObjectURL(await res.blob());
+      S.screenshotCache.set(key, url);
+    }
+    img.src = url;
+  } catch { showShotFallback(img); }
 }
 
 /* ---------- log ---------- */
-function logEvent(ev) {
-  const time = new Date().toLocaleTimeString();
-  const tone = ev.type === "case_end" ? (ev.payload && ev.payload.status === "FAIL" ? "text-rose-400"
-    : ev.payload && ev.payload.status === "BLOCKED" ? "text-amber-300" : "text-emerald-400")
-    : ev.type === "run_failed" ? "text-rose-400"
-    : ev.type === "heal" ? "text-sky-300"
-    : ev.type === "artifacts" ? "text-emerald-300"
-    : "text-slate-400";
-  S.logs.push({ time, message: ev.message || ev.type, tone });
-  if (S.logs.length > 300) S.logs.shift();
-  const pane = $("#pane-log");
-  pane.innerHTML = S.logs.map((l) => `<div class="flex gap-2"><span class="text-slate-600 shrink-0">${l.time}</span><span class="${l.tone} break-words">${esc(l.message)}</span></div>`).join("");
-  pane.scrollTop = pane.scrollHeight;
-  $("#log-count").textContent = `(${S.logs.length})`;
+function eventTone(ev) {
+  if (ev.type === "case_end") {
+    const status = ev.payload && ev.payload.status;
+    return status === "FAIL" ? "text-rose-400" : status === "BLOCKED" ? "text-amber-300" : "text-emerald-400";
+  }
+  if (ev.type === "run_failed") return "text-rose-400";
+  if (ev.type === "heal") return "text-sky-300";
+  if (ev.type === "artifacts" || ev.type === "run_completed") return "text-emerald-300";
+  if (ev.type === "warning" || ev.type === "case_retry") return "text-amber-300";
+  return "text-slate-400";
 }
+
+function eventTime(ev) {
+  if (ev && typeof ev.ts === "number" && ev.ts > 0) return new Date(ev.ts * 1000).toLocaleTimeString();
+  return new Date().toLocaleTimeString();
+}
+
+function renderLogPane() {
+  const pane = $("#pane-log");
+  if (!pane) return;
+  pane.innerHTML = S.logs.map((l) => `<div class="flex gap-2"><span class="text-slate-600 shrink-0">${esc(l.time)}</span><span class="${l.tone} break-words">${esc(l.message)}</span></div>`).join("");
+  pane.scrollTop = pane.scrollHeight;
+  const count = $("#log-count");
+  if (count) count.textContent = `(${S.logs.length})`;
+}
+
+function appendEvent(ev, render = true) {
+  S.events.push(ev);
+  if (S.events.length > 1000) S.events.shift();
+  S.eventsLoading = false;
+  S.logs.push({ time: eventTime(ev), message: ev.message || ev.type, tone: eventTone(ev) });
+  if (S.logs.length > 300) S.logs.shift();
+  if (render) {
+    renderLogPane();
+    renderDrawer();
+  }
+}
+
+function logEvent(ev) {
+  appendEvent(ev, true);
+}
+
+async function loadRunEvents(runId) {
+  S.events = [];
+  S.logs = [];
+  S.eventsError = "";
+  S.eventsLoading = true;
+  renderLogPane();
+  renderDrawer();
+  try {
+    const data = await api(`/api/v1/runs/${runId}/events/history`);
+    (data.events || []).forEach((ev) => appendEvent(ev, false));
+    S.eventsLoading = false;
+  } catch (err) {
+    S.eventsError = err.message || "Could not load captured events.";
+    S.eventsLoading = false;
+  }
+  renderLogPane();
+  renderDrawer();
+}
+
+
+/* ---------- assessment / PR report / mobile preview / inspection drawer ---------- */
+function computePrReport() {
+  if (!S.plan) return null;
+  const counts = runCounts();
+  const failures = S.plan.test_cases.filter((tc) => tc.status === "FAIL");
+  const p0p1 = failures.filter((tc) => tc.priority === "P0" || tc.priority === "P1");
+  const statusRun = runStatus();
+  let status = failures.length ? "Regressions Found" : "No Regressions";
+  let tone = failures.length ? "fail" : "pass";
+  if (statusRun === "RUNNING" || statusRun === "QUEUED") { status = "Running"; tone = "warning"; }
+  else if (statusRun === "FAILED") { status = "Blocked"; tone = "warning"; }
+  else if (failures.length && !p0p1.length) { tone = "warning"; }
+  const gate = p0p1.length ? "BLOCKED" : "PASS";
+  const http = aggregateHttp();
+  return {
+    status,
+    tone,
+    gate,
+    summary: `${counts.PASS} passed, ${counts.FAIL} failed, ${counts.BLOCKED} blocked across ${counts.TOTAL} cases. Merge gate: ${gate}.`,
+    application_summary: S.plan.application_summary || "",
+    areas_for_improvement: (S.plan.testability_findings || []).map((f) => ({
+      area: f.area, issue: f.issue, impact: f.impact, fix_recommendation: f.fix_recommendation,
+    })),
+    http,
+    tests: {
+      total: counts.TOTAL, passed: counts.PASS, failed: counts.FAIL, blocked: counts.BLOCKED,
+      p0_failures: failures.filter((tc) => tc.priority === "P0").length,
+      p1_failures: failures.filter((tc) => tc.priority === "P1").length,
+      healed: (S.plan.test_cases || []).filter((tc) => tc.healed).length,
+    },
+    changed_paths: (S.run && S.run.stats && S.run.stats.pr_report && S.run.stats.pr_report.changed_paths) || [],
+  };
+}
+
+function renderPrReport() {
+  const el = $("#pr-report");
+  if (!el) return;
+  if (!isPrAudit() || !S.plan) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const report = (S.run && S.run.stats && S.run.stats.pr_report) || computePrReport();
+  if (!report) { el.classList.add("hidden"); return; }
+  const tests = report.tests || {};
+  const http = report.http || {};
+  const rows = [...(http.failed || []), ...(http.slow || [])];
+  const httpHtml = rows.length
+    ? `<table class="pr-http"><thead><tr><th>Case</th><th>Kind</th><th>Status</th><th>Method</th><th>URL</th><th>Duration</th></tr></thead><tbody>${rows.slice(0, 12).map((row) => `<tr><td>${esc(row.case_id || "")}</td><td>${esc(row.kind || "")}</td><td>${esc(String(row.status ?? ""))}</td><td>${esc(row.method || "—")}</td><td>${esc(String(row.url || "").slice(0, 90))}</td><td>${row.duration_ms ? esc(String(row.duration_ms)) + "ms" : "—"}</td></tr>`).join("")}</tbody></table>`
+    : http.captured ? '<div class="text-[10.5px] text-slate-500">No failed or slow HTTP requests were captured.</div>' : '<div class="text-[10.5px] text-slate-500">HTTP telemetry was not captured for this run.</div>';
+  const areas = report.areas_for_improvement || [];
+  el.innerHTML = `<div class="pr-report">
+    <div class="pr-banner" data-tone="${esc(report.tone || "warning")}">
+      <span class="pr-badge">${esc(report.status || "Blocked")}</span>
+      <span class="pr-banner-meta">Merge gate ${esc(report.gate || "—")} · ${esc(String((S.run && S.run.url) || S.plan.target_url || ""))}</span>
+      ${(report.changed_paths || []).length ? `<span class="pr-banner-meta">changed ${esc(report.changed_paths.join(", "))}</span>` : ""}
+    </div>
+    <div class="pr-body">
+      <div class="pr-grid">
+        <div class="pr-section">
+          <h3>Summary</h3>
+          <p>${esc(report.summary || "")}</p>
+          ${report.application_summary ? `<p class="mt-2">${esc(report.application_summary)}</p>` : ""}
+        </div>
+        <div class="pr-section">
+          <h3>Tests Run</h3>
+          <div class="pr-stats">
+            <div class="pr-stat"><b>${tests.total || 0}</b><span>Total</span></div>
+            <div class="pr-stat"><b>${tests.passed || 0}</b><span>Passed</span></div>
+            <div class="pr-stat"><b>${tests.failed || 0}</b><span>Failed</span></div>
+            <div class="pr-stat"><b>${tests.blocked || 0}</b><span>Blocked</span></div>
+            <div class="pr-stat"><b>${tests.p0_failures || 0} / ${tests.p1_failures || 0}</b><span>P0 / P1 fail</span></div>
+            <div class="pr-stat"><b>${tests.healed || 0}</b><span>Healed</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pr-grid mt-4">
+        <div class="pr-section">
+          <h3>Areas for Improvement</h3>
+          ${areas.length ? `<ul>${areas.map((area) => `<li><b>${esc(area.area || "Area")}</b> — ${esc(area.issue || "")} <span>Impact: ${esc(area.impact || "")} Fix: ${esc(area.fix_recommendation || "")}</span></li>`).join("")}</ul>` : '<div class="text-[10.5px] text-slate-500">No testability findings were recorded for this run.</div>'}
+        </div>
+        <div class="pr-section">
+          <h3>Failed / Slow HTTP Requests</h3>
+          ${httpHtml}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  el.classList.remove("hidden");
+}
+
+function renderMobilePreview() {
+  const split = $("#results-split");
+  const preview = $("#mobile-preview");
+  if (!split || !preview) return;
+  if (!S.plan || !isMobileAudit()) {
+    split.dataset.mobile = "false";
+    preview.classList.add("hidden");
+    preview.innerHTML = "";
+    return;
+  }
+  split.dataset.mobile = "true";
+  preview.classList.remove("hidden");
+  const cases = S.plan.test_cases || [];
+  const tc = S.selected || cases.find((c) => c.status === "FAIL") || cases[0];
+  if (!tc) { preview.innerHTML = '<div class="step-empty">Select a step to preview its mobile capture.</div>'; return; }
+  const mobile = tc.mobile || null;
+  const viewport = (mobile && mobile.viewport && mobile.viewport.width) ? mobile.viewport : { width: 390, height: 844 };
+  const shot = tc.screenshot_path || "";
+  const findings = mobile
+    ? `<div class="mobile-finding" data-tone="${mobile.overflow_px > 2 ? "fail" : "pass"}">${mobile.overflow_px > 2 ? `Horizontal overflow: ${mobile.overflow_px}px` : "No horizontal overflow detected"}</div>
+       <div class="mobile-finding" data-tone="${mobile.small_targets > 0 ? "fail" : "pass"}">${mobile.small_targets > 0 ? `${mobile.small_targets} tap targets under 44px (${mobile.tap_targets} controls)` : `${mobile.tap_targets} tap targets meet 44px`}</div>
+       ${(mobile.samples || []).length ? `<div class="mobile-finding">Samples: ${esc((mobile.samples || []).slice(0, 4).join(", "))}</div>` : ""}`
+    : `<div class="mobile-finding">Viewport metrics were not captured for this step.</div>`;
+  preview.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2">
+      <div class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">Mobile preview</div>
+      <span class="font-mono text-[9px] text-slate-500">${esc(tc.id)}</span>
+    </div>
+    <div class="phone-shell"><div class="phone-notch"></div><div class="phone-screen">
+      ${shot ? `<img data-shot="${esc(shot)}" alt="mobile screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback" style="display:none;padding:16px;text-align:center;font-size:10px;color:#737373">Screenshot unavailable for this step.</div>` : `<div class="phone-placeholder">No screenshot captured for this step.</div>`}
+    </div></div>
+    <div class="mobile-meta">
+      <div>Viewport <b>${esc(String(viewport.width))} × ${esc(String(viewport.height))}</b>${mobile && mobile.viewport && mobile.viewport.width ? "" : " · preset, not captured"}</div>
+      <div>Observed <b>${esc(tc.status === "RUNNING" ? "Executing…" : (tc.actual_result || "Not executed yet."))}</b></div>
+      ${findings}
+    </div>`;
+  if (shot) {
+    const img = preview.querySelector("[data-shot]");
+    loadScreenshot(img, shot);
+  }
+}
+
+function drawerEmpty(text) {
+  return `<div class="drawer-empty">${esc(text)}</div>`;
+}
+
+function renderDrawer() {
+  const section = $("#inspection-drawer");
+  const body = $("#drawer-body");
+  if (!section || !body) return;
+  const active = S.drawerTab || "console";
+  section.dataset.open = S.drawerOpen ? "true" : "false";
+  document.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
+    btn.dataset.active = btn.dataset.drawerTab === active ? "true" : "false";
+  });
+  const toggle = $("#drawer-toggle");
+  if (toggle) toggle.setAttribute("aria-expanded", String(!!S.drawerOpen));
+  const chevron = $("#drawer-chevron");
+  if (chevron) chevron.textContent = S.drawerOpen ? "▾" : "▸";
+  const tc = S.selected;
+  const ctx = $("#drawer-context");
+  if (ctx) ctx.textContent = tc ? `${tc.id} · ${tc.title}` : (S.plan ? `${S.plan.target_url || (S.run && S.run.url) || ""} · ${runStatus()}` : "No run selected");
+  if (!S.drawerOpen) { body.innerHTML = ""; return; }
+  if (!S.plan && !S.runId) { body.innerHTML = drawerEmpty("Run an audit or load a run to inspect captured evidence."); return; }
+  if (active === "console") body.innerHTML = drawerConsole(tc);
+  else if (active === "network") body.innerHTML = drawerNetwork(tc);
+  else if (active === "page") body.innerHTML = drawerPage(tc);
+  else if (active === "shots") { body.innerHTML = drawerShots(tc); loadDrawerShots(); }
+  else if (active === "graph") body.innerHTML = drawerGraph();
+  else body.innerHTML = drawerLogs();
+  if (active === "logs") body.scrollTop = body.scrollHeight;
+}
+
+function drawerConsole(tc) {
+  if (tc) {
+    const t = tc.telemetry || {};
+    if (!t.captured) return drawerEmpty("Console and page telemetry were not captured for this run step.");
+    const rows = [];
+    (t.console_errors || []).forEach((item) => rows.push(`<div class="drawer-row" data-tone="fail"><code>console.error</code><span>${esc(item)}</span></div>`));
+    (t.page_errors || []).forEach((item) => rows.push(`<div class="drawer-row" data-tone="fail"><code>pageerror</code><span>${esc(item)}</span></div>`));
+    return `<div class="drawer-panel"><h4>${esc(tc.id)} · captured browser console</h4>${rows.length ? rows.join("") : '<div class="drawer-row"><span>No console or page errors captured for this step.</span></div>'}<div class="drawer-row"><span>${t.request_count || 0} requests observed · ${(t.failed_requests || []).length} failed responses</span></div></div>`;
+  }
+  const warnings = S.events.filter((ev) => ev.type === "warning" || ev.type === "case_retry");
+  if (!warnings.length) return drawerEmpty("Select a step to inspect its console; run-level warnings will appear here.");
+  return `<div class="drawer-panel"><h4>Run warnings</h4>${warnings.map((ev) => `<div class="drawer-row" data-tone="warn"><code>${esc(ev.type)}</code><span>${esc(ev.message || "")}</span></div>`).join("")}</div>`;
+}
+
+function drawerNetwork(tc) {
+  const source = tc ? [tc] : ((S.plan && S.plan.test_cases) || []);
+  const captured = source.some((c) => c.telemetry && c.telemetry.captured);
+  if (!captured) return drawerEmpty(tc ? "Network telemetry was not captured for this run step." : "Network telemetry was not captured for this run.");
+  const rows = [];
+  source.forEach((c) => {
+    const t = c.telemetry || {};
+    (t.failed_requests || []).forEach((item) => rows.push(`<div class="drawer-row" data-tone="fail"><code>${esc(c.id)} · HTTP</code><span>${esc(item)}</span></div>`));
+    (t.server_errors || []).forEach((item) => rows.push(`<div class="drawer-row" data-tone="fail"><code>${esc(c.id)} · server</code><span>${esc(item)}</span></div>`));
+    (t.slow_requests || []).forEach((row) => rows.push(`<div class="drawer-row" data-tone="warn"><code>${esc(c.id)} · slow</code><span>${esc(row.method || "")} ${esc(row.url || "")} · ${esc(String(row.duration_ms || 0))}ms · ${esc(String(row.status || ""))}</span></div>`));
+    (t.blocked_requests || []).forEach((item) => rows.push(`<div class="drawer-row" data-tone="warn"><code>${esc(c.id)} · blocked</code><span>${esc(item)}</span></div>`));
+  });
+  const requests = source.reduce((sum, c) => sum + Number((c.telemetry && c.telemetry.request_count) || 0), 0);
+  return `<div class="drawer-panel"><h4>${tc ? esc(tc.id) + " · " : ""}captured HTTP</h4>${rows.length ? rows.join("") : '<div class="drawer-row"><span>No failed, blocked or slow requests captured.</span></div>'}<div class="drawer-row"><span>${requests} requests observed across ${source.length} step(s)</span></div></div>`;
+}
+
+function drawerPage(tc) {
+  if (tc) {
+    const steps = (tc.steps || []).map((step, i) => `<div class="drawer-row"><code>${i + 1}</code><span>${esc(step)}</span></div>`).join("");
+    return `<div class="drawer-grid">
+      <div class="drawer-panel"><h4>${esc(tc.id)} · action</h4>
+        <div class="drawer-row"><code>action</code><span>${esc(tc.action_type)}</span></div>
+        <div class="drawer-row"><code>locator</code><span>${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</span></div>
+        <div class="drawer-row"><code>data</code><span>${esc(tc.test_data || "—")}</span></div>
+        <div class="drawer-row"><code>expected</code><span>${esc(tc.expected_result || "—")}</span></div>
+        <div class="drawer-row"><code>observed</code><span>${esc(tc.actual_result || "Not executed yet.")}</span></div>
+        <div class="drawer-row"><code>locator state</code><span>${tc.healed ? "healed — " + esc(tc.heal_note || "grounded replacement") : "original"}</span></div>
+      </div>
+      <div class="drawer-panel"><h4>Steps & preconditions</h4>
+        <div class="drawer-row"><span>${esc(tc.preconditions || "No preconditions recorded.")}</span></div>
+        ${steps || '<div class="drawer-row"><span>No steps recorded.</span></div>'}
+      </div>
+    </div>`;
+  }
+  if (!S.plan) return drawerEmpty("No plan is loaded for this run.");
+  return `<div class="drawer-grid">
+    <div class="drawer-panel"><h4>Run target</h4>
+      <div class="drawer-row"><code>url</code><span>${esc(S.plan.target_url || (S.run && S.run.url) || "—")}</span></div>
+      <div class="drawer-row"><code>product</code><span>${esc(S.plan.product || "web")}</span></div>
+      <div class="drawer-row"><code>role / state</code><span>${esc(S.plan.role_or_state || "—")}</span></div>
+      <div class="drawer-row"><code>summary</code><span>${esc(S.plan.application_summary || "—")}</span></div>
+      <div class="drawer-row"><code>risk areas</code><span>${esc((S.plan.risk_areas || []).join(", ") || "—")}</span></div>
+    </div>
+    <div class="drawer-panel"><h4>Plan coverage</h4>
+      <div class="drawer-row"><code>cases</code><span>${esc(String(runCounts().TOTAL || 0))}</span></div>
+      <div class="drawer-row"><code>healed</code><span>${esc(String((S.plan.test_cases || []).filter((c) => c.healed).length))}</span></div>
+      <div class="drawer-row"><code>gate</code><span>${esc(String((S.run && S.run.stats && S.run.stats.gate) || "—"))}</span></div>
+    </div>
+  </div>`;
+}
+
+function drawerShots(tc) {
+  const cards = [];
+  if (tc && tc.screenshot_path) {
+    cards.push(`<div class="shot-card"><h4>${esc(tc.id)} · screenshot</h4><img data-shot="${esc(tc.screenshot_path)}" alt="screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback">Screenshot unavailable for this step.</div></div>`);
+  } else if (tc) {
+    cards.push(`<div class="drawer-panel"><h4>${esc(tc.id)} · screenshot</h4><div class="text-[10.5px] text-slate-500">No screenshot was captured for this step.</div></div>`);
+  }
+  if (S.runId) {
+    cards.push(`<div class="shot-card"><h4>Landing capture</h4><img data-artifact="landing" alt="landing page capture" loading="lazy" /><div class="shot-fallback">Landing capture is not available for this run.</div></div>`);
+    const visualPct = S.run && S.run.stats ? S.run.stats.visual_diff_pct : null;
+    if (visualPct !== undefined && visualPct !== null) {
+      cards.push(`<div class="shot-card"><h4>Visual diff · Δ ${esc(String(visualPct))}%</h4><img data-artifact="visual" alt="visual difference capture" loading="lazy" /><div class="shot-fallback">Visual diff image is not available.</div><div class="px-2 py-1.5 font-mono text-[9px] text-slate-500">baseline ${esc(String((S.run.stats && S.run.stats.visual_baseline) || "—"))}</div></div>`);
+    } else {
+      cards.push('<div class="drawer-panel"><h4>Visual diff</h4><div class="text-[10.5px] text-slate-500">No visual diff baseline was captured for this run.</div></div>');
+    }
+  }
+  return cards.length ? `<div class="shot-grid">${cards.join("")}</div>` : drawerEmpty("No screenshots are available for this run.");
+}
+
+function loadDrawerShots() {
+  const body = $("#drawer-body");
+  if (!body) return;
+  body.querySelectorAll("[data-shot]").forEach((img) => loadScreenshot(img, img.dataset.shot));
+  body.querySelectorAll("[data-artifact]").forEach((img) => loadArtifactImage(img, img.dataset.artifact));
+}
+
+function drawerGraph() {
+  if (!S.plan) return drawerEmpty("No plan is loaded for this run.");
+  const phases = [["crawl", "crawl"], ["rag", "recall"], ["plan", "plan"], ["execute", "execute"], ["heal", "heal"], ["report", "report"]];
+  const seen = new Set(S.events.map((ev) => ev.phase).filter(Boolean));
+  const last = [...S.events].reverse().find((ev) => ev.phase)?.phase;
+  const completed = runStatus() === "COMPLETED";
+  const nodes = phases.map(([key, label], i) => {
+    const state = completed ? "done" : key === last ? "active" : seen.has(key) ? "done" : "idle";
+    return `<span class="graph-node" data-state="${state}">${esc(label)}</span>${i < phases.length - 1 ? '<span class="graph-arrow">→</span>' : ""}`;
+  }).join("");
+  const cases = (S.plan.test_cases || []).map((tc) => `<span class="graph-case" data-status="${esc(tc.status)}">${esc(tc.id)} · ${esc(tc.status)}</span>`).join("");
+  const counts = runCounts();
+  return `<div class="drawer-panel"><h4>Run graph · ${esc(runStatus())}</h4>
+    <div class="graph-flow">${nodes}</div>
+    <div class="graph-cases">${cases || '<span class="text-[10px] text-slate-500">No cases in this plan.</span>'}</div>
+    <div class="drawer-row mt-2"><span>${counts.PASS} passed · ${counts.FAIL} failed · ${counts.BLOCKED} blocked · ${counts.TOTAL} total</span></div>
+  </div>`;
+}
+
+function drawerLogs() {
+  if (S.eventsLoading) return drawerEmpty("Loading captured run events…");
+  if (S.eventsError) return drawerEmpty(S.eventsError);
+  if (!S.events.length) return drawerEmpty("No run events were captured for this run.");
+  const selectedId = S.selected && S.selected.id;
+  const lines = S.events.slice(-300).map((ev) => {
+    const caseId = ev.payload && ev.payload.case_id;
+    const selected = selectedId && caseId === selectedId;
+    return `<div class="log-line" data-selected="${selected ? "true" : "false"}"><time>${esc(eventTime(ev))}</time><b>${esc(ev.type || "event")}${ev.phase ? " · " + esc(ev.phase) : ""}</b><span>${esc(ev.message || "")}</span></div>`;
+  }).join("");
+  return `<div class="log-list">${lines}</div>`;
+}
+
+document.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
+  btn.onclick = () => { S.drawerTab = btn.dataset.drawerTab; S.drawerOpen = true; renderDrawer(); };
+});
+const drawerToggleBtn = $("#drawer-toggle");
+if (drawerToggleBtn) drawerToggleBtn.onclick = () => { S.drawerOpen = !S.drawerOpen; renderDrawer(); };
+
+/* ---------- guided prompt starters ---------- */
+function fillStarterField(id, value) {
+  const input = document.getElementById(id);
+  if (!input) return false;
+  const current = String(input.value || "").trim();
+  if (!current || current === (input.dataset.starterValue || "")) {
+    input.value = value;
+    input.dataset.starterValue = value;
+    return true;
+  }
+  return false;
+}
+
+function applyStarter(kind) {
+  const status = $("#status-line");
+  if (kind === "flow") {
+    setProduct("web");
+    fillStarterField("url", "https://www.saucedemo.com");
+    fillStarterField("context", "Exercise the main user flow: sign in, browse the catalogue, add an item to the cart and verify the checkout journey. Focus on real navigation, validation and visible results.");
+    fillStarterField("role", "guest");
+  } else if (kind === "auth") {
+    setProduct("web");
+    fillStarterField("url", "https://www.saucedemo.com");
+    fillStarterField("context", "Exercise the login form: empty fields, invalid credentials, boundary values, valid sign-in and XSS/SQLi payloads. Report any auth wall as BLOCKED rather than bypassing it.");
+    fillStarterField("role", "guest");
+    const auth = $("#auth-enabled");
+    if (auth) { auth.checked = true; $("#auth-fields")?.classList.remove("hidden"); }
+  } else if (kind === "mobile") {
+    setProduct("mobile");
+    fillStarterField("url", "https://books.toscrape.com");
+    fillStarterField("context", "Check the mobile layout at 390×844: horizontal overflow, tap targets under 44px, responsive navigation and content reflow.");
+    fillStarterField("role", "guest");
+  } else if (kind === "pr") {
+    setProduct("pr");
+    fillStarterField("context", "Review the changed routes for P0/P1 regressions, failed and slow HTTP requests, accessibility issues and validation failures.");
+    fillStarterField("config", '{"changed_paths":["/"]}');
+    fillStarterField("role", "guest");
+  }
+  if (status) status.textContent = "Starter loaded — review the URL and context, then run the audit.";
+}
+document.querySelectorAll("[data-starter]").forEach((btn) => {
+  btn.onclick = () => applyStarter(btn.dataset.starter);
+});
 
 /* ---------- tabs / filters / downloads ---------- */
 function switchTab(name) {
@@ -1403,11 +2163,15 @@ async function downloadArtifact(name, filename, btn) {
 /* ---------- load past run ---------- */
 async function loadRun(runId) {
   try {
+    if (S.es) { S.es.close(); S.es = null; }
     const data = await api(`/api/v1/runs/${runId}`);
+    const run = data.run;
     clearScreenshotCache();
     S.runId = runId;
+    S.run = run;
     S.plan = data.plan;
     S.selected = null;
+    S.drawerOpen = true;
     $("#run-chip").textContent = runId;
     $("#results").classList.remove("hidden");
     $("#metrics").classList.remove("hidden");
@@ -1417,11 +2181,15 @@ async function loadRun(runId) {
     $("#inspector-empty").classList.remove("hidden");
     if (S.plan) {
       const firstFail = S.plan.test_cases.find((c) => c.status === "FAIL");
-      if (firstFail) { S.selected = firstFail; showCase(firstFail); }
+      const focus = firstFail || S.plan.test_cases[0];
+      if (focus) { S.selected = focus; showCase(focus); }
       renderRows();
       updateMetrics();
+    } else {
+      $("#steps").innerHTML = `<div class="step-empty">${esc(run.error || "This run ended before a test plan was produced.")}</div>`;
+      renderPrReport();
+      renderMobilePreview();
     }
-    const run = data.run;
     const gateEl = document.getElementById("m-gate");
     if (gateEl) {
       const gate = run.gate || (run.stats || {}).gate;
@@ -1436,9 +2204,8 @@ async function loadRun(runId) {
     if (!data.plan) {
       $("#metrics").classList.add("hidden");
       $("#downloads").classList.add("hidden");
-      $("#rows").innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-[12px] text-slate-500">${
-        run.error ? esc(run.error) : "This run ended before a test plan was produced."
-      }</td></tr>`;
+      renderDrawer();
+      await loadRunEvents(runId);
       return;
     }
     $("#m-tokens").textContent = ((run.tokens_in || 0) + (run.tokens_out || 0)).toLocaleString();
@@ -1464,6 +2231,14 @@ async function loadRun(runId) {
     document.querySelectorAll(".phase").forEach((el) => {
       el.dataset.state = run.status === "COMPLETED" ? "done" : run.status === "FAILED" ? "failed" : "idle";
     });
+    renderPrReport();
+    renderMobilePreview();
+    renderDrawer();
+    if (run.status === "RUNNING" || run.status === "QUEUED") {
+      connectStream(runId);
+    } else {
+      await loadRunEvents(runId);
+    }
   } catch (err) {
     $("#status-line").textContent = "Could not load run: " + err.message;
   }

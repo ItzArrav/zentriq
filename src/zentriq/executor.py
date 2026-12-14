@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from playwright.async_api import Locator, Page
 
 from .browser import Telemetry
-from .schemas import TestCase
+from .schemas import CaseTelemetry, MobileMetrics, TestCase
 from .security import is_safe_label
 
 MAX_CASE_SECONDS = 45.0
@@ -206,12 +206,23 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
         )
 
     if tc.action_type == "mobile_check":
+        original = page.viewport_size
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(700)
         metrics = await page.evaluate(MOBILE_JS)
-        await page.set_viewport_size({"width": 1366, "height": 800})
-        problems: list[str] = []
         overflow = metrics["scrollWidth"] - metrics["innerWidth"]
+        tc.mobile = MobileMetrics(
+            viewport={"width": 390, "height": 844},
+            scroll_width=int(metrics["scrollWidth"]),
+            inner_width=int(metrics["innerWidth"]),
+            overflow_px=max(0, int(overflow)),
+            tap_targets=int(metrics["targets"]),
+            small_targets=int(metrics["small"]),
+            samples=[str(sample) for sample in metrics.get("samples", [])],
+        )
+        if original:
+            await page.set_viewport_size(original)
+        problems: list[str] = []
         if overflow > 2:
             problems.append(f"horizontal overflow of {overflow}px")
         if metrics["small"]:
@@ -225,13 +236,21 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
         )
 
     if tc.action_type == "viewport_check":
+        original = page.viewport_size
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(700)
         metrics = await page.evaluate(
             "() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth })"
         )
-        await page.set_viewport_size({"width": 1366, "height": 800})
         overflow = metrics["scrollWidth"] - metrics["innerWidth"]
+        tc.mobile = MobileMetrics(
+            viewport={"width": 390, "height": 844},
+            scroll_width=int(metrics["scrollWidth"]),
+            inner_width=int(metrics["innerWidth"]),
+            overflow_px=max(0, int(overflow)),
+        )
+        if original:
+            await page.set_viewport_size(original)
         if overflow > 2:
             raise AssertionError(
                 f"Horizontal overflow of {overflow}px at 390px viewport "
@@ -392,12 +411,24 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
 
 
 class AttemptResult:
-    __slots__ = ("status", "actual", "error")
+    __slots__ = ("status", "actual", "error", "telemetry")
 
-    def __init__(self, status: str, actual: str = "", error: str = "") -> None:
+    def __init__(
+        self,
+        status: str,
+        actual: str = "",
+        error: str = "",
+        telemetry: CaseTelemetry | None = None,
+    ) -> None:
         self.status = status  # PASS | BLOCKED | ERROR
         self.actual = actual
         self.error = error
+        self.telemetry = telemetry or CaseTelemetry()
+
+
+def _case_telemetry(telemetry: Telemetry) -> CaseTelemetry:
+    data = telemetry.as_dict()
+    return CaseTelemetry(captured=True, **data)
 
 
 async def attempt_case(
@@ -417,15 +448,52 @@ async def attempt_case(
         if base_url:
             await goto(page, base_url)
         actual = await asyncio.wait_for(_perform(page, tc, base_url, telemetry), timeout=MAX_CASE_SECONDS)
-        return AttemptResult("PASS", actual=actual)
+        return AttemptResult("PASS", actual=actual, telemetry=_case_telemetry(telemetry))
     except TimeoutError:
-        return AttemptResult("ERROR", error=f"Case timed out after {MAX_CASE_SECONDS:.0f}s")
+        return AttemptResult(
+            "ERROR",
+            error=f"Case timed out after {MAX_CASE_SECONDS:.0f}s",
+            telemetry=_case_telemetry(telemetry),
+        )
     except GuardrailBlocked as exc:
-        return AttemptResult("BLOCKED", error=str(exc))
+        return AttemptResult("BLOCKED", error=str(exc), telemetry=_case_telemetry(telemetry))
     except Exception as exc:  # noqa: BLE001
-        return AttemptResult("ERROR", error=f"{type(exc).__name__}: {exc}")
+        return AttemptResult(
+            "ERROR",
+            error=f"{type(exc).__name__}: {exc}",
+            telemetry=_case_telemetry(telemetry),
+        )
     finally:
         telemetry.detach(page)
+
+
+async def capture_case(
+    page: Page,
+    tc: TestCase,
+    *,
+    shots_dir: Path,
+    mobile: bool = False,
+) -> None:
+    """Capture the current page for a completed case. Never invents evidence."""
+    if tc.screenshot_path:
+        return
+    path = shots_dir / f"{_slug(tc.id)}.png"
+    original = page.viewport_size if mobile else None
+    try:
+        if mobile:
+            await page.set_viewport_size({"width": 390, "height": 844})
+            await page.wait_for_timeout(150)
+        await screenshot(page, path)
+        if path.exists():
+            tc.screenshot_path = path.name
+    except Exception:  # noqa: BLE001
+        return
+    finally:
+        if original:
+            try:
+                await page.set_viewport_size(original)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 async def finalize_failure(

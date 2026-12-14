@@ -226,6 +226,11 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
         lines.append(f"| {key} | {counts.get(key, 0)} |")
     lines.append(f"| TOTAL | {counts.get('TOTAL', 0)} |")
 
+    if plan.product == "pr":
+        from .pr_report import build_pr_report, format_pr_report
+
+        lines += ["", format_pr_report(build_pr_report(plan, meta, meta.get("changed_paths"))), ""]
+
     if plan.telemetry_triage:
         lines += ["", "## Telemetry triage", "", "| Source | Signal | Classification | Likely cause |", "| --- | --- | --- | --- |"]
         for item in plan.telemetry_triage:
