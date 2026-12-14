@@ -1,0 +1,760 @@
+{
+  "run": {
+    "id": "demo-pr",
+    "url": "https://example.com",
+    "status": "COMPLETED",
+    "role_or_state": "guest",
+    "created_at": "2026-12-14T13:20:01.114291+00:00",
+    "started_at": "2026-12-14T13:20:01.635266+00:00",
+    "finished_at": "2026-12-14T13:20:15.197091+00:00",
+    "elapsed_sec": 13.54,
+    "counts": {
+      "FAIL": 0,
+      "PASS": 3,
+      "TOTAL": 3,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cost_usd": 0.0,
+    "error": null,
+    "product": "pr",
+    "depth": 1,
+    "stats": {
+      "via": "deterministic",
+      "gate": "PASS",
+      "model": null,
+      "counts": {
+        "FAIL": 0,
+        "PASS": 3,
+        "TOTAL": 3,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "product": "pr",
+      "cost_usd": 0.0,
+      "pr_report": {
+        "gate": "PASS",
+        "http": {
+          "slow": [],
+          "failed": [],
+          "captured": true
+        },
+        "meta": {
+          "via": "deterministic",
+          "model": null,
+          "status": "COMPLETED",
+          "cost_usd": 0.0,
+          "tokens_in": 0,
+          "tokens_out": 0,
+          "elapsed_sec": 13.54,
+          "generated_at": "2026-12-14 13:20 UTC"
+        },
+        "tone": "pass",
+        "tests": {
+          "total": 3,
+          "failed": 0,
+          "healed": 0,
+          "passed": 3,
+          "blocked": 0,
+          "p0_failures": 0,
+          "p1_failures": 0
+        },
+        "status": "No Regressions",
+        "summary": "3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: PASS.",
+        "changed_paths": [
+          "/"
+        ],
+        "application_summary": "PR regression audit for the changed route, covering initial load, navigation and route rendering.",
+        "areas_for_improvement": []
+      },
+      "tokens_in": 0,
+      "planner_ms": 552,
+      "tokens_out": 0,
+      "planner_error": null,
+      "visual_baseline": null,
+      "visual_diff_pct": null
+    },
+    "gate": "PASS"
+  },
+  "plan": {
+    "product": "pr",
+    "site_map": [],
+    "risk_areas": [
+      "Page load stability",
+      "Form validation",
+      "Navigation",
+      "Runtime telemetry"
+    ],
+    "target_url": "https://example.com/",
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "steps": [
+          "Navigate to https://example.com/",
+          "Wait for DOM + initial network activity",
+          "Assert title, URL and error telemetry"
+        ],
+        "title": "Initial load smoke check for Example Domain",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Smoke",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Smoke",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 692,
+        "action_type": "smoke_check",
+        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "",
+        "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+        "screenshot_path": "tc-001.png",
+        "automation_notes": "",
+        "locator_strategy": "none"
+      },
+      {
+        "id": "TC-002",
+        "steps": [
+          "Locate link 'Learn more'",
+          "Click it",
+          "Assert the destination URL loads"
+        ],
+        "title": "Navigation link 'Learn more' resolves",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Functional",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Navigation",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 9,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 1758,
+        "action_type": "verify_navigation",
+        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "Learn more",
+        "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+        "screenshot_path": "tc-002.png",
+        "automation_notes": "",
+        "locator_strategy": "role"
+      },
+      {
+        "id": "TC-003",
+        "steps": [
+          "Navigate to https://example.com/",
+          "Wait for DOM + network",
+          "Assert title and telemetry"
+        ],
+        "title": "Changed route loads: /",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Smoke",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Changed route",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 4,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 2099,
+        "action_type": "verify_navigation",
+        "actual_result": "Cross-page load 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "https://example.com/",
+        "expected_result": "https://example.com/ loads with a rendered document, zero uncaught page errors and zero HTTP 5xx responses.",
+        "screenshot_path": "tc-003.png",
+        "automation_notes": "Added from the pull request's changed files.",
+        "locator_strategy": "url"
+      }
+    ],
+    "role_or_state": "guest",
+    "telemetry_triage": [],
+    "application_summary": "PR regression audit for the changed route, covering initial load, navigation and route rendering.",
+    "testability_findings": []
+  },
+  "events": [
+    {
+      "seq": 1,
+      "type": "run_started",
+      "phase": "init",
+      "message": "Audit started for https://example.com",
+      "payload": {
+        "url": "https://example.com",
+        "max_cases": 3,
+        "role_or_state": "guest"
+      },
+      "ts": 1797254401.650148
+    },
+    {
+      "seq": 2,
+      "type": "phase",
+      "phase": "crawl",
+      "message": "Loading https://example.com in headless Chromium",
+      "payload": {},
+      "ts": 1797254404.981366
+    },
+    {
+      "seq": 3,
+      "type": "snapshot",
+      "phase": "crawl",
+      "message": "Example Domain \u2014 1 interactive elements, 0 console errors, 0 failed requests",
+      "payload": {
+        "a11y": {
+          "h1_count": 0,
+          "has_skip_link": false,
+          "duplicate_names": [],
+          "testid_coverage": 0,
+          "unnamed_samples": [],
+          "unnamed_controls": 0,
+          "has_viewport_meta": true,
+          "interactive_count": 1,
+          "images_missing_alt": 0
+        },
+        "title": "Example Domain",
+        "load_ms": 1568,
+        "elements": 1,
+        "settings": {
+          "max_elements": 120
+        },
+        "site_pages": 0,
+        "page_errors": 0,
+        "console_errors": 0,
+        "failed_requests": 0
+      },
+      "ts": 1797254407.24435
+    },
+    {
+      "seq": 4,
+      "type": "rag",
+      "phase": "rag",
+      "message": "Retrieved 1 historical defect/heal memories for grounding",
+      "payload": {
+        "memories": [
+          "[failure] P1 UI/Responsive: Mobile viewport: no horizontal overflow and 44px tap targets \u2014 locator=text:Learn more | expected=At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels. | actual=AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.) (similarity 0.03, example.com)"
+        ]
+      },
+      "ts": 1797254407.277853
+    },
+    {
+      "seq": 5,
+      "type": "phase",
+      "phase": "plan",
+      "message": "Designing risk-based test matrix (P0-P3)",
+      "payload": {},
+      "ts": 1797254407.288601
+    },
+    {
+      "seq": 6,
+      "type": "plan",
+      "phase": "plan",
+      "message": "3 cases generated (deterministic fallback) \u2014 3 queued for execution",
+      "payload": {
+        "cases": [
+          {
+            "id": "TC-001",
+            "steps": [
+              "Navigate to https://example.com/",
+              "Wait for DOM + initial network activity",
+              "Assert title, URL and error telemetry"
+            ],
+            "title": "Initial load smoke check for Example Domain",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Smoke",
+            "priority": "P0",
+            "heal_note": "",
+            "technique": "Smoke",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "smoke_check",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "",
+            "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+            "screenshot_path": "",
+            "automation_notes": "",
+            "locator_strategy": "none"
+          },
+          {
+            "id": "TC-002",
+            "steps": [
+              "Locate link 'Learn more'",
+              "Click it",
+              "Assert the destination URL loads"
+            ],
+            "title": "Navigation link 'Learn more' resolves",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Functional",
+            "priority": "P1",
+            "heal_note": "",
+            "technique": "Navigation",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "verify_navigation",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "Learn more",
+            "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+            "screenshot_path": "",
+            "automation_notes": "",
+            "locator_strategy": "role"
+          },
+          {
+            "id": "TC-003",
+            "steps": [
+              "Navigate to https://example.com/",
+              "Wait for DOM + network",
+              "Assert title and telemetry"
+            ],
+            "title": "Changed route loads: /",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Smoke",
+            "priority": "P1",
+            "heal_note": "",
+            "technique": "Changed route",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "verify_navigation",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "https://example.com/",
+            "expected_result": "https://example.com/ loads with a rendered document, zero uncaught page errors and zero HTTP 5xx responses.",
+            "screenshot_path": "",
+            "automation_notes": "Added from the pull request's changed files.",
+            "locator_strategy": "url"
+          }
+        ],
+        "model": null,
+        "counts": {
+          "FAIL": 0,
+          "PASS": 0,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 3
+        },
+        "queued": 3,
+        "product": "pr",
+        "summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+        "used_llm": false,
+        "risk_areas": [
+          "Page load stability",
+          "Form validation",
+          "Navigation",
+          "Runtime telemetry"
+        ],
+        "target_url": "https://example.com/",
+        "planner_error": "LLMError: OpenRouter 402: {\"error\":{\"message\":\"This request's maximum cost exceeds your available credits. Add credits, or lower max_tokens or prompt size.\",\"code\":402,\"metadata\":{\"reason\":\"weight_exceeds_budget\",\"limit_source\":\"openrouter_credits\",\"remedy_hint\":\"Add credits at https://openrouter.ai/settings/credits, or lower max_tokens / prompt size to fit your remaining balance.\",\"provider_name\":null,\"previous_errors\":[{",
+        "role_or_state": "guest",
+        "telemetry_triage": [],
+        "counts_by_priority": {
+          "P0": 1,
+          "P1": 2,
+          "P2": 0,
+          "P3": 0
+        },
+        "testability_findings": []
+      },
+      "ts": 1797254407.853375
+    },
+    {
+      "seq": 7,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-001 [P0] Initial load smoke check for Example Domain",
+      "payload": {
+        "index": 1,
+        "title": "Initial load smoke check for Example Domain",
+        "total": 3,
+        "case_id": "TC-001",
+        "priority": "P0"
+      },
+      "ts": 1797254408.164162
+    },
+    {
+      "seq": 8,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-001 PASS \u2014 Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+      "payload": {
+        "title": "Initial load smoke check for Example Domain",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 1,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 2
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-001",
+        "category": "Smoke",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Smoke",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 692,
+        "screenshot": "tc-001.png",
+        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses."
+      },
+      "ts": 1797254409.078276
+    },
+    {
+      "seq": 9,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-002 [P1] Navigation link 'Learn more' resolves",
+      "payload": {
+        "index": 2,
+        "title": "Navigation link 'Learn more' resolves",
+        "total": 3,
+        "case_id": "TC-002",
+        "priority": "P1"
+      },
+      "ts": 1797254409.48089
+    },
+    {
+      "seq": 10,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-002 PASS \u2014 Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+      "payload": {
+        "title": "Navigation link 'Learn more' resolves",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 2,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 1
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-002",
+        "category": "Functional",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Navigation",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 9,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 1758,
+        "screenshot": "tc-002.png",
+        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains."
+      },
+      "ts": 1797254412.29668
+    },
+    {
+      "seq": 11,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-003 [P1] Changed route loads: /",
+      "payload": {
+        "index": 3,
+        "title": "Changed route loads: /",
+        "total": 3,
+        "case_id": "TC-003",
+        "priority": "P1"
+      },
+      "ts": 1797254412.523893
+    },
+    {
+      "seq": 12,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-003 PASS \u2014 Cross-page load 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+      "payload": {
+        "title": "Changed route loads: /",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 3,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-003",
+        "category": "Smoke",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Changed route",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 4,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 2099,
+        "screenshot": "tc-003.png",
+        "actual_result": "Cross-page load 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses."
+      },
+      "ts": 1797254414.936011
+    },
+    {
+      "seq": 13,
+      "type": "phase",
+      "phase": "report",
+      "message": "Building Excel report, pytest suite and CI bundle",
+      "payload": {},
+      "ts": 1797254414.944509
+    },
+    {
+      "seq": 14,
+      "type": "artifacts",
+      "phase": "report",
+      "message": "Deliverables ready: Excel report, markdown plan, pytest suite, GitHub Actions workflow, zip bundle",
+      "payload": {
+        "bundle": "zentriq_b8709c42-ae3e-430b-a64e-56cb3f6f5181.zip",
+        "pytest": "tests/test_zentriq_suite.py",
+        "report": "zentriq_report.xlsx",
+        "markdown": "specs/test_plan.md",
+        "workflow": ".github/workflows/zentriq.yml",
+        "plan_json": "test_plan.json"
+      },
+      "ts": 1797254415.140072
+    },
+    {
+      "seq": 15,
+      "type": "run_completed",
+      "phase": "done",
+      "message": "Audit complete in 13.5s \u2014 3 passed, 0 failed, 0 blocked",
+      "payload": {
+        "plan": {
+          "product": "pr",
+          "site_map": [],
+          "risk_areas": [
+            "Page load stability",
+            "Form validation",
+            "Navigation",
+            "Runtime telemetry"
+          ],
+          "target_url": "https://example.com/",
+          "test_cases": [
+            {
+              "id": "TC-001",
+              "steps": [
+                "Navigate to https://example.com/",
+                "Wait for DOM + initial network activity",
+                "Assert title, URL and error telemetry"
+              ],
+              "title": "Initial load smoke check for Example Domain",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Smoke",
+              "priority": "P0",
+              "heal_note": "",
+              "technique": "Smoke",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 2,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 692,
+              "action_type": "smoke_check",
+              "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "",
+              "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+              "screenshot_path": "tc-001.png",
+              "automation_notes": "",
+              "locator_strategy": "none"
+            },
+            {
+              "id": "TC-002",
+              "steps": [
+                "Locate link 'Learn more'",
+                "Click it",
+                "Assert the destination URL loads"
+              ],
+              "title": "Navigation link 'Learn more' resolves",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Functional",
+              "priority": "P1",
+              "heal_note": "",
+              "technique": "Navigation",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 9,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 1758,
+              "action_type": "verify_navigation",
+              "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "Learn more",
+              "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+              "screenshot_path": "tc-002.png",
+              "automation_notes": "",
+              "locator_strategy": "role"
+            },
+            {
+              "id": "TC-003",
+              "steps": [
+                "Navigate to https://example.com/",
+                "Wait for DOM + network",
+                "Assert title and telemetry"
+              ],
+              "title": "Changed route loads: /",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Smoke",
+              "priority": "P1",
+              "heal_note": "",
+              "technique": "Changed route",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 4,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 2099,
+              "action_type": "verify_navigation",
+              "actual_result": "Cross-page load 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "https://example.com/",
+              "expected_result": "https://example.com/ loads with a rendered document, zero uncaught page errors and zero HTTP 5xx responses.",
+              "screenshot_path": "tc-003.png",
+              "automation_notes": "Added from the pull request's changed files.",
+              "locator_strategy": "url"
+            }
+          ],
+          "role_or_state": "guest",
+          "telemetry_triage": [],
+          "application_summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+          "testability_findings": []
+        },
+        "counts": {
+          "FAIL": 0,
+          "PASS": 3,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "cost_usd": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "elapsed_sec": 13.54
+      },
+      "ts": 1797254415.6786
+    }
+  ],
+  "demo": true
+}

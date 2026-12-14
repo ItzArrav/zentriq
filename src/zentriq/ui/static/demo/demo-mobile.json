@@ -1,0 +1,811 @@
+{
+  "run": {
+    "id": "demo-mobile",
+    "url": "https://example.com",
+    "status": "COMPLETED",
+    "role_or_state": "guest",
+    "created_at": "2026-12-14T13:19:39.184829+00:00",
+    "started_at": "2026-12-14T13:19:39.305521+00:00",
+    "finished_at": "2026-12-14T13:20:00.996305+00:00",
+    "elapsed_sec": 21.68,
+    "counts": {
+      "FAIL": 1,
+      "PASS": 2,
+      "TOTAL": 3,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "tokens_in": 461,
+    "tokens_out": 49,
+    "cost_usd": 0.0001,
+    "error": null,
+    "product": "mobile",
+    "depth": 1,
+    "stats": {
+      "via": "deterministic",
+      "gate": null,
+      "model": null,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 2,
+        "TOTAL": 3,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "product": "mobile",
+      "cost_usd": 9.855e-05,
+      "tokens_in": 461,
+      "planner_ms": 1357,
+      "tokens_out": 49,
+      "planner_error": null,
+      "visual_baseline": null,
+      "visual_diff_pct": null
+    },
+    "gate": null
+  },
+  "plan": {
+    "product": "mobile",
+    "site_map": [],
+    "risk_areas": [
+      "Page load stability",
+      "Form validation",
+      "Navigation",
+      "Runtime telemetry"
+    ],
+    "target_url": "https://example.com/",
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "steps": [
+          "Navigate to https://example.com/",
+          "Wait for DOM + initial network activity",
+          "Assert title, URL and error telemetry"
+        ],
+        "title": "Initial load smoke check for Example Domain",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Smoke",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Smoke",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 777,
+        "action_type": "smoke_check",
+        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "",
+        "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+        "screenshot_path": "tc-001.png",
+        "automation_notes": "",
+        "locator_strategy": "none"
+      },
+      {
+        "id": "TC-002",
+        "steps": [
+          "Locate link 'Learn more'",
+          "Click it",
+          "Assert the destination URL loads"
+        ],
+        "title": "Navigation link 'Learn more' resolves",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Functional",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Navigation",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 1791,
+        "action_type": "verify_navigation",
+        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "Learn more",
+        "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+        "screenshot_path": "tc-002.png",
+        "automation_notes": "",
+        "locator_strategy": "role"
+      },
+      {
+        "id": "TC-003",
+        "steps": [
+          "Resize to 390x844 with touch enabled",
+          "Measure scrollWidth vs innerWidth",
+          "Measure every visible interactive element against 44x44"
+        ],
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "healed": true,
+        "mobile": {
+          "samples": [
+            "Learn more"
+          ],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "inner_width": 390,
+          "overflow_px": 0,
+          "tap_targets": 1,
+          "scroll_width": 390,
+          "small_targets": 1
+        },
+        "status": "FAIL",
+        "category": "UI/Responsive",
+        "priority": "P1",
+        "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+        "technique": "Responsive / tap targets",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 1521,
+        "action_type": "mobile_check",
+        "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "Learn more",
+        "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
+        "screenshot_path": "tc-003.png",
+        "automation_notes": "Added automatically for mobile audits.",
+        "locator_strategy": "text"
+      }
+    ],
+    "role_or_state": "guest",
+    "telemetry_triage": [],
+    "application_summary": "Mobile audit of Example Domain at 390\u00d7844, covering initial load, navigation and responsive layout.",
+    "testability_findings": []
+  },
+  "events": [
+    {
+      "seq": 1,
+      "type": "run_started",
+      "phase": "init",
+      "message": "Audit started for https://example.com",
+      "payload": {
+        "url": "https://example.com",
+        "max_cases": 3,
+        "role_or_state": "guest"
+      },
+      "ts": 1797254379.333544
+    },
+    {
+      "seq": 2,
+      "type": "phase",
+      "phase": "crawl",
+      "message": "Loading https://example.com in headless Chromium",
+      "payload": {},
+      "ts": 1797254385.852807
+    },
+    {
+      "seq": 3,
+      "type": "snapshot",
+      "phase": "crawl",
+      "message": "Example Domain \u2014 1 interactive elements, 0 console errors, 0 failed requests",
+      "payload": {
+        "a11y": {
+          "h1_count": 0,
+          "has_skip_link": false,
+          "duplicate_names": [],
+          "testid_coverage": 0,
+          "unnamed_samples": [],
+          "unnamed_controls": 0,
+          "has_viewport_meta": true,
+          "interactive_count": 1,
+          "images_missing_alt": 0
+        },
+        "title": "Example Domain",
+        "load_ms": 1805,
+        "elements": 1,
+        "settings": {
+          "max_elements": 120
+        },
+        "site_pages": 0,
+        "page_errors": 0,
+        "console_errors": 0,
+        "failed_requests": 0
+      },
+      "ts": 1797254388.994812
+    },
+    {
+      "seq": 4,
+      "type": "rag",
+      "phase": "rag",
+      "message": "Retrieved 0 historical defect/heal memories for grounding",
+      "payload": {
+        "memories": []
+      },
+      "ts": 1797254389.187023
+    },
+    {
+      "seq": 5,
+      "type": "phase",
+      "phase": "plan",
+      "message": "Designing risk-based test matrix (P0-P3)",
+      "payload": {},
+      "ts": 1797254389.216383
+    },
+    {
+      "seq": 6,
+      "type": "plan",
+      "phase": "plan",
+      "message": "3 cases generated (deterministic fallback) \u2014 3 queued for execution",
+      "payload": {
+        "cases": [
+          {
+            "id": "TC-001",
+            "steps": [
+              "Navigate to https://example.com/",
+              "Wait for DOM + initial network activity",
+              "Assert title, URL and error telemetry"
+            ],
+            "title": "Initial load smoke check for Example Domain",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Smoke",
+            "priority": "P0",
+            "heal_note": "",
+            "technique": "Smoke",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "smoke_check",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "",
+            "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+            "screenshot_path": "",
+            "automation_notes": "",
+            "locator_strategy": "none"
+          },
+          {
+            "id": "TC-002",
+            "steps": [
+              "Locate link 'Learn more'",
+              "Click it",
+              "Assert the destination URL loads"
+            ],
+            "title": "Navigation link 'Learn more' resolves",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Functional",
+            "priority": "P1",
+            "heal_note": "",
+            "technique": "Navigation",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "verify_navigation",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "Learn more",
+            "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+            "screenshot_path": "",
+            "automation_notes": "",
+            "locator_strategy": "role"
+          },
+          {
+            "id": "TC-003",
+            "steps": [
+              "Resize to 390x844 with touch enabled",
+              "Measure scrollWidth vs innerWidth",
+              "Measure every visible interactive element against 44x44"
+            ],
+            "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "UI/Responsive",
+            "priority": "P1",
+            "heal_note": "",
+            "technique": "Responsive / tap targets",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "mobile_check",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "",
+            "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
+            "screenshot_path": "",
+            "automation_notes": "Added automatically for mobile audits.",
+            "locator_strategy": "none"
+          }
+        ],
+        "model": null,
+        "counts": {
+          "FAIL": 0,
+          "PASS": 0,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 3
+        },
+        "queued": 3,
+        "product": "mobile",
+        "summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+        "used_llm": false,
+        "risk_areas": [
+          "Page load stability",
+          "Form validation",
+          "Navigation",
+          "Runtime telemetry"
+        ],
+        "target_url": "https://example.com/",
+        "planner_error": "LLMError: OpenRouter 402: {\"error\":{\"message\":\"This request's maximum cost exceeds your available credits. Add credits, or lower max_tokens or prompt size.\",\"code\":402,\"metadata\":{\"reason\":\"weight_exceeds_budget\",\"limit_source\":\"openrouter_credits\",\"remedy_hint\":\"Add credits at https://openrouter.ai/settings/credits, or lower max_tokens / prompt size to fit your remaining balance.\",\"provider_name\":null,\"previous_errors\":[{",
+        "role_or_state": "guest",
+        "telemetry_triage": [],
+        "counts_by_priority": {
+          "P0": 1,
+          "P1": 2,
+          "P2": 0,
+          "P3": 0
+        },
+        "testability_findings": []
+      },
+      "ts": 1797254390.589874
+    },
+    {
+      "seq": 7,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-001 [P0] Initial load smoke check for Example Domain",
+      "payload": {
+        "index": 1,
+        "title": "Initial load smoke check for Example Domain",
+        "total": 3,
+        "case_id": "TC-001",
+        "priority": "P0"
+      },
+      "ts": 1797254390.820398
+    },
+    {
+      "seq": 8,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-001 PASS \u2014 Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+      "payload": {
+        "title": "Initial load smoke check for Example Domain",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 1,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 2
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-001",
+        "category": "Smoke",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Smoke",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 777,
+        "screenshot": "tc-001.png",
+        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses."
+      },
+      "ts": 1797254392.167667
+    },
+    {
+      "seq": 9,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-002 [P1] Navigation link 'Learn more' resolves",
+      "payload": {
+        "index": 2,
+        "title": "Navigation link 'Learn more' resolves",
+        "total": 3,
+        "case_id": "TC-002",
+        "priority": "P1"
+      },
+      "ts": 1797254392.506247
+    },
+    {
+      "seq": 10,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-002 PASS \u2014 Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+      "payload": {
+        "title": "Navigation link 'Learn more' resolves",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 2,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 1
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-002",
+        "category": "Functional",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "Navigation",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 1791,
+        "screenshot": "tc-002.png",
+        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains."
+      },
+      "ts": 1797254395.18014
+    },
+    {
+      "seq": 11,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-003 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
+      "payload": {
+        "index": 3,
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "total": 3,
+        "case_id": "TC-003",
+        "priority": "P1"
+      },
+      "ts": 1797254395.31495
+    },
+    {
+      "seq": 12,
+      "type": "case_retry",
+      "phase": "execute",
+      "message": "TC-003 failed (AssertionError: Mobile findings: 1 tap targets under 44px (Learn more)) \u2014 asking healer for a patched locator",
+      "payload": {
+        "error": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more)",
+        "case_id": "TC-003",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        }
+      },
+      "ts": 1797254396.74374
+    },
+    {
+      "seq": 13,
+      "type": "heal",
+      "phase": "heal",
+      "message": "TC-003 self-healed none: -> text:Learn more",
+      "payload": {
+        "reason": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+        "target": "Learn more",
+        "case_id": "TC-003",
+        "previous": "none:",
+        "strategy": "text"
+      },
+      "ts": 1797254398.231342
+    },
+    {
+      "seq": 14,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-003 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
+      "payload": {
+        "index": 3,
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "total": 3,
+        "case_id": "TC-003",
+        "priority": "P1"
+      },
+      "ts": 1797254398.741309
+    },
+    {
+      "seq": 15,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-003 FAIL \u2014 AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by ",
+      "payload": {
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "counts": {
+          "FAIL": 1,
+          "PASS": 2,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "healed": true,
+        "mobile": {
+          "samples": [
+            "Learn more"
+          ],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "inner_width": 390,
+          "overflow_px": 0,
+          "tap_targets": 1,
+          "scroll_width": 390,
+          "small_targets": 1
+        },
+        "status": "FAIL",
+        "case_id": "TC-003",
+        "category": "UI/Responsive",
+        "priority": "P1",
+        "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+        "technique": "Responsive / tap targets",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 2,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 1521,
+        "screenshot": "tc-003.png",
+        "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)"
+      },
+      "ts": 1797254400.632437
+    },
+    {
+      "seq": 16,
+      "type": "phase",
+      "phase": "report",
+      "message": "Building Excel report, pytest suite and CI bundle",
+      "payload": {},
+      "ts": 1797254400.653339
+    },
+    {
+      "seq": 17,
+      "type": "artifacts",
+      "phase": "report",
+      "message": "Deliverables ready: Excel report, markdown plan, pytest suite, GitHub Actions workflow, zip bundle",
+      "payload": {
+        "bundle": "zentriq_406fc766-e643-480b-81de-ffc2e4310385.zip",
+        "pytest": "tests/test_zentriq_suite.py",
+        "report": "zentriq_report.xlsx",
+        "markdown": "specs/test_plan.md",
+        "workflow": ".github/workflows/zentriq.yml",
+        "plan_json": "test_plan.json"
+      },
+      "ts": 1797254400.94392
+    },
+    {
+      "seq": 18,
+      "type": "run_completed",
+      "phase": "done",
+      "message": "Audit complete in 21.7s \u2014 2 passed, 1 failed, 0 blocked",
+      "payload": {
+        "plan": {
+          "product": "mobile",
+          "site_map": [],
+          "risk_areas": [
+            "Page load stability",
+            "Form validation",
+            "Navigation",
+            "Runtime telemetry"
+          ],
+          "target_url": "https://example.com/",
+          "test_cases": [
+            {
+              "id": "TC-001",
+              "steps": [
+                "Navigate to https://example.com/",
+                "Wait for DOM + initial network activity",
+                "Assert title, URL and error telemetry"
+              ],
+              "title": "Initial load smoke check for Example Domain",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Smoke",
+              "priority": "P0",
+              "heal_note": "",
+              "technique": "Smoke",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 2,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 777,
+              "action_type": "smoke_check",
+              "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "",
+              "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+              "screenshot_path": "tc-001.png",
+              "automation_notes": "",
+              "locator_strategy": "none"
+            },
+            {
+              "id": "TC-002",
+              "steps": [
+                "Locate link 'Learn more'",
+                "Click it",
+                "Assert the destination URL loads"
+              ],
+              "title": "Navigation link 'Learn more' resolves",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Functional",
+              "priority": "P1",
+              "heal_note": "",
+              "technique": "Navigation",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 7,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 1791,
+              "action_type": "verify_navigation",
+              "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "Learn more",
+              "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+              "screenshot_path": "tc-002.png",
+              "automation_notes": "",
+              "locator_strategy": "role"
+            },
+            {
+              "id": "TC-003",
+              "steps": [
+                "Resize to 390x844 with touch enabled",
+                "Measure scrollWidth vs innerWidth",
+                "Measure every visible interactive element against 44x44"
+              ],
+              "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+              "healed": true,
+              "mobile": {
+                "samples": [
+                  "Learn more"
+                ],
+                "viewport": {
+                  "width": 390,
+                  "height": 844
+                },
+                "inner_width": 390,
+                "overflow_px": 0,
+                "tap_targets": 1,
+                "scroll_width": 390,
+                "small_targets": 1
+              },
+              "status": "FAIL",
+              "category": "UI/Responsive",
+              "priority": "P1",
+              "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+              "technique": "Responsive / tap targets",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 2,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 1521,
+              "action_type": "mobile_check",
+              "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)",
+              "preconditions": "Target URL is reachable.",
+              "role_or_state": "guest",
+              "target_locator": "Learn more",
+              "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
+              "screenshot_path": "tc-003.png",
+              "automation_notes": "Added automatically for mobile audits.",
+              "locator_strategy": "text"
+            }
+          ],
+          "role_or_state": "guest",
+          "telemetry_triage": [],
+          "application_summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+          "testability_findings": []
+        },
+        "counts": {
+          "FAIL": 1,
+          "PASS": 2,
+          "TOTAL": 3,
+          "BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "cost_usd": 9.855e-05,
+        "tokens_in": 461,
+        "tokens_out": 49,
+        "elapsed_sec": 21.68
+      },
+      "ts": 1797254401.252913
+    }
+  ],
+  "demo": true
+}

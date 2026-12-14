@@ -550,6 +550,13 @@
         </div>
       </form>
       <div id="status-line" class="mt-3 text-xs text-slate-500">Ready. Enter a staging URL to generate and execute a QA matrix.</div>
+      <div id="demo-strip" class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-[10.5px] text-slate-500">
+        <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">Demo</span>
+        <span>No key or audit needed — open a captured run:</span>
+        <button type="button" data-demo="mobile" class="starter-chip">Mobile audit</button>
+        <button type="button" data-demo="pr" class="starter-chip">PR regression</button>
+        <button type="button" id="demo-exit" class="starter-chip hidden">Exit demo</button>
+      </div>
       <div id="llm-warning" class="hidden mt-3 text-xs text-amber-300/90 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
         No <span class="font-mono">OPENROUTER_API_KEY</span> detected — running the deterministic planner. Add a key to .env for LLM test design.
       </div>
@@ -864,7 +871,8 @@
       <input id="key-input" name="api_key" type="password" autocomplete="off" placeholder="zq_live_…" class="w-full bg-ink border border-line rounded-lg px-3 py-2.5 text-sm font-mono focus:outline-none focus:border-accent/70" />
     </form>
     <div id="key-error" class="hidden text-xs text-rose-400"></div>
-    <div class="flex justify-end gap-2">
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <button id="key-demo" type="button" class="mr-auto px-3 py-2 rounded-lg border border-accent/40 text-xs text-accent hover:bg-accent/10">Explore the demo</button>
       <button id="key-cancel" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-400">Cancel</button>
       <button id="key-save" class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Save &amp; connect</button>
     </div>
@@ -909,6 +917,7 @@ const S = {
   drawerTab: "console",
   drawerOpen: false,
   run: null,
+  demo: null,
   phase: "",
   screenshotCache: new Map(),
   live: false,
@@ -989,6 +998,12 @@ $("#key-save").onclick = async () => {
 
 /* ---------- bootstrap ---------- */
 async function boot() {
+  const demoParam = new URLSearchParams(location.search).get("demo");
+  if (demoParam === "mobile" || demoParam === "pr") {
+    setAuthState(Boolean(S.key));
+    await loadDemo(demoParam);
+    return;
+  }
   if (!S.key) { setAuthState(false); openKeyModal(); return; }
   try {
     const [me, runs] = await Promise.all([
@@ -1149,6 +1164,9 @@ $("#audit-form").onsubmit = async (e) => {
       }),
     });
     S.runId = data.run_id;
+    S.demo = null;
+    const demoExit = document.getElementById("demo-exit");
+    if (demoExit) demoExit.classList.add("hidden");
     S.run = { id: data.run_id, status: "QUEUED", url, product: S.product || "web", counts: {}, stats: {} };
     S.drawerOpen = true;
     startLive();
@@ -1180,7 +1198,9 @@ function resetRunUI() {
   clearScreenshotCache();
   stopLive();
   setProgress(0, 0);
-  S.plan = null; S.selected = null; S.run = null; S.logs = []; S.events = []; S.eventsError = ""; S.eventsLoading = false; S.phase = "";
+  S.plan = null; S.selected = null; S.run = null; S.demo = null; S.logs = []; S.events = []; S.eventsError = ""; S.eventsLoading = false; S.phase = "";
+  const demoExit = document.getElementById("demo-exit");
+  if (demoExit) demoExit.classList.add("hidden");
   $("#metrics").classList.add("hidden");
   $("#downloads").classList.add("hidden");
   const plannerEl = document.getElementById("m-planner");
@@ -1684,6 +1704,11 @@ function showShotFallback(img) {
 
 async function loadScreenshot(img, filename) {
   if (!img || !filename) return;
+  if (S.demo) {
+    img.onerror = () => showShotFallback(img);
+    img.src = `${S.demo.base}/${encodeURIComponent(filename)}`;
+    return;
+  }
   try {
     let url = S.screenshotCache.get(filename);
     if (!url) {
@@ -1697,7 +1722,14 @@ async function loadScreenshot(img, filename) {
 }
 
 async function loadArtifactImage(img, name) {
-  if (!img || !S.runId) return;
+  if (!img) return;
+  if (S.demo) {
+    const file = name === "visual" ? "visual_diff.png" : "landing.png";
+    img.onerror = () => showShotFallback(img);
+    img.src = `${S.demo.base}/${file}`;
+    return;
+  }
+  if (!S.runId) return;
   const key = `artifact:${name}`;
   try {
     let url = S.screenshotCache.get(key);
@@ -2105,6 +2137,13 @@ function applyStarter(kind) {
 document.querySelectorAll("[data-starter]").forEach((btn) => {
   btn.onclick = () => applyStarter(btn.dataset.starter);
 });
+document.querySelectorAll("[data-demo]").forEach((btn) => {
+  btn.onclick = () => loadDemo(btn.dataset.demo);
+});
+const keyDemoBtn = $("#key-demo");
+if (keyDemoBtn) keyDemoBtn.onclick = () => loadDemo("mobile");
+const demoExitBtn = $("#demo-exit");
+if (demoExitBtn) demoExitBtn.onclick = () => { window.location.href = "/app"; };
 
 /* ---------- tabs / filters / downloads ---------- */
 function switchTab(name) {
@@ -2161,12 +2200,83 @@ async function downloadArtifact(name, filename, btn) {
 }
 
 /* ---------- load past run ---------- */
+async function loadDemo(kind = "mobile") {
+  const label = kind === "pr" ? "PR regression" : "mobile audit";
+  try {
+    resetRunUI();
+    const res = await fetch(`/static/demo/demo-${kind}.json`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Demo data is unavailable.");
+    const data = await res.json();
+    S.demo = { kind, base: `/static/demo/${kind}` };
+    S.runId = null;
+    S.run = data.run;
+    S.plan = data.plan;
+    S.selected = null;
+    S.drawerOpen = true;
+    S.events = data.events || [];
+    S.logs = S.events.map((ev) => ({ time: eventTime(ev), message: ev.message || ev.type, tone: eventTone(ev) }));
+    $("#key-modal").classList.add("hidden");
+    $("#run-chip").textContent = `demo · ${kind}`;
+    $("#results").classList.remove("hidden");
+    $("#metrics").classList.remove("hidden");
+    $("#phases").classList.remove("hidden");
+    $("#phases").classList.add("flex");
+    $("#downloads").classList.add("hidden");
+    const cases = S.plan.test_cases || [];
+    const focus = cases.find((tc) => tc.status === "FAIL") || cases[0];
+    if (focus) S.selected = focus;
+    renderRows();
+    if (focus) showCase(focus);
+    updateMetrics();
+    setProgress(cases.length, cases.length);
+    document.querySelectorAll(".phase").forEach((el) => { el.dataset.state = "done"; });
+    $("#m-tokens").textContent = ((S.run.tokens_in || 0) + (S.run.tokens_out || 0)).toLocaleString();
+    $("#m-cost").textContent = "$" + Number(S.run.cost_usd || 0).toFixed(4);
+    const plannerEl = document.getElementById("m-planner");
+    if (plannerEl) plannerEl.classList.add("hidden");
+    const gate = (S.run.stats || {}).gate;
+    const gateEl = document.getElementById("m-gate");
+    if (gateEl) {
+      gateEl.classList.toggle("hidden", !gate);
+      const gateVal = document.getElementById("m-gate-val");
+      if (gateVal) {
+        gateVal.textContent = gate || "—";
+        gateVal.className = "tnum text-[13px] font-semibold " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
+      }
+    }
+    $("#status-line").textContent = `Demo · ${label} · real captured run, no workspace key required.`;
+    const demoExit = document.getElementById("demo-exit");
+    if (demoExit) demoExit.classList.remove("hidden");
+    const sideWs = document.getElementById("side-workspace");
+    if (sideWs) sideWs.textContent = "Demo workspace";
+    const usageBadge = document.getElementById("usage-badge");
+    if (usageBadge) usageBadge.textContent = "Demo · captured run";
+    const usageLabel = document.getElementById("side-usage-label");
+    if (usageLabel) usageLabel.textContent = "—";
+    const usageMeta = document.getElementById("side-usage-meta");
+    if (usageMeta) usageMeta.textContent = "demo · no key required";
+    renderLogPane();
+    renderDrawer();
+    switchView("console");
+    const results = $("#results");
+    if (results) {
+      const top = results.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  } catch (err) {
+    $("#status-line").textContent = "Could not load the demo: " + err.message;
+  }
+}
+
 async function loadRun(runId) {
   try {
     if (S.es) { S.es.close(); S.es = null; }
     const data = await api(`/api/v1/runs/${runId}`);
     const run = data.run;
     clearScreenshotCache();
+    S.demo = null;
+    const demoExit = document.getElementById("demo-exit");
+    if (demoExit) demoExit.classList.add("hidden");
     S.runId = runId;
     S.run = run;
     S.plan = data.plan;
