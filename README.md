@@ -11,7 +11,7 @@ crawl → RAG recall → plan (P0–P3) → execute → bounded heal → report
 
 Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP.
 
-**Live:** <https://zentriq.duckdns.org> - sign up for a 5-audit trial, then open the console.
+**Live:** <https://zentriq.duckdns.org> - sign up, then open the console.
 (Deployment notes: [`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md); HostPapa Ubuntu VPS behind nginx + Let's Encrypt.)
 
 ![Zentriq console](docs/live-console.png)
@@ -55,7 +55,7 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Ask Zentriq** — sidebar assistant answers questions from recent runs and the latest plan (LLM with a deterministic fallback).
 - **Mailpit inbox** — local email capture with automatic OTP and magic-link extraction (self-hosted, no provider).
 - **Audio voice tests** — edge-tts synthesis with an offline espeak fallback; optional Groq Whisper transcription.
-- **Settings** — applications/environments, per-agent model selection (with default-model fallback when the chosen model cannot run), planner/test-agent knowledge, crawl allowlist and knowledge-graph reset, API-key inventory, members, and read-only billing/usage.
+- **Settings** — applications/environments, per-agent model selection (with default-model fallback when the chosen model cannot run), planner/test-agent knowledge, crawl allowlist and knowledge-graph reset, API-key inventory, members, and read-only usage.
 - **Self-serve signup** — email/password accounts with a guided onboarding that starts the first audit; workspace quotas apply.
 - **Works without an API key** — deterministic planner/healer fallback keeps the pipeline (and demos) alive.
 
@@ -138,7 +138,7 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/v1/me` | Workspace, plan, quota, token spend, RAG size |
+| `GET` | `/api/v1/me` | Workspace, quota, token spend, RAG size |
 | `POST` | `/api/v1/runs` | Queue an audit (quota-checked) |
 | `GET` | `/api/v1/runs` | Run history |
 | `GET` | `/api/v1/runs/{id}` | Run + full plan + artifact links |
@@ -300,7 +300,7 @@ Configs: `tailwind.app.config.js` (console palette) and `tailwind.site.config.js
   is already isolated behind `RunQueue`.
 - Embeddings are deterministic hashed bag-of-words (zero cost, offline). Swap `embed_text` for a hosted
   embedding endpoint without touching storage/retrieval.
-- Auth is API-key first; browser login/user management and billing are out of scope for v1.
+- Auth is API-key first; browser login and user management are out of scope for v1.
 - Exhaustive auth flows (OTP, captcha) are reported as `BLOCKED` with preconditions instead of faked.
 
 ## Troubleshooting

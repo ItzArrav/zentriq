@@ -52,15 +52,14 @@ crawl -> RAG recall -> plan (P0-P3) -> execute -> bounded heal -> report.
 - Configs: MCP endpoint, API usage.
 - Automations: GitHub Actions/MCP/API entry points, scheduled audits, outbound webhook.
 - Settings: General, Applications & Envs, Models, Device presets, Network, Knowledge, Crawling,
-  Reviews, Labels, OS tools, Test data, API keys, Members, Authentication, Billing, Integrations,
-  MCP server.
+  Reviews, Labels, OS tools, Test data, API keys, Members, Authentication, Integrations, MCP server.
 - Integrations: real connection state for API, MCP, webhooks, GitHub Actions/comments, plus request
   tracking.
 - Memory: search the workspace defect memory.
 
 ## Settings and options
 
-- General: workspace name, plan, usage, API key, light/dark, sign out.
+- General: workspace name, usage, API key, light/dark, sign out.
 - Applications & Envs: named URLs (development, staging, production), one default; run form pre-fills.
 - Models: planner and healer model per workspace; default model fallback when the chosen model cannot
   run (for example insufficient OpenRouter credit).
@@ -76,7 +75,6 @@ crawl -> RAG recall -> plan (P0-P3) -> execute -> bounded heal -> report.
 - API keys: list, create (shown once), revoke.
 - Members: invite links (7-day, one-time) or temporary passwords; roles.
 - Authentication: saved admin login (encrypted at rest), DNS TXT domain verification, SSO placeholder.
-- Billing: plan usage, Stripe or Razorpay checkout (test mode supported), quota updates via webhook.
 - Integrations: connection status and per-workspace requests.
 
 ## Run configuration
@@ -118,9 +116,9 @@ crawl -> RAG recall -> plan (P0-P3) -> execute -> bounded heal -> report.
 - Versus black-box page scanners: Zentriq is risk-based and interactive. It uses the live DOM, performs
   real actions, heals locators once, and reports actual outcomes, not just static checks.
 - Strengths: deterministic execution, an audit-grade workbook, exported code, MCP access, self-hosting,
-  per-audit pricing, multi-tenant quotas, and support for web/API/mobile/PR/voice.
+  multi-tenant quotas, and support for web/API/mobile/PR/voice.
 - Honest limits: native iOS/Android device clouds, telephony, email/SMS delivery, SSO/SAML/MFA, and
-  billing checkout require external providers or credentials. Visual regression compares landing
+  external payment providers require their own credentials. Visual regression compares landing
   screenshots only. Accessibility uses axe-core plus heuristics, not a full manual audit.
 
 ## Common questions

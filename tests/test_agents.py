@@ -155,8 +155,8 @@ def test_changed_routes_survive_tight_case_limit(snapshot):
 def test_product_knowledge_search():
     from zentriq.knowledge import search
 
-    hits = search('billing stripe razorpay checkout', 4)
+    hits = search('workspace quotas api keys members', 4)
     assert hits
-    assert any('Billing' in hit['title'] or 'billing' in hit['text'].lower() for hit in hits)
+    assert any('Settings' in hit['title'] or 'quota' in hit['text'].lower() for hit in hits)
     modes = search('mobile tap targets and voice audio', 4)
     assert modes

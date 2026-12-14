@@ -192,7 +192,7 @@ async def consume_audit_credit(session: AsyncSession, workspace: Workspace) -> U
     if usage.audits_used >= workspace.monthly_audit_limit:
         raise PermissionError(
             f"Monthly audit quota reached ({usage.audits_used}/{workspace.monthly_audit_limit}). "
-            "Upgrade the workspace plan to continue."
+            "Increase the workspace audit limit to continue."
         )
     await session.execute(
         update(UsagePeriod)

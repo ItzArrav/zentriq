@@ -97,8 +97,6 @@
   .line-clamp-2 { line-height: 1.5 !important; }
 
   .view-hidden { display: none !important; }
-  html[data-auth="false"] #ov-plan,
-  html[data-auth="false"] #side-plan,
   html[data-auth="false"] #side-signout { display: none !important; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
@@ -146,7 +144,6 @@
   <div class="px-4 pb-3 pt-4">
     <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
     <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
-    <div id="side-plan" class="mt-0.5 font-mono text-[9.5px] uppercase tracking-wider text-slate-600">—</div>
   </div>
   <nav class="space-y-0.5 overflow-y-auto px-2 pb-3">
     <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
@@ -192,7 +189,6 @@
       <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">What should we test today?</h1>
       <p class="mt-2 text-[12.5px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
     </div>
-    <div class="flex items-center gap-2"><span id="ov-plan" class="rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">—</span><a href="/#pricing" class="rounded bg-accent px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-[#d8ef5f]">Upgrade</a></div>
   </div>
 
   <form id="quick-form" class="rounded-xl border border-line bg-panel/60 p-4">
@@ -228,7 +224,6 @@
       <div class="mt-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
       <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
       <div id="ov-spend" class="mt-3 font-mono text-[10px] text-slate-600">—</div>
-      <a href="/#pricing" class="mt-4 inline-block text-[11.5px] text-accent/90 hover:text-accent">Upgrade plan →</a>
     </div>
   </div>
 
@@ -380,7 +375,7 @@
         </div>
         <div>
           <label for="context" class="text-[10px] uppercase tracking-wider text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
-          <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + pricing + contact form. Focus on validation and error states."
+          <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + onboarding + contact form. Focus on validation and error states."
             class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2 text-xs placeholder:text-slate-600 focus:outline-none focus:border-accent/70 resize-y"></textarea>
         </div>
       </form>
@@ -1687,12 +1682,10 @@ function renderOverview() {
   const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("side-workspace", S.me.workspace.name);
-  set("side-plan", `${S.me.workspace.plan} · ${used}/${limit} audits`);
   set("side-usage-label", `${used}/${limit}`);
   set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}`);
   const sideBar = document.getElementById("side-usage-bar");
   if (sideBar) sideBar.style.width = pct + "%";
-  set("ov-plan", S.me.workspace.plan);
   set("ov-usage", `${used} / ${limit} audits`);
   set("ov-spend", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)} · ${S.me.rag_memories} memories`);
   const ovBar = document.getElementById("ov-usage-bar");
@@ -1929,7 +1922,6 @@ const SETTINGS_TABS = [
   ["keys", "API keys"],
   ["members", "Members"],
   ["domains", "Authentication"],
-  ["billing", "Billing"],
 ];
 
 function settingsTabClass(active) {
@@ -2138,7 +2130,7 @@ async function renderSettingsPanel(tab) {
     if (tab === "keys") return await renderSettingsKeys(panel);
     if (tab === "members") return await renderSettingsMembers(panel);
     if (tab === "domains") return await renderSettingsAuthentication(panel);
-    return renderSettingsBilling(panel);
+    return renderSettingsGeneral(panel);
   } catch (err) {
     panel.innerHTML = `<div class="rounded-lg border border-line bg-panel/40 p-5 text-[12.5px] text-rose-300">${esc(err.message)}</div>`;
   }
@@ -2156,7 +2148,6 @@ function renderSettingsGeneral(panel) {
       <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
       <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
       <div class="mt-4 space-y-1 text-[11.5px] text-slate-500">
-        <div>Plan <span class="ml-2 text-slate-300">${esc((ws.plan || "—").toUpperCase())}</span></div>
         <div>Audits <span class="ml-2 text-slate-300">${used} / ${limit}</span></div>
       </div>
     </div>
@@ -2607,87 +2598,6 @@ async function renderSettingsNetwork(panel) {
     await api("/api/v1/settings", { method: "PATCH", body: JSON.stringify({ allowed_domains: domains }) });
     document.getElementById("net-msg").textContent = domains.length ? `Saved ${domains.length} domain(s)` : "Allowlist cleared";
   };
-}
-
-async function renderSettingsBilling(panel) {
-  const token = panel.dataset.renderToken;
-  const ws = S.me?.workspace || {};
-  const u = S.me?.usage || {};
-  const status = await api("/api/v1/billing/status");
-  if (stalePanel(panel, token)) return;
-  const used = u.audits_used || 0;
-  const limit = u.audits_limit || 0;
-  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-  const provider = status.stripe.configured ? status.stripe : (status.razorpay.configured ? status.razorpay : null);
-  const badge = !provider
-    ? '<span class="font-mono text-[9px] uppercase tracking-[0.1em] text-amber-300">no provider configured</span>'
-    : `<span class="font-mono text-[9px] uppercase tracking-[0.1em] ${provider.test_mode ? "text-amber-300" : "text-emerald-400"}">${status.stripe.configured ? "stripe" : "razorpay"} ${provider.test_mode ? "test mode" : "live"}</span>`;
-  const planCard = (id, label, price, note) => `<div class="rounded-lg border border-line bg-panel/40 p-4">
-    <div class="flex items-baseline justify-between"><div class="text-[13px] font-medium text-slate-200">${label}</div><div class="font-mono text-[10px] text-slate-500">₹${(price / 100).toLocaleString("en-IN")}</div></div>
-    <p class="mt-1 text-[11px] leading-5 text-slate-500">${note}</p>
-    <button data-plan="${id}" class="mt-3 h-8 w-full rounded border border-line text-[11.5px] text-slate-200 hover:border-accent/50">${ws.plan === id ? "Current plan" : "Upgrade"}</button>
-  </div>`;
-  panel.innerHTML = `<div class="max-w-[860px] space-y-6">
-    <div class="flex items-start justify-between gap-4">
-      <div>
-        <div class="text-[13px] font-medium text-slate-200">Billing</div>
-        <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Usage for the current period. Checkout uses the configured provider; test-mode keys are safe to demo.</p>
-      </div>
-      ${badge}
-    </div>
-    <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="flex items-baseline justify-between"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Plan</div><div class="font-mono text-[10px] uppercase tracking-[0.1em] text-accent">${esc((ws.plan || "trial").toUpperCase())}</div></div>
-      <div class="mt-4 flex items-baseline justify-between text-[11.5px] text-slate-500"><span>Audits</span><span class="text-slate-300">${used} / ${limit}</span></div>
-      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div class="h-full rounded bg-accent" style="width:${pct}%"></div></div>
-      <div class="mt-4 grid grid-cols-2 gap-3 text-[11.5px] text-slate-500">
-        <div>Tokens <span class="ml-1 text-slate-300">${((u.tokens_in || 0) + (u.tokens_out || 0)).toLocaleString()}</span></div>
-        <div>Spend <span class="ml-1 text-slate-300">$${Number(u.cost_usd || 0).toFixed(4)}</span></div>
-        <div>Period <span class="ml-1 text-slate-300">${esc(u.period || "—")}</span></div>
-        <div>Memories <span class="ml-1 text-slate-300">${S.me?.rag_memories ?? 0}</span></div>
-      </div>
-    </div>
-    <div class="grid gap-3 sm:grid-cols-3">
-      ${planCard("starter", "Starter", status.plans_inr.starter, "50 audits / month, web + API.")}
-      ${planCard("pro", "Pro", status.plans_inr.pro, "200 audits, all product modes.")}
-      ${planCard("agency", "Agency", status.plans_inr.agency, "1,000 audits, client workspaces.")}
-    </div>
-    <div id="billing-msg" class="rounded-lg border border-line bg-panel/40 p-4 font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500">${provider ? "Checkout is enabled." : "Set STRIPE_SECRET_KEY + price ids, or RAZORPAY key id/secret, to enable checkout."}</div>
-  </div>`;
-  panel.querySelectorAll("[data-plan]").forEach((b) => b.onclick = async () => {
-    const msg = document.getElementById("billing-msg");
-    try {
-      const res = await api("/api/v1/billing/checkout", { method: "POST", body: JSON.stringify({ plan: b.dataset.plan }) });
-      if (res.provider === "stripe" && res.checkout_url) {
-        location.href = res.checkout_url;
-        return;
-      }
-      if (res.provider === "razorpay") {
-        if (!window.Razorpay) {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = "https://checkout.razorpay.com/v1/checkout.js";
-            script.onload = resolve;
-            script.onerror = reject;
-            document.body.appendChild(script);
-          });
-        }
-        const rzp = new window.Razorpay({
-          key: res.key_id,
-          order_id: res.order_id,
-          amount: res.amount,
-          currency: res.currency,
-          name: "Zentriq",
-          description: `${b.dataset.plan} plan`,
-          handler: () => { msg.textContent = "Payment captured. Plan updates via webhook."; },
-        });
-        rzp.open();
-        return;
-      }
-      msg.textContent = "Checkout could not be created.";
-    } catch (err) {
-      msg.textContent = err.message;
-    }
-  });
 }
 
 async function renderSettingsAuthentication(panel) {

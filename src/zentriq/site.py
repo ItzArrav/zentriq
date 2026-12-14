@@ -180,7 +180,7 @@ SERVICES: list[dict] = [
             ("Workspace scoping", "Per-key tenant isolation and artifact URLs."),
         ],
         "meta": [("Transport", "Streamable HTTP · stdio"), ("Tools", "3"), ("Auth", "Workspace key")],
-        "note": "Available on Pro and Agency plans — Starter excludes MCP access.",
+        "note": "Available with a workspace API key.",
         "extra": """
   <section class="border-t border-line bg-wash">
     <div class="mx-auto max-w-shell px-6 py-14 grid md:grid-cols-12 gap-10">
@@ -394,7 +394,6 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
   </div>
 
   <a href="/compare" class="rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">Compare</a>
-  <a href="/#pricing" class="rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">Pricing</a>
 
   <div class="group relative">
     <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">
@@ -440,7 +439,6 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
         <a href="/services" class="py-2 hover:text-ink">Product</a>
         <a href="/services" class="py-2 hover:text-ink">Solutions</a>
         <a href="/compare" class="py-2 hover:text-ink">Compare</a>
-        <a href="/#pricing" class="py-2 hover:text-ink">Pricing</a>
         <a href="/docs" class="py-2 hover:text-ink">Docs</a>
         <a href="/api/docs" class="py-2 hover:text-ink">API reference</a>
         <a href="/docs/core-concepts/ai-agent-testing" class="py-2 hover:text-ink">Core concepts</a>
@@ -494,7 +492,6 @@ _FOOTER = """<footer class="border-t border-line bg-white">
         <li><a href="/services" class="hover:text-ink">All services</a></li>
         <li><a href="/docs" class="hover:text-ink">Docs</a></li>
         <li><a href="/api/docs" class="hover:text-ink">API reference</a></li>
-        <li><a href="/#pricing" class="hover:text-ink">Pricing</a></li>
         <li><a href="/login" class="hover:text-ink">Sign in</a></li>
         <li><a href="/healthz" class="hover:text-ink">Status</a></li>
         <li><a href="/terms" class="hover:text-ink">Terms</a></li>
@@ -623,7 +620,7 @@ def render_service(slug: str) -> str | None:
         <div class="eyebrow">At a glance</div>
         <dl class="mt-4 grid grid-cols-1 gap-4">{meta}</dl>
       </div>
-      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">{s.get('note', 'Included in every plan')}</p>
+      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">{s.get('note', 'Included in every audit workspace')}</p>
     </div>
   </section>
 
@@ -698,10 +695,10 @@ LEGAL: dict[str, dict] = {
                 ],
             ),
             (
-                "Plans, quotas and billing",
+                "Usage limits",
                 [
-                    "Each plan includes a monthly audit allowance and a per-run case cap. Usage is visible in the console and API. Paid plans renew monthly until cancelled.",
-                    "We may change plan limits with reasonable notice. Credits and one-off audits are applied to the first billing period as described at purchase.",
+                    "Each workspace includes a monthly audit allowance and a per-run case cap. Usage is visible in the console and API.",
+                    "We may adjust limits with reasonable notice for capacity and fair use.",
                 ],
             ),
             (
@@ -715,7 +712,7 @@ LEGAL: dict[str, dict] = {
                 "Availability, warranty and liability",
                 [
                     "Zentriq is provided as-is. An audit is evidence, not a guarantee that an application is free of defects or compliant with every standard. AI-assisted test design can miss cases and can produce false positives or negatives; review results before relying on them for a release decision.",
-                    "To the extent permitted by law, Zentriq is not liable for indirect, incidental or consequential loss, lost profits, or lost data. Our aggregate liability for a claim is limited to the amount you paid for the service in the three months before the claim.",
+                    "To the extent permitted by law, Zentriq is not liable for indirect, incidental or consequential loss, lost profits, or lost data. Our aggregate liability is limited to the maximum extent permitted by applicable law.",
                 ],
             ),
             (
@@ -742,8 +739,8 @@ LEGAL: dict[str, dict] = {
             (
                 "Data we collect",
                 [
-                    "Account data: email address, password hash, workspace name, plan, role and invite status. Passwords are hashed and never stored in plain text.",
-                    "Workspace data: API keys (hashed), applications, device presets, labels, knowledge notes, defect-memory embeddings, usage counters and billing state.",
+                    "Account data: email address, password hash, workspace name, role and invite status. Passwords are hashed and never stored in plain text.",
+                    "Workspace data: API keys (hashed), applications, device presets, labels, knowledge notes, defect-memory embeddings, usage counters and workspace settings.",
                     "Audit data: the target URL, page content and DOM snapshot used to plan a run, execution logs, screenshots, console and network telemetry, generated reports and the test suite.",
                 ],
             ),

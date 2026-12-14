@@ -288,7 +288,7 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         runs = await session.scalar(select(func.count(Run.id)).where(Run.workspace_id == workspace.id))
         await session.commit()
     return {
-        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "workspace": {"id": str(workspace.id), "name": workspace.name},
         "usage": {
             "period": current_period(),
             "audits_used": usage.audits_used,
@@ -1555,7 +1555,7 @@ async def admin_revoke_key(key_id: uuid.UUID, _: None = Depends(require_admin)) 
         await session.commit()
 
 
-@app.get("/api/v1/billing/status")
+@app.get("/api/v1/billing/status", include_in_schema=False)
 async def billing_status(workspace: Workspace = Depends(require_api_key)) -> dict:
     return {
         "plan": workspace.plan,
@@ -1572,7 +1572,7 @@ async def billing_status(workspace: Workspace = Depends(require_api_key)) -> dic
     }
 
 
-@app.post("/api/v1/billing/checkout")
+@app.post("/api/v1/billing/checkout", include_in_schema=False)
 async def billing_checkout(
     payload: CheckoutIn, workspace: Workspace = Depends(require_api_key)
 ) -> dict:
@@ -1595,7 +1595,7 @@ async def billing_checkout(
     )
 
 
-@app.post("/api/v1/webhooks/billing/stripe")
+@app.post("/api/v1/webhooks/billing/stripe", include_in_schema=False)
 async def stripe_webhook(request: Request) -> dict:
     raw = await request.body()
     if not billing.verify_stripe_signature(raw, request.headers.get("stripe-signature")):
@@ -1620,7 +1620,7 @@ async def stripe_webhook(request: Request) -> dict:
     return {"ok": True, "plan": plan}
 
 
-@app.post("/api/v1/webhooks/billing/razorpay")
+@app.post("/api/v1/webhooks/billing/razorpay", include_in_schema=False)
 async def razorpay_webhook(request: Request) -> dict:
     raw = await request.body()
     if not billing.verify_razorpay_signature(raw, request.headers.get("x-razorpay-signature")):
@@ -1860,7 +1860,7 @@ async def signup(payload: SignupRequest, request: Request) -> dict:
     workspace, raw_key = await create_account(email, hash_password(payload.password), payload.org_name.strip())
     return {
         "api_key": raw_key,
-        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "workspace": {"id": str(workspace.id), "name": workspace.name},
         "note": "Store this key; the console keeps it in localStorage.",
     }
 
@@ -1877,7 +1877,7 @@ async def login(payload: LoginRequest, request: Request) -> dict:
     raw_key = await mint_api_key(workspace.id)
     return {
         "api_key": raw_key,
-        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "workspace": {"id": str(workspace.id), "name": workspace.name},
         "email": user.email,
     }
 
@@ -1901,7 +1901,7 @@ async def create_workspace(
     limit = payload.monthly_audit_limit or settings.zentriq_default_monthly_audits
     workspace, raw_key = await provision_workspace(payload.name, payload.email, payload.plan, limit)
     return {
-        "workspace": {"id": str(workspace.id), "name": workspace.name, "plan": workspace.plan},
+        "workspace": {"id": str(workspace.id), "name": workspace.name},
         "api_key": raw_key,
         "note": "Store this key now; it is never shown again.",
     }

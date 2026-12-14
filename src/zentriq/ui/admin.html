@@ -614,7 +614,7 @@
     <div>
       <div class="login-eyebrow">Platform administration</div>
       <h1 class="login-h1">Operate every workspace from one place.</h1>
-      <p class="login-p">Plans, quotas, API keys and users — with audit throughput and model spend in view.</p>
+      <p class="login-p">Workspaces, quotas, API keys and users — with audit throughput and model spend in view.</p>
       <div class="login-stats">
         <div class="login-stat"><b>5</b><span>Console modes</span></div>
         <div class="login-stat"><b>14d</b><span>Run history</span></div>
@@ -1148,7 +1148,7 @@ function viewOverview() {
   </div>
 
   <div class="kpi-grid">
-    ${kpi("Workspaces", fmtInt(t.workspaces), `${(d.workspaces || []).filter((w) => w.plan !== "trial").length} paid · ${(d.workspaces || []).length} total`, "layers", "accent")}
+    ${kpi("Workspaces", fmtInt(t.workspaces), `${(d.workspaces || []).length} total`, "layers", "accent")}
     ${kpi("Runs", fmtInt(t.runs), `${fmtInt((s.statuses || {}).COMPLETED || 0)} completed`, "activity")}
     ${kpi("Pass rate", passRate + "%", `${fmtInt((s.cases || {}).pass)} passed cases`, "check", passTone, passRate, passColor)}
     ${kpi("Audits used", fmtInt(t.audits_used), `${usagePct}% of ${fmtInt(totalLimit)} quota`, "gauge", "", usagePct)}
@@ -1364,8 +1364,6 @@ function viewConfig() {
   const cfg = state.data.config || {};
   const integrations = [
     ["GitHub App", cfg.github_app, "Check runs and annotations on pull requests.", "github"],
-    ["Stripe", cfg.stripe, "Card checkout for paid plans in test mode.", "card"],
-    ["Razorpay", cfg.razorpay, "UPI and card checkout for paid plans in test mode.", "card"],
     ["Mailpit", cfg.mailpit, "Local inbox used for OTP and email assertions.", "mail"]
   ];
   return `

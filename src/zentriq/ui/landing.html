@@ -32,7 +32,6 @@
     #deliverables td:first-child { width: 42% !important; }
   }
   @media (max-width: 767px) {
-    #pricing table th:first-child, #pricing table td:first-child,
     #compare table th:first-child, #compare table td:first-child {
       position: sticky; left: 0; z-index: 1; background: #fff;
       width: 8.5rem !important; white-space: normal !important;
@@ -143,7 +142,6 @@
   </div>
 
   <a href="/compare" class="rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">Compare</a>
-  <a href="/#pricing" class="rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">Pricing</a>
 
   <div class="group relative">
     <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">
@@ -189,7 +187,6 @@
         <a href="/services" class="py-2 hover:text-ink">Product</a>
         <a href="/services" class="py-2 hover:text-ink">Solutions</a>
         <a href="/compare" class="py-2 hover:text-ink">Compare</a>
-        <a href="/#pricing" class="py-2 hover:text-ink">Pricing</a>
         <a href="/docs" class="py-2 hover:text-ink">Docs</a>
         <a href="/api/docs" class="py-2 hover:text-ink">API reference</a>
         <a href="/docs/core-concepts/ai-agent-testing" class="py-2 hover:text-ink">Core concepts</a>
@@ -529,13 +526,6 @@ jobs:
               <td class="py-3.5 px-3 text-muted">Usually no</td>
               <td class="py-3.5 px-3 bg-[#F1FBD3]">Docker Compose</td>
             </tr>
-            <tr>
-              <td class="py-3.5 pr-4 eyebrow">Cost</td>
-              <td class="py-3.5 px-3 text-muted">Salary / hours</td>
-              <td class="py-3.5 px-3 text-muted">Free + time</td>
-              <td class="py-3.5 px-3 text-muted">Higher, usage-based</td>
-              <td class="py-3.5 px-3 bg-[#F1FBD3]">From ₹1,499 / $19</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -544,77 +534,6 @@ jobs:
         <a href="/compare/manual-qa" class="hover:text-ink">vs manual QA →</a>
         <a href="/compare/hosted-ai-qa" class="hover:text-ink">vs hosted AI QA →</a>
       </div>
-    </div>
-  </section>
-
-  <!-- pricing -->
-  <section id="pricing" class="border-t border-line">
-    <div class="mx-auto max-w-shell px-6 py-16">
-      <div class="flex flex-wrap items-end justify-between gap-5">
-        <div class="max-w-[560px]">
-          <div class="eyebrow">Pricing</div>
-          <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">Priced per audit, not per seat.</h2>
-        </div>
-        <p class="max-w-[330px] text-[12.5px] leading-6 text-muted">Every tier includes the full bundle. Caps exist because each run is a real browser and an LLM plan.</p>
-      </div>
-
-      <div class="mt-10 overflow-x-auto">
-        <table class="w-full min-w-[760px] text-left text-[13px]">
-          <thead>
-            <tr class="border-y border-ink">
-              <th class="py-3.5 pr-4 w-[200px] eyebrow font-normal">Plan</th>
-              <th class="py-3.5 px-4 text-[16px] font-medium">Starter</th>
-              <th class="py-3.5 px-4 text-[16px] font-medium bg-[#F1FBD3]">Pro</th>
-              <th class="py-3.5 px-4 text-[16px] font-medium">Agency</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-line">
-            <tr>
-              <td class="py-5 pr-4 eyebrow">Price / month</td>
-              <td class="py-5 px-4"><span class="tnum text-[21px]">₹1,499</span><span class="ml-2 font-mono text-[10px] text-faint">$19</span></td>
-              <td class="py-5 px-4 bg-[#F1FBD3]"><span class="tnum text-[21px] font-medium">₹3,999</span><span class="ml-2 font-mono text-[10px] text-faint">$49</span></td>
-              <td class="py-5 px-4"><span class="tnum text-[21px]">₹9,999</span><span class="ml-2 font-mono text-[10px] text-faint">$119</span></td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 eyebrow">Audits / month</td>
-              <td class="py-4 px-4 tnum">25</td>
-              <td class="py-4 px-4 tnum bg-[#F1FBD3]">80</td>
-              <td class="py-4 px-4 tnum">250</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 eyebrow">Cases / run</td>
-              <td class="py-4 px-4 tnum">15</td>
-              <td class="py-4 px-4 tnum bg-[#F1FBD3]">25</td>
-              <td class="py-4 px-4 tnum">30</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 eyebrow">Workbook + suite + CI</td>
-              <td class="py-4 px-4">Included</td>
-              <td class="py-4 px-4 bg-[#F1FBD3]">Included</td>
-              <td class="py-4 px-4">Included</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 eyebrow">MCP + role/state</td>
-              <td class="py-4 px-4 text-faint">—</td>
-              <td class="py-4 px-4 bg-[#F1FBD3]">Included</td>
-              <td class="py-4 px-4">Included</td>
-            </tr>
-            <tr>
-              <td class="py-4 pr-4 eyebrow">White-label reports</td>
-              <td class="py-4 px-4 text-faint">—</td>
-              <td class="py-4 px-4 bg-[#F1FBD3] text-faint">—</td>
-              <td class="py-4 px-4">Included</td>
-            </tr>
-            <tr class="border-t border-ink">
-              <td class="py-5"></td>
-              <td class="py-5 px-4"><a href="/signup" class="inline-flex h-9 px-3.5 items-center rounded-[4px] border border-ink text-[12.5px] hover:bg-ink hover:text-white transition-colors">Start</a></td>
-              <td class="py-5 px-4 bg-[#F1FBD3]"><a href="/signup" class="inline-flex h-9 px-3.5 items-center rounded-[4px] bg-ink text-white text-[12.5px] hover:bg-black transition-colors">Run Pro</a></td>
-              <td class="py-5 px-4"><a href="/signup" class="inline-flex h-9 px-3.5 items-center rounded-[4px] border border-ink text-[12.5px] hover:bg-ink hover:text-white transition-colors">Talk to us</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">One-off full audit ₹2,499 / $29 — credits toward the first month.</p>
     </div>
   </section>
 
@@ -653,7 +572,7 @@ jobs:
             Do I need my own LLM key?
             <span class="x text-faint text-lg leading-none">+</span>
           </summary>
-          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">Hosted plans include usage. Self-hosted brings an OpenRouter key; without one the deterministic planner still completes the pipeline with a heuristic plan.</p>
+          <p class="mt-3 max-w-[44rem] text-[12.5px] leading-6 text-muted">The hosted deployment uses its configured OpenRouter key. Self-hosted deployments bring their own key; without one the deterministic planner still completes the pipeline with a heuristic plan.</p>
         </details>
         <details class="group py-4">
           <summary class="flex cursor-pointer items-center justify-between gap-6 text-[14px] list-none">
@@ -722,7 +641,6 @@ jobs:
         <li><a href="/services" class="hover:text-ink">All services</a></li>
         <li><a href="/docs" class="hover:text-ink">Docs</a></li>
         <li><a href="/api/docs" class="hover:text-ink">API reference</a></li>
-        <li><a href="/#pricing" class="hover:text-ink">Pricing</a></li>
         <li><a href="/login" class="hover:text-ink">Sign in</a></li>
         <li><a href="/healthz" class="hover:text-ink">Status</a></li>
         <li><a href="/terms" class="hover:text-ink">Terms</a></li>
