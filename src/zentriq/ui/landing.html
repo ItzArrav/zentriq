@@ -17,6 +17,10 @@
   html { color-scheme: light; scroll-padding-top: 88px; }
   .tnum { font-variant-numeric: tabular-nums; }
   .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .showcase-tab { border: 1px solid #E5E5E5; border-radius: 999px; padding: 8px 16px; font-size: 12.5px; color: #525252; background: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  .showcase-tab:hover { border-color: #171717; color: #171717; }
+  .showcase-tab[aria-selected="true"] { background: #E4F87A; border-color: #E4F87A; color: #171717; font-weight: 500; }
+  @media (max-width: 900px) { #showcase-frame { height: 640px !important; } }
   .eyebrow { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
   a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
   a.link:hover { text-decoration-color: #171717; }
@@ -213,7 +217,7 @@
       </p>
       <div class="mt-9 flex flex-wrap items-center gap-3">
         <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
-        <a href="/app?demo=mobile" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
+        <a href="#console" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
       </div>
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-faint">
         <span>P0–P3 matrix</span><span class="text-line">·</span><span>Playwright execution</span><span class="text-line">·</span><span>Excel + pytest + CI</span><span class="text-line">·</span><span>No lock-in</span>
@@ -401,7 +405,16 @@
         <a href="/signup" class="link font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Open /app →</a>
       </div>
 
-      <figure class="mt-9">
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Interactive console demo views">
+          <button type="button" role="tab" aria-controls="showcase-frame" aria-selected="true" data-showcase="mobile" class="showcase-tab">Test mobile apps</button>
+          <button type="button" role="tab" aria-controls="showcase-frame" aria-selected="false" data-showcase="evidence" class="showcase-tab">Inspect failures</button>
+          <button type="button" role="tab" aria-controls="showcase-frame" aria-selected="false" data-showcase="pr" class="showcase-tab">Verify every PR</button>
+        </div>
+        <span class="font-mono text-[9.5px] uppercase tracking-[0.12em] text-faint">Interactive · captured runs · no key required</span>
+      </div>
+
+      <figure class="mt-4">
         <div class="rounded-[5px] border border-line overflow-hidden bg-ink">
           <div class="h-8 flex items-center gap-1.5 px-3.5 bg-[#0F0F0F] border-b border-[#262626]">
             <span class="h-2 w-2 rounded-full bg-[#333]"></span>
@@ -410,10 +423,11 @@
             <span class="ml-3 font-mono text-[9.5px] text-[#8A8A85]">zentriq.duckdns.org/app</span>
             <span class="ml-auto font-mono text-[9.5px] text-[#8A8A85]">zentriq</span>
           </div>
-          <img src="/assets/console.png" alt="Zentriq console showing a test matrix, a failing accessibility case and its inspector" width="1440" height="1000" class="block w-full" loading="lazy" decoding="async" />
+          <iframe id="showcase-frame" src="/app?demo=mobile&amp;embed=1" title="Zentriq console interactive demo" role="tabpanel" class="block w-full bg-ink" style="border:0;height:900px" loading="lazy"></iframe>
         </div>
-        <figcaption class="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-          Live run — matrix, inspector, failure screenshot, deliverables
+        <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+          <span id="showcase-caption">Mobile audit — 390×844 reflow, failing tap target, inspector and evidence drawer</span>
+          <a id="showcase-open" href="/app?demo=mobile" class="link normal-case tracking-normal text-[11px] text-muted">Open full console →</a>
         </figcaption>
       </figure>
     </div>
@@ -675,6 +689,44 @@ jobs:
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") setOpen(false);
   });
+})();
+
+(function () {
+  var frame = document.getElementById("showcase-frame");
+  if (!frame) return;
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-showcase]"));
+  var caption = document.getElementById("showcase-caption");
+  var open = document.getElementById("showcase-open");
+  var views = {
+    mobile: {
+      src: "/app?demo=mobile&embed=1",
+      href: "/app?demo=mobile",
+      caption: "Mobile audit — 390×844 reflow, failing tap target, inspector and evidence drawer"
+    },
+    evidence: {
+      src: "/app?demo=mobile&embed=1&drawer=shots",
+      href: "/app?demo=mobile",
+      caption: "Failure evidence — captured screenshot, visual diff and locator details"
+    },
+    pr: {
+      src: "/app?demo=pr&embed=1",
+      href: "/app?demo=pr",
+      caption: "PR regression report — merge gate, failed/slow requests and tests run"
+    }
+  };
+  function select(kind) {
+    var view = views[kind] || views.mobile;
+    tabs.forEach(function (tab) {
+      tab.setAttribute("aria-selected", String(tab.dataset.showcase === kind));
+    });
+    if (frame.getAttribute("src") !== view.src) frame.setAttribute("src", view.src);
+    if (caption) caption.textContent = view.caption;
+    if (open) open.setAttribute("href", view.href);
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () { select(tab.dataset.showcase); });
+  });
+  select("mobile");
 })();
 </script>
 </body>
