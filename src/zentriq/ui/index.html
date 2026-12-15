@@ -254,31 +254,6 @@
   .shot-card h4 { margin: 0; padding: 6px 8px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
   .shot-card img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #0a0a0a; }
   .shot-card .shot-fallback { display: none; padding: 16px; text-align: center; font-size: 10.5px; color: var(--zq-muted); }
-  /* Embedded product showcase on the landing page */
-  html[data-embed="true"] header,
-  html[data-embed="true"] #sidebar,
-  html[data-embed="true"] #nav-backdrop,
-  html[data-embed="true"] #view-console > aside.order-3,
-  html[data-embed="true"] #audit-panel,
-  html[data-embed="true"] #demo-strip { display: none !important; }
-  html[data-embed="true"], html[data-embed="true"] body { background: var(--zq-ink); min-height: 0; overflow-x: hidden; }
-  html[data-embed="true"] #shell { padding-left: 0 !important; }
-  html[data-embed="true"] #view-console { max-width: none; padding: 12px; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; }
-  html[data-embed="true"] #view-console main { order: 1; }
-  html[data-embed="true"] #view-console > aside.order-2 { order: 2; grid-column: span 1 !important; }
-  html[data-embed="true"] #inspection-drawer { grid-column: 1 / -1; order: 3; }
-  html[data-embed="true"] #phases { display: none !important; }
-  html[data-embed="true"] .step-list { max-height: 40vh; }
-  html[data-embed="true"] .phone-shell { width: 170px; }
-  html[data-embed="true"] .mobile-preview { padding: 10px; }
-  html[data-embed="true"] .mobile-meta { font-size: 8px; }
-  html[data-embed="true"] #pane-inspector { max-height: 52vh; }
-  html[data-embed="true"] #inspection-drawer .drawer-body { max-height: 22vh; }
-  html[data-embed="true"] .shot-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 260px)); justify-content: start; }
-  html[data-embed="true"] .shot-card img { max-height: 150px; object-fit: cover; object-position: center; }
-  @media (max-width: 900px) {
-    html[data-embed="true"] #view-console { grid-template-columns: minmax(0, 1fr); }
-  }
   @media (max-width: 1023px) {
     .results-split[data-mobile="true"] { grid-template-columns: minmax(0, 1fr); }
     .phone-shell { width: 220px; }
@@ -1024,7 +999,6 @@ $("#key-save").onclick = async () => {
 /* ---------- bootstrap ---------- */
 async function boot() {
   const params = new URLSearchParams(location.search);
-  document.documentElement.dataset.embed = params.get("embed") === "1" ? "true" : "false";
   const demoParam = params.get("demo");
   if (demoParam === "mobile" || demoParam === "pr") {
     setAuthState(Boolean(S.key));
