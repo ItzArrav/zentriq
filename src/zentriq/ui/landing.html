@@ -20,98 +20,98 @@
   /* ---------- landing console showcase ---------- */
   .showcase { --showcase-play: running; contain: layout style; }
   .showcase.is-paused { --showcase-play: paused; }
-  .showcase-tabs { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+  .showcase-tabs { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
   .showcase-tabs::-webkit-scrollbar { display: none; }
-  .showcase-tab { position: relative; flex: 0 0 auto; overflow: hidden; border: 1px solid #E5E5E5; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; color: #525252; background: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  .showcase-tab { position: relative; flex: 0 0 auto; overflow: hidden; border: 1px solid #E5E5E5; border-radius: 8px; padding: 6px 12px; font-size: 12px; color: #525252; background: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
   .showcase-tab:hover { border-color: #171717; color: #171717; }
   .showcase-tab[aria-selected="true"] { background: #E4F87A; border-color: #E4F87A; color: #171717; font-weight: 500; }
   .showcase-tab-progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: #171717; transform-origin: left center; transform: scaleX(0); opacity: 0; }
-  .showcase-tab.is-active .showcase-tab-progress { opacity: .5; animation: showcase-progress 8s linear forwards; animation-play-state: var(--showcase-play, running); }
+  .showcase-tab.is-active .showcase-tab-progress { opacity: .5; animation: showcase-progress 3.4s linear forwards; animation-play-state: var(--showcase-play, running); }
   @keyframes showcase-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  .showcase-stage { position: relative; border-radius: 16px; padding: 8px; border: 1px solid #20242A; background: #0B0C0F; }
-  .showcase-window { border-radius: 8px; overflow: hidden; border: 1px solid #282D36; background: #0A0A0B; box-shadow: 0 24px 60px -30px rgba(0,0,0,.55); }
-  .showcase-chrome { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; background: #0F1114; border-bottom: 1px solid #232830; font-family: "Geist Mono", monospace; font-size: 9px; color: #7D8490; }
-  .showcase-chrome i { width: 6px; height: 6px; border-radius: 50%; background: #333A44; }
+  .showcase-stage { position: relative; border-radius: 14px; padding: 7px; border: 1px solid #20242A; background: #0B0C0F; }
+  .showcase-window { border-radius: 8px; overflow: hidden; border: 1px solid #282D36; background: #0A0A0B; box-shadow: 0 20px 50px -28px rgba(0,0,0,.55); }
+  .showcase-chrome { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; background: #0F1114; border-bottom: 1px solid #232830; font-family: "Geist Mono", monospace; font-size: 8.5px; color: #7D8490; }
+  .showcase-chrome i { width: 5px; height: 5px; border-radius: 50%; background: #333A44; }
   .showcase-chrome span { margin-left: 8px; }
   .showcase-chrome em { margin-left: auto; font-style: normal; color: #93A0B4; }
 
-  .showcase-viewport { position: relative; height: 700px; overflow: hidden; background: #0A0A0B; color: #D7D9DD; font-family: Geist, ui-sans-serif, system-ui, sans-serif; }
-  .showcase-scene { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 12px; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1), visibility .45s; }
+  .showcase-viewport { position: relative; height: 560px; overflow: hidden; background: #0A0A0B; color: #D7D9DD; font-family: Geist, ui-sans-serif, system-ui, sans-serif; }
+  .showcase-scene { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .26s ease, transform .3s cubic-bezier(.2,.7,.2,1), visibility .26s; }
   .showcase-scene.is-active { opacity: 1; visibility: visible; transform: none; }
   .sc-anim { --d: 0s; }
-  .showcase-scene.is-active .sc-anim { animation: sc-rise .55s cubic-bezier(.2,.65,.25,1) both; animation-delay: var(--d); animation-play-state: var(--showcase-play, running); }
-  @keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .showcase-scene.is-active .sc-anim { animation: sc-rise .32s cubic-bezier(.2,.65,.25,1) both; animation-delay: var(--d); animation-play-state: var(--showcase-play, running); }
+  @keyframes sc-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 
-  .sc-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 12px; border: 1px solid #252A32; border-radius: 6px; background: #101114; font-family: "Geist Mono", monospace; font-size: 9.5px; color: #8A8F98; }
-  .sc-metric { display: flex; align-items: baseline; gap: 5px; }
-  .sc-metric b { font-size: 12px; color: #EDEFF2; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sc-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; padding: 5px 9px; border: 1px solid #252A32; border-radius: 6px; background: #101114; font-family: "Geist Mono", monospace; font-size: 8.5px; color: #8A8F98; }
+  .sc-metric { display: flex; align-items: baseline; gap: 4px; }
+  .sc-metric b { font-size: 10.5px; color: #EDEFF2; font-weight: 600; font-variant-numeric: tabular-nums; }
   .sc-metric b.pass { color: #34D399; }
   .sc-metric b.fail { color: #FB7185; }
   .sc-metric b.warn { color: #FBBF24; }
   .sc-metric b.accent { color: #EDEFF2; }
-  .sc-div { width: 1px; height: 11px; background: #292E37; }
+  .sc-div { width: 1px; height: 9px; background: #292E37; }
   .sc-metric-right { margin-left: auto; color: #676D78; }
 
-  .sc-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 326px; gap: 10px; }
+  .sc-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px; }
   .sc-results, .sc-inspector, .sc-drawer { min-height: 0; border: 1px solid #252A32; border-radius: 6px; background: #101114; overflow: hidden; }
   .sc-results { display: flex; flex-direction: column; }
-  .sc-results-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #252A32; font-size: 11px; }
+  .sc-results-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #252A32; font-size: 10px; }
   .sc-results-bar b { color: #E7E9EC; font-weight: 600; }
-  .sc-demo-tag { font-family: "Geist Mono", monospace; font-size: 8px; color: #6D737D; }
-  .sc-filters { margin-left: auto; display: flex; gap: 4px; }
-  .sc-filters span, .sc-drawer-tabs span, .sc-ins-tabs span, .sc-ins-tabs b { border: 1px solid #2B3038; border-radius: 4px; padding: 2px 6px; font-size: 8.5px; color: #868C96; font-weight: 400; }
+  .sc-demo-tag { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #6D737D; }
+  .sc-filters { margin-left: auto; display: flex; gap: 3px; }
+  .sc-filters span, .sc-drawer-tabs span, .sc-ins-tabs span, .sc-ins-tabs b { border: 1px solid #2B3038; border-radius: 4px; padding: 1px 5px; font-size: 7.5px; color: #868C96; font-weight: 400; }
   .sc-filters span.on, .sc-drawer-tabs span.on, .sc-ins-tabs b.on, .sc-ins-tabs b { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; }
   .sc-filters span.pass { color: #34D399; }
   .sc-filters span.fail { color: #FB7185; }
   .sc-filters span.block { color: #FBBF24; }
 
-  .sc-split { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 284px; gap: 10px; padding: 9px; }
-  .sc-steps { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .sc-step { display: grid; grid-template-columns: 20px 7px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #282D35; border-radius: 5px; background: #14161A; position: relative; }
-  .sc-step-index { font-family: "Geist Mono", monospace; font-size: 8px; color: #5E6570; }
-  .sc-mark { width: 6px; height: 6px; border-radius: 50%; background: #5E6570; }
+  .sc-split { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 8px; padding: 7px; }
+  .sc-steps { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .sc-step { display: grid; grid-template-columns: 16px 5px minmax(0, 1fr) auto; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #282D35; border-radius: 5px; background: #14161A; position: relative; }
+  .sc-step-index { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #5E6570; }
+  .sc-mark { width: 5px; height: 5px; border-radius: 50%; background: #5E6570; }
   .sc-step[data-status="PASS"] .sc-mark { background: #34D399; }
   .sc-step[data-status="FAIL"] .sc-mark { background: #FB7185; }
   .sc-step[data-status="BLOCKED"] .sc-mark { background: #FBBF24; }
   .sc-step.is-selected { border-color: #E4F87A; background: rgba(228,248,122,.08); box-shadow: inset 2px 0 0 #E4F87A; }
-  .sc-step-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .sc-step-title { font-size: 10.5px; color: #E7E9EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc-step-meta { font-family: "Geist Mono", monospace; font-size: 8px; color: #7A808A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc-step-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: "Geist Mono", monospace; font-size: 8px; }
-  .sc-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; letter-spacing: .04em; }
+  .sc-step-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .sc-step-title { font-size: 9.5px; color: #E7E9EC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-step-meta { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #7A808A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-step-side { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-family: "Geist Mono", monospace; font-size: 7.5px; }
+  .sc-status { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; letter-spacing: .03em; }
   .sc-status.pass { color: #34D399; }
   .sc-status.fail { color: #FB7185; }
   .sc-status.warn { color: #FBBF24; }
   .sc-time { color: #5E6570; }
-  .sc-heal { font-size: 7.5px; color: #8A8F98; }
+  .sc-heal { font-size: 7px; color: #8A8F98; }
 
-  .sc-phone { min-width: 0; display: flex; flex-direction: column; border: 1px solid #242831; border-radius: 6px; background: #0D0E11; padding: 8px; }
-  .sc-phone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-family: "Geist Mono", monospace; font-size: 8.5px; color: #7A808A; }
+  .sc-phone { min-width: 0; display: flex; flex-direction: column; border: 1px solid #242831; border-radius: 6px; background: #0D0E11; padding: 6px; }
+  .sc-phone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-family: "Geist Mono", monospace; font-size: 7.5px; color: #7A808A; }
   .sc-phone-head b { color: #C6C9CE; font-weight: 500; }
-  .phone-frame { position: relative; width: 142px; margin: 0 auto; padding: 5px; border-radius: 24px; background: #15161A; border: 1px solid #323741; box-shadow: 0 14px 26px -14px rgba(0,0,0,.8); }
-  .phone-notch { position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; border-radius: 99px; background: #050506; transform: translateX(-50%); z-index: 2; }
-  .sc-phone .phone-screen { aspect-ratio: 390 / 844; width: 100%; border-radius: 19px; overflow: hidden; background: #fff; }
+  .phone-frame { position: relative; width: 108px; margin: 0 auto; padding: 4px; border-radius: 20px; background: #15161A; border: 1px solid #323741; box-shadow: 0 10px 20px -12px rgba(0,0,0,.8); }
+  .phone-notch { position: absolute; top: 6px; left: 50%; width: 32px; height: 3px; border-radius: 99px; background: #050506; transform: translateX(-50%); z-index: 2; }
+  .sc-phone .phone-screen { aspect-ratio: 390 / 844; width: 100%; border-radius: 16px; overflow: hidden; background: #fff; }
   .sc-phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-  .sc-phone-meta { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 8.5px; color: #868C96; }
-  .sc-phone-meta > div:first-child { display: flex; justify-content: space-between; gap: 6px; font-family: "Geist Mono", monospace; }
+  .sc-phone-meta { margin-top: 5px; display: flex; flex-direction: column; gap: 3px; font-size: 7.5px; color: #868C96; }
+  .sc-phone-meta > div:first-child { display: flex; justify-content: space-between; gap: 4px; font-family: "Geist Mono", monospace; }
   .sc-phone-meta b { color: #D7D9DD; font-weight: 500; }
-  .sc-finding { border-top: 1px solid #242831; padding-top: 4px; font-family: "Geist Mono", monospace; font-size: 8px; }
+  .sc-finding { border-top: 1px solid #242831; padding-top: 2px; font-family: "Geist Mono", monospace; font-size: 7px; line-height: 1.35; }
   .sc-finding.fail { color: #FB7185; }
   .sc-finding.pass { color: #34D399; }
 
   .sc-inspector { display: flex; flex-direction: column; }
   .sc-ins-tabs { display: flex; border-bottom: 1px solid #252A32; }
-  .sc-ins-tabs b, .sc-ins-tabs span { flex: 1; text-align: center; border: 0; border-radius: 0; padding: 8px 6px; font-size: 9px; }
+  .sc-ins-tabs b, .sc-ins-tabs span { flex: 1; text-align: center; border: 0; border-radius: 0; padding: 5px 4px; font-size: 8.5px; }
   .sc-ins-tabs b.on, .sc-ins-tabs b { background: #171A1F; box-shadow: inset 0 -2px 0 #8A8F98; }
-  .sc-assess { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
-  .sc-assess-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .sc-assess-head b { display: block; font-size: 11px; color: #ECEEF1; }
-  .sc-assess-head small { display: block; margin-top: 2px; font-family: "Geist Mono", monospace; font-size: 7.5px; color: #707680; }
-  .sc-assess-sum { font-size: 9.5px; line-height: 1.55; color: #989EA8; }
-  .sc-pair, .sc-root, .sc-next { border: 1px solid #262B33; border-radius: 4px; padding: 6px 7px; background: #0D0E11; }
-  .sc-pair label, .sc-root label, .sc-next label, .sc-pr-block label { display: block; font-family: "Geist Mono", monospace; font-size: 8px; color: #6D737D; margin-bottom: 3px; }
-  .sc-pair p, .sc-root p, .sc-next p, .sc-pr-block p { font-size: 8.5px; line-height: 1.5; color: #B0B5BD; }
+  .sc-assess { padding: 8px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+  .sc-assess-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .sc-assess-head b { display: block; font-size: 10px; color: #ECEEF1; }
+  .sc-assess-head small { display: block; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 7px; color: #707680; }
+  .sc-assess-sum { font-size: 8.5px; line-height: 1.45; color: #989EA8; }
+  .sc-pair, .sc-root, .sc-next { border: 1px solid #262B33; border-radius: 4px; padding: 4px 6px; background: #0D0E11; }
+  .sc-pair label, .sc-root label, .sc-next label, .sc-pr-block label { display: block; font-family: "Geist Mono", monospace; font-size: 7px; color: #6D737D; margin-bottom: 2px; }
+  .sc-pair p, .sc-root p, .sc-next p, .sc-pr-block p { font-size: 8px; line-height: 1.4; color: #B0B5BD; }
   .sc-pair-fail { border-color: rgba(251,113,133,.35); }
   .sc-pair-fail p { color: #FDA4AF; }
   .sc-pair-fail label { color: #FB7185; }
@@ -119,132 +119,129 @@
   .sc-root label { color: #FB7185; }
   .sc-next { border-left: 2px solid #4A505A; }
   .sc-next p { color: #D7D9DD; }
-  .sc-facts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; font-family: "Geist Mono", monospace; font-size: 7px; color: #7A808A; }
-  .sc-facts span { border: 1px solid #262B33; border-radius: 3px; padding: 2px 4px; }
+  .sc-facts { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 6.5px; color: #7A808A; }
+  .sc-facts span { border: 1px solid #262B33; border-radius: 3px; padding: 1px 3px; }
 
-  .sc-drawer { display: flex; flex-direction: column; height: 128px; transition: height .4s ease; }
-  .showcase-scene[data-scene="evidence"] .sc-drawer { height: 224px; }
-  .sc-drawer-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #252A32; font-size: 10px; min-width: 0; }
+  .sc-drawer { display: flex; flex-direction: column; height: 96px; }
+  .showcase-scene[data-scene="evidence"] .sc-drawer { height: 200px; }
+  .sc-drawer-head { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #252A32; font-size: 9px; min-width: 0; }
   .sc-drawer-head b { color: #E7E9EC; font-weight: 600; white-space: nowrap; }
-  .sc-drawer-head > span { font-family: "Geist Mono", monospace; font-size: 8px; color: #6D737D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-drawer-head > span { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #6D737D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sc-drawer-tabs { margin-left: auto; display: flex; gap: 3px; flex: 0 0 auto; }
-  .sc-drawer-tabs span { white-space: nowrap; font-size: 8px; padding: 2px 5px; border-color: #262B33; }
-  .sc-drawer-body { position: relative; flex: 1; min-height: 0; padding: 8px 10px; overflow: hidden; }
-  .sc-drawer-pane { display: flex; flex-direction: column; gap: 4px; }
-  .sc-row { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px solid #20242B; font-size: 8.5px; line-height: 1.4; color: #9AA0AA; }
+  .sc-drawer-tabs span { white-space: nowrap; font-size: 7.5px; padding: 1px 4px; border-color: #262B33; }
+  .sc-drawer-body { position: relative; flex: 1; min-height: 0; padding: 5px 8px; overflow: hidden; }
+  .sc-drawer-pane { display: flex; flex-direction: column; gap: 2px; }
+  .sc-row { display: flex; align-items: baseline; gap: 5px; padding: 2px 0; border-bottom: 1px solid #20242B; font-size: 8px; line-height: 1.35; color: #9AA0AA; }
   .sc-row:last-child { border-bottom: 0; }
-  .sc-row code { font-family: "Geist Mono", monospace; font-size: 8px; color: #D7D9DD; white-space: nowrap; }
+  .sc-row code { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #D7D9DD; white-space: nowrap; }
   .sc-row.fail code { color: #FB7185; }
   .sc-row.warn code { color: #FBBF24; }
 
   /* evidence scene: final state is the screenshots drawer, animation starts from console */
-  .showcase-scene[data-scene="evidence"] .sc-pane-console { opacity: 0; visibility: hidden; position: absolute; inset: 8px 10px; }
+  .showcase-scene[data-scene="evidence"] .sc-pane-console { opacity: 0; visibility: hidden; position: absolute; inset: 5px 8px; }
   .showcase-scene[data-scene="evidence"] .sc-pane-evidence { opacity: 1; visibility: visible; }
   .showcase-scene[data-scene="evidence"] .sc-tab-console { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; }
   .showcase-scene[data-scene="evidence"] .sc-tab-shots { border-color: #2B3038; color: #868C96; background: transparent; }
-  .showcase-scene[data-scene="evidence"].is-active .sc-pane-console { animation: sc-console-hide .3s 1.78s both; animation-play-state: var(--showcase-play, running); }
-  .showcase-scene[data-scene="evidence"].is-active .sc-pane-evidence { animation: sc-evidence-show .38s 1.86s both; animation-play-state: var(--showcase-play, running); }
-  .showcase-scene[data-scene="evidence"].is-active .sc-tab-console { animation: sc-tab-off .28s 1.78s both; animation-play-state: var(--showcase-play, running); }
-  .showcase-scene[data-scene="evidence"].is-active .sc-tab-shots { animation: sc-tab-on .28s 1.86s both; animation-play-state: var(--showcase-play, running); }
+  .showcase-scene[data-scene="evidence"].is-active .sc-pane-console { animation: sc-console-hide .18s .86s both; animation-play-state: var(--showcase-play, running); }
+  .showcase-scene[data-scene="evidence"].is-active .sc-pane-evidence { animation: sc-evidence-show .22s .92s both; animation-play-state: var(--showcase-play, running); }
+  .showcase-scene[data-scene="evidence"].is-active .sc-tab-console { animation: sc-tab-off .16s .86s both; animation-play-state: var(--showcase-play, running); }
+  .showcase-scene[data-scene="evidence"].is-active .sc-tab-shots { animation: sc-tab-on .16s .92s both, sc-tab-ring .9s .84s both; animation-play-state: var(--showcase-play, running), var(--showcase-play, running); }
   @keyframes sc-console-hide { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
-  @keyframes sc-evidence-show { from { opacity: 0; visibility: hidden; transform: translateY(6px); } to { opacity: 1; visibility: visible; transform: none; } }
+  @keyframes sc-evidence-show { from { opacity: 0; visibility: hidden; transform: translateY(5px); } to { opacity: 1; visibility: visible; transform: none; } }
   @keyframes sc-tab-off { from { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; } to { border-color: #2B3038; color: #868C96; background: transparent; } }
   @keyframes sc-tab-on { from { border-color: #2B3038; color: #868C96; background: transparent; } to { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; } }
 
-  .sc-evidence-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; height: 100%; }
+  .sc-evidence-grid { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px; height: 100%; }
   .sc-shot-card { border: 1px solid #262B33; border-radius: 5px; overflow: hidden; background: #0D0E11; display: flex; flex-direction: column; }
-  .sc-shot-head { padding: 4px 7px; border-bottom: 1px solid #262B33; font-family: "Geist Mono", monospace; font-size: 8px; color: #7A808A; }
+  .sc-shot-head { padding: 3px 6px; border-bottom: 1px solid #262B33; font-family: "Geist Mono", monospace; font-size: 7.5px; color: #7A808A; }
   .sc-shot-card img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: center; background: #fff; }
-  .sc-evidence-meta { display: flex; flex-direction: column; gap: 6px; }
-  .sc-evidence-meta h4 { font-family: "Geist Mono", monospace; font-size: 8.5px; font-weight: 500; color: #7A808A; }
-  .sc-evidence-meta p { font-size: 9px; line-height: 1.5; color: #A8ADB6; }
+  .sc-evidence-meta { display: flex; flex-direction: column; gap: 4px; }
+  .sc-evidence-meta h4 { font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; color: #7A808A; }
+  .sc-evidence-meta p { font-size: 8.5px; line-height: 1.45; color: #A8ADB6; }
 
-  .sc-pr { display: flex; flex-direction: column; gap: 8px; padding: 9px; flex: 1; min-height: 0; }
+  .sc-pr { display: flex; flex-direction: column; gap: 6px; padding: 7px; flex: 1; min-height: 0; }
   .showcase-scene[data-scene="pr"] .sc-pr { justify-content: space-between; }
-  .sc-pr-banner { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid rgba(52,211,153,.4); border-radius: 5px; background: rgba(52,211,153,.08); }
-  .sc-pr-badge { font-family: "Geist Mono", monospace; font-size: 8.5px; font-weight: 600; padding: 3px 6px; border-radius: 4px; background: #34D399; color: #06281C; }
-  .sc-pr-banner span { font-family: "Geist Mono", monospace; font-size: 8px; color: #9AA0AA; }
+  .sc-pr-banner { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid rgba(52,211,153,.4); border-radius: 5px; background: rgba(52,211,153,.08); }
+  .sc-pr-badge { font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 600; padding: 2px 5px; border-radius: 4px; background: #34D399; color: #06281C; }
+  .sc-pr-banner span { font-family: "Geist Mono", monospace; font-size: 7.5px; color: #9AA0AA; }
   .sc-pr-route { margin-left: auto; color: #D7D9DD !important; }
-  .sc-pr-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
-  .sc-pr-block { border: 1px solid #242831; border-radius: 5px; padding: 7px 8px; background: #0D0E11; }
-  .sc-pr-block p + p { margin-top: 4px; }
-  .sc-pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-  .sc-pr-stat { border: 1px solid #262B33; border-radius: 4px; padding: 4px 3px; text-align: center; }
-  .sc-pr-stat b { display: block; font-family: "Geist Mono", monospace; font-size: 11px; color: #E7E9EC; font-variant-numeric: tabular-nums; }
-  .sc-pr-stat span { display: block; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 7px; color: #6D737D; }
-  .sc-pr-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 9px 9px; }
-  .sc-pr-steps .sc-step { grid-template-columns: 7px minmax(0, 1fr); padding: 6px 7px; }
+  .sc-pr-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6px; }
+  .sc-pr-block { border: 1px solid #242831; border-radius: 5px; padding: 5px 7px; background: #0D0E11; }
+  .sc-pr-block p + p { margin-top: 3px; }
+  .sc-pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .sc-pr-stat { border: 1px solid #262B33; border-radius: 4px; padding: 2px; text-align: center; }
+  .sc-pr-stat b { display: block; font-family: "Geist Mono", monospace; font-size: 9.5px; color: #E7E9EC; font-variant-numeric: tabular-nums; }
+  .sc-pr-stat span { display: block; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 6.5px; color: #6D737D; }
+  .sc-pr-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0 7px 6px; }
+  .sc-pr-steps .sc-step { grid-template-columns: 5px minmax(0, 1fr); padding: 4px 6px; }
   .sc-pr-steps .sc-step .sc-mark { align-self: start; margin-top: 3px; }
   .sc-pr-steps .sc-step-side { display: none; }
-  .sc-pr-steps .sc-step-title { font-size: 9px; }
+  .sc-pr-steps .sc-step-title { font-size: 8.5px; }
 
-  .sc-cursor { position: absolute; top: 0; left: 0; z-index: 20; width: 16px; height: 20px; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
-  .sc-cursor svg { display: block; width: 16px; height: 20px; }
+  .sc-cursor { position: absolute; top: 0; left: 0; z-index: 20; width: 14px; height: 18px; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .sc-cursor svg { display: block; width: 14px; height: 18px; }
   .sc-target { overflow: visible; }
-  .showcase-scene.is-active .sc-target { animation: sc-target-ring 1.8s 1.75s both; animation-play-state: var(--showcase-play, running); }
+  .showcase-scene.is-active .sc-target { animation: sc-target-ring .95s .84s both; animation-play-state: var(--showcase-play, running); }
   @keyframes sc-target-ring {
     0%, 100% { box-shadow: inset 2px 0 0 #E4F87A; }
     28% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 3px rgba(255,255,255,.24); }
     56% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 0 rgba(255,255,255,0); }
   }
   .showcase-scene[data-scene="evidence"] .sc-tab-shots { overflow: visible; }
-  .showcase-scene[data-scene="evidence"].is-active .sc-tab-shots { animation: sc-tab-on .28s 1.86s both, sc-tab-ring 1.8s 1.75s both; animation-play-state: var(--showcase-play, running), var(--showcase-play, running); }
   @keyframes sc-tab-ring {
     0%, 100% { box-shadow: none; }
     28% { box-shadow: 0 0 0 3px rgba(255,255,255,.24); }
     56% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
   }
 
-
   .showcase-scene[data-scene="evidence"] .sc-split { grid-template-columns: minmax(0, 1fr); }
-  .sc-evidence-summary, .sc-step-detail { border: 1px solid #242831; border-radius: 5px; padding: 6px 8px; margin-top: 2px; background: #0D0E11; }
-  .sc-pr-detail-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
-  .showcase-scene.is-active .sc-phone .phone-frame { animation: sc-phone-in .65s .5s both; animation-play-state: var(--showcase-play, running); }
-  @keyframes sc-phone-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
-  .showcase-scene.is-active .sc-pr-badge { animation: sc-stamp .55s .22s both; animation-play-state: var(--showcase-play, running); }
-  @keyframes sc-stamp { 0% { opacity: 0; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
+  .sc-evidence-summary, .sc-step-detail { border: 1px solid #242831; border-radius: 5px; padding: 4px 6px; margin-top: 2px; background: #0D0E11; }
+  .sc-pr-detail-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .showcase-scene.is-active .sc-phone .phone-frame { animation: sc-phone-in .35s .12s both; animation-play-state: var(--showcase-play, running); }
+  @keyframes sc-phone-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  .showcase-scene.is-active .sc-pr-badge { animation: sc-stamp .32s .06s both; animation-play-state: var(--showcase-play, running); }
+  @keyframes sc-stamp { 0% { opacity: 0; transform: scale(.95); } 100% { opacity: 1; transform: scale(1); } }
   @media (max-width: 1023px) {
-    .showcase-viewport { height: 640px; }
-    .sc-body { grid-template-columns: minmax(0, 1fr) 286px; }
-    .sc-split { grid-template-columns: minmax(0, 1fr) 236px; }
-    .phone-frame { width: 126px; }
+    .showcase-viewport { height: 540px; }
+    .sc-body { grid-template-columns: minmax(0, 1fr) 280px; }
+    .sc-split { grid-template-columns: minmax(0, 1fr) 190px; }
+    .phone-frame { width: 104px; }
   }
   @media (max-width: 900px) {
-    .showcase-stage { padding: 8px; }
-    .showcase-viewport { height: 620px; }
-    .showcase-scene { padding: 9px; gap: 7px; }
+    .showcase-viewport { height: 520px; }
+    .showcase-scene { padding: 7px; gap: 5px; }
     .sc-body { grid-template-columns: minmax(0, 1fr); }
     .sc-inspector { display: none; }
-    .sc-results-bar { padding: 7px 8px; }
+    .sc-results-bar { padding: 5px 7px; }
     .sc-filters { display: none; }
-    .sc-split { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+    .sc-split { grid-template-columns: minmax(0, 1fr); padding: 6px; }
     .sc-steps { display: none; }
     .sc-phone { border: 0; background: transparent; padding: 0; }
-    .phone-frame { width: 150px; }
-    .sc-phone-meta { max-width: 220px; margin: 8px auto 0; width: 100%; }
+    .phone-frame { width: 118px; }
+    .sc-phone-meta { max-width: 220px; margin: 5px auto 0; width: 100%; }
     .showcase-scene[data-scene="evidence"] .sc-steps { display: flex; }
     .showcase-scene[data-scene="evidence"] .sc-phone { display: none; }
-    .sc-drawer { height: 110px; }
-    .showcase-scene[data-scene="evidence"] .sc-drawer { height: 230px; }
-    .sc-drawer-head { padding: 6px 8px; gap: 6px; }
+    .sc-drawer { height: 88px; }
+    .showcase-scene[data-scene="evidence"] .sc-drawer { height: 206px; }
+    .sc-drawer-head { padding: 5px 7px; gap: 5px; }
     .sc-drawer-head > span { display: none; }
     .sc-drawer-tabs { margin-left: 0; overflow: hidden; }
     .sc-drawer-tabs span:nth-child(3), .sc-drawer-tabs span:nth-child(5), .sc-drawer-tabs span:nth-child(6) { display: none; }
-    .sc-evidence-grid { grid-template-columns: 128px minmax(0, 1fr); gap: 8px; }
+    .sc-evidence-grid { grid-template-columns: 120px minmax(0, 1fr); gap: 6px; }
     .sc-pr-steps { grid-template-columns: 1fr; }
     .sc-pr-steps .sc-step:nth-child(n+2) { display: none; }
     .sc-pr-grid { grid-template-columns: 1fr; }
-    .sc-metrics { gap: 4px 9px; padding: 8px 9px; }
+    .sc-metrics { gap: 3px 7px; padding: 5px 7px; }
     .sc-metric-right { display: none; }
-    .sc-pr { gap: 6px; padding: 7px; }
-    .sc-pr-block { padding: 6px 7px; }
+    .sc-pr { gap: 5px; padding: 6px; }
+    .sc-pr-block { padding: 4px 6px; }
     .showcase-scene[data-scene="pr"] .sc-pr-steps,
     .showcase-scene[data-scene="pr"] .sc-pr-detail { display: none; }
   }
   @media (max-width: 420px) {
-    .showcase-tab { padding: 7px 12px; font-size: 11.5px; }
-    .showcase-viewport { height: 600px; }
-    .phone-frame { width: 140px; }
+    .showcase-tab { padding: 6px 10px; font-size: 11px; }
+    .showcase-viewport { height: 500px; }
+    .phone-frame { width: 112px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .showcase-scene, .showcase-scene * { animation: none !important; transition: none !important; }
@@ -433,7 +430,7 @@
 
 <main>
   <!-- hero -->
-  <section class="mx-auto max-w-shell px-6 pt-16 pb-14 sm:pt-20">
+  <section class="mx-auto max-w-shell px-6 pt-12 pb-10 sm:pt-16">
     <div class="max-w-[820px]">
       <div class="eyebrow">Autonomous QA audits</div>
       <h1 class="mt-5 text-[44px] leading-[1.14] tracking-[-0.035em] font-medium sm:leading-[1.02] sm:text-[58px] lg:text-[66px]">
@@ -448,6 +445,346 @@
       <div class="mt-9 flex flex-wrap items-center gap-3">
         <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
         <a href="#console" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- console exhibit -->
+  <section id="console" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-8">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="max-w-[700px]">
+          <div class="eyebrow">The console</div>
+          <h2 class="mt-1 text-[24px] sm:text-[28px] leading-tight tracking-[-0.02em] font-medium">
+            Every case inspectable. <span class="text-faint">Every failure evidenced.</span>
+          </h2>
+        </div>
+        <a href="/app" class="link font-mono text-[10.5px] text-muted">Open /app</a>
+      </div>
+
+      <div id="showcase" class="showcase mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="showcase-tabs" role="tablist" aria-label="Interactive console demo views">
+            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="true" data-showcase="mobile" class="showcase-tab is-active">
+              <span>Test mobile apps</span>
+              <span class="showcase-tab-progress" aria-hidden="true"></span>
+            </button>
+            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="false" data-showcase="evidence" class="showcase-tab">
+              <span>Inspect failures</span>
+              <span class="showcase-tab-progress" aria-hidden="true"></span>
+            </button>
+            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="false" data-showcase="pr" class="showcase-tab">
+              <span>Verify every PR</span>
+              <span class="showcase-tab-progress" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="flex items-center gap-4">
+            <button type="button" id="showcase-toggle" class="font-mono text-[10px] text-muted hover:text-ink" aria-pressed="false">Pause demo</button>
+            <a id="showcase-open" href="/app?demo=mobile" class="link text-[10.5px] text-muted">Open full demo</a>
+          </div>
+        </div>
+
+        <figure class="mt-2">
+          <div id="showcase-stage" class="showcase-stage" role="tabpanel" aria-label="Zentriq console animated demo">
+            <div class="showcase-window">
+              <div class="showcase-chrome">
+                <i></i><i></i><i></i>
+                <span>zentriq.duckdns.org/app</span>
+                <em>zentriq</em>
+              </div>
+              <div class="showcase-viewport">
+
+                <!-- scene 1: mobile audit -->
+                <section class="showcase-scene is-active" data-scene="mobile" aria-hidden="false">
+                  <div class="sc-metrics">
+                    <div class="sc-metric"><span>Cases</span><b data-count="4">4</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="3">3</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="1">1</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Healed</span><b class="accent" data-count="1">1</b></div>
+                    <div class="sc-metric sc-metric-right"><span>4 / 4</span></div>
+                  </div>
+                  <div class="sc-body">
+                    <div class="sc-results">
+                      <div class="sc-results-bar">
+                        <b>Run steps</b><span class="sc-demo-tag">demo · mobile</span>
+                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
+                      </div>
+                      <div class="sc-split">
+                        <div class="sc-steps">
+                          <div class="sc-step sc-anim" style="--d:.04s" data-status="PASS">
+                            <span class="sc-step-index">01</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Swag Labs</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.9s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim" style="--d:.1s" data-status="PASS">
+                            <span class="sc-step-index">02</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Regression: console error must not reproduce</span><span class="sc-step-meta">TC-002 · P0 · Functional · Regression</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">3.5s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
+                            <span class="sc-step-index">03</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Required-field validation on 'Username' (empty submission)</span><span class="sc-step-meta">TC-003 · P1 · Negative · ECP</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">2.4s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim sc-target is-selected" style="--d:.22s" data-status="FAIL" data-cursor-target="step">
+                            <span class="sc-step-index">04</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-004 · P1 · UI/Responsive · Responsive/tap targets</span></span>
+                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.9s</span></span>
+                          </div>
+                          <div class="sc-step-detail sc-anim" style="--d:.26s">
+                            <div class="sc-row"><code>action</code><span>mobile_check</span></div>
+                            <div class="sc-row"><code>expected</code><span>Tap targets ≥ 44px, no horizontal overflow</span></div>
+                            <div class="sc-row"><code>elapsed</code><span>1.9s · heal tried once</span></div>
+                          </div>
+                        </div>
+                        <div class="sc-phone">
+                          <div class="sc-phone-head"><span>Mobile preview</span><b>TC-004</b></div>
+                          <div class="phone-frame">
+                            <span class="phone-notch"></span>
+                            <div class="phone-screen">
+                              <img src="/static/demo/saucedemo/tc-004.png" width="390" height="844" alt="Captured mobile screenshot of the Swag Labs login page" loading="lazy" decoding="async" />
+                            </div>
+                          </div>
+                          <div class="sc-phone-meta">
+                            <div><span>Viewport</span><b>390 × 844</b></div>
+                            <div class="sc-finding fail">2 tap targets under 44px · Username, Password</div>
+                            <div class="sc-finding pass">No horizontal overflow</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <aside class="sc-inspector sc-anim" style="--d:.16s">
+                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (21)</span></div>
+                      <div class="sc-assess">
+                        <div class="sc-assess-head">
+                          <div><b>Assessment report</b><small>TC-004 · step 4/4 · Completed</small></div>
+                          <span class="sc-status fail">● Fail</span>
+                        </div>
+                        <p class="sc-assess-sum">Mobile audit of the Swag Labs login page at 390×844, covering load health, validation and tap targets.</p>
+                        <div class="sc-pair sc-pair-fail"><label>Observed</label><p>2 tap targets under 44px: Username, Password</p></div>
+                        <div class="sc-pair"><label>Expected</label><p>Every interactive control is at least 44×44 CSS pixels.</p></div>
+                        <div class="sc-root"><label>Failure / root cause</label><p>Username and Password stay under 44px after the bounded locator heal.</p></div>
+                        <div class="sc-next"><label>Next step</label><p>Increase both field hit areas to 44px, then re-run this case.</p></div>
+                      </div>
+                    </aside>
+                  </div>
+                  <div class="sc-drawer">
+                    <div class="sc-drawer-head">
+                      <b>Inspection</b><span>TC-004 · Mobile viewport</span>
+                      <div class="sc-drawer-tabs"><span class="on">Console</span><span>Network</span><span>Page / Locator</span><span>Screenshots / Diff</span><span>Graph</span><span>Logs</span></div>
+                    </div>
+                    <div class="sc-drawer-body">
+                      <div class="sc-drawer-pane">
+                        <div class="sc-row warn"><code>console.error</code><span>1 console error · Permissions policy violation: unload is not allowed.</span></div>
+                        <div class="sc-row"><code>requests</code><span>7 requests observed · 0 failed responses</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sc-cursor" aria-hidden="true"><svg viewBox="0 0 16 20" fill="none"><path d="M1.5 1.5 13 10.5l-5.2.8 2.8 5.3-2.3 1.2-2.8-5.4L1.5 16.2V1.5Z" fill="#fff" stroke="#171717" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+                </section>
+
+                <!-- scene 2: failure evidence -->
+                <section class="showcase-scene" data-scene="evidence" aria-hidden="true">
+                  <div class="sc-metrics">
+                    <div class="sc-metric"><span>Cases</span><b data-count="4">4</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="3">3</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="1">1</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Healed</span><b class="accent" data-count="1">1</b></div>
+                    <div class="sc-metric sc-metric-right"><span>4 / 4</span></div>
+                  </div>
+                  <div class="sc-body">
+                    <div class="sc-results">
+                      <div class="sc-results-bar">
+                        <b>Run steps</b><span class="sc-demo-tag">demo · mobile</span>
+                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
+                      </div>
+                      <div class="sc-split">
+                        <div class="sc-steps">
+                          <div class="sc-step sc-anim" style="--d:.04s" data-status="PASS">
+                            <span class="sc-step-index">01</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Swag Labs</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.9s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim" style="--d:.1s" data-status="PASS">
+                            <span class="sc-step-index">02</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Regression: console error must not reproduce</span><span class="sc-step-meta">TC-002 · P0 · Functional · Regression</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">3.5s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
+                            <span class="sc-step-index">03</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Required-field validation on 'Username' (empty submission)</span><span class="sc-step-meta">TC-003 · P1 · Negative · ECP</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">2.4s</span></span>
+                          </div>
+                          <div class="sc-step sc-anim is-selected" style="--d:.22s" data-status="FAIL">
+                            <span class="sc-step-index">04</span><span class="sc-mark"></span>
+                            <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-004 · P1 · UI/Responsive · Responsive/tap targets</span></span>
+                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.9s</span></span>
+                          </div>
+                          <div class="sc-evidence-summary sc-anim" style="--d:.26s">
+                            <div class="sc-row"><code>viewport</code><span>390 × 844</span></div>
+                            <div class="sc-row warn"><code>tap target</code><span>2 under 44px · Username, Password</span></div>
+                            <div class="sc-row"><code>telemetry</code><span>7 requests · 1 console error · 0 failed</span></div>
+                            <div class="sc-row"><code>locator</code><span>healed to placeholder:Username</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <aside class="sc-inspector sc-anim" style="--d:.16s">
+                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (21)</span></div>
+                      <div class="sc-assess">
+                        <div class="sc-assess-head">
+                          <div><b>Assessment report</b><small>TC-004 · step 4/4 · Completed</small></div>
+                          <span class="sc-status fail">● Fail</span>
+                        </div>
+                        <p class="sc-assess-sum">Mobile audit of the Swag Labs login page at 390×844, covering load health, validation and tap targets.</p>
+                        <div class="sc-pair sc-pair-fail"><label>Observed</label><p>2 tap targets under 44px: Username, Password</p></div>
+                        <div class="sc-pair"><label>Expected</label><p>Every interactive control is at least 44×44 CSS pixels.</p></div>
+                        <div class="sc-root"><label>Failure / root cause</label><p>Username and Password stay under 44px after the bounded locator heal.</p></div>
+                        <div class="sc-next"><label>Next step</label><p>Increase both field hit areas to 44px, then re-run this case.</p></div>
+                      </div>
+                    </aside>
+                  </div>
+                  <div class="sc-drawer">
+                    <div class="sc-drawer-head">
+                      <b>Inspection</b><span>TC-004 · Mobile viewport</span>
+                      <div class="sc-drawer-tabs">
+                        <span class="sc-tab-console">Console</span><span>Network</span><span>Page / Locator</span><span class="sc-tab-shots" data-cursor-target="shots-tab">Screenshots / Diff</span><span>Graph</span><span>Logs</span>
+                      </div>
+                    </div>
+                    <div class="sc-drawer-body">
+                      <div class="sc-drawer-pane sc-pane-console">
+                        <div class="sc-row warn"><code>console.error</code><span>1 console error · Permissions policy violation: unload is not allowed.</span></div>
+                        <div class="sc-row"><code>requests</code><span>7 requests observed · 0 failed responses</span></div>
+                      </div>
+                      <div class="sc-drawer-pane sc-pane-evidence">
+                        <div class="sc-evidence-grid">
+                          <div class="sc-shot-card">
+                            <div class="sc-shot-head">TC-004 · screenshot</div>
+                            <img src="/static/demo/saucedemo/tc-004.png" width="390" height="844" alt="Captured mobile screenshot of the Swag Labs login page for the failing TC-004 step" loading="lazy" decoding="async" />
+                          </div>
+                          <div class="sc-evidence-meta">
+                            <h4>Captured evidence</h4>
+                            <p>Screenshot taken at 390 × 844 after the bounded locator heal; Username and Password remain under 44px.</p>
+                            <div class="sc-row warn"><code>tap target</code><span>2 under 44px · Username, Password</span></div>
+                            <div class="sc-row"><code>telemetry</code><span>7 requests · 1 console error · 0 failed</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sc-cursor" aria-hidden="true"><svg viewBox="0 0 16 20" fill="none"><path d="M1.5 1.5 13 10.5l-5.2.8 2.8 5.3-2.3 1.2-2.8-5.4L1.5 16.2V1.5Z" fill="#fff" stroke="#171717" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+                </section>
+
+                <!-- scene 3: PR regression report -->
+                <section class="showcase-scene" data-scene="pr" aria-hidden="true">
+                  <div class="sc-metrics">
+                    <div class="sc-metric"><span>Cases</span><b data-count="3">3</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="3">3</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="0">0</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
+                    <div class="sc-metric"><span>PR gate</span><b class="accent">Pass</b></div>
+                    <div class="sc-metric sc-metric-right"><span>3 / 3</span></div>
+                  </div>
+                  <div class="sc-body">
+                    <div class="sc-results">
+                      <div class="sc-results-bar">
+                        <b>Run steps</b><span class="sc-demo-tag">demo · pr</span>
+                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
+                      </div>
+                      <div class="sc-pr">
+                        <div class="sc-pr-banner sc-anim" style="--d:.06s">
+                          <span class="sc-pr-badge">No Regressions</span>
+                          <span>Merge gate pass</span>
+                          <span class="sc-pr-route">changed /</span>
+                        </div>
+                        <div class="sc-pr-grid">
+                          <div class="sc-pr-block sc-anim" style="--d:.12s">
+                            <label>Summary</label>
+                            <p>3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: pass.</p>
+                            <p>PR regression audit for the Swag Labs login page, covering load health, console errors and required-field validation.</p>
+                          </div>
+                          <div class="sc-pr-block sc-anim" style="--d:.18s">
+                            <label>Tests run</label>
+                            <div class="sc-pr-stats">
+                              <div class="sc-pr-stat"><b data-count="3">3</b><span>Total</span></div>
+                              <div class="sc-pr-stat"><b data-count="3">3</b><span>Passed</span></div>
+                              <div class="sc-pr-stat"><b data-count="0">0</b><span>Failed</span></div>
+                              <div class="sc-pr-stat"><b data-count="0">0</b><span>Blocked</span></div>
+                              <div class="sc-pr-stat"><b>0/0</b><span>P0/P1 fail</span></div>
+                              <div class="sc-pr-stat"><b>0</b><span>Healed</span></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="sc-pr-grid">
+                          <div class="sc-pr-block sc-anim" style="--d:.24s">
+                            <label>Areas for improvement</label>
+                            <p>No testability findings were recorded for this run.</p>
+                          </div>
+                          <div class="sc-pr-block sc-anim" style="--d:.28s">
+                            <label>Failed / slow HTTP requests</label>
+                            <p>No failed or slow HTTP requests were captured.</p>
+                          </div>
+                        </div>
+                        <div class="sc-pr-block sc-pr-detail sc-anim" style="--d:.32s">
+                          <label>Verification details</label>
+                          <div class="sc-pr-detail-rows">
+                            <div class="sc-row"><code>changed paths</code><span>/</span></div>
+                            <div class="sc-row"><code>merge rule</code><span>P0/P1 failures block merge</span></div>
+                            <div class="sc-row"><code>http</code><span>14 requests · 0 failed · 0 slow</span></div>
+                            <div class="sc-row"><code>artifacts</code><span>Excel report · pytest suite · CI workflow</span></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="sc-pr-steps">
+                        <div class="sc-step sc-anim" style="--d:.36s" data-status="PASS">
+                          <span class="sc-mark"></span>
+                          <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Swag Labs</span><span class="sc-step-meta">TC-001 · P0</span></span>
+                        </div>
+                        <div class="sc-step sc-anim" style="--d:.4s" data-status="PASS">
+                          <span class="sc-mark"></span>
+                          <span class="sc-step-main"><span class="sc-step-title">Console error regression check</span><span class="sc-step-meta">TC-002 · P0</span></span>
+                        </div>
+                        <div class="sc-step sc-anim" style="--d:.44s" data-status="PASS">
+                          <span class="sc-mark"></span>
+                          <span class="sc-step-main"><span class="sc-step-title">Required-field validation on 'Username'</span><span class="sc-step-meta">TC-003 · P1</span></span>
+                        </div>
+                      </div>
+                    </div>
+                    <aside class="sc-inspector sc-anim" style="--d:.16s">
+                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (15)</span></div>
+                      <div class="sc-assess">
+                        <div class="sc-assess-head">
+                          <div><b>Assessment report</b><small>TC-001 · step 1/3 · Completed</small></div>
+                          <span class="sc-status pass">● Pass</span>
+                        </div>
+                        <p class="sc-assess-sum">PR regression audit for the Swag Labs login page, covering load health, console errors and required-field validation.</p>
+                        <div class="sc-pair"><label>Observed</label><p>Loaded Swag Labs at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.</p></div>
+                        <div class="sc-pair"><label>Expected</label><p>Page loads with a non-empty title and zero page errors or 5xx responses.</p></div>
+                        <div class="sc-next"><label>Next step</label><p>No action required. Keep this step in the regression suite.</p></div>
+                      </div>
+                    </aside>
+                  </div>
+                  <div class="sc-drawer">
+                    <div class="sc-drawer-head">
+                      <b>Inspection</b><span>TC-001 · Initial load smoke check</span>
+                      <div class="sc-drawer-tabs"><span class="on">Console</span><span>Network</span><span>Page / Locator</span><span>Screenshots / Diff</span><span>Graph</span><span>Logs</span></div>
+                    </div>
+                    <div class="sc-drawer-body">
+                      <div class="sc-drawer-pane">
+                        <div class="sc-row warn"><code>console.error</code><span>1 console error · Permissions policy violation: unload is not allowed.</span></div>
+                        <div class="sc-row"><code>requests</code><span>7 requests observed · 0 failed responses</span></div>
+                        <div class="sc-row"><code>pr gate</code><span>Pass · 0 P0/P1 failures</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+              </div>
+            </div>
+          </div>
+        </figure>
       </div>
     </div>
   </section>
@@ -608,342 +945,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- console exhibit -->
-  <section id="console" class="border-t border-line">
-    <div class="mx-auto max-w-shell px-6 py-16">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="max-w-[640px]">
-          <div class="eyebrow">The console</div>
-          <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">
-            Every case inspectable. <span class="text-faint">Every failure evidenced.</span>
-          </h2>
-        </div>
-        <a href="/app" class="link font-mono text-[11px] text-muted">Open /app</a>
-      </div>
-
-      <div id="showcase" class="showcase mt-8">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="showcase-tabs" role="tablist" aria-label="Interactive console demo views">
-            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="true" data-showcase="mobile" class="showcase-tab is-active">
-              <span>Test mobile apps</span>
-              <span class="showcase-tab-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="false" data-showcase="evidence" class="showcase-tab">
-              <span>Inspect failures</span>
-              <span class="showcase-tab-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" role="tab" aria-controls="showcase-stage" aria-selected="false" data-showcase="pr" class="showcase-tab">
-              <span>Verify every PR</span>
-              <span class="showcase-tab-progress" aria-hidden="true"></span>
-            </button>
-          </div>
-          <div class="flex items-center gap-4">
-            <button type="button" id="showcase-toggle" class="font-mono text-[10.5px] text-muted hover:text-ink" aria-pressed="false">Pause demo</button>
-            <a id="showcase-open" href="/app?demo=mobile" class="link text-[11px] text-muted">Open full demo</a>
-          </div>
-        </div>
-
-        <figure class="mt-4">
-          <div id="showcase-stage" class="showcase-stage" role="tabpanel" aria-label="Zentriq console animated demo">
-            <div class="showcase-window">
-              <div class="showcase-chrome">
-                <i></i><i></i><i></i>
-                <span>zentriq.duckdns.org/app</span>
-                <em>zentriq</em>
-              </div>
-              <div class="showcase-viewport">
-
-                <!-- scene 1: mobile audit -->
-                <section class="showcase-scene is-active" data-scene="mobile" aria-hidden="false">
-                  <div class="sc-metrics">
-                    <div class="sc-metric"><span>Cases</span><b data-count="3">3</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="2">2</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="1">1</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Healed</span><b class="accent" data-count="1">1</b></div>
-                    <div class="sc-metric sc-metric-right"><span>3 / 3</span></div>
-                  </div>
-                  <div class="sc-body">
-                    <div class="sc-results">
-                      <div class="sc-results-bar">
-                        <b>Run steps</b><span class="sc-demo-tag">demo · mobile</span>
-                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
-                      </div>
-                      <div class="sc-split">
-                        <div class="sc-steps">
-                          <div class="sc-step sc-anim" style="--d:.08s" data-status="PASS">
-                            <span class="sc-step-index">01</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Example Domain</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">0.8s</span></span>
-                          </div>
-                          <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
-                            <span class="sc-step-index">02</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Navigation link 'Learn more' resolves</span><span class="sc-step-meta">TC-002 · P1 · Functional · Navigation</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.8s</span></span>
-                          </div>
-                          <div class="sc-step sc-anim sc-target is-selected" style="--d:.24s" data-status="FAIL" data-cursor-target="step">
-                            <span class="sc-step-index">03</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-003 · P1 · UI/Responsive · Responsive/tap targets</span></span>
-                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
-                          </div>
-                          <div class="sc-step-detail sc-anim" style="--d:.34s">
-                            <div class="sc-row"><code>action</code><span>mobile_check</span></div>
-                            <div class="sc-row"><code>viewport</code><span>390 × 844</span></div>
-                            <div class="sc-row"><code>expected</code><span>Tap targets ≥ 44px, no horizontal overflow</span></div>
-                            <div class="sc-row"><code>elapsed</code><span>1.5s · heal tried once</span></div>
-                          </div>
-                        </div>
-                        <div class="sc-phone">
-                          <div class="sc-phone-head"><span>Mobile preview</span><b>TC-003</b></div>
-                          <div class="phone-frame">
-                            <span class="phone-notch"></span>
-                            <div class="phone-screen">
-                              <img src="/static/demo/mobile/tc-003.png" width="390" height="876" alt="Captured mobile screenshot of Example Domain with a Learn more link" loading="lazy" decoding="async" />
-                            </div>
-                          </div>
-                          <div class="sc-phone-meta">
-                            <div><span>Viewport</span><b>390 × 844</b></div>
-                            <div class="sc-finding fail">1 tap target under 44px · Learn more</div>
-                            <div class="sc-finding pass">No horizontal overflow</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <aside class="sc-inspector sc-anim" style="--d:.28s">
-                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (18)</span></div>
-                      <div class="sc-assess">
-                        <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · Completed</small></div>
-                          <span class="sc-status fail">● Fail</span>
-                        </div>
-                        <p class="sc-assess-sum">Mobile audit of Example Domain at 390×844, covering initial load, navigation and responsive layout.</p>
-                        <div class="sc-pair sc-pair-fail"><label>Observed</label><p>1 tap target under 44px: “Learn more”</p></div>
-                        <div class="sc-pair"><label>Expected</label><p>Every interactive control is at least 44×44 CSS pixels.</p></div>
-                        <div class="sc-root"><label>Failure / root cause</label><p>“Learn more” stays under 44px after the bounded locator heal. The underlying tap target was not fixed.</p></div>
-                        <div class="sc-next"><label>Next step</label><p>Increase the tap target to 44px, then re-run this case.</p></div>
-                        <div class="sc-facts"><span>P1</span><span>UI / Responsive</span><span>390×844</span><span>2 requests</span></div>
-                      </div>
-                    </aside>
-                  </div>
-                  <div class="sc-drawer">
-                    <div class="sc-drawer-head">
-                      <b>Inspection</b><span>TC-003 · Mobile viewport</span>
-                      <div class="sc-drawer-tabs"><span class="on">Console</span><span>Network</span><span>Page / Locator</span><span>Screenshots / Diff</span><span>Graph</span><span>Logs</span></div>
-                    </div>
-                    <div class="sc-drawer-body">
-                      <div class="sc-drawer-pane">
-                        <div class="sc-row"><code>console.error</code><span>No console or page errors captured for this step.</span></div>
-                        <div class="sc-row"><code>requests</code><span>2 requests observed · 0 failed responses</span></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="sc-cursor" aria-hidden="true"><svg viewBox="0 0 16 20" fill="none"><path d="M1.5 1.5 13 10.5l-5.2.8 2.8 5.3-2.3 1.2-2.8-5.4L1.5 16.2V1.5Z" fill="#fff" stroke="#171717" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
-                </section>
-
-                <!-- scene 2: failure evidence -->
-                <section class="showcase-scene" data-scene="evidence" aria-hidden="true">
-                  <div class="sc-metrics">
-                    <div class="sc-metric"><span>Cases</span><b data-count="3">3</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="2">2</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="1">1</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Healed</span><b class="accent" data-count="1">1</b></div>
-                    <div class="sc-metric sc-metric-right"><span>3 / 3</span></div>
-                  </div>
-                  <div class="sc-body">
-                    <div class="sc-results">
-                      <div class="sc-results-bar">
-                        <b>Run steps</b><span class="sc-demo-tag">demo · mobile</span>
-                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
-                      </div>
-                      <div class="sc-split">
-                        <div class="sc-steps">
-                          <div class="sc-step sc-anim" style="--d:.08s" data-status="PASS">
-                            <span class="sc-step-index">01</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Example Domain</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">0.8s</span></span>
-                          </div>
-                          <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
-                            <span class="sc-step-index">02</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Navigation link 'Learn more' resolves</span><span class="sc-step-meta">TC-002 · P1 · Functional · Navigation</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.8s</span></span>
-                          </div>
-                          <div class="sc-step sc-anim is-selected" style="--d:.24s" data-status="FAIL">
-                            <span class="sc-step-index">03</span><span class="sc-mark"></span>
-                            <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-003 · P1 · UI/Responsive · Responsive/tap targets</span></span>
-                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
-                          </div>
-                          <div class="sc-evidence-summary sc-anim" style="--d:.34s">
-                            <div class="sc-row"><code>viewport</code><span>390 × 844</span></div>
-                            <div class="sc-row warn"><code>tap target</code><span>1 under 44px · Learn more</span></div>
-                            <div class="sc-row"><code>overflow</code><span>0px horizontal overflow</span></div>
-                            <div class="sc-row"><code>telemetry</code><span>2 requests · 0 console errors · 0 failed</span></div>
-                            <div class="sc-row"><code>locator</code><span>healed to text:Learn more</span></div>
-                            <div class="sc-row"><code>action</code><span>mobile_check · 1.5s</span></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <aside class="sc-inspector sc-anim" style="--d:.28s">
-                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (18)</span></div>
-                      <div class="sc-assess">
-                        <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · Completed</small></div>
-                          <span class="sc-status fail">● Fail</span>
-                        </div>
-                        <p class="sc-assess-sum">Mobile audit of Example Domain at 390×844, covering initial load, navigation and responsive layout.</p>
-                        <div class="sc-pair sc-pair-fail"><label>Observed</label><p>1 tap target under 44px: “Learn more”</p></div>
-                        <div class="sc-pair"><label>Expected</label><p>Every interactive control is at least 44×44 CSS pixels.</p></div>
-                        <div class="sc-root"><label>Failure / root cause</label><p>“Learn more” stays under 44px after the bounded locator heal. The underlying tap target was not fixed.</p></div>
-                        <div class="sc-next"><label>Next step</label><p>Increase the tap target to 44px, then re-run this case.</p></div>
-                      </div>
-                    </aside>
-                  </div>
-                  <div class="sc-drawer">
-                    <div class="sc-drawer-head">
-                      <b>Inspection</b><span>TC-003 · Mobile viewport</span>
-                      <div class="sc-drawer-tabs">
-                        <span class="sc-tab-console">Console</span><span>Network</span><span>Page / Locator</span><span class="sc-tab-shots" data-cursor-target="shots-tab">Screenshots / Diff</span><span>Graph</span><span>Logs</span>
-                      </div>
-                    </div>
-                    <div class="sc-drawer-body">
-                      <div class="sc-drawer-pane sc-pane-console">
-                        <div class="sc-row"><code>console.error</code><span>No console or page errors captured for this step.</span></div>
-                        <div class="sc-row"><code>requests</code><span>2 requests observed · 0 failed responses</span></div>
-                      </div>
-                      <div class="sc-drawer-pane sc-pane-evidence">
-                        <div class="sc-evidence-grid">
-                          <div class="sc-shot-card">
-                            <div class="sc-shot-head">TC-003 · screenshot</div>
-                            <img src="/static/demo/mobile/tc-003.png" width="390" height="876" alt="Captured mobile screenshot for the failing TC-003 step" loading="lazy" decoding="async" />
-                          </div>
-                          <div class="sc-evidence-meta">
-                            <h4>Captured evidence</h4>
-                            <p>Screenshot taken at 390 × 844 after the bounded locator heal, with the tap target still under 44px.</p>
-                            <div class="sc-row warn"><code>tap target</code><span>1 under 44px · Learn more</span></div>
-                            <div class="sc-row"><code>overflow</code><span>0px horizontal overflow</span></div>
-                            <div class="sc-row"><code>telemetry</code><span>2 requests · 0 console errors · 0 failed</span></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="sc-cursor" aria-hidden="true"><svg viewBox="0 0 16 20" fill="none"><path d="M1.5 1.5 13 10.5l-5.2.8 2.8 5.3-2.3 1.2-2.8-5.4L1.5 16.2V1.5Z" fill="#fff" stroke="#171717" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
-                </section>
-
-                <!-- scene 3: PR regression report -->
-                <section class="showcase-scene" data-scene="pr" aria-hidden="true">
-                  <div class="sc-metrics">
-                    <div class="sc-metric"><span>Cases</span><b data-count="3">3</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Pass</span><b class="pass" data-count="3">3</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Fail</span><b class="fail" data-count="0">0</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>PR gate</span><b class="accent">Pass</b></div>
-                    <div class="sc-metric sc-metric-right"><span>3 / 3</span></div>
-                  </div>
-                  <div class="sc-body">
-                    <div class="sc-results">
-                      <div class="sc-results-bar">
-                        <b>Run steps</b><span class="sc-demo-tag">demo · pr</span>
-                        <div class="sc-filters"><span class="on">All</span><span class="pass">Passed</span><span class="fail">Failed</span><span class="block">Blocked</span></div>
-                      </div>
-                      <div class="sc-pr">
-                        <div class="sc-pr-banner sc-anim" style="--d:.12s">
-                          <span class="sc-pr-badge">No Regressions</span>
-                          <span>Merge gate pass</span>
-                          <span class="sc-pr-route">changed /</span>
-                        </div>
-                        <div class="sc-pr-grid">
-                          <div class="sc-pr-block sc-anim" style="--d:.2s">
-                            <label>Summary</label>
-                            <p>3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: pass.</p>
-                            <p>PR regression audit for the changed route, covering initial load, navigation and route rendering.</p>
-                          </div>
-                          <div class="sc-pr-block sc-anim" style="--d:.26s">
-                            <label>Tests run</label>
-                            <div class="sc-pr-stats">
-                              <div class="sc-pr-stat"><b data-count="3">3</b><span>Total</span></div>
-                              <div class="sc-pr-stat"><b data-count="3">3</b><span>Passed</span></div>
-                              <div class="sc-pr-stat"><b data-count="0">0</b><span>Failed</span></div>
-                              <div class="sc-pr-stat"><b data-count="0">0</b><span>Blocked</span></div>
-                              <div class="sc-pr-stat"><b>0/0</b><span>P0/P1 fail</span></div>
-                              <div class="sc-pr-stat"><b>0</b><span>Healed</span></div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="sc-pr-grid">
-                          <div class="sc-pr-block sc-anim" style="--d:.32s">
-                            <label>Areas for improvement</label>
-                            <p>No testability findings were recorded for this run.</p>
-                          </div>
-                          <div class="sc-pr-block sc-anim" style="--d:.36s">
-                            <label>Failed / slow HTTP requests</label>
-                            <p>No failed or slow HTTP requests were captured.</p>
-                          </div>
-                        </div>
-                        <div class="sc-pr-block sc-pr-detail sc-anim" style="--d:.4s">
-                          <label>Verification details</label>
-                          <div class="sc-pr-detail-rows">
-                            <div class="sc-row"><code>changed paths</code><span>/</span></div>
-                            <div class="sc-row"><code>merge rule</code><span>P0/P1 failures block merge</span></div>
-                            <div class="sc-row"><code>http</code><span>2 requests · 0 failed · 0 slow</span></div>
-                            <div class="sc-row"><code>artifacts</code><span>Excel report · pytest suite · CI workflow</span></div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="sc-pr-steps">
-                        <div class="sc-step sc-anim" style="--d:.44s" data-status="PASS">
-                          <span class="sc-mark"></span>
-                          <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Example Domain</span><span class="sc-step-meta">TC-001 · P0</span></span>
-                        </div>
-                        <div class="sc-step sc-anim" style="--d:.5s" data-status="PASS">
-                          <span class="sc-mark"></span>
-                          <span class="sc-step-main"><span class="sc-step-title">Navigation link 'Learn more' resolves</span><span class="sc-step-meta">TC-002 · P1</span></span>
-                        </div>
-                        <div class="sc-step sc-anim" style="--d:.56s" data-status="PASS">
-                          <span class="sc-mark"></span>
-                          <span class="sc-step-main"><span class="sc-step-title">Changed route loads: /</span><span class="sc-step-meta">TC-003 · P1</span></span>
-                        </div>
-                      </div>
-                    </div>
-                    <aside class="sc-inspector sc-anim" style="--d:.28s">
-                      <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (15)</span></div>
-                      <div class="sc-assess">
-                        <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-001 · step 1/3 · Completed</small></div>
-                          <span class="sc-status pass">● Pass</span>
-                        </div>
-                        <p class="sc-assess-sum">PR regression audit for the changed route, covering initial load, navigation and route rendering.</p>
-                        <div class="sc-pair"><label>Observed</label><p>Loaded Example Domain at https://example.com/ with 0 page errors and 0 5xx responses.</p></div>
-                        <div class="sc-pair"><label>Expected</label><p>Page loads with a non-empty title and zero console errors and 5xx responses.</p></div>
-                        <div class="sc-next"><label>Next step</label><p>No action required. Keep this step in the regression suite.</p></div>
-                        <div class="sc-facts"><span>P0</span><span>Smoke</span><span>gate pass</span><span>2 requests</span></div>
-                      </div>
-                    </aside>
-                  </div>
-                  <div class="sc-drawer">
-                    <div class="sc-drawer-head">
-                      <b>Inspection</b><span>TC-001 · Initial load smoke check</span>
-                      <div class="sc-drawer-tabs"><span class="on">Console</span><span>Network</span><span>Page / Locator</span><span>Screenshots / Diff</span><span>Graph</span><span>Logs</span></div>
-                    </div>
-                    <div class="sc-drawer-body">
-                      <div class="sc-drawer-pane">
-                        <div class="sc-row"><code>console.error</code><span>No console or page errors captured for this step.</span></div>
-                        <div class="sc-row"><code>requests</code><span>2 requests observed · 0 failed responses</span></div>
-                        <div class="sc-row"><code>pr gate</code><span>Pass · 0 P0/P1 failures</span></div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-              </div>
-            </div>
-          </div>
-        </figure>
       </div>
     </div>
   </section>
@@ -1260,7 +1261,7 @@ jobs:
     var start = performance.now();
     els.forEach(function (el) { el.textContent = "0"; });
     function frame(now) {
-      var p = Math.min(1, (now - start) / 750);
+      var p = Math.min(1, (now - start) / 320);
       var e = 1 - Math.pow(1 - p, 3);
       els.forEach(function (el) {
         var to = parseInt(el.dataset.count, 10) || 0;
@@ -1303,7 +1304,7 @@ jobs:
       { transform: "translate(" + tx + "px," + ty + "px) scale(1)", opacity: 1, offset: 0.78 },
       { transform: "translate(" + tx + "px," + ty + "px) scale(1)", opacity: 1, offset: 0.94 },
       { transform: "translate(" + tx + "px," + ty + "px) scale(1)", opacity: 0, offset: 1 }
-    ], { duration: 2400, delay: 250, fill: "both", easing: "cubic-bezier(.3,.1,.2,1)" });
+    ], { duration: 1150, delay: 50, fill: "both", easing: "cubic-bezier(.3,.1,.2,1)" });
     cursorAnims.push(anim);
     if (!running) anim.pause();
   }

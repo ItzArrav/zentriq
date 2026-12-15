@@ -305,6 +305,26 @@ def _testability_sheet(ws: Worksheet, plan: TestPlan, snapshot: dict) -> None:
             ),
         ).font = Font(bold=True, color=NAVY, size=11)
         row += 1
+        lh = audit.lighthouse
+        if lh is not None and lh.available:
+            scores = ", ".join(f"{key} {value:.0f}" for key, value in lh.scores.items())
+            metrics = " | ".join(
+                f"{key}={value}"
+                for key, value in lh.metrics.items()
+                if key not in ("duration_ms",) and value is not None
+            )
+            ws.cell(row=row, column=1, value="Lighthouse mobile scores").font = Font(size=9, bold=True)
+            ws.cell(row=row, column=2, value=scores).font = Font(size=9)
+            ws.cell(row=row, column=3, value=f"Trace {lh.fetched_at}").font = Font(size=9)
+            row += 1
+            if metrics:
+                ws.cell(row=row, column=1, value="Lighthouse metrics").font = Font(size=9, bold=True)
+                ws.cell(row=row, column=2, value=metrics).font = Font(size=9)
+                row += 1
+        elif lh is not None and lh.error:
+            ws.cell(row=row, column=1, value="Lighthouse trace").font = Font(size=9, bold=True)
+            ws.cell(row=row, column=2, value=lh.error).font = Font(size=9)
+            row += 1
         for check in audit.checks:
             values = [
                 check.category.title(),

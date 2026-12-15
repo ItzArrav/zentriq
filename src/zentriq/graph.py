@@ -17,6 +17,7 @@ from .crawler import capture_pages, capture_snapshot
 from .db import get_session
 from .events import bus
 from .executor import attempt_case, capture_case, finalize_failure, live_elements
+from .lighthouse import run_lighthouse
 from .models import Run
 from .rag import retrieve_memories
 from .reporter import generate_report
@@ -96,6 +97,27 @@ async def crawl_node(state: QAState) -> dict:
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError(f"Crawl failed: {type(exc).__name__}: {exc}") from exc
 
+    if state.get("lighthouse", True):
+        try:
+            lh = await run_lighthouse(state["url"])
+            snapshot["lighthouse"] = lh.model_dump(mode="json")
+            await bus.emit(
+                rid,
+                "phase",
+                phase="crawl",
+                message=(
+                    "Lighthouse mobile scores: "
+                    + ", ".join(f"{k} {v:.0f}" for k, v in lh.scores.items())
+                    if lh.available
+                    else f"Lighthouse trace skipped: {lh.error[:160]}"
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001
+            snapshot["lighthouse"] = {
+                "available": False,
+                "error": f"{type(exc).__name__}: {exc}"[:300],
+            }
+
     await bus.emit(
         rid,
         "snapshot",
@@ -113,6 +135,10 @@ async def crawl_node(state: QAState) -> dict:
             "failed_requests": len(snapshot.get("failed_requests", [])),
             "load_ms": snapshot.get("load_ms"),
             "a11y": snapshot.get("a11y", {}),
+            "lighthouse": {
+                "available": bool((snapshot.get("lighthouse") or {}).get("available")),
+                "scores": (snapshot.get("lighthouse") or {}).get("scores") or {},
+            },
             "site_pages": len(snapshot.get("site_pages", [])),
             "settings": {"max_elements": settings.zentriq_max_elements},
         },

@@ -59,6 +59,7 @@ from .models import (
     Workspace,
 )
 from .rag import retrieve_memories
+from .repo_fixer import fix_repository
 from .schemas import (
     AdminKeyIn,
     AdminLoginIn,
@@ -72,6 +73,7 @@ from .schemas import (
     CreateWorkspaceRequest,
     DeviceIn,
     DomainIn,
+    FixRequest,
     IntegrationRequestIn,
     InviteAcceptIn,
     InviteIn,
@@ -2090,6 +2092,80 @@ async def run_suite(
             }
             stored.stats = stats
             await session.commit()
+    return result
+
+
+@app.post("/api/v1/runs/{run_id}/fix")
+async def fix_run(
+    run_id: str,
+    payload: FixRequest | None = None,
+    workspace: Workspace = Depends(require_api_key),
+) -> dict:
+    """Generate a grounded patch for the target GitHub repo, push a branch and open a PR."""
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+        if run.status != "COMPLETED" or not run.plan:
+            raise HTTPException(status_code=409, detail="Run has no completed plan to fix")
+        plan = TestPlan.model_validate(run.plan)
+        config = dict(run.config or {})
+        ws = await session.get(Workspace, workspace.id)
+        ws_settings = (ws.settings or {}) if ws else {}
+    repo = ((payload.repo if payload else None) or config.get("repo") or "").strip()
+    if not repo:
+        raise HTTPException(status_code=400, detail="No GitHub repo configured. Pass repo as owner/name.")
+    token = await github_app.repo_token(repo)
+    if not token:
+        raise HTTPException(status_code=400, detail="GitHub token is not configured (GITHUB_TOKEN or GitHub App).")
+    base_branch = (payload.base_branch if payload else None) or config.get("base_branch")
+    dry_run = bool(payload.dry_run) if payload else False
+    open_pr = bool(payload.open_pr) if payload else True
+    result = await fix_repository(
+        plan,
+        repo=repo,
+        token=token,
+        base_branch=base_branch,
+        run_id=str(rid),
+        dry_run=dry_run,
+        open_pr=open_pr,
+        model=ws_settings.get("healer_model") or ws_settings.get("planner_model"),
+        artifact_dir=settings.runs_dir / str(rid),
+    )
+    result["run_id"] = str(rid)
+    result["fixed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    async with get_session() as session:
+        stored = await session.get(Run, rid)
+        if stored is not None:
+            stats = dict(stored.stats or {})
+            stats["last_fix"] = {
+                "status": result.get("status"),
+                "summary": result.get("summary") or result.get("error"),
+                "repo": repo,
+                "branch": result.get("branch"),
+                "pr": result.get("pr"),
+                "files": result.get("files") or [],
+                "source": result.get("source") or result.get("error"),
+                "fixed_at": result.get("fixed_at"),
+            }
+            stored.stats = stats
+            await session.commit()
+    await bus.emit(
+        str(rid),
+        "fix",
+        phase="fix",
+        message=str(result.get("summary") or result.get("error") or result.get("status")),
+        payload={
+            "status": result.get("status"),
+            "branch": result.get("branch"),
+            "pr": result.get("pr"),
+            "files": result.get("files") or [],
+        },
+    )
     return result
 
 

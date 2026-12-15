@@ -115,3 +115,30 @@ def test_site_audit_is_exported_to_markdown(snapshot) -> None:
     markdown = generate_markdown(plan, {"generated_at": "now", "via": "deterministic"})
     assert "## Site audit" in markdown
     assert "Score:" in markdown
+
+
+def test_site_audit_merges_lighthouse_scores() -> None:
+    snapshot = {
+        "url": "https://example.test",
+        "title": "Example QA audit workspace",
+        "a11y": {"unnamed_controls": 0, "h1_count": 1, "images_missing_alt": 0, "has_viewport_meta": True},
+        "https": True,
+        "response_headers": None,
+        "lighthouse": {
+            "available": True,
+            "filled_at": "now",
+            "scores": {"performance": 42.0, "accessibility": 91.0, "best-practices": 88.0, "seo": 100.0},
+            "metrics": {"lcp_ms": 4200.0},
+            "failed_audits": [{"id": "largest-contentful-paint", "title": "LCP is high"}],
+        },
+    }
+
+    audit = build_site_audit(snapshot)
+    by_id = {c.id: c for c in audit.checks}
+
+    assert audit.lighthouse is not None
+    assert audit.lighthouse.available is True
+    assert by_id["lh-performance"].status == "fail"
+    assert by_id["lh-accessibility"].status == "pass"
+    assert by_id["lh-best-practices"].status == "warn"
+    assert by_id["lh-seo"].status == "pass"

@@ -136,11 +136,21 @@ class SiteAuditCheck(BaseModel):
     fix: str = ""
 
 
+class LighthouseAudit(BaseModel):
+    available: bool = False
+    error: str = ""
+    fetched_at: str = ""
+    scores: dict[str, float] = Field(default_factory=dict)
+    metrics: dict[str, float | str | None] = Field(default_factory=dict)
+    failed_audits: list[dict] = Field(default_factory=list)
+
+
 class SiteAudit(BaseModel):
     url: str = ""
     score: int = 0
     counts: dict[str, int] = Field(default_factory=dict)
     checks: list[SiteAuditCheck] = Field(default_factory=list)
+    lighthouse: LighthouseAudit | None = None
 
 
 class TestPlan(BaseModel):
@@ -236,6 +246,13 @@ class WorkspaceRename(BaseModel):
 
 class SuiteRunRequest(BaseModel):
     case_ids: list[str] | None = Field(default=None, max_length=30)
+
+
+class FixRequest(BaseModel):
+    repo: str | None = None
+    base_branch: str | None = None
+    dry_run: bool = False
+    open_pr: bool = True
 
 
 class PrWebhookRequest(BaseModel):

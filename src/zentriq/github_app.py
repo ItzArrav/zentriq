@@ -59,6 +59,14 @@ async def installation_token(repo: str) -> str | None:
         return token_response.json().get("token")
 
 
+async def repo_token(repo: str) -> str | None:
+    """Return a PAT when configured, otherwise a short-lived App installation token."""
+    token = get_settings().github_token.strip()
+    if token:
+        return token
+    return await installation_token(repo)
+
+
 async def create_check_run(
     *,
     repo: str,

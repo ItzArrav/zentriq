@@ -42,14 +42,15 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
   A failed heal is recorded, screenshotted, and reported; HTTP 5xx / app crashes are never "healed over".
 - **Visual regression** — the landing screenshot is diffed against the previous completed run of the
   same URL; the changed-pixel percentage and a diff image ship with the run.
-- **WCAG scan** — axe-core (bundled) runs at WCAG 2.0/2.1 A/AA alongside heuristic a11y checks.
+- **Site audit + Lighthouse** — deterministic SEO, performance, security-header and accessibility checks plus a mobile **Lighthouse** trace (scores, FCP/LCP/TBT/CLS/TTI/TTFB, transfer weight, failed audits).
 - **RAG defect memory** — failures, healed locators and testability findings are embedded into Postgres
   (pgvector) per workspace + domain, then recalled on later runs to add regression coverage.
 - **Guardrails** — destructive controls (delete, logout, checkout, purchase, pay) are blocked at plan *and*
   execute time; SSRF protection validates the target and every browser subresource.
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
-- **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects` exposed to IDE agents.
+- **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects`, `zentriq_run_suite`, `zentriq_fix_repository`, `zentriq_file_issues` exposed to IDE agents.
+- **Fix + PR loop** — re-run the generated suite per case via API/MCP, then let Zentriq clone the target GitHub repo, ground a small patch in the audit evidence (LLM or deterministic HTML/meta/touch-target fallback), push a branch and open a PR. Requires `GITHUB_TOKEN` or a GitHub App with contents + pull-request write access.
 - **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
 - **Integrations page** — real connection state for API, MCP, webhooks, GitHub Actions/comments, plus per-workspace integration requests stored in Postgres.
 - **Ask Zentriq** — sidebar assistant answers questions from recent runs and the latest plan (LLM with a deterministic fallback).
@@ -143,6 +144,8 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 | `GET` | `/api/v1/runs` | Run history |
 | `GET` | `/api/v1/runs/{id}` | Run + full plan + artifact links |
 | `GET` | `/api/v1/runs/{id}/events` | SSE event stream (supports replay) |
+| `POST` | `/api/v1/runs/{id}/suite/run` | Execute the generated pytest suite, optionally filtered by `case_ids` |
+| `POST` | `/api/v1/runs/{id}/fix` | Patch the target GitHub repo from audit evidence, push a branch and open a PR |
 | `GET` | `/api/v1/runs/{id}/artifacts/{report,bundle,markdown,pytest,workflow,plan_json}` | Protected downloads |
 | `GET` | `/api/v1/runs/{id}/screenshots/{file}` | Failure screenshots |
 | `GET` | `/api/v1/rag/search?q=` | Query the defect memory |

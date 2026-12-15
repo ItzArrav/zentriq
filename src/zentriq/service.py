@@ -521,6 +521,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             ],
             "depth": int(config.get("depth") or 1),
             "max_pages": int(config.get("max_pages") or 3),
+            "lighthouse": bool(config.get("lighthouse", True)),
             "session": session_obj,
             "page": None,
             "shots_dir": str(shots_dir),

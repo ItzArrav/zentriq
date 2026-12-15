@@ -244,6 +244,41 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
             "",
             f"Score: **{audit.score}/100** — {counts.get('pass', 0)} pass, {counts.get('warn', 0)} warn, "
             f"{counts.get('fail', 0)} fail, {counts.get('info', 0)} info.",
+        ]
+        lh = audit.lighthouse
+        if lh is not None and lh.available:
+            scores = ", ".join(f"{key} {value:.0f}" for key, value in lh.scores.items())
+            lines += ["", f"Lighthouse mobile: {scores}. Trace {lh.fetched_at}."]
+            metric_bits = []
+            labels = {
+                "fcp_ms": "FCP",
+                "lcp_ms": "LCP",
+                "tbt_ms": "TBT",
+                "cls": "CLS",
+                "speed_index_ms": "Speed index",
+                "tti_ms": "TTI",
+                "ttfb_ms": "TTFB",
+                "total_bytes": "Transfer",
+            }
+            for key, label in labels.items():
+                value = lh.metrics.get(key)
+                if value is None:
+                    continue
+                if key in ("fcp_ms", "lcp_ms", "tbt_ms", "speed_index_ms", "tti_ms", "ttfb_ms"):
+                    metric_bits.append(f"{label} {float(value):.0f}ms")
+                elif key == "total_bytes":
+                    metric_bits.append(f"{label} {float(value) / 1024:.0f}KB")
+                else:
+                    metric_bits.append(f"{label} {value}")
+            if metric_bits:
+                lines += ["", "; ".join(metric_bits) + "."]
+            if lh.failed_audits:
+                lines += ["", "Top Lighthouse opportunities:"]
+                for item in lh.failed_audits[:8]:
+                    lines.append(f"- {item.get('title', item.get('id', ''))}: {item.get('displayValue', '')}".strip())
+        elif lh is not None and lh.error:
+            lines += ["", f"_Lighthouse trace unavailable: {lh.error}_"]
+        lines += [
             "",
             "| Area | Check | Result | Evidence / next step |",
             "| --- | --- | --- | --- |",

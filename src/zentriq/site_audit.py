@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .schemas import SiteAudit, SiteAuditCheck
+from .schemas import LighthouseAudit, SiteAudit, SiteAuditCheck
 
 SECURITY_HEADERS = {
     "strict-transport-security": "hsts",
@@ -635,9 +635,50 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             detail="No unsafe target=_blank links were found.",
         )
 
+    lighthouse: LighthouseAudit | None = None
+    lh_raw = snapshot.get("lighthouse")
+    if lh_raw:
+        try:
+            lighthouse = LighthouseAudit.model_validate(lh_raw)
+        except Exception:  # noqa: BLE001
+            lighthouse = None
+    if lighthouse is not None:
+        if lighthouse.available:
+            category_map = {
+                "performance": "performance",
+                "accessibility": "accessibility",
+                "best-practices": "security",
+                "seo": "seo",
+            }
+            top_issues = ", ".join(item.get("title", "") for item in lighthouse.failed_audits[:3] if item.get("title"))
+            for key, score in lighthouse.scores.items():
+                category = category_map.get(key, "performance")
+                status = "pass" if score >= 90 else "warn" if score >= 50 else "fail"
+                _check(
+                    checks,
+                    check_id=f"lh-{key}",
+                    category=category,
+                    status=status,
+                    title=f"Lighthouse {key.replace('-', ' ')} score",
+                    detail=f"{score:.0f}/100 on Lighthouse mobile ({lighthouse.fetched_at or 'trace captured'}).",
+                    evidence=top_issues,
+                    fix=f"Review Lighthouse opportunities: {top_issues}." if status != "pass" and top_issues else (
+                        "Review the Lighthouse opportunities and re-run the audit." if status != "pass" else ""
+                    ),
+                )
+        elif lighthouse.error:
+            _check(
+                checks,
+                check_id="lh-trace",
+                category="performance",
+                status="info",
+                title="Lighthouse trace",
+                detail=lighthouse.error or "Lighthouse did not run.",
+            )
+
     counts: dict[str, int] = {"pass": 0, "warn": 0, "fail": 0, "info": 0}
     for check in checks:
         counts[check.status] = counts.get(check.status, 0) + 1
     judged = counts["pass"] + counts["warn"] + counts["fail"]
     score = round(100 * (counts["pass"] + 0.5 * counts["warn"]) / judged) if judged else 0
-    return SiteAudit(url=url, checks=checks, counts=counts, score=score)
+    return SiteAudit(url=url, checks=checks, counts=counts, score=score, lighthouse=lighthouse)

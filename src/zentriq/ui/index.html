@@ -2090,7 +2090,23 @@ function drawerSiteAudit() {
     const fix = check.fix ? ` <em>Fix: ${esc(check.fix)}</em>` : "";
     return `<div class="drawer-row" data-tone="${tone}"><code>${esc(check.category)} · ${esc(check.status)}</code><span><b>${esc(check.title)}</b> — ${esc(check.detail || check.evidence || "")}${fix}</span></div>`;
   }).join("");
-  return `<div class="drawer-panel"><h4>Site audit · score ${esc(String(audit.score ?? 0))}/100 · ${counts.pass || 0} pass · ${counts.warn || 0} warn · ${counts.fail || 0} fail</h4>${rows}</div>`;
+  const lh = audit.lighthouse || null;
+  let lhHtml = "";
+  if (lh && lh.available) {
+    const scores = Object.entries(lh.scores || {}).map(([key, value]) => `<span><b>${esc(key.replace("-", " "))}</b> ${esc(String(Math.round(Number(value))))}</span>`).join(" · ");
+    const metricLabels = { fcp_ms: "FCP", lcp_ms: "LCP", tbt_ms: "TBT", cls: "CLS", speed_index_ms: "Speed index", tti_ms: "TTI", ttfb_ms: "TTFB", total_bytes: "Transfer", dom_nodes: "DOM nodes" };
+    const metrics = Object.entries(lh.metrics || {}).filter(([key, value]) => metricLabels[key] && value !== null && value !== undefined).map(([key, value]) => {
+      let text = String(value);
+      if (key.endsWith("_ms")) text = `${Math.round(Number(value))}ms`;
+      else if (key === "total_bytes") text = `${Math.round(Number(value) / 1024)}KB`;
+      return `${metricLabels[key]} ${text}`;
+    }).join(" · ");
+    const failed = (lh.failed_audits || []).slice(0, 8).map((item) => `<div class="drawer-row" data-tone="warn"><code>${esc(item.displayValue || "audit")}</code><span>${esc(item.title || item.id || "")}</span></div>`).join("");
+    lhHtml = `<h4 style="margin-top:10px">Lighthouse mobile · ${scores}</h4><div class="drawer-row"><span>${esc(metrics || "Metrics not captured")}${lh.fetched_at ? " · " + esc(lh.fetched_at) : ""}</span></div>${failed}`;
+  } else if (lh && lh.error) {
+    lhHtml = `<h4 style="margin-top:10px">Lighthouse mobile</h4><div class="drawer-row" data-tone="warn"><span>${esc(lh.error)}</span></div>`;
+  }
+  return `<div class="drawer-panel"><h4>Site audit · score ${esc(String(audit.score ?? 0))}/100 · ${counts.pass || 0} pass · ${counts.warn || 0} warn · ${counts.fail || 0} fail</h4>${lhHtml}${rows}</div>`;
 }
 
 function drawerLogs() {

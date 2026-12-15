@@ -10,10 +10,12 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 
+from . import github_app
 from .config import get_settings
 from .db import ensure_bootstrap, get_session, init_db
 from .models import Run
 from .rag import retrieve_memories
+from .repo_fixer import fix_repository
 from .schemas import CreateRunRequest, TestPlan
 from .service import create_run_record, get_active_api_key_workspace, run_now, run_queue
 from .suite_runner import run_generated_suite
@@ -226,6 +228,69 @@ async def zentriq_run_suite(ctx: Context, run_id: str, case_ids: list[str] | Non
     run_dir = get_settings().runs_dir / str(rid)
     result = await run_generated_suite(plan, run_dir, case_ids=case_ids, timeout=150.0)
     result["run_id"] = str(rid)
+    return result
+
+
+@mcp.tool()
+async def zentriq_fix_repository(
+    ctx: Context,
+    run_id: str,
+    repo: str | None = None,
+    base_branch: str | None = None,
+    dry_run: bool = False,
+    open_pr: bool = True,
+) -> dict:
+    """Patch the target GitHub repository for a completed run's failures and open a PR.
+
+    Requires repo in owner/name form (or configured on the run) and GITHUB_TOKEN or a GitHub App.
+    Use dry_run=True to return the proposed diff without pushing a branch or opening a PR."""
+    workspace = await _workspace(ctx)
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise ToolError(f"Invalid run id: {run_id}") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise ToolError(f"Run {run_id} not found")
+        if run.status != "COMPLETED" or not run.plan:
+            raise ToolError("Run has no completed plan to fix")
+        plan = TestPlan.model_validate(run.plan)
+        config = dict(run.config or {})
+    target_repo = (repo or config.get("repo") or "").strip()
+    if not target_repo:
+        raise ToolError("No GitHub repo configured. Pass repo as owner/name.")
+    token = await github_app.repo_token(target_repo)
+    if not token:
+        raise ToolError("GitHub token is not configured (GITHUB_TOKEN or GitHub App).")
+    ws_settings = dict(getattr(workspace, "settings", {}) or {})
+    result = await fix_repository(
+        plan,
+        repo=target_repo,
+        token=token,
+        base_branch=base_branch or config.get("base_branch"),
+        run_id=str(rid),
+        dry_run=dry_run,
+        open_pr=open_pr,
+        model=ws_settings.get("healer_model") or ws_settings.get("planner_model"),
+        artifact_dir=get_settings().runs_dir / str(rid),
+    )
+    result["run_id"] = str(rid)
+    async with get_session() as session:
+        stored = await session.get(Run, rid)
+        if stored is not None:
+            stats = dict(stored.stats or {})
+            stats["last_fix"] = {
+                "status": result.get("status"),
+                "summary": result.get("summary") or result.get("error"),
+                "repo": target_repo,
+                "branch": result.get("branch"),
+                "pr": result.get("pr"),
+                "files": result.get("files") or [],
+                "source": result.get("source") or result.get("error"),
+            }
+            stored.stats = stats
+            await session.commit()
     return result
 
 

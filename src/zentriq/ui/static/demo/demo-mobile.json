@@ -1,42 +1,42 @@
 {
   "run": {
     "id": "demo-mobile",
-    "url": "https://example.com",
+    "url": "https://www.saucedemo.com",
     "status": "COMPLETED",
     "role_or_state": "guest",
-    "created_at": "2026-12-14T13:19:39.184829+00:00",
-    "started_at": "2026-12-14T13:19:39.305521+00:00",
-    "finished_at": "2026-12-14T13:20:00.996305+00:00",
-    "elapsed_sec": 21.68,
+    "created_at": "2026-12-15T05:50:09.527230+00:00",
+    "started_at": "2026-12-15T05:50:09.852391+00:00",
+    "finished_at": "2026-12-15T05:51:17.564176+00:00",
+    "elapsed_sec": 67.63,
     "counts": {
       "FAIL": 1,
-      "PASS": 2,
-      "TOTAL": 3,
+      "PASS": 3,
+      "TOTAL": 4,
       "BLOCKED": 0,
       "NOT_RUN": 0
     },
-    "tokens_in": 461,
-    "tokens_out": 49,
+    "tokens_in": 601,
+    "tokens_out": 29,
     "cost_usd": 0.0001,
     "error": null,
     "product": "mobile",
     "depth": 1,
     "stats": {
-      "via": "deterministic",
+      "via": "json_schema",
       "gate": null,
-      "model": null,
+      "model": "openai/gpt-4o-mini",
       "counts": {
         "FAIL": 1,
-        "PASS": 2,
-        "TOTAL": 3,
+        "PASS": 3,
+        "TOTAL": 4,
         "BLOCKED": 0,
         "NOT_RUN": 0
       },
       "product": "mobile",
-      "cost_usd": 9.855e-05,
-      "tokens_in": 461,
-      "planner_ms": 1357,
-      "tokens_out": 49,
+      "cost_usd": 0.00010755,
+      "tokens_in": 601,
+      "planner_ms": 2612,
+      "tokens_out": 29,
       "planner_error": null,
       "visual_baseline": null,
       "visual_diff_pct": null
@@ -52,158 +52,27 @@
       "Navigation",
       "Runtime telemetry"
     ],
-    "target_url": "https://example.com/",
-    "test_cases": [
-      {
-        "id": "TC-001",
-        "steps": [
-          "Navigate to https://example.com/",
-          "Wait for DOM + initial network activity",
-          "Assert title, URL and error telemetry"
-        ],
-        "title": "Initial load smoke check for Example Domain",
-        "healed": false,
-        "mobile": null,
-        "status": "PASS",
-        "category": "Smoke",
-        "priority": "P0",
-        "heal_note": "",
-        "technique": "Smoke",
-        "telemetry": {
-          "captured": true,
-          "page_errors": [],
-          "request_count": 2,
-          "server_errors": [],
-          "slow_requests": [],
-          "console_errors": [],
-          "failed_requests": [],
-          "blocked_requests": []
-        },
-        "test_data": "",
-        "elapsed_ms": 777,
-        "action_type": "smoke_check",
-        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
-        "preconditions": "Target URL is reachable.",
-        "role_or_state": "guest",
-        "target_locator": "",
-        "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
-        "screenshot_path": "tc-001.png",
-        "automation_notes": "",
-        "locator_strategy": "none"
-      },
-      {
-        "id": "TC-002",
-        "steps": [
-          "Locate link 'Learn more'",
-          "Click it",
-          "Assert the destination URL loads"
-        ],
-        "title": "Navigation link 'Learn more' resolves",
-        "healed": false,
-        "mobile": null,
-        "status": "PASS",
-        "category": "Functional",
-        "priority": "P1",
-        "heal_note": "",
-        "technique": "Navigation",
-        "telemetry": {
-          "captured": true,
-          "page_errors": [],
-          "request_count": 7,
-          "server_errors": [],
-          "slow_requests": [],
-          "console_errors": [],
-          "failed_requests": [],
-          "blocked_requests": []
-        },
-        "test_data": "",
-        "elapsed_ms": 1791,
-        "action_type": "verify_navigation",
-        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
-        "preconditions": "Target URL is reachable.",
-        "role_or_state": "guest",
-        "target_locator": "Learn more",
-        "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
-        "screenshot_path": "tc-002.png",
-        "automation_notes": "",
-        "locator_strategy": "role"
-      },
-      {
-        "id": "TC-003",
-        "steps": [
-          "Resize to 390x844 with touch enabled",
-          "Measure scrollWidth vs innerWidth",
-          "Measure every visible interactive element against 44x44"
-        ],
-        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
-        "healed": true,
-        "mobile": {
-          "samples": [
-            "Learn more"
-          ],
-          "viewport": {
-            "width": 390,
-            "height": 844
-          },
-          "inner_width": 390,
-          "overflow_px": 0,
-          "tap_targets": 1,
-          "scroll_width": 390,
-          "small_targets": 1
-        },
-        "status": "FAIL",
-        "category": "UI/Responsive",
-        "priority": "P1",
-        "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
-        "technique": "Responsive / tap targets",
-        "telemetry": {
-          "captured": true,
-          "page_errors": [],
-          "request_count": 2,
-          "server_errors": [],
-          "slow_requests": [],
-          "console_errors": [],
-          "failed_requests": [],
-          "blocked_requests": []
-        },
-        "test_data": "",
-        "elapsed_ms": 1521,
-        "action_type": "mobile_check",
-        "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)",
-        "preconditions": "Target URL is reachable.",
-        "role_or_state": "guest",
-        "target_locator": "Learn more",
-        "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
-        "screenshot_path": "tc-003.png",
-        "automation_notes": "Added automatically for mobile audits.",
-        "locator_strategy": "text"
-      }
-    ],
-    "role_or_state": "guest",
-    "telemetry_triage": [],
-    "application_summary": "Mobile audit of Example Domain at 390\u00d7844, covering initial load, navigation and responsive layout.",
-    "testability_findings": [],
     "site_audit": {
-      "url": "https://example.com/",
-      "score": 73,
+      "url": "https://www.saucedemo.com/",
+      "score": 70,
       "checks": [
         {
           "id": "seo-title",
           "fix": "Tighten or expand the title to 15\u201360 characters.",
           "title": "Page title length is in range",
-          "detail": "Title is 14 characters; aim for 15\u201360.",
+          "detail": "Title is 9 characters; aim for 15\u201360.",
           "status": "warn",
           "category": "seo",
-          "evidence": "Example Domain"
+          "evidence": "Swag Labs"
         },
         {
           "id": "seo-description",
-          "fix": "Add a meta description of 50\u2013160 characters.",
-          "title": "Meta description is present",
-          "detail": "The document has no meta description.",
+          "fix": "Rewrite the meta description to 50\u2013160 characters.",
+          "title": "Meta description length is in range",
+          "detail": "Description is 24 characters; aim for 50\u2013160.",
           "status": "warn",
           "category": "seo",
-          "evidence": ""
+          "evidence": "Sauce Labs Swag Labs app"
         },
         {
           "id": "seo-canonical",
@@ -216,12 +85,12 @@
         },
         {
           "id": "seo-indexable",
-          "fix": "",
+          "fix": "Remove noindex if this page should appear in search.",
           "title": "Page is indexable",
-          "detail": "No noindex directive was found.",
-          "status": "pass",
+          "detail": "Meta robots contains noindex.",
+          "status": "warn",
           "category": "seo",
-          "evidence": ""
+          "evidence": "noindex"
         },
         {
           "id": "seo-open-graph",
@@ -290,46 +159,46 @@
           "id": "perf-ttfb",
           "fix": "",
           "title": "Time to first byte is within budget",
-          "detail": "TTFB 391ms (budget 800ms).",
+          "detail": "TTFB 215ms (budget 800ms).",
           "status": "pass",
           "category": "performance",
-          "evidence": "391ms"
+          "evidence": "215ms"
         },
         {
           "id": "perf-load",
-          "fix": "",
-          "title": "Page load duration is within budget",
-          "detail": "Captured load time 1966ms (budget 3000ms).",
-          "status": "pass",
+          "fix": "Reduce blocking resources, image weight or server latency.",
+          "title": "Page load duration is above budget",
+          "detail": "Captured load time 3132ms (budget 3000ms).",
+          "status": "warn",
           "category": "performance",
-          "evidence": "1966ms"
+          "evidence": "3132ms"
         },
         {
           "id": "perf-lcp",
           "fix": "",
           "title": "Largest Contentful Paint is within budget",
-          "detail": "LCP 804ms (good \u22642500ms).",
+          "detail": "LCP 1780ms (good \u22642500ms).",
           "status": "pass",
           "category": "performance",
-          "evidence": "804ms"
+          "evidence": "1780ms"
         },
         {
           "id": "perf-cls",
           "fix": "",
-          "title": "Cumulative Layout Shift",
-          "detail": "CLS was not captured by the browser.",
-          "status": "info",
+          "title": "Cumulative Layout Shift is within budget",
+          "detail": "CLS 0.004 (good \u22640.1).",
+          "status": "pass",
           "category": "performance",
-          "evidence": ""
+          "evidence": "0.004"
         },
         {
           "id": "perf-weight",
           "fix": "",
           "title": "Page transfer weight is within budget",
-          "detail": "0.00 MB across 1 resources (budget 2 MB).",
+          "detail": "0.18 MB across 5 resources (budget 2 MB).",
           "status": "pass",
           "category": "performance",
-          "evidence": "0.00 MB"
+          "evidence": "0.18 MB"
         },
         {
           "id": "sec-https",
@@ -338,7 +207,7 @@
           "detail": "The final document URL uses HTTPS.",
           "status": "pass",
           "category": "security",
-          "evidence": "https://example.com/"
+          "evidence": "https://www.saucedemo.com/"
         },
         {
           "id": "sec-hsts",
@@ -411,42 +280,402 @@
           "status": "pass",
           "category": "security",
           "evidence": ""
+        },
+        {
+          "id": "lh-performance",
+          "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+          "title": "Lighthouse performance score",
+          "detail": "50/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+          "status": "warn",
+          "category": "performance",
+          "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+        },
+        {
+          "id": "lh-accessibility",
+          "fix": "",
+          "title": "Lighthouse accessibility score",
+          "detail": "100/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+          "status": "pass",
+          "category": "accessibility",
+          "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+        },
+        {
+          "id": "lh-best-practices",
+          "fix": "",
+          "title": "Lighthouse best practices score",
+          "detail": "96/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+          "status": "pass",
+          "category": "security",
+          "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+        },
+        {
+          "id": "lh-seo",
+          "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+          "title": "Lighthouse seo score",
+          "detail": "63/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+          "status": "warn",
+          "category": "seo",
+          "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
         }
       ],
       "counts": {
         "fail": 1,
-        "info": 3,
-        "pass": 11,
-        "warn": 10
+        "info": 2,
+        "pass": 12,
+        "warn": 14
+      },
+      "lighthouse": {
+        "error": "",
+        "scores": {
+          "seo": 63.0,
+          "performance": 50.0,
+          "accessibility": 100.0,
+          "best-practices": 96.0
+        },
+        "metrics": {
+          "cls": 0.004,
+          "fcp_ms": 1607.481,
+          "lcp_ms": 5267.125,
+          "tbt_ms": 2544.056,
+          "tti_ms": 5536.306,
+          "ttfb_ms": 10.0,
+          "dom_nodes": null,
+          "duration_ms": 32536.0,
+          "total_bytes": 248481.0,
+          "speed_index_ms": 3008.667,
+          "max_potential_fid_ms": 1263.0
+        },
+        "available": true,
+        "fetched_at": "2026-12-15 05:50 UTC",
+        "failed_audits": [
+          {
+            "id": "bootup-time",
+            "score": 0.0,
+            "title": "Reduce JavaScript execution time",
+            "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
+            "displayValue": "1.5\u00a0s"
+          },
+          {
+            "id": "cache-insight",
+            "score": 0.0,
+            "title": "Use efficient cache lifetimes",
+            "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
+            "displayValue": "Est savings of 168\u00a0KiB"
+          },
+          {
+            "id": "errors-in-console",
+            "score": 0.0,
+            "title": "Browser errors were logged to the console",
+            "description": "Errors logged to the console indicate unresolved problems. They can come from network request failures and other browser concerns. [Learn more about this errors in console diagnostic audit](https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/)",
+            "displayValue": ""
+          },
+          {
+            "id": "font-display-insight",
+            "score": 0.0,
+            "title": "Font display",
+            "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
+            "displayValue": "Est savings of 40\u00a0ms"
+          },
+          {
+            "id": "is-crawlable",
+            "score": 0.0,
+            "title": "Page is blocked from indexing",
+            "description": "Search engines are unable to include your pages in search results if they don't have permission to crawl them. [Learn more about crawler directives](https://developer.chrome.com/docs/lighthouse/seo/is-crawlable/).",
+            "displayValue": ""
+          },
+          {
+            "id": "mainthread-work-breakdown",
+            "score": 0.0,
+            "title": "Minimize main-thread work",
+            "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
+            "displayValue": "5.7\u00a0s"
+          },
+          {
+            "id": "max-potential-fid",
+            "score": 0.0,
+            "title": "Max Potential First Input Delay",
+            "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
+            "displayValue": "1,260\u00a0ms"
+          },
+          {
+            "id": "network-dependency-tree-insight",
+            "score": 0.0,
+            "title": "Network dependency tree",
+            "description": "[Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load",
+            "displayValue": ""
+          },
+          {
+            "id": "render-blocking-insight",
+            "score": 0.0,
+            "title": "Render-blocking requests",
+            "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+            "displayValue": "Est savings of 540\u00a0ms"
+          },
+          {
+            "id": "unused-javascript",
+            "score": 0.0,
+            "title": "Reduce unused JavaScript",
+            "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
+            "displayValue": "Est savings of 100\u00a0KiB"
+          },
+          {
+            "id": "valid-source-maps",
+            "score": 0.0,
+            "title": "Missing source maps for large first-party JavaScript",
+            "description": "Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. [Learn more about source maps](https://developer.chrome.com/doc",
+            "displayValue": ""
+          },
+          {
+            "id": "total-blocking-time",
+            "score": 0.04,
+            "title": "Total Blocking Time",
+            "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
+            "displayValue": "2,540\u00a0ms"
+          },
+          {
+            "id": "largest-contentful-paint",
+            "score": 0.22,
+            "title": "Largest Contentful Paint",
+            "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
+            "displayValue": "5.3\u00a0s"
+          },
+          {
+            "id": "interactive",
+            "score": 0.7,
+            "title": "Time to Interactive",
+            "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
+            "displayValue": "5.5\u00a0s"
+          }
+        ]
       }
-    }
+    },
+    "target_url": "https://www.saucedemo.com/",
+    "test_cases": [
+      {
+        "id": "TC-001",
+        "steps": [
+          "Navigate to https://www.saucedemo.com/",
+          "Wait for DOM + initial network activity",
+          "Assert title, URL and error telemetry"
+        ],
+        "title": "Initial load smoke check for Swag Labs",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Smoke",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Smoke",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 1908,
+        "action_type": "smoke_check",
+        "actual_result": "Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "",
+        "expected_result": "Page loads with a non-empty title, a document URL matching https://www.saucedemo.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+        "screenshot_path": "tc-001.png",
+        "automation_notes": "",
+        "locator_strategy": "none"
+      },
+      {
+        "id": "TC-002",
+        "steps": [
+          "Locate 'https://www.saucedemo.com/'",
+          "Execute the step",
+          "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
+        ],
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Functional",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Regression / Error handling",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 14,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 3533,
+        "action_type": "verify_error_handling",
+        "actual_result": "Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
+        "preconditions": "Captured telemetry contains this signal.",
+        "role_or_state": "guest",
+        "target_locator": "https://www.saucedemo.com/",
+        "expected_result": "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce.",
+        "screenshot_path": "tc-002.png",
+        "automation_notes": "Auto-generated from captured runtime telemetry.",
+        "locator_strategy": "url"
+      },
+      {
+        "id": "TC-003",
+        "steps": [
+          "Locate 'Username'",
+          "Submit with an empty value",
+          "Observe validation message and URL"
+        ],
+        "title": "Required-field validation on 'Username' (empty submission)",
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "category": "Negative",
+        "priority": "P1",
+        "heal_note": "",
+        "technique": "ECP",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 2352,
+        "action_type": "fill_and_submit",
+        "actual_result": "Entered '' into 'Username' and submitted with Enter.",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "Username",
+        "expected_result": "Form does not navigate away; a field-level validation message or native required-state blocks submission.",
+        "screenshot_path": "tc-003.png",
+        "automation_notes": "",
+        "locator_strategy": "placeholder"
+      },
+      {
+        "id": "TC-004",
+        "steps": [
+          "Resize to 390x844 with touch enabled",
+          "Measure scrollWidth vs innerWidth",
+          "Measure every visible interactive element against 44x44"
+        ],
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "healed": true,
+        "mobile": {
+          "samples": [
+            "Username",
+            "Password"
+          ],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "inner_width": 390,
+          "overflow_px": 0,
+          "tap_targets": 3,
+          "scroll_width": 390,
+          "small_targets": 2
+        },
+        "status": "FAIL",
+        "category": "UI/Responsive",
+        "priority": "P1",
+        "heal_note": "Healing locator drift for the Username input field.",
+        "technique": "Responsive / tap targets",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "test_data": "",
+        "elapsed_ms": 1850,
+        "action_type": "mobile_check",
+        "actual_result": "AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (Healing locator drift for the Username input field.)",
+        "preconditions": "Target URL is reachable.",
+        "role_or_state": "guest",
+        "target_locator": "Username",
+        "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
+        "screenshot_path": "tc-004.png",
+        "automation_notes": "Added automatically for mobile audits.",
+        "locator_strategy": "placeholder"
+      }
+    ],
+    "role_or_state": "guest",
+    "telemetry_triage": [
+      {
+        "signal": "Permissions policy violation: unload is not allowed in this document.",
+        "source": "console_error",
+        "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+        "classification": "potential_flakiness",
+        "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+      },
+      {
+        "signal": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "source": "console_error",
+        "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+        "classification": "potential_flakiness",
+        "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+      }
+    ],
+    "application_summary": "Mobile audit of the Swag Labs login page at 390\u00d7844, covering load health, required-field validation and 44px tap targets.",
+    "testability_findings": []
   },
   "events": [
     {
       "seq": 1,
       "type": "run_started",
       "phase": "init",
-      "message": "Audit started for https://example.com",
+      "message": "Audit started for https://www.saucedemo.com",
       "payload": {
-        "url": "https://example.com",
-        "max_cases": 3,
+        "url": "https://www.saucedemo.com",
+        "max_cases": 4,
         "role_or_state": "guest"
       },
-      "ts": 1797254379.333544
+      "ts": 1797313809.961627
     },
     {
       "seq": 2,
       "type": "phase",
       "phase": "crawl",
-      "message": "Loading https://example.com in headless Chromium",
+      "message": "Loading https://www.saucedemo.com in headless Chromium",
       "payload": {},
-      "ts": 1797254385.852807
+      "ts": 1797313815.118384
     },
     {
       "seq": 3,
+      "type": "phase",
+      "phase": "crawl",
+      "message": "Lighthouse mobile scores: performance 50, accessibility 100, best-practices 96, seo 63",
+      "payload": {},
+      "ts": 1797313854.338206
+    },
+    {
+      "seq": 4,
       "type": "snapshot",
       "phase": "crawl",
-      "message": "Example Domain \u2014 1 interactive elements, 0 console errors, 0 failed requests",
+      "message": "Swag Labs \u2014 3 interactive elements, 2 console errors, 2 failed requests",
       "payload": {
         "a11y": {
           "h1_count": 0,
@@ -456,55 +685,66 @@
           "unnamed_samples": [],
           "unnamed_controls": 0,
           "has_viewport_meta": true,
-          "interactive_count": 1,
+          "interactive_count": 3,
           "images_missing_alt": 0
         },
-        "title": "Example Domain",
-        "load_ms": 1805,
-        "elements": 1,
+        "title": "Swag Labs",
+        "load_ms": 3132,
+        "elements": 3,
         "settings": {
           "max_elements": 120
         },
+        "lighthouse": {
+          "scores": {
+            "seo": 63.0,
+            "performance": 50.0,
+            "accessibility": 100.0,
+            "best-practices": 96.0
+          },
+          "available": true
+        },
         "site_pages": 0,
         "page_errors": 0,
-        "console_errors": 0,
-        "failed_requests": 0
+        "console_errors": 2,
+        "failed_requests": 2
       },
-      "ts": 1797254388.994812
-    },
-    {
-      "seq": 4,
-      "type": "rag",
-      "phase": "rag",
-      "message": "Retrieved 0 historical defect/heal memories for grounding",
-      "payload": {
-        "memories": []
-      },
-      "ts": 1797254389.187023
+      "ts": 1797313854.373872
     },
     {
       "seq": 5,
+      "type": "rag",
+      "phase": "rag",
+      "message": "Retrieved 1 historical defect/heal memories for grounding",
+      "payload": {
+        "memories": [
+          "[failure] P1 UI/Responsive: Mobile viewport: no horizontal overflow and 44px tap targets \u2014 locator=text:Learn more | expected=At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels. | actual=AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.) (similarity 0.32, example.com)"
+        ]
+      },
+      "ts": 1797313855.557358
+    },
+    {
+      "seq": 6,
       "type": "phase",
       "phase": "plan",
       "message": "Designing risk-based test matrix (P0-P3)",
       "payload": {},
-      "ts": 1797254389.216383
+      "ts": 1797313855.642553
     },
     {
-      "seq": 6,
+      "seq": 7,
       "type": "plan",
       "phase": "plan",
-      "message": "3 cases generated (deterministic fallback) \u2014 3 queued for execution",
+      "message": "4 cases generated (deterministic fallback) \u2014 4 queued for execution",
       "payload": {
         "cases": [
           {
             "id": "TC-001",
             "steps": [
-              "Navigate to https://example.com/",
+              "Navigate to https://www.saucedemo.com/",
               "Wait for DOM + initial network activity",
               "Assert title, URL and error telemetry"
             ],
-            "title": "Initial load smoke check for Example Domain",
+            "title": "Initial load smoke check for Swag Labs",
             "healed": false,
             "mobile": null,
             "status": "NOT_RUN",
@@ -529,7 +769,7 @@
             "preconditions": "Target URL is reachable.",
             "role_or_state": "guest",
             "target_locator": "",
-            "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+            "expected_result": "Page loads with a non-empty title, a document URL matching https://www.saucedemo.com/, zero uncaught page errors and zero HTTP 5xx responses.",
             "screenshot_path": "",
             "automation_notes": "",
             "locator_strategy": "none"
@@ -537,18 +777,18 @@
           {
             "id": "TC-002",
             "steps": [
-              "Locate link 'Learn more'",
-              "Click it",
-              "Assert the destination URL loads"
+              "Locate 'https://www.saucedemo.com/'",
+              "Execute the step",
+              "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
             ],
-            "title": "Navigation link 'Learn more' resolves",
+            "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
             "healed": false,
             "mobile": null,
             "status": "NOT_RUN",
             "category": "Functional",
-            "priority": "P1",
+            "priority": "P0",
             "heal_note": "",
-            "technique": "Navigation",
+            "technique": "Regression / Error handling",
             "telemetry": {
               "captured": false,
               "page_errors": [],
@@ -561,18 +801,55 @@
             },
             "test_data": "",
             "elapsed_ms": 0,
-            "action_type": "verify_navigation",
+            "action_type": "verify_error_handling",
             "actual_result": "Not executed",
-            "preconditions": "Target URL is reachable.",
+            "preconditions": "Captured telemetry contains this signal.",
             "role_or_state": "guest",
-            "target_locator": "Learn more",
-            "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
+            "target_locator": "https://www.saucedemo.com/",
+            "expected_result": "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce.",
             "screenshot_path": "",
-            "automation_notes": "",
-            "locator_strategy": "role"
+            "automation_notes": "Auto-generated from captured runtime telemetry.",
+            "locator_strategy": "url"
           },
           {
             "id": "TC-003",
+            "steps": [
+              "Locate 'Username'",
+              "Submit with an empty value",
+              "Observe validation message and URL"
+            ],
+            "title": "Required-field validation on 'Username' (empty submission)",
+            "healed": false,
+            "mobile": null,
+            "status": "NOT_RUN",
+            "category": "Negative",
+            "priority": "P1",
+            "heal_note": "",
+            "technique": "ECP",
+            "telemetry": {
+              "captured": false,
+              "page_errors": [],
+              "request_count": 0,
+              "server_errors": [],
+              "slow_requests": [],
+              "console_errors": [],
+              "failed_requests": [],
+              "blocked_requests": []
+            },
+            "test_data": "",
+            "elapsed_ms": 0,
+            "action_type": "fill_and_submit",
+            "actual_result": "Not executed",
+            "preconditions": "Target URL is reachable.",
+            "role_or_state": "guest",
+            "target_locator": "Username",
+            "expected_result": "Form does not navigate away; a field-level validation message or native required-state blocks submission.",
+            "screenshot_path": "",
+            "automation_notes": "",
+            "locator_strategy": "placeholder"
+          },
+          {
+            "id": "TC-004",
             "steps": [
               "Resize to 390x844 with touch enabled",
               "Measure scrollWidth vs innerWidth",
@@ -613,13 +890,13 @@
         "counts": {
           "FAIL": 0,
           "PASS": 0,
-          "TOTAL": 3,
+          "TOTAL": 4,
           "BLOCKED": 0,
-          "NOT_RUN": 3
+          "NOT_RUN": 4
         },
-        "queued": 3,
+        "queued": 4,
         "product": "mobile",
-        "summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+        "summary": "Deterministic baseline plan for 'Swag Labs': 3 interactive elements, 2 console errors, 2 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
         "used_llm": false,
         "risk_areas": [
           "Page load stability",
@@ -627,47 +904,459 @@
           "Navigation",
           "Runtime telemetry"
         ],
-        "target_url": "https://example.com/",
+        "site_audit": {
+          "url": "https://www.saucedemo.com/",
+          "score": 70,
+          "checks": [
+            {
+              "id": "seo-title",
+              "fix": "Tighten or expand the title to 15\u201360 characters.",
+              "title": "Page title length is in range",
+              "detail": "Title is 9 characters; aim for 15\u201360.",
+              "status": "warn",
+              "category": "seo",
+              "evidence": "Swag Labs"
+            },
+            {
+              "id": "seo-description",
+              "fix": "Rewrite the meta description to 50\u2013160 characters.",
+              "title": "Meta description length is in range",
+              "detail": "Description is 24 characters; aim for 50\u2013160.",
+              "status": "warn",
+              "category": "seo",
+              "evidence": "Sauce Labs Swag Labs app"
+            },
+            {
+              "id": "seo-canonical",
+              "fix": "Add a canonical URL for the page.",
+              "title": "Canonical URL is declared",
+              "detail": "No <link rel=\"canonical\"> found.",
+              "status": "warn",
+              "category": "seo",
+              "evidence": ""
+            },
+            {
+              "id": "seo-indexable",
+              "fix": "Remove noindex if this page should appear in search.",
+              "title": "Page is indexable",
+              "detail": "Meta robots contains noindex.",
+              "status": "warn",
+              "category": "seo",
+              "evidence": "noindex"
+            },
+            {
+              "id": "seo-open-graph",
+              "fix": "Add og:title and og:description for link previews.",
+              "title": "Open Graph metadata is present",
+              "detail": "No og:title or og:description found.",
+              "status": "warn",
+              "category": "seo",
+              "evidence": ""
+            },
+            {
+              "id": "a11y-lang",
+              "fix": "",
+              "title": "Document language is declared",
+              "detail": "html lang is 'en'.",
+              "status": "pass",
+              "category": "accessibility",
+              "evidence": "en"
+            },
+            {
+              "id": "a11y-h1",
+              "fix": "Promote the primary page heading to H1.",
+              "title": "Page has one H1 heading",
+              "detail": "No H1 heading was found.",
+              "status": "fail",
+              "category": "accessibility",
+              "evidence": ""
+            },
+            {
+              "id": "a11y-control-names",
+              "fix": "",
+              "title": "Interactive controls have accessible names",
+              "detail": "No unnamed controls were found.",
+              "status": "pass",
+              "category": "accessibility",
+              "evidence": ""
+            },
+            {
+              "id": "a11y-img-alt",
+              "fix": "",
+              "title": "Images have alternative text",
+              "detail": "No images were found on the page.",
+              "status": "info",
+              "category": "accessibility",
+              "evidence": ""
+            },
+            {
+              "id": "a11y-viewport",
+              "fix": "",
+              "title": "Viewport meta is declared",
+              "detail": "Responsive viewport meta is present.",
+              "status": "pass",
+              "category": "accessibility",
+              "evidence": ""
+            },
+            {
+              "id": "a11y-skip-link",
+              "fix": "Add a skip-to-content link before the navigation.",
+              "title": "Skip link is available",
+              "detail": "No skip link was detected.",
+              "status": "warn",
+              "category": "accessibility",
+              "evidence": ""
+            },
+            {
+              "id": "perf-ttfb",
+              "fix": "",
+              "title": "Time to first byte is within budget",
+              "detail": "TTFB 215ms (budget 800ms).",
+              "status": "pass",
+              "category": "performance",
+              "evidence": "215ms"
+            },
+            {
+              "id": "perf-load",
+              "fix": "Reduce blocking resources, image weight or server latency.",
+              "title": "Page load duration is above budget",
+              "detail": "Captured load time 3132ms (budget 3000ms).",
+              "status": "warn",
+              "category": "performance",
+              "evidence": "3132ms"
+            },
+            {
+              "id": "perf-lcp",
+              "fix": "",
+              "title": "Largest Contentful Paint is within budget",
+              "detail": "LCP 1780ms (good \u22642500ms).",
+              "status": "pass",
+              "category": "performance",
+              "evidence": "1780ms"
+            },
+            {
+              "id": "perf-cls",
+              "fix": "",
+              "title": "Cumulative Layout Shift is within budget",
+              "detail": "CLS 0.004 (good \u22640.1).",
+              "status": "pass",
+              "category": "performance",
+              "evidence": "0.004"
+            },
+            {
+              "id": "perf-weight",
+              "fix": "",
+              "title": "Page transfer weight is within budget",
+              "detail": "0.18 MB across 5 resources (budget 2 MB).",
+              "status": "pass",
+              "category": "performance",
+              "evidence": "0.18 MB"
+            },
+            {
+              "id": "sec-https",
+              "fix": "",
+              "title": "Page is served over HTTPS",
+              "detail": "The final document URL uses HTTPS.",
+              "status": "pass",
+              "category": "security",
+              "evidence": "https://www.saucedemo.com/"
+            },
+            {
+              "id": "sec-hsts",
+              "fix": "Add Strict-Transport-Security on HTTPS responses.",
+              "title": "HSTS header is present",
+              "detail": "strict-transport-security is missing.",
+              "status": "warn",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-csp",
+              "fix": "Add a Content-Security-Policy header.",
+              "title": "Content-Security-Policy is present",
+              "detail": "content-security-policy is missing.",
+              "status": "warn",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-nosniff",
+              "fix": "Send X-Content-Type-Options: nosniff.",
+              "title": "X-Content-Type-Options is nosniff",
+              "detail": "x-content-type-options is missing.",
+              "status": "warn",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-referrer",
+              "fix": "Set a Referrer-Policy header.",
+              "title": "Referrer-Policy is present",
+              "detail": "referrer-policy is missing.",
+              "status": "warn",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-permissions",
+              "fix": "Restrict browser capabilities with Permissions-Policy.",
+              "title": "Permissions-Policy is present",
+              "detail": "permissions-policy is missing.",
+              "status": "info",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-clickjacking",
+              "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
+              "title": "Clickjacking protection is configured",
+              "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
+              "status": "warn",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-mixed-content",
+              "fix": "",
+              "title": "No mixed content",
+              "detail": "No HTTP subresources were detected on the page.",
+              "status": "pass",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "sec-noopener",
+              "fix": "",
+              "title": "External links use rel=noopener",
+              "detail": "No unsafe target=_blank links were found.",
+              "status": "pass",
+              "category": "security",
+              "evidence": ""
+            },
+            {
+              "id": "lh-performance",
+              "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+              "title": "Lighthouse performance score",
+              "detail": "50/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+              "status": "warn",
+              "category": "performance",
+              "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+            },
+            {
+              "id": "lh-accessibility",
+              "fix": "",
+              "title": "Lighthouse accessibility score",
+              "detail": "100/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+              "status": "pass",
+              "category": "accessibility",
+              "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+            },
+            {
+              "id": "lh-best-practices",
+              "fix": "",
+              "title": "Lighthouse best practices score",
+              "detail": "96/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+              "status": "pass",
+              "category": "security",
+              "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+            },
+            {
+              "id": "lh-seo",
+              "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+              "title": "Lighthouse seo score",
+              "detail": "63/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+              "status": "warn",
+              "category": "seo",
+              "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+            }
+          ],
+          "counts": {
+            "fail": 1,
+            "info": 2,
+            "pass": 12,
+            "warn": 14
+          },
+          "lighthouse": {
+            "error": "",
+            "scores": {
+              "seo": 63.0,
+              "performance": 50.0,
+              "accessibility": 100.0,
+              "best-practices": 96.0
+            },
+            "metrics": {
+              "cls": 0.004,
+              "fcp_ms": 1607.481,
+              "lcp_ms": 5267.125,
+              "tbt_ms": 2544.056,
+              "tti_ms": 5536.306,
+              "ttfb_ms": 10.0,
+              "dom_nodes": null,
+              "duration_ms": 32536.0,
+              "total_bytes": 248481.0,
+              "speed_index_ms": 3008.667,
+              "max_potential_fid_ms": 1263.0
+            },
+            "available": true,
+            "fetched_at": "2026-12-15 05:50 UTC",
+            "failed_audits": [
+              {
+                "id": "bootup-time",
+                "score": 0.0,
+                "title": "Reduce JavaScript execution time",
+                "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
+                "displayValue": "1.5\u00a0s"
+              },
+              {
+                "id": "cache-insight",
+                "score": 0.0,
+                "title": "Use efficient cache lifetimes",
+                "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
+                "displayValue": "Est savings of 168\u00a0KiB"
+              },
+              {
+                "id": "errors-in-console",
+                "score": 0.0,
+                "title": "Browser errors were logged to the console",
+                "description": "Errors logged to the console indicate unresolved problems. They can come from network request failures and other browser concerns. [Learn more about this errors in console diagnostic audit](https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/)",
+                "displayValue": ""
+              },
+              {
+                "id": "font-display-insight",
+                "score": 0.0,
+                "title": "Font display",
+                "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
+                "displayValue": "Est savings of 40\u00a0ms"
+              },
+              {
+                "id": "is-crawlable",
+                "score": 0.0,
+                "title": "Page is blocked from indexing",
+                "description": "Search engines are unable to include your pages in search results if they don't have permission to crawl them. [Learn more about crawler directives](https://developer.chrome.com/docs/lighthouse/seo/is-crawlable/).",
+                "displayValue": ""
+              },
+              {
+                "id": "mainthread-work-breakdown",
+                "score": 0.0,
+                "title": "Minimize main-thread work",
+                "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
+                "displayValue": "5.7\u00a0s"
+              },
+              {
+                "id": "max-potential-fid",
+                "score": 0.0,
+                "title": "Max Potential First Input Delay",
+                "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
+                "displayValue": "1,260\u00a0ms"
+              },
+              {
+                "id": "network-dependency-tree-insight",
+                "score": 0.0,
+                "title": "Network dependency tree",
+                "description": "[Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load",
+                "displayValue": ""
+              },
+              {
+                "id": "render-blocking-insight",
+                "score": 0.0,
+                "title": "Render-blocking requests",
+                "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+                "displayValue": "Est savings of 540\u00a0ms"
+              },
+              {
+                "id": "unused-javascript",
+                "score": 0.0,
+                "title": "Reduce unused JavaScript",
+                "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
+                "displayValue": "Est savings of 100\u00a0KiB"
+              },
+              {
+                "id": "valid-source-maps",
+                "score": 0.0,
+                "title": "Missing source maps for large first-party JavaScript",
+                "description": "Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. [Learn more about source maps](https://developer.chrome.com/doc",
+                "displayValue": ""
+              },
+              {
+                "id": "total-blocking-time",
+                "score": 0.04,
+                "title": "Total Blocking Time",
+                "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
+                "displayValue": "2,540\u00a0ms"
+              },
+              {
+                "id": "largest-contentful-paint",
+                "score": 0.22,
+                "title": "Largest Contentful Paint",
+                "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
+                "displayValue": "5.3\u00a0s"
+              },
+              {
+                "id": "interactive",
+                "score": 0.7,
+                "title": "Time to Interactive",
+                "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
+                "displayValue": "5.5\u00a0s"
+              }
+            ]
+          }
+        },
+        "target_url": "https://www.saucedemo.com/",
         "planner_error": "LLMError: OpenRouter 402: {\"error\":{\"message\":\"This request's maximum cost exceeds your available credits. Add credits, or lower max_tokens or prompt size.\",\"code\":402,\"metadata\":{\"reason\":\"weight_exceeds_budget\",\"limit_source\":\"openrouter_credits\",\"remedy_hint\":\"Add credits at https://openrouter.ai/settings/credits, or lower max_tokens / prompt size to fit your remaining balance.\",\"provider_name\":null,\"previous_errors\":[{",
         "role_or_state": "guest",
-        "telemetry_triage": [],
+        "telemetry_triage": [
+          {
+            "signal": "Permissions policy violation: unload is not allowed in this document.",
+            "source": "console_error",
+            "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+            "classification": "potential_flakiness",
+            "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+          },
+          {
+            "signal": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+            "source": "console_error",
+            "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+            "classification": "potential_flakiness",
+            "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+          }
+        ],
         "counts_by_priority": {
-          "P0": 1,
+          "P0": 2,
           "P1": 2,
           "P2": 0,
           "P3": 0
         },
         "testability_findings": []
       },
-      "ts": 1797254390.589874
-    },
-    {
-      "seq": 7,
-      "type": "case_start",
-      "phase": "execute",
-      "message": "TC-001 [P0] Initial load smoke check for Example Domain",
-      "payload": {
-        "index": 1,
-        "title": "Initial load smoke check for Example Domain",
-        "total": 3,
-        "case_id": "TC-001",
-        "priority": "P0"
-      },
-      "ts": 1797254390.820398
+      "ts": 1797313858.283803
     },
     {
       "seq": 8,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-001 [P0] Initial load smoke check for Swag Labs",
+      "payload": {
+        "index": 1,
+        "title": "Initial load smoke check for Swag Labs",
+        "total": 4,
+        "case_id": "TC-001",
+        "priority": "P0"
+      },
+      "ts": 1797313859.783224
+    },
+    {
+      "seq": 9,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-001 PASS \u2014 Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+      "message": "TC-001 PASS \u2014 Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
       "payload": {
-        "title": "Initial load smoke check for Example Domain",
+        "title": "Initial load smoke check for Swag Labs",
         "counts": {
           "FAIL": 0,
           "PASS": 1,
-          "TOTAL": 3,
+          "TOTAL": 4,
           "BLOCKED": 0,
-          "NOT_RUN": 2
+          "NOT_RUN": 3
         },
         "healed": false,
         "mobile": null,
@@ -680,152 +1369,213 @@
         "telemetry": {
           "captured": true,
           "page_errors": [],
-          "request_count": 2,
+          "request_count": 7,
           "server_errors": [],
           "slow_requests": [],
-          "console_errors": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
           "failed_requests": [],
           "blocked_requests": []
         },
-        "elapsed_ms": 777,
+        "elapsed_ms": 1908,
         "screenshot": "tc-001.png",
-        "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses."
+        "actual_result": "Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses."
       },
-      "ts": 1797254392.167667
-    },
-    {
-      "seq": 9,
-      "type": "case_start",
-      "phase": "execute",
-      "message": "TC-002 [P1] Navigation link 'Learn more' resolves",
-      "payload": {
-        "index": 2,
-        "title": "Navigation link 'Learn more' resolves",
-        "total": 3,
-        "case_id": "TC-002",
-        "priority": "P1"
-      },
-      "ts": 1797254392.506247
+      "ts": 1797313862.651995
     },
     {
       "seq": 10,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-002 [P0] Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+      "payload": {
+        "index": 2,
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "total": 4,
+        "case_id": "TC-002",
+        "priority": "P0"
+      },
+      "ts": 1797313863.065404
+    },
+    {
+      "seq": 11,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-002 PASS \u2014 Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+      "message": "TC-002 PASS \u2014 Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
       "payload": {
-        "title": "Navigation link 'Learn more' resolves",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
         "counts": {
           "FAIL": 0,
           "PASS": 2,
-          "TOTAL": 3,
+          "TOTAL": 4,
           "BLOCKED": 0,
-          "NOT_RUN": 1
+          "NOT_RUN": 2
         },
         "healed": false,
         "mobile": null,
         "status": "PASS",
         "case_id": "TC-002",
         "category": "Functional",
+        "priority": "P0",
+        "heal_note": "",
+        "technique": "Regression / Error handling",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 14,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        },
+        "elapsed_ms": 3533,
+        "screenshot": "tc-002.png",
+        "actual_result": "Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests)."
+      },
+      "ts": 1797313866.967779
+    },
+    {
+      "seq": 12,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-003 [P1] Required-field validation on 'Username' (empty submission)",
+      "payload": {
+        "index": 3,
+        "title": "Required-field validation on 'Username' (empty submission)",
+        "total": 4,
+        "case_id": "TC-003",
+        "priority": "P1"
+      },
+      "ts": 1797313867.288214
+    },
+    {
+      "seq": 13,
+      "type": "case_end",
+      "phase": "execute",
+      "message": "TC-003 PASS \u2014 Entered '' into 'Username' and submitted with Enter.",
+      "payload": {
+        "title": "Required-field validation on 'Username' (empty submission)",
+        "counts": {
+          "FAIL": 0,
+          "PASS": 3,
+          "TOTAL": 4,
+          "BLOCKED": 0,
+          "NOT_RUN": 1
+        },
+        "healed": false,
+        "mobile": null,
+        "status": "PASS",
+        "case_id": "TC-003",
+        "category": "Negative",
         "priority": "P1",
         "heal_note": "",
-        "technique": "Navigation",
+        "technique": "ECP",
         "telemetry": {
           "captured": true,
           "page_errors": [],
           "request_count": 7,
           "server_errors": [],
           "slow_requests": [],
-          "console_errors": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
           "failed_requests": [],
           "blocked_requests": []
         },
-        "elapsed_ms": 1791,
-        "screenshot": "tc-002.png",
-        "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains."
+        "elapsed_ms": 2352,
+        "screenshot": "tc-003.png",
+        "actual_result": "Entered '' into 'Username' and submitted with Enter."
       },
-      "ts": 1797254395.18014
-    },
-    {
-      "seq": 11,
-      "type": "case_start",
-      "phase": "execute",
-      "message": "TC-003 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
-      "payload": {
-        "index": 3,
-        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
-        "total": 3,
-        "case_id": "TC-003",
-        "priority": "P1"
-      },
-      "ts": 1797254395.31495
-    },
-    {
-      "seq": 12,
-      "type": "case_retry",
-      "phase": "execute",
-      "message": "TC-003 failed (AssertionError: Mobile findings: 1 tap targets under 44px (Learn more)) \u2014 asking healer for a patched locator",
-      "payload": {
-        "error": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more)",
-        "case_id": "TC-003",
-        "telemetry": {
-          "captured": true,
-          "page_errors": [],
-          "request_count": 2,
-          "server_errors": [],
-          "slow_requests": [],
-          "console_errors": [],
-          "failed_requests": [],
-          "blocked_requests": []
-        }
-      },
-      "ts": 1797254396.74374
-    },
-    {
-      "seq": 13,
-      "type": "heal",
-      "phase": "heal",
-      "message": "TC-003 self-healed none: -> text:Learn more",
-      "payload": {
-        "reason": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
-        "target": "Learn more",
-        "case_id": "TC-003",
-        "previous": "none:",
-        "strategy": "text"
-      },
-      "ts": 1797254398.231342
+      "ts": 1797313869.948123
     },
     {
       "seq": 14,
       "type": "case_start",
       "phase": "execute",
-      "message": "TC-003 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
+      "message": "TC-004 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
       "payload": {
-        "index": 3,
+        "index": 4,
         "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
-        "total": 3,
-        "case_id": "TC-003",
+        "total": 4,
+        "case_id": "TC-004",
         "priority": "P1"
       },
-      "ts": 1797254398.741309
+      "ts": 1797313870.228655
     },
     {
       "seq": 15,
+      "type": "case_retry",
+      "phase": "execute",
+      "message": "TC-004 failed (AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password)) \u2014 asking healer for a patched locator",
+      "payload": {
+        "error": "AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password)",
+        "case_id": "TC-004",
+        "telemetry": {
+          "captured": true,
+          "page_errors": [],
+          "request_count": 7,
+          "server_errors": [],
+          "slow_requests": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "failed_requests": [],
+          "blocked_requests": []
+        }
+      },
+      "ts": 1797313872.125582
+    },
+    {
+      "seq": 16,
+      "type": "heal",
+      "phase": "heal",
+      "message": "TC-004 self-healed none: -> placeholder:Username",
+      "payload": {
+        "reason": "Healing locator drift for the Username input field.",
+        "target": "Username",
+        "case_id": "TC-004",
+        "previous": "none:",
+        "strategy": "placeholder"
+      },
+      "ts": 1797313873.426929
+    },
+    {
+      "seq": 17,
+      "type": "case_start",
+      "phase": "execute",
+      "message": "TC-004 [P1] Mobile viewport: no horizontal overflow and 44px tap targets",
+      "payload": {
+        "index": 4,
+        "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
+        "total": 4,
+        "case_id": "TC-004",
+        "priority": "P1"
+      },
+      "ts": 1797313874.045148
+    },
+    {
+      "seq": 18,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-003 FAIL \u2014 AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by ",
+      "message": "TC-004 FAIL \u2014 AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (Healing locator drift for the Username input field.)",
       "payload": {
         "title": "Mobile viewport: no horizontal overflow and 44px tap targets",
         "counts": {
           "FAIL": 1,
-          "PASS": 2,
-          "TOTAL": 3,
+          "PASS": 3,
+          "TOTAL": 4,
           "BLOCKED": 0,
           "NOT_RUN": 0
         },
         "healed": true,
         "mobile": {
           "samples": [
-            "Learn more"
+            "Username",
+            "Password"
           ],
           "viewport": {
             "width": 390,
@@ -833,60 +1583,62 @@
           },
           "inner_width": 390,
           "overflow_px": 0,
-          "tap_targets": 1,
+          "tap_targets": 3,
           "scroll_width": 390,
-          "small_targets": 1
+          "small_targets": 2
         },
         "status": "FAIL",
-        "case_id": "TC-003",
+        "case_id": "TC-004",
         "category": "UI/Responsive",
         "priority": "P1",
-        "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+        "heal_note": "Healing locator drift for the Username input field.",
         "technique": "Responsive / tap targets",
         "telemetry": {
           "captured": true,
           "page_errors": [],
-          "request_count": 2,
+          "request_count": 7,
           "server_errors": [],
           "slow_requests": [],
-          "console_errors": [],
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
           "failed_requests": [],
           "blocked_requests": []
         },
-        "elapsed_ms": 1521,
-        "screenshot": "tc-003.png",
-        "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)"
+        "elapsed_ms": 1850,
+        "screenshot": "tc-004.png",
+        "actual_result": "AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (Healing locator drift for the Username input field.)"
       },
-      "ts": 1797254400.632437
+      "ts": 1797313876.333724
     },
     {
-      "seq": 16,
+      "seq": 19,
       "type": "phase",
       "phase": "report",
       "message": "Building Excel report, pytest suite and CI bundle",
       "payload": {},
-      "ts": 1797254400.653339
+      "ts": 1797313876.357949
     },
     {
-      "seq": 17,
+      "seq": 20,
       "type": "artifacts",
       "phase": "report",
       "message": "Deliverables ready: Excel report, markdown plan, pytest suite, GitHub Actions workflow, zip bundle",
       "payload": {
-        "bundle": "zentriq_406fc766-e643-480b-81de-ffc2e4310385.zip",
+        "bundle": "zentriq_3e41d2f4-6f10-45b2-a5a9-ef9a970aa1bd.zip",
         "pytest": "tests/test_zentriq_suite.py",
         "report": "zentriq_report.xlsx",
         "markdown": "specs/test_plan.md",
         "workflow": ".github/workflows/zentriq.yml",
         "plan_json": "test_plan.json"
       },
-      "ts": 1797254400.94392
+      "ts": 1797313877.387719
     },
     {
-      "seq": 18,
+      "seq": 21,
       "type": "run_completed",
       "phase": "done",
-      "message": "Audit complete in 21.7s \u2014 2 passed, 1 failed, 0 blocked",
+      "message": "Audit complete in 67.6s \u2014 3 passed, 1 failed, 0 blocked",
       "payload": {
         "plan": {
           "product": "mobile",
@@ -897,16 +1649,413 @@
             "Navigation",
             "Runtime telemetry"
           ],
-          "target_url": "https://example.com/",
+          "site_audit": {
+            "url": "https://www.saucedemo.com/",
+            "score": 70,
+            "checks": [
+              {
+                "id": "seo-title",
+                "fix": "Tighten or expand the title to 15\u201360 characters.",
+                "title": "Page title length is in range",
+                "detail": "Title is 9 characters; aim for 15\u201360.",
+                "status": "warn",
+                "category": "seo",
+                "evidence": "Swag Labs"
+              },
+              {
+                "id": "seo-description",
+                "fix": "Rewrite the meta description to 50\u2013160 characters.",
+                "title": "Meta description length is in range",
+                "detail": "Description is 24 characters; aim for 50\u2013160.",
+                "status": "warn",
+                "category": "seo",
+                "evidence": "Sauce Labs Swag Labs app"
+              },
+              {
+                "id": "seo-canonical",
+                "fix": "Add a canonical URL for the page.",
+                "title": "Canonical URL is declared",
+                "detail": "No <link rel=\"canonical\"> found.",
+                "status": "warn",
+                "category": "seo",
+                "evidence": ""
+              },
+              {
+                "id": "seo-indexable",
+                "fix": "Remove noindex if this page should appear in search.",
+                "title": "Page is indexable",
+                "detail": "Meta robots contains noindex.",
+                "status": "warn",
+                "category": "seo",
+                "evidence": "noindex"
+              },
+              {
+                "id": "seo-open-graph",
+                "fix": "Add og:title and og:description for link previews.",
+                "title": "Open Graph metadata is present",
+                "detail": "No og:title or og:description found.",
+                "status": "warn",
+                "category": "seo",
+                "evidence": ""
+              },
+              {
+                "id": "a11y-lang",
+                "fix": "",
+                "title": "Document language is declared",
+                "detail": "html lang is 'en'.",
+                "status": "pass",
+                "category": "accessibility",
+                "evidence": "en"
+              },
+              {
+                "id": "a11y-h1",
+                "fix": "Promote the primary page heading to H1.",
+                "title": "Page has one H1 heading",
+                "detail": "No H1 heading was found.",
+                "status": "fail",
+                "category": "accessibility",
+                "evidence": ""
+              },
+              {
+                "id": "a11y-control-names",
+                "fix": "",
+                "title": "Interactive controls have accessible names",
+                "detail": "No unnamed controls were found.",
+                "status": "pass",
+                "category": "accessibility",
+                "evidence": ""
+              },
+              {
+                "id": "a11y-img-alt",
+                "fix": "",
+                "title": "Images have alternative text",
+                "detail": "No images were found on the page.",
+                "status": "info",
+                "category": "accessibility",
+                "evidence": ""
+              },
+              {
+                "id": "a11y-viewport",
+                "fix": "",
+                "title": "Viewport meta is declared",
+                "detail": "Responsive viewport meta is present.",
+                "status": "pass",
+                "category": "accessibility",
+                "evidence": ""
+              },
+              {
+                "id": "a11y-skip-link",
+                "fix": "Add a skip-to-content link before the navigation.",
+                "title": "Skip link is available",
+                "detail": "No skip link was detected.",
+                "status": "warn",
+                "category": "accessibility",
+                "evidence": ""
+              },
+              {
+                "id": "perf-ttfb",
+                "fix": "",
+                "title": "Time to first byte is within budget",
+                "detail": "TTFB 215ms (budget 800ms).",
+                "status": "pass",
+                "category": "performance",
+                "evidence": "215ms"
+              },
+              {
+                "id": "perf-load",
+                "fix": "Reduce blocking resources, image weight or server latency.",
+                "title": "Page load duration is above budget",
+                "detail": "Captured load time 3132ms (budget 3000ms).",
+                "status": "warn",
+                "category": "performance",
+                "evidence": "3132ms"
+              },
+              {
+                "id": "perf-lcp",
+                "fix": "",
+                "title": "Largest Contentful Paint is within budget",
+                "detail": "LCP 1780ms (good \u22642500ms).",
+                "status": "pass",
+                "category": "performance",
+                "evidence": "1780ms"
+              },
+              {
+                "id": "perf-cls",
+                "fix": "",
+                "title": "Cumulative Layout Shift is within budget",
+                "detail": "CLS 0.004 (good \u22640.1).",
+                "status": "pass",
+                "category": "performance",
+                "evidence": "0.004"
+              },
+              {
+                "id": "perf-weight",
+                "fix": "",
+                "title": "Page transfer weight is within budget",
+                "detail": "0.18 MB across 5 resources (budget 2 MB).",
+                "status": "pass",
+                "category": "performance",
+                "evidence": "0.18 MB"
+              },
+              {
+                "id": "sec-https",
+                "fix": "",
+                "title": "Page is served over HTTPS",
+                "detail": "The final document URL uses HTTPS.",
+                "status": "pass",
+                "category": "security",
+                "evidence": "https://www.saucedemo.com/"
+              },
+              {
+                "id": "sec-hsts",
+                "fix": "Add Strict-Transport-Security on HTTPS responses.",
+                "title": "HSTS header is present",
+                "detail": "strict-transport-security is missing.",
+                "status": "warn",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-csp",
+                "fix": "Add a Content-Security-Policy header.",
+                "title": "Content-Security-Policy is present",
+                "detail": "content-security-policy is missing.",
+                "status": "warn",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-nosniff",
+                "fix": "Send X-Content-Type-Options: nosniff.",
+                "title": "X-Content-Type-Options is nosniff",
+                "detail": "x-content-type-options is missing.",
+                "status": "warn",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-referrer",
+                "fix": "Set a Referrer-Policy header.",
+                "title": "Referrer-Policy is present",
+                "detail": "referrer-policy is missing.",
+                "status": "warn",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-permissions",
+                "fix": "Restrict browser capabilities with Permissions-Policy.",
+                "title": "Permissions-Policy is present",
+                "detail": "permissions-policy is missing.",
+                "status": "info",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-clickjacking",
+                "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
+                "title": "Clickjacking protection is configured",
+                "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
+                "status": "warn",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-mixed-content",
+                "fix": "",
+                "title": "No mixed content",
+                "detail": "No HTTP subresources were detected on the page.",
+                "status": "pass",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "sec-noopener",
+                "fix": "",
+                "title": "External links use rel=noopener",
+                "detail": "No unsafe target=_blank links were found.",
+                "status": "pass",
+                "category": "security",
+                "evidence": ""
+              },
+              {
+                "id": "lh-performance",
+                "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+                "title": "Lighthouse performance score",
+                "detail": "50/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+                "status": "warn",
+                "category": "performance",
+                "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+              },
+              {
+                "id": "lh-accessibility",
+                "fix": "",
+                "title": "Lighthouse accessibility score",
+                "detail": "100/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+                "status": "pass",
+                "category": "accessibility",
+                "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+              },
+              {
+                "id": "lh-best-practices",
+                "fix": "",
+                "title": "Lighthouse best practices score",
+                "detail": "96/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+                "status": "pass",
+                "category": "security",
+                "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+              },
+              {
+                "id": "lh-seo",
+                "fix": "Review Lighthouse opportunities: Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console.",
+                "title": "Lighthouse seo score",
+                "detail": "63/100 on Lighthouse mobile (2026-12-15 05:50 UTC).",
+                "status": "warn",
+                "category": "seo",
+                "evidence": "Reduce JavaScript execution time, Use efficient cache lifetimes, Browser errors were logged to the console"
+              }
+            ],
+            "counts": {
+              "fail": 1,
+              "info": 2,
+              "pass": 12,
+              "warn": 14
+            },
+            "lighthouse": {
+              "error": "",
+              "scores": {
+                "seo": 63.0,
+                "performance": 50.0,
+                "accessibility": 100.0,
+                "best-practices": 96.0
+              },
+              "metrics": {
+                "cls": 0.004,
+                "fcp_ms": 1607.481,
+                "lcp_ms": 5267.125,
+                "tbt_ms": 2544.056,
+                "tti_ms": 5536.306,
+                "ttfb_ms": 10.0,
+                "dom_nodes": null,
+                "duration_ms": 32536.0,
+                "total_bytes": 248481.0,
+                "speed_index_ms": 3008.667,
+                "max_potential_fid_ms": 1263.0
+              },
+              "available": true,
+              "fetched_at": "2026-12-15 05:50 UTC",
+              "failed_audits": [
+                {
+                  "id": "bootup-time",
+                  "score": 0.0,
+                  "title": "Reduce JavaScript execution time",
+                  "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
+                  "displayValue": "1.5\u00a0s"
+                },
+                {
+                  "id": "cache-insight",
+                  "score": 0.0,
+                  "title": "Use efficient cache lifetimes",
+                  "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
+                  "displayValue": "Est savings of 168\u00a0KiB"
+                },
+                {
+                  "id": "errors-in-console",
+                  "score": 0.0,
+                  "title": "Browser errors were logged to the console",
+                  "description": "Errors logged to the console indicate unresolved problems. They can come from network request failures and other browser concerns. [Learn more about this errors in console diagnostic audit](https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/)",
+                  "displayValue": ""
+                },
+                {
+                  "id": "font-display-insight",
+                  "score": 0.0,
+                  "title": "Font display",
+                  "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
+                  "displayValue": "Est savings of 40\u00a0ms"
+                },
+                {
+                  "id": "is-crawlable",
+                  "score": 0.0,
+                  "title": "Page is blocked from indexing",
+                  "description": "Search engines are unable to include your pages in search results if they don't have permission to crawl them. [Learn more about crawler directives](https://developer.chrome.com/docs/lighthouse/seo/is-crawlable/).",
+                  "displayValue": ""
+                },
+                {
+                  "id": "mainthread-work-breakdown",
+                  "score": 0.0,
+                  "title": "Minimize main-thread work",
+                  "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
+                  "displayValue": "5.7\u00a0s"
+                },
+                {
+                  "id": "max-potential-fid",
+                  "score": 0.0,
+                  "title": "Max Potential First Input Delay",
+                  "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
+                  "displayValue": "1,260\u00a0ms"
+                },
+                {
+                  "id": "network-dependency-tree-insight",
+                  "score": 0.0,
+                  "title": "Network dependency tree",
+                  "description": "[Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load",
+                  "displayValue": ""
+                },
+                {
+                  "id": "render-blocking-insight",
+                  "score": 0.0,
+                  "title": "Render-blocking requests",
+                  "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+                  "displayValue": "Est savings of 540\u00a0ms"
+                },
+                {
+                  "id": "unused-javascript",
+                  "score": 0.0,
+                  "title": "Reduce unused JavaScript",
+                  "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
+                  "displayValue": "Est savings of 100\u00a0KiB"
+                },
+                {
+                  "id": "valid-source-maps",
+                  "score": 0.0,
+                  "title": "Missing source maps for large first-party JavaScript",
+                  "description": "Source maps translate minified code to the original source code. This helps developers debug in production. In addition, Lighthouse is able to provide further insights. Consider deploying source maps to take advantage of these benefits. [Learn more about source maps](https://developer.chrome.com/doc",
+                  "displayValue": ""
+                },
+                {
+                  "id": "total-blocking-time",
+                  "score": 0.04,
+                  "title": "Total Blocking Time",
+                  "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
+                  "displayValue": "2,540\u00a0ms"
+                },
+                {
+                  "id": "largest-contentful-paint",
+                  "score": 0.22,
+                  "title": "Largest Contentful Paint",
+                  "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
+                  "displayValue": "5.3\u00a0s"
+                },
+                {
+                  "id": "interactive",
+                  "score": 0.7,
+                  "title": "Time to Interactive",
+                  "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
+                  "displayValue": "5.5\u00a0s"
+                }
+              ]
+            }
+          },
+          "target_url": "https://www.saucedemo.com/",
           "test_cases": [
             {
               "id": "TC-001",
               "steps": [
-                "Navigate to https://example.com/",
+                "Navigate to https://www.saucedemo.com/",
                 "Wait for DOM + initial network activity",
                 "Assert title, URL and error telemetry"
               ],
-              "title": "Initial load smoke check for Example Domain",
+              "title": "Initial load smoke check for Swag Labs",
               "healed": false,
               "mobile": null,
               "status": "PASS",
@@ -917,21 +2066,23 @@
               "telemetry": {
                 "captured": true,
                 "page_errors": [],
-                "request_count": 2,
+                "request_count": 7,
                 "server_errors": [],
                 "slow_requests": [],
-                "console_errors": [],
+                "console_errors": [
+                  "Permissions policy violation: unload is not allowed in this document."
+                ],
                 "failed_requests": [],
                 "blocked_requests": []
               },
               "test_data": "",
-              "elapsed_ms": 777,
+              "elapsed_ms": 1908,
               "action_type": "smoke_check",
-              "actual_result": "Loaded 'Example Domain' at https://example.com/ with 0 page errors and 0 5xx responses.",
+              "actual_result": "Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
               "preconditions": "Target URL is reachable.",
               "role_or_state": "guest",
               "target_locator": "",
-              "expected_result": "Page loads with a non-empty title, a document URL matching https://example.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+              "expected_result": "Page loads with a non-empty title, a document URL matching https://www.saucedemo.com/, zero uncaught page errors and zero HTTP 5xx responses.",
               "screenshot_path": "tc-001.png",
               "automation_notes": "",
               "locator_strategy": "none"
@@ -939,42 +2090,83 @@
             {
               "id": "TC-002",
               "steps": [
-                "Locate link 'Learn more'",
-                "Click it",
-                "Assert the destination URL loads"
+                "Locate 'https://www.saucedemo.com/'",
+                "Execute the step",
+                "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
               ],
-              "title": "Navigation link 'Learn more' resolves",
+              "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
               "healed": false,
               "mobile": null,
               "status": "PASS",
               "category": "Functional",
+              "priority": "P0",
+              "heal_note": "",
+              "technique": "Regression / Error handling",
+              "telemetry": {
+                "captured": true,
+                "page_errors": [],
+                "request_count": 14,
+                "server_errors": [],
+                "slow_requests": [],
+                "console_errors": [
+                  "Permissions policy violation: unload is not allowed in this document."
+                ],
+                "failed_requests": [],
+                "blocked_requests": []
+              },
+              "test_data": "",
+              "elapsed_ms": 3533,
+              "action_type": "verify_error_handling",
+              "actual_result": "Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
+              "preconditions": "Captured telemetry contains this signal.",
+              "role_or_state": "guest",
+              "target_locator": "https://www.saucedemo.com/",
+              "expected_result": "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce.",
+              "screenshot_path": "tc-002.png",
+              "automation_notes": "Auto-generated from captured runtime telemetry.",
+              "locator_strategy": "url"
+            },
+            {
+              "id": "TC-003",
+              "steps": [
+                "Locate 'Username'",
+                "Submit with an empty value",
+                "Observe validation message and URL"
+              ],
+              "title": "Required-field validation on 'Username' (empty submission)",
+              "healed": false,
+              "mobile": null,
+              "status": "PASS",
+              "category": "Negative",
               "priority": "P1",
               "heal_note": "",
-              "technique": "Navigation",
+              "technique": "ECP",
               "telemetry": {
                 "captured": true,
                 "page_errors": [],
                 "request_count": 7,
                 "server_errors": [],
                 "slow_requests": [],
-                "console_errors": [],
+                "console_errors": [
+                  "Permissions policy violation: unload is not allowed in this document."
+                ],
                 "failed_requests": [],
                 "blocked_requests": []
               },
               "test_data": "",
-              "elapsed_ms": 1791,
-              "action_type": "verify_navigation",
-              "actual_result": "Navigated from https://example.com/ to https://www.iana.org/help/example-domains.",
+              "elapsed_ms": 2352,
+              "action_type": "fill_and_submit",
+              "actual_result": "Entered '' into 'Username' and submitted with Enter.",
               "preconditions": "Target URL is reachable.",
               "role_or_state": "guest",
-              "target_locator": "Learn more",
-              "expected_result": "Navigation completes and the resulting URL is reachable with no HTTP 5xx.",
-              "screenshot_path": "tc-002.png",
+              "target_locator": "Username",
+              "expected_result": "Form does not navigate away; a field-level validation message or native required-state blocks submission.",
+              "screenshot_path": "tc-003.png",
               "automation_notes": "",
-              "locator_strategy": "role"
+              "locator_strategy": "placeholder"
             },
             {
-              "id": "TC-003",
+              "id": "TC-004",
               "steps": [
                 "Resize to 390x844 with touch enabled",
                 "Measure scrollWidth vs innerWidth",
@@ -984,7 +2176,8 @@
               "healed": true,
               "mobile": {
                 "samples": [
-                  "Learn more"
+                  "Username",
+                  "Password"
                 ],
                 "viewport": {
                   "width": 390,
@@ -992,56 +2185,73 @@
                 },
                 "inner_width": 390,
                 "overflow_px": 0,
-                "tap_targets": 1,
+                "tap_targets": 3,
                 "scroll_width": 390,
-                "small_targets": 1
+                "small_targets": 2
               },
               "status": "FAIL",
               "category": "UI/Responsive",
               "priority": "P1",
-              "heal_note": "The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.",
+              "heal_note": "Healing locator drift for the Username input field.",
               "technique": "Responsive / tap targets",
               "telemetry": {
                 "captured": true,
                 "page_errors": [],
-                "request_count": 2,
+                "request_count": 7,
                 "server_errors": [],
                 "slow_requests": [],
-                "console_errors": [],
+                "console_errors": [
+                  "Permissions policy violation: unload is not allowed in this document."
+                ],
                 "failed_requests": [],
                 "blocked_requests": []
               },
               "test_data": "",
-              "elapsed_ms": 1521,
+              "elapsed_ms": 1850,
               "action_type": "mobile_check",
-              "actual_result": "AssertionError: Mobile findings: 1 tap targets under 44px (Learn more) | after heal to text:Learn more (The 'Learn more' link is a tap target that is under 44px, and healing it by using the text locator is appropriate.)",
+              "actual_result": "AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (Healing locator drift for the Username input field.)",
               "preconditions": "Target URL is reachable.",
               "role_or_state": "guest",
-              "target_locator": "Learn more",
+              "target_locator": "Username",
               "expected_result": "At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels.",
-              "screenshot_path": "tc-003.png",
+              "screenshot_path": "tc-004.png",
               "automation_notes": "Added automatically for mobile audits.",
-              "locator_strategy": "text"
+              "locator_strategy": "placeholder"
             }
           ],
           "role_or_state": "guest",
-          "telemetry_triage": [],
-          "application_summary": "Deterministic baseline plan for 'Example Domain': 1 interactive elements, 0 console errors, 0 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+          "telemetry_triage": [
+            {
+              "signal": "Permissions policy violation: unload is not allowed in this document.",
+              "source": "console_error",
+              "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+              "classification": "potential_flakiness",
+              "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+            },
+            {
+              "signal": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+              "source": "console_error",
+              "likely_cause": "Captured during the initial load; needs reproduction with network/console context.",
+              "classification": "potential_flakiness",
+              "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
+            }
+          ],
+          "application_summary": "Deterministic baseline plan for 'Swag Labs': 3 interactive elements, 2 console errors, 2 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
           "testability_findings": []
         },
         "counts": {
           "FAIL": 1,
-          "PASS": 2,
-          "TOTAL": 3,
+          "PASS": 3,
+          "TOTAL": 4,
           "BLOCKED": 0,
           "NOT_RUN": 0
         },
-        "cost_usd": 9.855e-05,
-        "tokens_in": 461,
-        "tokens_out": 49,
-        "elapsed_sec": 21.68
+        "cost_usd": 0.00010755,
+        "tokens_in": 601,
+        "tokens_out": 29,
+        "elapsed_sec": 67.63
       },
-      "ts": 1797254401.252913
+      "ts": 1797313877.86741
     }
   ],
   "demo": true
