@@ -14,8 +14,9 @@ from .config import get_settings
 from .db import ensure_bootstrap, get_session, init_db
 from .models import Run
 from .rag import retrieve_memories
-from .schemas import CreateRunRequest
+from .schemas import CreateRunRequest, TestPlan
 from .service import create_run_record, get_active_api_key_workspace, run_now, run_queue
+from .suite_runner import run_generated_suite
 
 log = logging.getLogger("zentriq.mcp")
 
@@ -23,7 +24,9 @@ mcp = MCPServer(
     "zentriq",
     instructions=(
         "Zentriq runs autonomous QA audits on web apps: crawls the DOM, plans P0-P3 test cases, "
-        "executes them in Playwright with bounded self-healing, and returns Excel/pytest/CI artifacts."
+        "executes them in Playwright with bounded self-healing, audits SEO/performance/security/"
+        "accessibility, generates a pytest suite, re-runs that suite after fixes, and files GitHub "
+        "issues for remaining failures."
     ),
 )
 
@@ -155,6 +158,7 @@ async def zentriq_run_audit(
         "counts": counts,
         "application_summary": plan.get("application_summary"),
         "risk_areas": plan.get("risk_areas", []),
+        "site_audit": plan.get("site_audit"),
         "failures": [
             {
                 "id": c.get("id"),
@@ -200,6 +204,50 @@ async def zentriq_get_run(ctx: Context, run_id: str) -> dict:
             "plan": run.plan,
             "artifacts": _artifact_urls(run.id),
         }
+
+
+@mcp.tool()
+async def zentriq_run_suite(ctx: Context, run_id: str, case_ids: list[str] | None = None) -> dict:
+    """Run the generated pytest suite for a completed run and return per-case results.
+
+    Use case_ids to re-run only selected cases (for example ["TC-003"]) after a fix."""
+    workspace = await _workspace(ctx)
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise ToolError(f"Invalid run id: {run_id}") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise ToolError(f"Run {run_id} not found")
+        if run.status != "COMPLETED" or not run.plan:
+            raise ToolError("Run has no completed plan to verify")
+        plan = TestPlan.model_validate(run.plan)
+    run_dir = get_settings().runs_dir / str(rid)
+    result = await run_generated_suite(plan, run_dir, case_ids=case_ids, timeout=150.0)
+    result["run_id"] = str(rid)
+    return result
+
+
+@mcp.tool()
+async def zentriq_file_issues(ctx: Context, run_id: str, repo: str | None = None) -> dict:
+    """File GitHub issues for failed cases of a completed run (requires GITHUB_TOKEN)."""
+    workspace = await _workspace(ctx)
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise ToolError(f"Invalid run id: {run_id}") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise ToolError(f"Run {run_id} not found")
+        if not run.plan:
+            raise ToolError("Run has no plan")
+        plan = TestPlan.model_validate(run.plan)
+        await session.refresh(run)
+    from .service import file_run_issues
+
+    return await file_run_issues(run, plan, repo=repo)
 
 
 @mcp.tool()

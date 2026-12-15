@@ -291,6 +291,34 @@ def _testability_sheet(ws: Worksheet, plan: TestPlan, snapshot: dict) -> None:
         ws.cell(row=row, column=2, value=str(value)).font = Font(size=9)
         row += 1
 
+    audit = plan.site_audit
+    if audit is not None:
+        row += 2
+        counts = audit.counts or {}
+        ws.cell(
+            row,
+            column=1,
+            value=(
+                f"Site audit — score {audit.score}/100 "
+                f"({counts.get('pass', 0)} pass, {counts.get('warn', 0)} warn, "
+                f"{counts.get('fail', 0)} fail, {counts.get('info', 0)} info)"
+            ),
+        ).font = Font(bold=True, color=NAVY, size=11)
+        row += 1
+        for check in audit.checks:
+            values = [
+                check.category.title(),
+                f"[{check.status}] {check.title}",
+                check.detail or check.evidence or "—",
+                check.fix or "—",
+            ]
+            for col, value in enumerate(values, start=1):
+                cell = ws.cell(row=row, column=col, value=value)
+                cell.alignment = Alignment(vertical="top", wrap_text=True)
+                cell.font = Font(size=9)
+                cell.border = BORDER
+            row += 1
+
 
 def generate_report(plan: TestPlan, out_path: Path, *, meta: dict, snapshot: dict | None = None) -> Path:
     wb = Workbook()

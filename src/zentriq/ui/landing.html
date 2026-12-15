@@ -22,15 +22,15 @@
   .showcase.is-paused { --showcase-play: paused; }
   .showcase-tabs { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
   .showcase-tabs::-webkit-scrollbar { display: none; }
-  .showcase-tab { position: relative; flex: 0 0 auto; overflow: hidden; border: 1px solid #E5E5E5; border-radius: 999px; padding: 8px 16px; font-size: 12.5px; color: #525252; background: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  .showcase-tab { position: relative; flex: 0 0 auto; overflow: hidden; border: 1px solid #E5E5E5; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; color: #525252; background: transparent; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
   .showcase-tab:hover { border-color: #171717; color: #171717; }
   .showcase-tab[aria-selected="true"] { background: #E4F87A; border-color: #E4F87A; color: #171717; font-weight: 500; }
   .showcase-tab-progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: #171717; transform-origin: left center; transform: scaleX(0); opacity: 0; }
   .showcase-tab.is-active .showcase-tab-progress { opacity: .5; animation: showcase-progress 8s linear forwards; animation-play-state: var(--showcase-play, running); }
   @keyframes showcase-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  .showcase-stage { position: relative; border-radius: 16px; padding: 12px; border: 1px solid #1B2028; background: radial-gradient(90% 120% at 10% 0%, rgba(228,248,122,.13), transparent 42%), radial-gradient(70% 100% at 100% 100%, rgba(56,189,248,.07), transparent 48%), #080A0D; }
-  .showcase-window { border-radius: 10px; overflow: hidden; border: 1px solid #282D36; background: #0A0A0B; box-shadow: 0 28px 70px -30px rgba(0,0,0,.65); }
+  .showcase-stage { position: relative; border-radius: 16px; padding: 8px; border: 1px solid #20242A; background: #0B0C0F; }
+  .showcase-window { border-radius: 8px; overflow: hidden; border: 1px solid #282D36; background: #0A0A0B; box-shadow: 0 24px 60px -30px rgba(0,0,0,.55); }
   .showcase-chrome { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; background: #0F1114; border-bottom: 1px solid #232830; font-family: "Geist Mono", monospace; font-size: 9px; color: #7D8490; }
   .showcase-chrome i { width: 6px; height: 6px; border-radius: 50%; background: #333A44; }
   .showcase-chrome span { margin-left: 8px; }
@@ -43,13 +43,13 @@
   .showcase-scene.is-active .sc-anim { animation: sc-rise .55s cubic-bezier(.2,.65,.25,1) both; animation-delay: var(--d); animation-play-state: var(--showcase-play, running); }
   @keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-  .sc-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 12px; border: 1px solid #252A32; border-radius: 6px; background: #101114; font-family: "Geist Mono", monospace; font-size: 9px; letter-spacing: .05em; text-transform: uppercase; color: #8A8F98; }
+  .sc-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 12px; border: 1px solid #252A32; border-radius: 6px; background: #101114; font-family: "Geist Mono", monospace; font-size: 9.5px; color: #8A8F98; }
   .sc-metric { display: flex; align-items: baseline; gap: 5px; }
   .sc-metric b { font-size: 12px; color: #EDEFF2; font-weight: 600; font-variant-numeric: tabular-nums; }
   .sc-metric b.pass { color: #34D399; }
   .sc-metric b.fail { color: #FB7185; }
   .sc-metric b.warn { color: #FBBF24; }
-  .sc-metric b.accent { color: #E4F87A; }
+  .sc-metric b.accent { color: #EDEFF2; }
   .sc-div { width: 1px; height: 11px; background: #292E37; }
   .sc-metric-right { margin-left: auto; color: #676D78; }
 
@@ -61,7 +61,7 @@
   .sc-demo-tag { font-family: "Geist Mono", monospace; font-size: 8px; color: #6D737D; }
   .sc-filters { margin-left: auto; display: flex; gap: 4px; }
   .sc-filters span, .sc-drawer-tabs span, .sc-ins-tabs span, .sc-ins-tabs b { border: 1px solid #2B3038; border-radius: 4px; padding: 2px 6px; font-size: 8.5px; color: #868C96; font-weight: 400; }
-  .sc-filters span.on, .sc-drawer-tabs span.on, .sc-ins-tabs b.on, .sc-ins-tabs b { border-color: #E4F87A; color: #E4F87A; background: rgba(228,248,122,.08); }
+  .sc-filters span.on, .sc-drawer-tabs span.on, .sc-ins-tabs b.on, .sc-ins-tabs b { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; }
   .sc-filters span.pass { color: #34D399; }
   .sc-filters span.fail { color: #FB7185; }
   .sc-filters span.block { color: #FBBF24; }
@@ -84,10 +84,10 @@
   .sc-status.fail { color: #FB7185; }
   .sc-status.warn { color: #FBBF24; }
   .sc-time { color: #5E6570; }
-  .sc-heal { font-size: 7.5px; color: #7DD3FC; }
+  .sc-heal { font-size: 7.5px; color: #8A8F98; }
 
   .sc-phone { min-width: 0; display: flex; flex-direction: column; border: 1px solid #242831; border-radius: 6px; background: #0D0E11; padding: 8px; }
-  .sc-phone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-family: "Geist Mono", monospace; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: #7A808A; }
+  .sc-phone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-family: "Geist Mono", monospace; font-size: 8.5px; color: #7A808A; }
   .sc-phone-head b { color: #C6C9CE; font-weight: 500; }
   .phone-frame { position: relative; width: 142px; margin: 0 auto; padding: 5px; border-radius: 24px; background: #15161A; border: 1px solid #323741; box-shadow: 0 14px 26px -14px rgba(0,0,0,.8); }
   .phone-notch { position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; border-radius: 99px; background: #050506; transform: translateX(-50%); z-index: 2; }
@@ -103,21 +103,21 @@
   .sc-inspector { display: flex; flex-direction: column; }
   .sc-ins-tabs { display: flex; border-bottom: 1px solid #252A32; }
   .sc-ins-tabs b, .sc-ins-tabs span { flex: 1; text-align: center; border: 0; border-radius: 0; padding: 8px 6px; font-size: 9px; }
-  .sc-ins-tabs b.on, .sc-ins-tabs b { background: rgba(228,248,122,.07); box-shadow: inset 0 -2px 0 #E4F87A; }
+  .sc-ins-tabs b.on, .sc-ins-tabs b { background: #171A1F; box-shadow: inset 0 -2px 0 #8A8F98; }
   .sc-assess { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
   .sc-assess-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .sc-assess-head b { display: block; font-size: 11px; color: #ECEEF1; }
   .sc-assess-head small { display: block; margin-top: 2px; font-family: "Geist Mono", monospace; font-size: 7.5px; color: #707680; }
   .sc-assess-sum { font-size: 9.5px; line-height: 1.55; color: #989EA8; }
   .sc-pair, .sc-root, .sc-next { border: 1px solid #262B33; border-radius: 4px; padding: 6px 7px; background: #0D0E11; }
-  .sc-pair label, .sc-root label, .sc-next label, .sc-pr-block label { display: block; font-family: "Geist Mono", monospace; font-size: 7px; text-transform: uppercase; letter-spacing: .1em; color: #6D737D; margin-bottom: 3px; }
+  .sc-pair label, .sc-root label, .sc-next label, .sc-pr-block label { display: block; font-family: "Geist Mono", monospace; font-size: 8px; color: #6D737D; margin-bottom: 3px; }
   .sc-pair p, .sc-root p, .sc-next p, .sc-pr-block p { font-size: 8.5px; line-height: 1.5; color: #B0B5BD; }
   .sc-pair-fail { border-color: rgba(251,113,133,.35); }
   .sc-pair-fail p { color: #FDA4AF; }
   .sc-pair-fail label { color: #FB7185; }
   .sc-root { border-color: rgba(251,113,133,.3); background: rgba(251,113,133,.07); }
   .sc-root label { color: #FB7185; }
-  .sc-next { border-left: 2px solid #E4F87A; }
+  .sc-next { border-left: 2px solid #4A505A; }
   .sc-next p { color: #D7D9DD; }
   .sc-facts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; font-family: "Geist Mono", monospace; font-size: 7px; color: #7A808A; }
   .sc-facts span { border: 1px solid #262B33; border-radius: 3px; padding: 2px 4px; }
@@ -140,7 +140,7 @@
   /* evidence scene: final state is the screenshots drawer, animation starts from console */
   .showcase-scene[data-scene="evidence"] .sc-pane-console { opacity: 0; visibility: hidden; position: absolute; inset: 8px 10px; }
   .showcase-scene[data-scene="evidence"] .sc-pane-evidence { opacity: 1; visibility: visible; }
-  .showcase-scene[data-scene="evidence"] .sc-tab-console { border-color: #E4F87A; color: #E4F87A; background: rgba(228,248,122,.08); }
+  .showcase-scene[data-scene="evidence"] .sc-tab-console { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; }
   .showcase-scene[data-scene="evidence"] .sc-tab-shots { border-color: #2B3038; color: #868C96; background: transparent; }
   .showcase-scene[data-scene="evidence"].is-active .sc-pane-console { animation: sc-console-hide .3s 1.78s both; animation-play-state: var(--showcase-play, running); }
   .showcase-scene[data-scene="evidence"].is-active .sc-pane-evidence { animation: sc-evidence-show .38s 1.86s both; animation-play-state: var(--showcase-play, running); }
@@ -148,21 +148,21 @@
   .showcase-scene[data-scene="evidence"].is-active .sc-tab-shots { animation: sc-tab-on .28s 1.86s both; animation-play-state: var(--showcase-play, running); }
   @keyframes sc-console-hide { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
   @keyframes sc-evidence-show { from { opacity: 0; visibility: hidden; transform: translateY(6px); } to { opacity: 1; visibility: visible; transform: none; } }
-  @keyframes sc-tab-off { from { border-color: #E4F87A; color: #E4F87A; background: rgba(228,248,122,.08); } to { border-color: #2B3038; color: #868C96; background: transparent; } }
-  @keyframes sc-tab-on { from { border-color: #2B3038; color: #868C96; background: transparent; } to { border-color: #E4F87A; color: #E4F87A; background: rgba(228,248,122,.08); } }
+  @keyframes sc-tab-off { from { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; } to { border-color: #2B3038; color: #868C96; background: transparent; } }
+  @keyframes sc-tab-on { from { border-color: #2B3038; color: #868C96; background: transparent; } to { border-color: #4A505A; color: #E7E9EC; background: #1B1F25; } }
 
   .sc-evidence-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; height: 100%; }
   .sc-shot-card { border: 1px solid #262B33; border-radius: 5px; overflow: hidden; background: #0D0E11; display: flex; flex-direction: column; }
-  .sc-shot-head { padding: 4px 7px; border-bottom: 1px solid #262B33; font-family: "Geist Mono", monospace; font-size: 7.5px; text-transform: uppercase; letter-spacing: .08em; color: #7A808A; }
+  .sc-shot-head { padding: 4px 7px; border-bottom: 1px solid #262B33; font-family: "Geist Mono", monospace; font-size: 8px; color: #7A808A; }
   .sc-shot-card img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: center; background: #fff; }
   .sc-evidence-meta { display: flex; flex-direction: column; gap: 6px; }
-  .sc-evidence-meta h4 { font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: #7A808A; }
+  .sc-evidence-meta h4 { font-family: "Geist Mono", monospace; font-size: 8.5px; font-weight: 500; color: #7A808A; }
   .sc-evidence-meta p { font-size: 9px; line-height: 1.5; color: #A8ADB6; }
 
   .sc-pr { display: flex; flex-direction: column; gap: 8px; padding: 9px; flex: 1; min-height: 0; }
   .showcase-scene[data-scene="pr"] .sc-pr { justify-content: space-between; }
   .sc-pr-banner { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid rgba(52,211,153,.4); border-radius: 5px; background: rgba(52,211,153,.08); }
-  .sc-pr-badge { font-family: "Geist Mono", monospace; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; background: #34D399; color: #06281C; }
+  .sc-pr-badge { font-family: "Geist Mono", monospace; font-size: 8.5px; font-weight: 600; padding: 3px 6px; border-radius: 4px; background: #34D399; color: #06281C; }
   .sc-pr-banner span { font-family: "Geist Mono", monospace; font-size: 8px; color: #9AA0AA; }
   .sc-pr-route { margin-left: auto; color: #D7D9DD !important; }
   .sc-pr-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
@@ -171,7 +171,7 @@
   .sc-pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .sc-pr-stat { border: 1px solid #262B33; border-radius: 4px; padding: 4px 3px; text-align: center; }
   .sc-pr-stat b { display: block; font-family: "Geist Mono", monospace; font-size: 11px; color: #E7E9EC; font-variant-numeric: tabular-nums; }
-  .sc-pr-stat span { display: block; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 6.5px; text-transform: uppercase; color: #6D737D; }
+  .sc-pr-stat span { display: block; margin-top: 1px; font-family: "Geist Mono", monospace; font-size: 7px; color: #6D737D; }
   .sc-pr-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 9px 9px; }
   .sc-pr-steps .sc-step { grid-template-columns: 7px minmax(0, 1fr); padding: 6px 7px; }
   .sc-pr-steps .sc-step .sc-mark { align-self: start; margin-top: 3px; }
@@ -184,15 +184,15 @@
   .showcase-scene.is-active .sc-target { animation: sc-target-ring 1.8s 1.75s both; animation-play-state: var(--showcase-play, running); }
   @keyframes sc-target-ring {
     0%, 100% { box-shadow: inset 2px 0 0 #E4F87A; }
-    28% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 3px rgba(228,248,122,.32); }
-    56% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 0 rgba(228,248,122,0); }
+    28% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 3px rgba(255,255,255,.24); }
+    56% { box-shadow: inset 2px 0 0 #E4F87A, 0 0 0 0 rgba(255,255,255,0); }
   }
   .showcase-scene[data-scene="evidence"] .sc-tab-shots { overflow: visible; }
   .showcase-scene[data-scene="evidence"].is-active .sc-tab-shots { animation: sc-tab-on .28s 1.86s both, sc-tab-ring 1.8s 1.75s both; animation-play-state: var(--showcase-play, running), var(--showcase-play, running); }
   @keyframes sc-tab-ring {
     0%, 100% { box-shadow: none; }
-    28% { box-shadow: 0 0 0 3px rgba(228,248,122,.32); }
-    56% { box-shadow: 0 0 0 0 rgba(228,248,122,0); }
+    28% { box-shadow: 0 0 0 3px rgba(255,255,255,.24); }
+    56% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
   }
 
 
@@ -202,7 +202,7 @@
   .showcase-scene.is-active .sc-phone .phone-frame { animation: sc-phone-in .65s .5s both; animation-play-state: var(--showcase-play, running); }
   @keyframes sc-phone-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
   .showcase-scene.is-active .sc-pr-badge { animation: sc-stamp .55s .22s both; animation-play-state: var(--showcase-play, running); }
-  @keyframes sc-stamp { 0% { opacity: 0; transform: scale(.82); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes sc-stamp { 0% { opacity: 0; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
   @media (max-width: 1023px) {
     .showcase-viewport { height: 640px; }
     .sc-body { grid-template-columns: minmax(0, 1fr) 286px; }
@@ -210,7 +210,7 @@
     .phone-frame { width: 126px; }
   }
   @media (max-width: 900px) {
-    .showcase-stage { padding: 8px; border-radius: 12px; }
+    .showcase-stage { padding: 8px; }
     .showcase-viewport { height: 620px; }
     .showcase-scene { padding: 9px; gap: 7px; }
     .sc-body { grid-template-columns: minmax(0, 1fr); }
@@ -251,7 +251,7 @@
     .showcase-tab-progress { display: none; }
     .sc-cursor { display: none; }
   }
-  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+  .eyebrow { font-size: 12px; font-weight: 500; color: #525252; }
   a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
   a.link:hover { text-decoration-color: #171717; }
   ::selection { background: #E4F87A; color: #171717; }
@@ -288,7 +288,7 @@
       Product
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[660px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[660px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-[1fr_1fr] gap-8">
         <div>
           <div class="eyebrow mb-2">Platform</div>
@@ -352,7 +352,7 @@
       Solutions
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-2 gap-x-8 gap-y-1">
         <a href="/services/web-app-audits" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
       <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M5 15c-1 3 0 4 0 4s2 0 4-1"/><path d="M14 4c4 1 6 3 6 7 0 5-6 9-6 9l-5-5s4-6 9-6"/></svg></span>
@@ -382,7 +382,7 @@
       Resources
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-2 gap-x-8 gap-y-1">
         <a href="/docs" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
       <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19h14"/></svg></span>
@@ -449,9 +449,6 @@
         <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
         <a href="#console" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
       </div>
-      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-faint">
-        <span>P0–P3 matrix</span><span class="text-line">·</span><span>Playwright execution</span><span class="text-line">·</span><span>Excel + pytest + CI</span><span class="text-line">·</span><span>No lock-in</span>
-      </div>
     </div>
   </section>
 
@@ -464,23 +461,19 @@
       </div>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-line sm:divide-x">
         <div class="p-6">
-          <div class="font-mono text-[10px] text-faint">01</div>
-          <div class="mt-3 text-[15px] font-medium">Risk-based matrix</div>
+          <div class="text-[15px] font-medium">Risk-based matrix</div>
           <p class="mt-2 text-[12.5px] leading-6 text-muted">Smoke, validation, BVA/ECP, negative and XSS probes, responsive and accessibility.</p>
         </div>
         <div class="p-6">
-          <div class="font-mono text-[10px] text-faint">02</div>
-          <div class="mt-3 text-[15px] font-medium">Real browser evidence</div>
+          <div class="text-[15px] font-medium">Real browser evidence</div>
           <p class="mt-2 text-[12.5px] leading-6 text-muted">Headless Chromium, per-case screenshots, console and network telemetry.</p>
         </div>
         <div class="p-6">
-          <div class="font-mono text-[10px] text-faint">03</div>
-          <div class="mt-3 text-[15px] font-medium">Auditor-grade workbook</div>
+          <div class="text-[15px] font-medium">Auditor-grade workbook</div>
           <p class="mt-2 text-[12.5px] leading-6 text-muted">Summary and chart, full matrix, defects triage, testability findings.</p>
         </div>
         <div class="p-6">
-          <div class="font-mono text-[10px] text-faint">04</div>
-          <div class="mt-3 text-[15px] font-medium">Code you keep</div>
+          <div class="text-[15px] font-medium">Code you keep</div>
           <p class="mt-2 text-[12.5px] leading-6 text-muted">A runnable pytest suite and a GitHub Actions gate, generated per run.</p>
         </div>
       </div>
@@ -496,7 +489,7 @@
           <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">Eight services. One pipeline.</h2>
           <p class="mt-4 text-[13px] leading-6 text-muted">Start with the full web audit, or take only the reporting, CI gate, agent access or defect memory.</p>
         </div>
-        <a href="/services" class="link font-mono text-[11px] uppercase tracking-[0.12em] text-muted">All services →</a>
+        <a href="/services" class="link font-mono text-[11px] text-muted">All services</a>
       </div>
       <div class="mt-10 grid sm:grid-cols-2 border-t border-ink">
         <a href="/services/web-app-audits" class="group flex items-baseline gap-4 py-4 border-b border-line sm:pr-8">
@@ -557,18 +550,15 @@
       </div>
       <div class="mt-12 grid md:grid-cols-3 gap-x-10 gap-y-8">
         <div class="border-t border-ink pt-5">
-          <div class="font-mono text-[10px] text-faint">01</div>
-          <h3 class="mt-3 text-[17px] font-medium">The maintenance tax</h3>
+          <h3 class="text-[17px] font-medium">The maintenance tax</h3>
           <p class="mt-2 text-[13px] leading-6 text-muted">One UI tweak and the suite is red. Engineers spend the sprint fixing locators instead of shipping.</p>
         </div>
         <div class="border-t border-ink pt-5">
-          <div class="font-mono text-[10px] text-faint">02</div>
-          <h3 class="mt-3 text-[17px] font-medium">The velocity tax</h3>
+          <h3 class="text-[17px] font-medium">The velocity tax</h3>
           <p class="mt-2 text-[13px] leading-6 text-muted">Features sit in staging waiting for someone to click through them. QA becomes the queue before every release.</p>
         </div>
         <div class="border-t border-ink pt-5">
-          <div class="font-mono text-[10px] text-faint">03</div>
-          <h3 class="mt-3 text-[17px] font-medium">The evidence tax</h3>
+          <h3 class="text-[17px] font-medium">The evidence tax</h3>
           <p class="mt-2 text-[13px] leading-6 text-muted">When something breaks, the proof is a screenshot in Slack. Nobody can reproduce it, so nobody trusts the result.</p>
         </div>
       </div>
@@ -589,32 +579,32 @@
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">01</span><span class="text-[15px] font-medium">Crawl</span>
               <span class="text-[12.5px] leading-6 text-muted">Prune the DOM to ~120 controls, capture console, page and 4xx/5xx telemetry.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">pruned DOM</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">pruned DOM</span>
             </div>
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">02</span><span class="text-[15px] font-medium">Recall</span>
               <span class="text-[12.5px] leading-6 text-muted">Retrieve past failures, heals and testability notes from pgvector, per workspace and domain.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">defect memory</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">defect memory</span>
             </div>
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">03</span><span class="text-[15px] font-medium">Plan</span>
               <span class="text-[12.5px] leading-6 text-muted">Strict JSON: priorities, BVA/ECP, negative and XSS payloads, responsive and accessibility checks.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">schema-locked</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">schema-locked</span>
             </div>
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">04</span><span class="text-[15px] font-medium">Execute</span>
               <span class="text-[12.5px] leading-6 text-muted">Role, label, placeholder, text or test-id locators. Every case starts from a clean load.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">headless chromium</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">headless chromium</span>
             </div>
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-line items-baseline">
               <span class="font-mono text-[10px] text-faint">05</span><span class="text-[15px] font-medium">Heal</span>
               <span class="text-[12.5px] leading-6 text-muted">One retry, locator drift only. Crashes, auth walls and 5xx are never healed over.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">bounded</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">bounded</span>
             </div>
             <div class="method-row grid grid-cols-[2.5rem_6.5rem_1fr_7.5rem] gap-x-4 py-4 border-b border-ink items-baseline">
               <span class="font-mono text-[10px] text-faint">06</span><span class="text-[15px] font-medium">Report</span>
               <span class="text-[12.5px] leading-6 text-muted">Workbook, markdown plan, pytest suite, CI workflow, screenshots and machine-readable JSON.</span>
-              <span class="hidden sm:block font-mono text-[9.5px] uppercase tracking-[0.1em] text-faint text-right">5 artifacts</span>
+              <span class="hidden sm:block font-mono text-[9.5px] text-faint text-right">5 artifacts</span>
             </div>
           </div>
         </div>
@@ -632,7 +622,7 @@
             Every case inspectable. <span class="text-faint">Every failure evidenced.</span>
           </h2>
         </div>
-        <a href="/app" class="link font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Open /app →</a>
+        <a href="/app" class="link font-mono text-[11px] text-muted">Open /app</a>
       </div>
 
       <div id="showcase" class="showcase mt-8">
@@ -651,7 +641,10 @@
               <span class="showcase-tab-progress" aria-hidden="true"></span>
             </button>
           </div>
-          <span class="font-mono text-[9.5px] uppercase tracking-[0.12em] text-faint">Live demo · captured runs · no key required</span>
+          <div class="flex items-center gap-4">
+            <button type="button" id="showcase-toggle" class="font-mono text-[10.5px] text-muted hover:text-ink" aria-pressed="false">Pause demo</button>
+            <a id="showcase-open" href="/app?demo=mobile" class="link text-[11px] text-muted">Open full demo</a>
+          </div>
         </div>
 
         <figure class="mt-4">
@@ -685,17 +678,17 @@
                           <div class="sc-step sc-anim" style="--d:.08s" data-status="PASS">
                             <span class="sc-step-index">01</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Example Domain</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">PASS</span><span class="sc-time">0.8s</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">0.8s</span></span>
                           </div>
                           <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
                             <span class="sc-step-index">02</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Navigation link 'Learn more' resolves</span><span class="sc-step-meta">TC-002 · P1 · Functional · Navigation</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">PASS</span><span class="sc-time">1.8s</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.8s</span></span>
                           </div>
                           <div class="sc-step sc-anim sc-target is-selected" style="--d:.24s" data-status="FAIL" data-cursor-target="step">
                             <span class="sc-step-index">03</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-003 · P1 · UI/Responsive · Responsive/tap targets</span></span>
-                            <span class="sc-step-side"><span class="sc-status fail">FAIL</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
+                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
                           </div>
                           <div class="sc-step-detail sc-anim" style="--d:.34s">
                             <div class="sc-row"><code>action</code><span>mobile_check</span></div>
@@ -724,8 +717,8 @@
                       <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (18)</span></div>
                       <div class="sc-assess">
                         <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · COMPLETED</small></div>
-                          <span class="sc-status fail">● FAIL</span>
+                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · Completed</small></div>
+                          <span class="sc-status fail">● Fail</span>
                         </div>
                         <p class="sc-assess-sum">Mobile audit of Example Domain at 390×844, covering initial load, navigation and responsive layout.</p>
                         <div class="sc-pair sc-pair-fail"><label>Observed</label><p>1 tap target under 44px: “Learn more”</p></div>
@@ -772,17 +765,17 @@
                           <div class="sc-step sc-anim" style="--d:.08s" data-status="PASS">
                             <span class="sc-step-index">01</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Initial load smoke check for Example Domain</span><span class="sc-step-meta">TC-001 · P0 · Smoke · Smoke</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">PASS</span><span class="sc-time">0.8s</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">0.8s</span></span>
                           </div>
                           <div class="sc-step sc-anim" style="--d:.16s" data-status="PASS">
                             <span class="sc-step-index">02</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Navigation link 'Learn more' resolves</span><span class="sc-step-meta">TC-002 · P1 · Functional · Navigation</span></span>
-                            <span class="sc-step-side"><span class="sc-status pass">PASS</span><span class="sc-time">1.8s</span></span>
+                            <span class="sc-step-side"><span class="sc-status pass">Pass</span><span class="sc-time">1.8s</span></span>
                           </div>
                           <div class="sc-step sc-anim is-selected" style="--d:.24s" data-status="FAIL">
                             <span class="sc-step-index">03</span><span class="sc-mark"></span>
                             <span class="sc-step-main"><span class="sc-step-title">Mobile viewport: no horizontal overflow and 44px tap targets</span><span class="sc-step-meta">TC-003 · P1 · UI/Responsive · Responsive/tap targets</span></span>
-                            <span class="sc-step-side"><span class="sc-status fail">FAIL</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
+                            <span class="sc-step-side"><span class="sc-status fail">Fail</span><span class="sc-heal">heal tried</span><span class="sc-time">1.5s</span></span>
                           </div>
                           <div class="sc-evidence-summary sc-anim" style="--d:.34s">
                             <div class="sc-row"><code>viewport</code><span>390 × 844</span></div>
@@ -799,8 +792,8 @@
                       <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (18)</span></div>
                       <div class="sc-assess">
                         <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · COMPLETED</small></div>
-                          <span class="sc-status fail">● FAIL</span>
+                          <div><b>Assessment report</b><small>TC-003 · step 3/3 · Completed</small></div>
+                          <span class="sc-status fail">● Fail</span>
                         </div>
                         <p class="sc-assess-sum">Mobile audit of Example Domain at 390×844, covering initial load, navigation and responsive layout.</p>
                         <div class="sc-pair sc-pair-fail"><label>Observed</label><p>1 tap target under 44px: “Learn more”</p></div>
@@ -849,7 +842,7 @@
                     <div class="sc-metric"><span>Pass</span><b class="pass" data-count="3">3</b></div><i class="sc-div"></i>
                     <div class="sc-metric"><span>Fail</span><b class="fail" data-count="0">0</b></div><i class="sc-div"></i>
                     <div class="sc-metric"><span>Blocked</span><b class="warn" data-count="0">0</b></div><i class="sc-div"></i>
-                    <div class="sc-metric"><span>PR gate</span><b class="accent">PASS</b></div>
+                    <div class="sc-metric"><span>PR gate</span><b class="accent">Pass</b></div>
                     <div class="sc-metric sc-metric-right"><span>3 / 3</span></div>
                   </div>
                   <div class="sc-body">
@@ -861,13 +854,13 @@
                       <div class="sc-pr">
                         <div class="sc-pr-banner sc-anim" style="--d:.12s">
                           <span class="sc-pr-badge">No Regressions</span>
-                          <span>Merge gate PASS</span>
+                          <span>Merge gate pass</span>
                           <span class="sc-pr-route">changed /</span>
                         </div>
                         <div class="sc-pr-grid">
                           <div class="sc-pr-block sc-anim" style="--d:.2s">
                             <label>Summary</label>
-                            <p>3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: PASS.</p>
+                            <p>3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: pass.</p>
                             <p>PR regression audit for the changed route, covering initial load, navigation and route rendering.</p>
                           </div>
                           <div class="sc-pr-block sc-anim" style="--d:.26s">
@@ -921,14 +914,14 @@
                       <div class="sc-ins-tabs"><b class="on">Assessment</b><span>Run log (15)</span></div>
                       <div class="sc-assess">
                         <div class="sc-assess-head">
-                          <div><b>Assessment report</b><small>TC-001 · step 1/3 · COMPLETED</small></div>
-                          <span class="sc-status pass">● PASS</span>
+                          <div><b>Assessment report</b><small>TC-001 · step 1/3 · Completed</small></div>
+                          <span class="sc-status pass">● Pass</span>
                         </div>
                         <p class="sc-assess-sum">PR regression audit for the changed route, covering initial load, navigation and route rendering.</p>
                         <div class="sc-pair"><label>Observed</label><p>Loaded Example Domain at https://example.com/ with 0 page errors and 0 5xx responses.</p></div>
                         <div class="sc-pair"><label>Expected</label><p>Page loads with a non-empty title and zero console errors and 5xx responses.</p></div>
                         <div class="sc-next"><label>Next step</label><p>No action required. Keep this step in the regression suite.</p></div>
-                        <div class="sc-facts"><span>P0</span><span>Smoke</span><span>gate PASS</span><span>2 requests</span></div>
+                        <div class="sc-facts"><span>P0</span><span>Smoke</span><span>gate pass</span><span>2 requests</span></div>
                       </div>
                     </aside>
                   </div>
@@ -941,7 +934,7 @@
                       <div class="sc-drawer-pane">
                         <div class="sc-row"><code>console.error</code><span>No console or page errors captured for this step.</span></div>
                         <div class="sc-row"><code>requests</code><span>2 requests observed · 0 failed responses</span></div>
-                        <div class="sc-row"><code>pr gate</code><span>PASS · 0 P0/P1 failures</span></div>
+                        <div class="sc-row"><code>pr gate</code><span>Pass · 0 P0/P1 failures</span></div>
                       </div>
                     </div>
                   </div>
@@ -950,10 +943,6 @@
               </div>
             </div>
           </div>
-          <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-            <span id="showcase-caption">Auto-playing product demo — click a tab to replay a view</span>
-            <a id="showcase-open" href="/app?demo=mobile" class="link normal-case tracking-normal text-[11px] text-muted">Open the full demo →</a>
-          </figcaption>
         </figure>
       </div>
     </div>
@@ -1023,7 +1012,7 @@ jobs:
           <h2 class="mt-4 text-[32px] sm:text-[40px] leading-[1.06] tracking-[-0.03em] font-medium">How it compares.</h2>
           <p class="mt-4 text-[13px] leading-6 text-muted">An audit product sits between a test runner and a managed AI platform. Here is the honest split.</p>
         </div>
-        <a href="/compare" class="link font-mono text-[11px] uppercase tracking-[0.12em] text-muted">All comparisons →</a>
+        <a href="/compare" class="link font-mono text-[11px] text-muted">All comparisons</a>
       </div>
 
       <div class="mt-9 overflow-x-auto">
@@ -1069,7 +1058,7 @@ jobs:
           </tbody>
         </table>
       </div>
-      <div class="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
+      <div class="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[10px] text-faint">
         <a href="/compare/scripted-frameworks" class="hover:text-ink">vs scripted suites →</a>
         <a href="/compare/manual-qa" class="hover:text-ink">vs manual QA →</a>
         <a href="/compare/hosted-ai-qa" class="hover:text-ink">vs hosted AI QA →</a>
@@ -1147,7 +1136,7 @@ jobs:
         <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
       </a>
       <p class="mt-4 max-w-[15rem] text-[12px] leading-6 text-muted">Autonomous QA audits for web apps. Evidence, a workbook and a suite your team keeps.</p>
-      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">SSRF-guarded · workspace-scoped</p>
+      <p class="mt-4 font-mono text-[10px] text-faint">SSRF-guarded · workspace-scoped</p>
     </div>
     <div class="md:col-span-3">
       <div class="eyebrow">Services</div>
@@ -1189,7 +1178,7 @@ jobs:
     </div>
   </div>
   <div class="border-t border-line">
-    <div class="mx-auto max-w-shell px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+    <div class="mx-auto max-w-shell px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[10px] text-faint">
       <span>Zentriq — Autonomous AI QA audits</span>
       <span>Built with LangGraph · Playwright · pgvector</span>
     </div>
@@ -1223,26 +1212,26 @@ jobs:
   var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-showcase]"));
   var scenes = Array.prototype.slice.call(root.querySelectorAll(".showcase-scene"));
   var order = tabs.map(function (t) { return t.dataset.showcase; });
-  var captions = {
-    mobile: "Mobile audit — 390×844 reflow, failing tap target, assessment and phone preview",
-    evidence: "Failure evidence — open the screenshots drawer to inspect captured proof",
-    pr: "PR regression report — merge gate, failed/slow requests and tests run"
-  };
   var openLinks = { mobile: "/app?demo=mobile", evidence: "/app?demo=mobile", pr: "/app?demo=pr" };
-  var caption = document.getElementById("showcase-caption");
   var open = document.getElementById("showcase-open");
+  var toggle = document.getElementById("showcase-toggle");
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var current = "mobile";
   var visible = !("IntersectionObserver" in window);
   var running = false;
+  var userPaused = false;
   var cursorAnims = [];
   var countRaf = null;
 
   root.classList.add("is-paused");
 
-  function setCaption(name) {
-    if (caption) caption.textContent = captions[name] || "";
+  function setOpenLink(name) {
     if (open) open.setAttribute("href", openLinks[name] || "/app");
+  }
+  function syncToggle() {
+    if (!toggle) return;
+    toggle.textContent = userPaused ? "Play demo" : "Pause demo";
+    toggle.setAttribute("aria-pressed", String(userPaused));
   }
 
   function pauseAll(paused) {
@@ -1253,7 +1242,7 @@ jobs:
   }
 
   function updateRunning() {
-    var shouldRun = visible && !document.hidden && !reduce;
+    var shouldRun = visible && !document.hidden && !reduce && !userPaused;
     if (shouldRun === running) return;
     running = shouldRun;
     pauseAll(!running);
@@ -1352,7 +1341,7 @@ jobs:
         scene.classList.remove("is-active");
       }
     });
-    setCaption(name);
+    setOpenLink(name);
     requestAnimationFrame(function () {
       animateCounters(activeScene);
       animateCursor(activeScene, name);
@@ -1362,6 +1351,7 @@ jobs:
   tabs.forEach(function (tab) {
     var progress = tab.querySelector(".showcase-tab-progress");
     tab.addEventListener("click", function () {
+      if (userPaused) { userPaused = false; syncToggle(); updateRunning(); }
       activate(tab.dataset.showcase, true);
     });
     if (progress) progress.addEventListener("animationend", function () {
@@ -1380,6 +1370,14 @@ jobs:
     observer.observe(root);
   }
   document.addEventListener("visibilitychange", updateRunning);
+  if (toggle) {
+    if (reduce) toggle.style.display = "none";
+    else toggle.addEventListener("click", function () {
+      userPaused = !userPaused;
+      syncToggle();
+      updateRunning();
+    });
+  }
 
   activate("mobile", true);
   updateRunning();

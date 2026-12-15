@@ -83,7 +83,9 @@ from .schemas import (
     ScheduleIn,
     SettingsIn,
     SignupRequest,
+    SuiteRunRequest,
     TestDataIn,
+    TestPlan,
     WorkspaceRename,
 )
 from .secret_box import encrypt
@@ -97,6 +99,7 @@ from .security import (
 )
 from .service import RunConflict, create_run_record, run_queue
 from .site import render_legal, render_service, render_services_index
+from .suite_runner import run_generated_suite
 
 settings = get_settings()
 
@@ -2047,6 +2050,47 @@ async def get_run(run_id: str, workspace: Workspace = Depends(require_api_key)) 
             "plan_json": f"/api/v1/runs/{run.id}/artifacts/plan_json",
         },
     }
+
+
+@app.post("/api/v1/runs/{run_id}/suite/run")
+async def run_suite(
+    run_id: str,
+    payload: SuiteRunRequest | None = None,
+    workspace: Workspace = Depends(require_api_key),
+) -> dict:
+    """Execute the exported pytest suite (or selected cases) and return per-case results."""
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+        if run.status != "COMPLETED" or not run.plan:
+            raise HTTPException(status_code=409, detail="Run has no completed plan to verify")
+        plan = TestPlan.model_validate(run.plan)
+    run_dir = settings.runs_dir / str(rid)
+    result = await run_generated_suite(
+        plan,
+        run_dir,
+        case_ids=payload.case_ids if payload else None,
+    )
+    result["run_id"] = str(rid)
+    result["ran_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    async with get_session() as session:
+        stored = await session.get(Run, rid)
+        if stored is not None:
+            stats = dict(stored.stats or {})
+            stats["last_suite_run"] = {
+                "status": result.get("status"),
+                "counts": result.get("counts"),
+                "duration_ms": result.get("duration_ms"),
+                "ran_at": result.get("ran_at"),
+            }
+            stored.stats = stats
+            await session.commit()
+    return result
 
 
 # ---------------------------------------------------------------------------

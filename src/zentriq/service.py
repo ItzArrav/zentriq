@@ -377,6 +377,11 @@ async def _finish_run(
         if plan.product == "pr":
             await _maybe_comment(run_obj, plan)
             await _maybe_check_run(run_obj, plan)
+        if (run.config or {}).get("file_issues"):
+            try:
+                await file_run_issues(run_obj, plan)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("GitHub issue filing failed for %s: %s", run_id, exc)
 
 
 async def process_run(run_id: uuid.UUID) -> None:
@@ -876,6 +881,71 @@ async def run_http_product(
             message=f"{type(exc).__name__}: {exc}"[:400],
             payload={"error": str(exc)[:1000]},
         )
+
+
+async def file_run_issues(
+    run: Run,
+    plan: TestPlan,
+    *,
+    repo: str | None = None,
+    limit: int = 5,
+) -> dict:
+    """File one GitHub issue per failed case. Opt-in via config.file_issues or the MCP tool."""
+    token = get_settings().github_token.strip()
+    config = run.config or {}
+    target = (repo or str(config.get("repo") or "")).strip()
+    if not token:
+        return {"filed": 0, "skipped": "GITHUB_TOKEN is not configured"}
+    if not target:
+        return {"filed": 0, "skipped": "No repo configured on the run"}
+    failures = [c for c in plan.test_cases if c.status == "FAIL"]
+    if not failures:
+        return {"filed": 0, "skipped": "No failed cases to file"}
+    counts = plan.counts()
+    created: list[dict] = []
+    errors: list[str] = []
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        for tc in failures[: max(1, min(limit, 10))]:
+            body = (
+                f"## {tc.id} · {tc.priority} · {tc.title}\n\n"
+                f"- **Run:** `{run.id}`\n"
+                f"- **Target:** {plan.target_url}\n"
+                f"- **Status:** {counts.get('PASS', 0)} passed, {counts.get('FAIL', 0)} failed, "
+                f"{counts.get('BLOCKED', 0)} blocked\n"
+                f"- **Expected:** {tc.expected_result}\n"
+                f"- **Observed:** {tc.actual_result}\n\n"
+                "### Steps\n\n"
+                + "\n".join(f"{i}. {step}" for i, step in enumerate(tc.steps, start=1))
+                + "\n\nReproduce with the exported Playwright suite and the evidence bundle from the run."
+            )
+            try:
+                resp = await client.post(
+                    f"https://api.github.com/repos/{target}/issues",
+                    headers=headers,
+                    json={
+                        "title": f"[Zentriq] {tc.id} {tc.priority}: {tc.title[:120]}",
+                        "body": body,
+                    },
+                )
+                if resp.status_code >= 400:
+                    errors.append(f"{tc.id}: HTTP {resp.status_code}")
+                    continue
+                data = resp.json()
+                created.append(
+                    {
+                        "case_id": tc.id,
+                        "number": data.get("number"),
+                        "url": data.get("html_url"),
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{tc.id}: {type(exc).__name__}")
+    return {"filed": len(created), "issues": created, "errors": errors[:5]}
 
 
 async def _maybe_comment(run: Run, plan: TestPlan) -> None:

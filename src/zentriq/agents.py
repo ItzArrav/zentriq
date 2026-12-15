@@ -21,6 +21,7 @@ from .schemas import (
     TestCase,
     TestPlan,
 )
+from .site_audit import build_site_audit
 
 log = logging.getLogger("zentriq.agents")
 
@@ -584,6 +585,7 @@ def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "
         risk_areas=["Page load stability", "Form validation", "Navigation", "Runtime telemetry"],
         telemetry_triage=triage,
         testability_findings=findings,
+        site_audit=build_site_audit(snapshot),
         test_cases=cases,
     )
 

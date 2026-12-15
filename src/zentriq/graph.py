@@ -23,6 +23,7 @@ from .reporter import generate_report
 from .scaffolder import export_bundle
 from .schemas import TestCase, TestPlan
 from .security import is_safe_label
+from .site_audit import build_site_audit
 
 PRIORITY_PLAN = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 
@@ -168,6 +169,7 @@ async def plan_node(state: QAState) -> dict:
         changed_paths=state.get("changed_paths", []),
     )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
+    plan.site_audit = build_site_audit(state.get("snapshot", {}))
     plan.site_map = [
         {
             "url": page.get("url", ""),
@@ -201,6 +203,7 @@ async def plan_node(state: QAState) -> dict:
             "role_or_state": plan.role_or_state,
             "testability_findings": [f.model_dump(mode="json") for f in plan.testability_findings],
             "telemetry_triage": [t.model_dump(mode="json") for t in plan.telemetry_triage],
+            "site_audit": plan.site_audit.model_dump(mode="json") if plan.site_audit else None,
             "counts": _counts(plan),
             "queued": len(queue),
             "used_llm": used_llm,

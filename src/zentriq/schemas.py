@@ -126,6 +126,23 @@ class PlannerOutput(BaseModel):
     test_cases: list[PlannedCase]
 
 
+class SiteAuditCheck(BaseModel):
+    id: str
+    category: Literal["seo", "performance", "security", "accessibility"]
+    status: Literal["pass", "warn", "fail", "info"]
+    title: str
+    detail: str = ""
+    evidence: str = ""
+    fix: str = ""
+
+
+class SiteAudit(BaseModel):
+    url: str = ""
+    score: int = 0
+    counts: dict[str, int] = Field(default_factory=dict)
+    checks: list[SiteAuditCheck] = Field(default_factory=list)
+
+
 class TestPlan(BaseModel):
     """Full plan plus execution state, persisted and rendered into reports."""
 
@@ -136,6 +153,7 @@ class TestPlan(BaseModel):
     risk_areas: list[str] = Field(default_factory=list)
     telemetry_triage: list[TelemetryTriage] = Field(default_factory=list)
     testability_findings: list[TestabilityFinding] = Field(default_factory=list)
+    site_audit: SiteAudit | None = None
     site_map: list[dict] = Field(default_factory=list)
     test_cases: list[TestCase] = Field(default_factory=list)
 
@@ -214,6 +232,10 @@ class LoginRequest(BaseModel):
 
 class WorkspaceRename(BaseModel):
     name: str = Field(min_length=2, max_length=120)
+
+
+class SuiteRunRequest(BaseModel):
+    case_ids: list[str] | None = Field(default=None, max_length=30)
 
 
 class PrWebhookRequest(BaseModel):

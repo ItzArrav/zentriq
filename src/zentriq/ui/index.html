@@ -230,7 +230,9 @@
   .drawer-panel h4 { margin: 0 0 5px; font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
   .drawer-row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--zq-line); font-size: 10px; line-height: 1.45; color: var(--zq-muted); }
   .drawer-row:last-child { border-bottom: 0; }
-  .drawer-row code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 9px; }
+  .drawer-row code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 9px; white-space: nowrap; }
+  .drawer-row span { min-width: 0; overflow-wrap: anywhere; }
+  .drawer-row em { font-style: normal; color: var(--zq-faint); }
   .drawer-row[data-tone="fail"] code { color: var(--zq-fail); }
   .drawer-row[data-tone="warn"] code { color: var(--zq-warn); }
   .log-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; }
@@ -674,6 +676,7 @@
         <button type="button" class="drawer-tab" data-drawer-tab="shots">Screenshots / Diff</button>
         <button type="button" class="drawer-tab" data-drawer-tab="graph">Graph</button>
         <button type="button" class="drawer-tab" data-drawer-tab="logs">Logs</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="site">Site audit</button>
       </div>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
@@ -1336,6 +1339,7 @@ function handleEvent(ev) {
       role_or_state: p.role_or_state || "guest",
       testability_findings: p.testability_findings || [],
       telemetry_triage: p.telemetry_triage || [],
+      site_audit: p.site_audit || null,
     };
     $("#metrics").classList.remove("hidden");
     $("#results").classList.remove("hidden");
@@ -1962,6 +1966,7 @@ function renderDrawer() {
   else if (active === "page") body.innerHTML = drawerPage(tc);
   else if (active === "shots") { body.innerHTML = drawerShots(tc); loadDrawerShots(); }
   else if (active === "graph") body.innerHTML = drawerGraph();
+  else if (active === "site") body.innerHTML = drawerSiteAudit();
   else body.innerHTML = drawerLogs();
   if (active === "logs") body.scrollTop = body.scrollHeight;
 }
@@ -2074,6 +2079,18 @@ function drawerGraph() {
     <div class="graph-cases">${cases || '<span class="text-[10px] text-slate-500">No cases in this plan.</span>'}</div>
     <div class="drawer-row mt-2"><span>${counts.PASS} passed · ${counts.FAIL} failed · ${counts.BLOCKED} blocked · ${counts.TOTAL} total</span></div>
   </div>`;
+}
+
+function drawerSiteAudit() {
+  const audit = S.plan && S.plan.site_audit;
+  if (!audit || !(audit.checks || []).length) return drawerEmpty("No site audit was captured for this run.");
+  const counts = audit.counts || {};
+  const rows = (audit.checks || []).map((check) => {
+    const tone = check.status === "fail" ? "fail" : check.status === "warn" ? "warn" : "";
+    const fix = check.fix ? ` <em>Fix: ${esc(check.fix)}</em>` : "";
+    return `<div class="drawer-row" data-tone="${tone}"><code>${esc(check.category)} · ${esc(check.status)}</code><span><b>${esc(check.title)}</b> — ${esc(check.detail || check.evidence || "")}${fix}</span></div>`;
+  }).join("");
+  return `<div class="drawer-panel"><h4>Site audit · score ${esc(String(audit.score ?? 0))}/100 · ${counts.pass || 0} pass · ${counts.warn || 0} warn · ${counts.fail || 0} fail</h4>${rows}</div>`;
 }
 
 function drawerLogs() {

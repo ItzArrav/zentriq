@@ -10,6 +10,7 @@ def test_generated_pytest_suite_is_valid_python(snapshot):
     compile(code, "test_zentriq_suite.py", "exec")
     assert "BASE_URL = 'https://staging.example.com/login'" in code
     assert "def _loc(page: Page, strategy: str, target: str):" in code
+    assert "for role in ('button', 'link', 'tab', 'menuitem'):" in code
     for tc in plan.test_cases:
         assert tc.id.lower().replace("-", "_") in code
 

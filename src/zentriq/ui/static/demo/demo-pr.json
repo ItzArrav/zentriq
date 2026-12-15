@@ -204,7 +204,244 @@
     "role_or_state": "guest",
     "telemetry_triage": [],
     "application_summary": "PR regression audit for the changed route, covering initial load, navigation and route rendering.",
-    "testability_findings": []
+    "testability_findings": [],
+    "site_audit": {
+      "url": "https://example.com/",
+      "score": 73,
+      "checks": [
+        {
+          "id": "seo-title",
+          "fix": "Tighten or expand the title to 15\u201360 characters.",
+          "title": "Page title length is in range",
+          "detail": "Title is 14 characters; aim for 15\u201360.",
+          "status": "warn",
+          "category": "seo",
+          "evidence": "Example Domain"
+        },
+        {
+          "id": "seo-description",
+          "fix": "Add a meta description of 50\u2013160 characters.",
+          "title": "Meta description is present",
+          "detail": "The document has no meta description.",
+          "status": "warn",
+          "category": "seo",
+          "evidence": ""
+        },
+        {
+          "id": "seo-canonical",
+          "fix": "Add a canonical URL for the page.",
+          "title": "Canonical URL is declared",
+          "detail": "No <link rel=\"canonical\"> found.",
+          "status": "warn",
+          "category": "seo",
+          "evidence": ""
+        },
+        {
+          "id": "seo-indexable",
+          "fix": "",
+          "title": "Page is indexable",
+          "detail": "No noindex directive was found.",
+          "status": "pass",
+          "category": "seo",
+          "evidence": ""
+        },
+        {
+          "id": "seo-open-graph",
+          "fix": "Add og:title and og:description for link previews.",
+          "title": "Open Graph metadata is present",
+          "detail": "No og:title or og:description found.",
+          "status": "warn",
+          "category": "seo",
+          "evidence": ""
+        },
+        {
+          "id": "a11y-lang",
+          "fix": "",
+          "title": "Document language is declared",
+          "detail": "html lang is 'en'.",
+          "status": "pass",
+          "category": "accessibility",
+          "evidence": "en"
+        },
+        {
+          "id": "a11y-h1",
+          "fix": "Promote the primary page heading to H1.",
+          "title": "Page has one H1 heading",
+          "detail": "No H1 heading was found.",
+          "status": "fail",
+          "category": "accessibility",
+          "evidence": ""
+        },
+        {
+          "id": "a11y-control-names",
+          "fix": "",
+          "title": "Interactive controls have accessible names",
+          "detail": "No unnamed controls were found.",
+          "status": "pass",
+          "category": "accessibility",
+          "evidence": ""
+        },
+        {
+          "id": "a11y-img-alt",
+          "fix": "",
+          "title": "Images have alternative text",
+          "detail": "No images were found on the page.",
+          "status": "info",
+          "category": "accessibility",
+          "evidence": ""
+        },
+        {
+          "id": "a11y-viewport",
+          "fix": "",
+          "title": "Viewport meta is declared",
+          "detail": "Responsive viewport meta is present.",
+          "status": "pass",
+          "category": "accessibility",
+          "evidence": ""
+        },
+        {
+          "id": "a11y-skip-link",
+          "fix": "Add a skip-to-content link before the navigation.",
+          "title": "Skip link is available",
+          "detail": "No skip link was detected.",
+          "status": "warn",
+          "category": "accessibility",
+          "evidence": ""
+        },
+        {
+          "id": "perf-ttfb",
+          "fix": "",
+          "title": "Time to first byte is within budget",
+          "detail": "TTFB 391ms (budget 800ms).",
+          "status": "pass",
+          "category": "performance",
+          "evidence": "391ms"
+        },
+        {
+          "id": "perf-load",
+          "fix": "",
+          "title": "Page load duration is within budget",
+          "detail": "Captured load time 1966ms (budget 3000ms).",
+          "status": "pass",
+          "category": "performance",
+          "evidence": "1966ms"
+        },
+        {
+          "id": "perf-lcp",
+          "fix": "",
+          "title": "Largest Contentful Paint is within budget",
+          "detail": "LCP 804ms (good \u22642500ms).",
+          "status": "pass",
+          "category": "performance",
+          "evidence": "804ms"
+        },
+        {
+          "id": "perf-cls",
+          "fix": "",
+          "title": "Cumulative Layout Shift",
+          "detail": "CLS was not captured by the browser.",
+          "status": "info",
+          "category": "performance",
+          "evidence": ""
+        },
+        {
+          "id": "perf-weight",
+          "fix": "",
+          "title": "Page transfer weight is within budget",
+          "detail": "0.00 MB across 1 resources (budget 2 MB).",
+          "status": "pass",
+          "category": "performance",
+          "evidence": "0.00 MB"
+        },
+        {
+          "id": "sec-https",
+          "fix": "",
+          "title": "Page is served over HTTPS",
+          "detail": "The final document URL uses HTTPS.",
+          "status": "pass",
+          "category": "security",
+          "evidence": "https://example.com/"
+        },
+        {
+          "id": "sec-hsts",
+          "fix": "Add Strict-Transport-Security on HTTPS responses.",
+          "title": "HSTS header is present",
+          "detail": "strict-transport-security is missing.",
+          "status": "warn",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-csp",
+          "fix": "Add a Content-Security-Policy header.",
+          "title": "Content-Security-Policy is present",
+          "detail": "content-security-policy is missing.",
+          "status": "warn",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-nosniff",
+          "fix": "Send X-Content-Type-Options: nosniff.",
+          "title": "X-Content-Type-Options is nosniff",
+          "detail": "x-content-type-options is missing.",
+          "status": "warn",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-referrer",
+          "fix": "Set a Referrer-Policy header.",
+          "title": "Referrer-Policy is present",
+          "detail": "referrer-policy is missing.",
+          "status": "warn",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-permissions",
+          "fix": "Restrict browser capabilities with Permissions-Policy.",
+          "title": "Permissions-Policy is present",
+          "detail": "permissions-policy is missing.",
+          "status": "info",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-clickjacking",
+          "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
+          "title": "Clickjacking protection is configured",
+          "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
+          "status": "warn",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-mixed-content",
+          "fix": "",
+          "title": "No mixed content",
+          "detail": "No HTTP subresources were detected on the page.",
+          "status": "pass",
+          "category": "security",
+          "evidence": ""
+        },
+        {
+          "id": "sec-noopener",
+          "fix": "",
+          "title": "External links use rel=noopener",
+          "detail": "No unsafe target=_blank links were found.",
+          "status": "pass",
+          "category": "security",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "fail": 1,
+        "info": 3,
+        "pass": 11,
+        "warn": 10
+      }
+    }
   },
   "events": [
     {

@@ -23,6 +23,7 @@ dependencies = [
     "pyjwt[crypto]>=2.8",
     "dnspython>=2.6",
     "edge-tts>=7.0",
+    "pytest>=8.2",
 ]
 
 [project.scripts]

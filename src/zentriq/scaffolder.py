@@ -142,6 +142,10 @@ def generate_pytest_suite(plan: TestPlan) -> str:
         "    if strategy == 'placeholder':",
         "        return page.get_by_placeholder(target, exact=False).first",
         "    if strategy == 'role':",
+        "        for role in ('button', 'link', 'tab', 'menuitem'):",
+        "            locator = page.get_by_role(role, name=target, exact=False)",
+        "            if locator.count() > 0:",
+        "                return locator.first",
         "        return page.get_by_role('button', name=target, exact=False).first",
         "    return page.get_by_text(target, exact=False).first",
         "",
@@ -230,6 +234,32 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
         from .pr_report import build_pr_report, format_pr_report
 
         lines += ["", format_pr_report(build_pr_report(plan, meta, meta.get("changed_paths"))), ""]
+
+    if plan.site_audit:
+        audit = plan.site_audit
+        counts = audit.counts or {}
+        lines += [
+            "",
+            "## Site audit",
+            "",
+            f"Score: **{audit.score}/100** — {counts.get('pass', 0)} pass, {counts.get('warn', 0)} warn, "
+            f"{counts.get('fail', 0)} fail, {counts.get('info', 0)} info.",
+            "",
+            "| Area | Check | Result | Evidence / next step |",
+            "| --- | --- | --- | --- |",
+        ]
+        for check in audit.checks:
+            if check.status == "pass":
+                continue
+            note = check.detail or check.evidence
+            if check.evidence and check.detail and check.evidence not in check.detail:
+                note = f"{check.detail} Evidence: {check.evidence}"
+            if check.fix:
+                note = f"{note} Fix: {check.fix}"
+            note = note.replace("|", "\\|").replace("\n", " ")
+            lines.append(f"| {check.category} | {check.title.replace('|', '/')} | {check.status} | {note} |")
+        if not any(c.status != "pass" for c in audit.checks):
+            lines.append("| all | All captured checks passed | pass | — |")
 
     if plan.telemetry_triage:
         lines += ["", "## Telemetry triage", "", "| Source | Signal | Classification | Likely cause |", "| --- | --- | --- | --- |"]

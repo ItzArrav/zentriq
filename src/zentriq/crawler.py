@@ -86,18 +86,55 @@ PRUNE_JS = """
   const duplicates = Object.entries(nameCounts).filter(([, c]) => c > 1).map(([n, c]) => `${n} x${c}`);
   const imgs = Array.from(document.images || []);
   const imgsNoAlt = imgs.filter((img) => !img.getAttribute('alt')).length;
+  const meta = (name) => (document.querySelector(`meta[name="${name}"]`) || {}).content || '';
+  const og = (name) => (document.querySelector(`meta[property="${name}"]`) || {}).content || '';
+  const canonicalEl = document.querySelector('link[rel="canonical"]');
+  const nav = performance.getEntriesByType('navigation')[0] || {};
+  const resources = Array.from(performance.getEntriesByType('resource') || []);
+  const transferBytes = resources.reduce((sum, r) => sum + (r.transferSize || 0), 0) + (nav.transferSize || 0);
+  const perf = window.__zqPerf || {};
+  const mixed = window.location.protocol === 'https:'
+    ? resources.map((r) => r.name).filter((u) => String(u).startsWith('http://')).slice(0, 10)
+    : [];
+  const unsafeBlank = Array.from(document.querySelectorAll('a[target="_blank"]')).filter((a) => {
+    const rel = (a.getAttribute('rel') || '').toLowerCase();
+    return !rel.includes('noopener') && !rel.includes('noreferrer');
+  }).length;
+  const h1s = Array.from(document.querySelectorAll('h1'));
+  const forms = Array.from(document.forms || []);
 
   return {
     url: window.location.href,
     title: document.title,
     lang: document.documentElement.getAttribute('lang') || '',
     elements,
+    meta_description: meta('description'),
+    canonical: canonicalEl ? canonicalEl.href : '',
+    robots: meta('robots'),
+    og_title: og('og:title'),
+    og_description: og('og:description'),
+    images_count: imgs.length,
+    h1_texts: h1s.slice(0, 3).map((el) => (el.innerText || '').trim().slice(0, 80)),
+    forms_count: forms.length,
+    mixed_content: mixed,
+    external_blank_unsafe: unsafeBlank,
+    performance: {
+      lcp_ms: perf.lcp_ms ?? null,
+      cls: perf.cls ?? null,
+      resource_count: resources.length,
+      transfer_bytes: Math.round(transferBytes),
+      navigation: {
+        ttfb_ms: nav.responseStart ? Math.round(nav.responseStart) : null,
+        dcl_ms: nav.domContentLoadedEventEnd ? Math.round(nav.domContentLoadedEventEnd) : null,
+        load_ms: nav.loadEventEnd ? Math.round(nav.loadEventEnd) : null
+      }
+    },
     a11y: {
       interactive_count: interactive.length,
       unnamed_controls: unnamed.length,
       unnamed_samples: unnamed.slice(0, 5).map((el) => el.tagName.toLowerCase()),
       duplicate_names: duplicates.slice(0, 5),
-      h1_count: document.querySelectorAll('h1').length,
+      h1_count: h1s.length,
       images_missing_alt: imgsNoAlt,
       has_viewport_meta: !!document.querySelector('meta[name="viewport"]'),
       has_skip_link: !!document.querySelector('a[href^="#"]'),
@@ -108,15 +145,51 @@ PRUNE_JS = """
 """
 
 
+PERF_INIT_JS = """
+try {
+  window.__zqPerf = { lcp_ms: null, cls: null };
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        window.__zqPerf.lcp_ms = Math.round(entry.startTime);
+      }
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  } catch (e) {}
+  try {
+    let cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) cls += entry.value || 0;
+      }
+      window.__zqPerf.cls = Math.round(cls * 1000) / 1000;
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch (e) {}
+} catch (e) {}
+"""
+
+SECURITY_HEADERS = (
+    "strict-transport-security",
+    "content-security-policy",
+    "x-content-type-options",
+    "referrer-policy",
+    "permissions-policy",
+    "x-frame-options",
+)
+
+
 async def capture_snapshot(session: BrowserSession, url: str, shot_path=None) -> dict:  # noqa: ANN001
     """Load the URL once, extract a pruned DOM plus console/network telemetry."""
     settings = get_settings()
     telemetry = Telemetry()
     page = await session.new_page()
     telemetry.attach(page)
+    try:
+        await page.add_init_script(PERF_INIT_JS)
+    except Exception:
+        pass
     started = time.perf_counter()
     try:
-        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        response = await page.goto(url, wait_until="domcontentloaded", timeout=30000)
         try:
             await page.wait_for_load_state("networkidle", timeout=4000)
         except Exception:
@@ -124,7 +197,13 @@ async def capture_snapshot(session: BrowserSession, url: str, shot_path=None) ->
         await page.wait_for_timeout(700)
         snapshot = await page.evaluate(PRUNE_JS, {"maxElements": settings.zentriq_max_elements})
         snapshot["load_ms"] = int((time.perf_counter() - started) * 1000)
-        snapshot["status_code"] = None
+        snapshot["status_code"] = response.status if response is not None else None
+        response_headers = response.headers if response is not None else {}
+        snapshot["response_headers"] = {
+            name: response_headers.get(name) for name in SECURITY_HEADERS if response_headers.get(name)
+        }
+        snapshot["final_url"] = page.url
+        snapshot["https"] = page.url.startswith("https://")
         snapshot.update(telemetry.as_dict())
         if shot_path is not None:
             try:
