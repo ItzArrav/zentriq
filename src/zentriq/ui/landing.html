@@ -17,11 +17,21 @@
   html { color-scheme: light; scroll-padding-top: 88px; }
   .tnum { font-variant-numeric: tabular-nums; }
   .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .hero-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: "Geist Mono", monospace; font-size: 11px; color: #a3a3a3; }
+  .hero-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: "Geist Mono", monospace; font-size: 11px; color: rgba(255,255,255,.45); }
   .hero-pipe span { padding-bottom: 2px; transition: color .25s ease, background-color .25s ease; }
-  .hero-pipe span.on { color: #171717; background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 100% / 100% 5px; }
-  .hero-pipe i { font-style: normal; color: #d4d4d4; }
-  @media (prefers-reduced-motion: reduce) { .hero-pipe span.on { color: #171717; } }
+  .hero-pipe span.on { color: #fff; background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 100% / 100% 5px; }
+  .hero-pipe i { font-style: normal; color: rgba(255,255,255,.25); }
+  @media (prefers-reduced-motion: reduce) { .hero-pipe span.on { color: #fff; } }
+
+  .hero-check { border: 1px solid #E5E5E5; border-radius: 8px; background: #fff; color: #171717; box-shadow: 0 32px 64px -30px rgba(0,0,0,.6); overflow: hidden; }
+  .hero-check-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #E5E5E5; font-family: "Geist Mono", monospace; font-size: 10.5px; color: #737373; }
+  .hero-check-row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 14px; border-bottom: 1px solid #F0F0F0; font-size: 12.5px; }
+  .hero-check-row .tick { font-size: 11px; }
+  .hero-check-row .st { font-family: "Geist Mono", monospace; font-size: 10.5px; white-space: nowrap; }
+  .hero-check-row .st.pass { color: #16a34a; }
+  .hero-check-row .st.fail { color: #dc2626; }
+  .hero-check-hl { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 58% / 100% .85em; padding: 0 .15em; margin: 0 -.15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero-check-note { padding: 8px 14px 10px; border-top: 1px solid #F0F0F0; font-size: 11.5px; color: #737373; }
   /* ---------- landing console showcase ---------- */
   .showcase { --showcase-play: running; contain: layout style; }
   .showcase.is-paused { --showcase-play: paused; }
@@ -460,27 +470,40 @@
 
 <main>
   <!-- hero -->
-  <section id="hero" class="mx-auto max-w-shell px-6 pt-10 pb-10 sm:pt-14">
-    <div class="max-w-[780px]">
-      <div class="eyebrow">Autonomous QA audits</div>
-      <h1 class="mt-4 text-[42px] leading-[1.06] tracking-[-0.03em] font-medium sm:text-[56px] lg:text-[64px]">
-        The QA audit your team would write. <span class="mark">In one run.</span>
-      </h1>
-      <p class="mt-6 max-w-[620px] text-[15px] leading-7 text-muted">
-        Point Zentriq at a staging URL. It crawls the app, writes a P0–P3 test matrix, runs it in a real browser with one bounded self-heal, and hands back the workbook, the pytest suite and the CI gate.
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
-        <a href="#demo" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
+  <section id="hero" class="bg-ink text-white">
+    <div class="mx-auto max-w-shell px-6 py-16 sm:py-20 grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div class="max-w-[680px]">
+        <div class="text-[12px] font-medium text-white/60">Autonomous QA for web apps</div>
+        <h1 class="mt-4 text-[42px] leading-[1.06] tracking-[-0.03em] font-medium sm:text-[56px] lg:text-[60px]">
+          One URL in. <span class="mark text-ink">A full QA audit</span> out.
+        </h1>
+        <p class="mt-6 max-w-[620px] text-[15px] leading-7 text-white/70">
+          Point Zentriq at a staging URL. It crawls the app, writes a P0–P3 test matrix, runs it in a real browser with one bounded self-heal, and hands back the workbook, the pytest suite and the CI gate.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-mark text-ink text-[13.5px] font-medium hover:bg-[#d8ef5f]">Run an audit</a>
+          <a href="#demo" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-white/30 text-white text-[13.5px] font-medium hover:bg-white/10">See a live demo</a>
+        </div>
+        <div class="hero-pipe mt-7" aria-hidden="true">
+          <span data-pipe="0">crawl</span><i>/</i>
+          <span data-pipe="1">recall</span><i>/</i>
+          <span data-pipe="2">plan</span><i>/</i>
+          <span data-pipe="3">execute</span><i>/</i>
+          <span data-pipe="4">heal</span><i>/</i>
+          <span data-pipe="5">report</span>
+        </div>
       </div>
-      <div class="hero-pipe mt-7" aria-hidden="true">
-        <span data-pipe="0">crawl</span><i>/</i>
-        <span data-pipe="1">recall</span><i>/</i>
-        <span data-pipe="2">plan</span><i>/</i>
-        <span data-pipe="3">execute</span><i>/</i>
-        <span data-pipe="4">heal</span><i>/</i>
-        <span data-pipe="5">report</span>
-      </div>
+      <figure class="hero-check lg:justify-self-end w-full max-w-[440px]" aria-label="A captured Zentriq run: three checks pass, one mobile tap-target check fails with a highlighted row">
+        <figcaption class="hero-check-head">
+          <span>Swag Labs · mobile 390×844</span>
+          <span>run 4/4</span>
+        </figcaption>
+        <div class="hero-check-row"><span class="tick text-[#16a34a]">&#10003;</span><span class="truncate">Initial load smoke check</span><span class="st pass">pass · 1.9s</span></div>
+        <div class="hero-check-row"><span class="tick text-[#16a34a]">&#10003;</span><span class="truncate">Console error must not reproduce</span><span class="st pass">pass · 3.5s</span></div>
+        <div class="hero-check-row"><span class="tick text-[#16a34a]">&#10003;</span><span class="truncate">Required-field validation on Username</span><span class="st pass">pass · 2.4s</span></div>
+        <div class="hero-check-row"><span class="tick text-[#dc2626]">&#10005;</span><span class="truncate"><span class="hero-check-hl">44px tap targets on mobile</span></span><span class="st fail">fail · heal tried</span></div>
+        <div class="hero-check-note">2 tap targets under 44px &mdash; screenshot and telemetry attached as evidence.</div>
+      </figure>
     </div>
   </section>
 
