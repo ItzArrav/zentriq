@@ -17,6 +17,11 @@
   html { color-scheme: light; scroll-padding-top: 88px; }
   .tnum { font-variant-numeric: tabular-nums; }
   .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: "Geist Mono", monospace; font-size: 11px; color: #a3a3a3; }
+  .hero-pipe span { padding-bottom: 2px; transition: color .25s ease, background-color .25s ease; }
+  .hero-pipe span.on { color: #171717; background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 100% / 100% 5px; }
+  .hero-pipe i { font-style: normal; color: #d4d4d4; }
+  @media (prefers-reduced-motion: reduce) { .hero-pipe span.on { color: #171717; } }
   /* ---------- landing console showcase ---------- */
   .showcase { --showcase-play: running; contain: layout style; }
   .showcase.is-paused { --showcase-play: paused; }
@@ -467,6 +472,14 @@
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a href="/signup" class="h-11 px-5 inline-flex items-center rounded-[4px] bg-ink text-white text-[13.5px] font-medium hover:bg-black">Run an audit</a>
         <a href="#demo" class="h-11 px-5 inline-flex items-center rounded-[4px] border border-ink text-[13.5px] font-medium hover:bg-wash">See a live demo</a>
+      </div>
+      <div class="hero-pipe mt-7" aria-hidden="true">
+        <span data-pipe="0">crawl</span><i>/</i>
+        <span data-pipe="1">recall</span><i>/</i>
+        <span data-pipe="2">plan</span><i>/</i>
+        <span data-pipe="3">execute</span><i>/</i>
+        <span data-pipe="4">heal</span><i>/</i>
+        <span data-pipe="5">report</span>
       </div>
     </div>
   </section>
@@ -1498,6 +1511,37 @@ jobs:
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stop(); else start();
   });
+})();
+</script>
+<script>
+(function () {
+  var spans = Array.prototype.slice.call(document.querySelectorAll(".hero-pipe span"));
+  if (!spans.length) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) {
+    spans[0].classList.add("on");
+    return;
+  }
+  var index = 0, timer = null, visible = false;
+  function show(next) {
+    index = next % spans.length;
+    spans.forEach(function (el, i) { el.classList.toggle("on", i === index); });
+  }
+  function start() {
+    if (timer || !visible || document.hidden) return;
+    timer = setInterval(function () { show(index + 1); }, 2200);
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { visible = entry.isIntersecting; });
+    if (visible) start(); else stop();
+  }, { threshold: 0.3 }).observe(document.querySelector(".hero-pipe"));
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop(); else start();
+  });
+  show(0);
 })();
 </script>
 </body>

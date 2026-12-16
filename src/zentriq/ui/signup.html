@@ -105,7 +105,7 @@ $("#password").addEventListener("input", (e) => {
   for (const [k, fn] of Object.entries(rules)) {
     const li = document.querySelector(`[data-rule="${k}"] .tick`);
     const ok = fn(v);
-    li.textContent = ok ? "✓" : "✓";
+    li.textContent = ok ? "✓" : "·";
     li.style.color = ok ? "#15803D" : "#A3A3A3";
   }
 });
