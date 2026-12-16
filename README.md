@@ -50,6 +50,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects`, `zentriq_run_suite`, `zentriq_fix_repository`, `zentriq_file_issues` exposed to IDE agents.
+- **Bring your own tests** — pass existing JSON/structured cases on `POST /api/v1/runs` (`cases` or `config.cases`); they run first and get a non-destructive optimization report (promote risk, harden locators, merge candidates, stale review) plus exportable `optimization_report.json` / optimized pytest suite.
+- **Verified PR mode** — deterministic high-risk file rules (migrations, auth/security, CI, dependency manifests, deleted paths), base-vs-PR case/visual comparison, and one updating PR comment marked `<!-- zentriq-pr-report -->`.
 - **Fix + PR loop** — re-run the generated suite per case via API/MCP, then let Zentriq clone the target GitHub repo, ground a small patch in the audit evidence (LLM or deterministic HTML/meta/touch-target fallback), push a branch and open a PR. Requires `GITHUB_TOKEN` or a GitHub App with contents + pull-request write access.
 - **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
 - **Integrations page** — real connection state for API, MCP, webhooks, GitHub Actions/comments, plus per-workspace integration requests stored in Postgres.
@@ -140,7 +142,7 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/v1/me` | Workspace, quota, token spend, RAG size |
-| `POST` | `/api/v1/runs` | Queue an audit (quota-checked) |
+| `POST` | `/api/v1/runs` | Queue an audit (quota-checked); accepts `cases` to import existing test cases |
 | `GET` | `/api/v1/runs` | Run history |
 | `GET` | `/api/v1/runs/{id}` | Run + full plan + artifact links |
 | `GET` | `/api/v1/runs/{id}/events` | SSE event stream (supports replay) |

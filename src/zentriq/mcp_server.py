@@ -120,6 +120,7 @@ async def zentriq_run_audit(
     context: str = "",
     role_or_state: str = "guest",
     max_cases: int = 12,
+    cases: list[dict] | None = None,
 ) -> dict:
     """Run a full QA audit: pruned DOM crawl, risk-based test plan (P0-P3), Playwright
     execution with one-step self-healing, and Excel + pytest + GitHub Actions artifacts.
@@ -127,7 +128,13 @@ async def zentriq_run_audit(
     workspace = await _workspace(ctx)
     run = await create_run_record(
         workspace,
-        CreateRunRequest(url=url, context=context, role_or_state=role_or_state, max_cases=max_cases),
+        CreateRunRequest(
+            url=url,
+            context=context,
+            role_or_state=role_or_state,
+            max_cases=max_cases,
+            cases=cases,
+        ),
     )
 
     if _http_headers(ctx) is not None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -25,6 +26,15 @@ def _locator_line(strategy: str, target: str) -> str:
 
 def _test_body(tc: TestCase) -> list[str]:
     lines: list[str] = []
+    if tc.locator_strategy == "url" and tc.target_locator.startswith(("http://", "https://")):
+        lines += [
+            f"    page.goto({_py_str(tc.target_locator)}, wait_until='domcontentloaded', timeout=30000)",
+            "    assert page.title().strip(), 'page title must not be empty'",
+            "    assert not errors, f'uncaught page errors: {errors}'",
+        ]
+        return lines
+    if tc.route and tc.route.startswith(("http://", "https://")):
+        lines.append(f"    page.goto({_py_str(tc.route)}, wait_until='domcontentloaded', timeout=30000)")
     if tc.action_type == "smoke_check":
         lines += [
             "    assert page.title().strip(), 'page title must not be empty'",
@@ -147,6 +157,8 @@ def generate_pytest_suite(plan: TestPlan) -> str:
         "            if locator.count() > 0:",
         "                return locator.first",
         "        return page.get_by_role('button', name=target, exact=False).first",
+        "    if strategy == 'css':",
+        "        return page.locator(target).first",
         "    return page.get_by_text(target, exact=False).first",
         "",
         "",
@@ -233,7 +245,46 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
     if plan.product == "pr":
         from .pr_report import build_pr_report, format_pr_report
 
-        lines += ["", format_pr_report(build_pr_report(plan, meta, meta.get("changed_paths"))), ""]
+        lines += [
+            "",
+            format_pr_report(
+                build_pr_report(
+                    plan,
+                    meta,
+                    meta.get("changed_paths"),
+                    pr_risk=meta.get("pr_risk"),
+                )
+            ),
+            "",
+        ]
+
+    if plan.optimization_report is not None:
+        opt = plan.optimization_report
+        counts = opt.counts or {}
+        lines += [
+            "",
+            "## Optimization report",
+            "",
+            f"Method: **{opt.method}**. {opt.summary}",
+            "",
+            f"Counts: {counts.get('promoted', 0)} promoted, {counts.get('locator_hardened', 0)} locators to harden, "
+            f"{counts.get('merged_candidate', 0)} merge candidates, {counts.get('stale_candidate', 0)} stale candidates. "
+            "No user cases were deleted.",
+        ]
+        for title, bucket in (
+            ("Promoted", opt.promoted),
+            ("Locator hardening", opt.locator_hardened),
+            ("Merge candidates", opt.merged_candidate),
+            ("Stale candidates", opt.stale_candidate),
+        ):
+            if not bucket:
+                continue
+            lines += ["", f"### {title}", ""]
+            for item in bucket:
+                lines.append(
+                    f"- `{item.case_id}` {item.title} — {'; '.join(item.reasons)}"
+                    + (f" (recommended {item.suggested_priority})" if item.suggested_priority else "")
+                )
 
     if plan.site_audit:
         audit = plan.site_audit
@@ -407,6 +458,19 @@ def export_bundle(plan: TestPlan, out_dir: Path, *, meta: dict | None = None) ->
         (tests / "test_zentriq_http.py").write_text(generate_http_suite(plan), encoding="utf-8")
     else:
         (tests / "test_zentriq_suite.py").write_text(generate_pytest_suite(plan), encoding="utf-8")
+    if plan.optimization_report is not None:
+        (out_dir / "optimization_report.json").write_text(
+            json.dumps(plan.optimization_report.model_dump(mode="json"), indent=2),
+            encoding="utf-8",
+        )
+        if plan.optimized_cases:
+            optimized_plan = plan.model_copy(update={"test_cases": plan.optimized_cases})
+            code = (
+                generate_http_suite(optimized_plan)
+                if plan.product in ("api", "voice")
+                else generate_pytest_suite(optimized_plan)
+            )
+            (tests / "test_zentriq_optimized.py").write_text(code, encoding="utf-8")
     (workflows / "zentriq.yml").write_text(generate_ci_workflow(), encoding="utf-8")
     (out_dir / "README.md").write_text(READ_ME, encoding="utf-8")
     (out_dir / "pytest.ini").write_text(

@@ -64,7 +64,14 @@ def _failed_request_rows(plan: TestPlan) -> tuple[bool, list[dict[str, Any]], li
     return captured, deduped[:25], slow[:25]
 
 
-def build_pr_report(plan: TestPlan, meta: dict | None = None, changed_paths: list[str] | None = None) -> dict[str, Any]:
+def build_pr_report(
+    plan: TestPlan,
+    meta: dict | None = None,
+    changed_paths: list[str] | None = None,
+    *,
+    pr_risk: Any = None,
+    comparison: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     meta = meta or {}
     counts = plan.counts()
     failures = [tc for tc in plan.test_cases if tc.status == "FAIL"]
@@ -103,6 +110,10 @@ def build_pr_report(plan: TestPlan, meta: dict | None = None, changed_paths: lis
         f"{tests['passed']} passed, {tests['failed']} failed, {tests['blocked']} blocked "
         f"across {tests['total']} cases. Merge gate: {gate}."
     )
+    risk_data = pr_risk.model_dump(mode="json") if hasattr(pr_risk, "model_dump") else pr_risk
+    if not risk_data:
+        risk_data = meta.get("pr_risk") or (plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None)
+    comparison_data = comparison if comparison is not None else meta.get("comparison")
     return {
         "status": status,
         "tone": tone,
@@ -113,6 +124,8 @@ def build_pr_report(plan: TestPlan, meta: dict | None = None, changed_paths: lis
         "http": {"captured": captured, "failed": failed_requests, "slow": slow_requests},
         "tests": tests,
         "changed_paths": [str(path) for path in (changed_paths or [])],
+        "risk": risk_data,
+        "comparison": comparison_data,
         "meta": {
             "status": run_status,
             "elapsed_sec": meta.get("elapsed_sec"),
@@ -129,11 +142,25 @@ def build_pr_report(plan: TestPlan, meta: dict | None = None, changed_paths: lis
 def format_pr_report(report: dict[str, Any]) -> str:
     tests = report.get("tests") or {}
     http = report.get("http") or {}
+    risk = report.get("risk") or {}
     lines = [
         "## PR regression report",
         "",
         f"**Status:** {report.get('status', 'Blocked')}",
         f"**Merge gate:** {report.get('gate', 'PASS')}",
+    ]
+    if report.get("changed_paths"):
+        lines.append("**Changed routes:** " + ", ".join(f"`{path}`" for path in report["changed_paths"]))
+    if risk:
+        lines += [
+            f"**Risk:** {str(risk.get('level', 'low')).title()} — {risk.get('summary', '')}",
+        ]
+        for signal in (risk.get("signals") or [])[:6]:
+            lines.append(
+                f"- `{signal.get('rule')}` · `{signal.get('path')}` · {signal.get('severity')} · "
+                f"priority {signal.get('target_priority')} — {signal.get('reason')}"
+            )
+    lines += [
         "",
         "### Summary",
         "",
@@ -141,6 +168,29 @@ def format_pr_report(report: dict[str, Any]) -> str:
     ]
     if report.get("application_summary"):
         lines += ["", str(report["application_summary"])]
+    comparison = report.get("comparison") or {}
+    if comparison.get("available"):
+        delta = comparison.get("visual_diff_pct")
+        delta_text = f" Visual diff {delta}%." if delta is not None else " Visual diff unavailable."
+        lines += [
+            "",
+            "### Baseline comparison",
+            "",
+            f"Baseline run `{comparison.get('baseline_run_id', 'n/a')}` ({comparison.get('baseline_url', 'n/a')}): "
+            f"{comparison.get('counts', {}).get('regressions', 0)} regression(s), "
+            f"{comparison.get('counts', {}).get('fixed', 0)} fixed, "
+            f"{comparison.get('counts', {}).get('unchanged', 0)} unchanged.{delta_text}",
+        ]
+        for row in (comparison.get("regressions") or [])[:8]:
+            lines.append(
+                f"- Regression: `{row.get('case_id')}` {row.get('title')} — "
+                f"{row.get('before_status')} → {row.get('after_status')}"
+            )
+        for row in (comparison.get("fixed") or [])[:8]:
+            lines.append(
+                f"- Fixed: `{row.get('case_id')}` {row.get('title')} — "
+                f"{row.get('before_status')} → {row.get('after_status')}"
+            )
     lines += ["", "### Areas for Improvement", ""]
     areas = report.get("areas_for_improvement") or []
     if areas:

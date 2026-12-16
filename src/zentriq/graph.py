@@ -19,10 +19,17 @@ from .events import bus
 from .executor import attempt_case, capture_case, finalize_failure, live_elements
 from .lighthouse import run_lighthouse
 from .models import Run
+from .optimizer import (
+    build_optimization_report,
+    match_defects,
+    normalize_external_cases,
+    refine_optimization_report,
+)
+from .pr_risk import apply_pr_risk
 from .rag import retrieve_memories
 from .reporter import generate_report
 from .scaffolder import export_bundle
-from .schemas import TestCase, TestPlan
+from .schemas import PrRiskAssessment, TestCase, TestPlan
 from .security import is_safe_label
 from .site_audit import build_site_audit
 
@@ -40,6 +47,9 @@ class QAState(TypedDict, total=False):
     planner_model: str | None
     healer_model: str | None
     changed_paths: list[str]
+    external_cases: list[dict]
+    include_generated_cases: bool
+    pr_risk: Any
     depth: int
     max_pages: int
     session: Any
@@ -184,18 +194,66 @@ async def plan_node(state: QAState) -> dict:
     rid = state["run_id"]
     await bus.emit(rid, "phase", phase="plan", message="Designing risk-based test matrix (P0-P3)")
     started = time.perf_counter()
-    plan, usage, used_llm = await plan_tests(
-        state["snapshot"],
-        context=state["context"],
-        role_or_state=state["role_or_state"],
-        rag_history=state.get("rag_history", []),
-        max_cases=state["max_cases"],
-        model=state.get("planner_model"),
-        product=state.get("product", "web"),
-        changed_paths=state.get("changed_paths", []),
-    )
+    raw_external = state.get("external_cases") or []
+    external_cases = normalize_external_cases(raw_external, state.get("snapshot") or {}, state["url"])
+    if external_cases:
+        if state.get("include_generated_cases"):
+            plan, usage, used_llm = await plan_tests(
+                state["snapshot"],
+                context=state["context"],
+                role_or_state=state["role_or_state"],
+                rag_history=state.get("rag_history", []),
+                max_cases=state["max_cases"],
+                model=state.get("planner_model"),
+                product=state.get("product", "web"),
+                changed_paths=state.get("changed_paths", []),
+            )
+            external_ids = {case.id for case in external_cases}
+            generated = [case for case in plan.test_cases if case.id not in external_ids]
+            plan.test_cases = external_cases + generated
+            plan.application_summary = (
+                f"{len(external_cases)} imported case(s) and {len(generated)} planned case(s) for "
+                f"'{state.get('snapshot', {}).get('title') or state['url']}'. "
+                + (plan.application_summary or "")
+            ).strip()
+        else:
+            from .agents import fallback_plan
+
+            plan = fallback_plan(
+                state.get("snapshot") or {},
+                role_or_state=state.get("role_or_state") or "guest",
+                context=state.get("context") or "",
+            )
+            plan.test_cases = external_cases
+            title = state.get("snapshot", {}).get("title") or state["url"]
+            plan.application_summary = (
+                f"Imported {len(external_cases)} existing test case(s) for '{title}' and executed them first."
+            )
+            plan.risk_areas = list(dict.fromkeys([*(plan.risk_areas or []), "Imported regression coverage"]))
+            usage = {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "via": "deterministic"}
+            used_llm = False
+    else:
+        plan, usage, used_llm = await plan_tests(
+            state["snapshot"],
+            context=state["context"],
+            role_or_state=state["role_or_state"],
+            rag_history=state.get("rag_history", []),
+            max_cases=state["max_cases"],
+            model=state.get("planner_model"),
+            product=state.get("product", "web"),
+            changed_paths=state.get("changed_paths", []),
+        )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
     plan.site_audit = build_site_audit(state.get("snapshot", {}))
+    pr_risk_raw = state.get("pr_risk")
+    if pr_risk_raw:
+        pr_risk = (
+            pr_risk_raw
+            if not isinstance(pr_risk_raw, dict)
+            else PrRiskAssessment.model_validate(pr_risk_raw)
+        )
+        plan.pr_risk = pr_risk
+        apply_pr_risk(plan.test_cases, pr_risk)
     plan.site_map = [
         {
             "url": page.get("url", ""),
@@ -209,7 +267,8 @@ async def plan_node(state: QAState) -> dict:
     state["holder"]["planner_used_llm"] = used_llm
     state["holder"]["plan_ms"] = int((time.perf_counter() - started) * 1000)
 
-    queue = list(plan.test_cases)[: state["max_cases"]]
+    queue_limit = max(int(state["max_cases"]), len(external_cases)) if external_cases else state["max_cases"]
+    queue = list(plan.test_cases)[: min(max(queue_limit, 1), 50)]
     if plan.test_cases and not queue:
         queue = plan.test_cases[:1]
 
@@ -218,8 +277,10 @@ async def plan_node(state: QAState) -> dict:
         "plan",
         phase="plan",
         message=(
-            f"{len(plan.test_cases)} cases generated "
+            f"{len(external_cases)} imported + {max(0, len(plan.test_cases) - len(external_cases))} generated case(s) "
             f"({'LLM planner' if used_llm else 'deterministic fallback'}) — {len(queue)} queued for execution"
+            if external_cases
+            else f"{len(plan.test_cases)} cases generated ({'LLM planner' if used_llm else 'deterministic fallback'}) — {len(queue)} queued for execution"
         ),
         payload={
             "summary": plan.application_summary,
@@ -230,6 +291,8 @@ async def plan_node(state: QAState) -> dict:
             "testability_findings": [f.model_dump(mode="json") for f in plan.testability_findings],
             "telemetry_triage": [t.model_dump(mode="json") for t in plan.telemetry_triage],
             "site_audit": plan.site_audit.model_dump(mode="json") if plan.site_audit else None,
+            "pr_risk": plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None,
+            "external_cases": len(external_cases),
             "counts": _counts(plan),
             "queued": len(queue),
             "used_llm": used_llm,
@@ -312,12 +375,20 @@ async def execute_node(state: QAState) -> dict:
         await _emit_case(rid, tc, holder, elapsed_ms, "FAIL")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": page}
 
+    tc.retries = (tc.retries or 0) + 1
+    if not tc.original_locator:
+        tc.original_locator = f"{tc.locator_strategy}:{tc.target_locator}"
     await bus.emit(
         rid,
         "case_retry",
         phase="execute",
         message=f"{tc.id} failed ({result.error[:160]}) — asking healer for a patched locator",
-        payload={"case_id": tc.id, "error": result.error[:400], "telemetry": result.telemetry.model_dump(mode="json")},
+        payload={
+            "case_id": tc.id,
+            "error": result.error[:400],
+            "retries": tc.retries,
+            "telemetry": result.telemetry.model_dump(mode="json"),
+        },
     )
     return {"last_error": result.error, "heal_attempts": 0, "page": page}
 
@@ -394,6 +465,19 @@ async def report_node(state: QAState) -> dict:
         "changed_paths": state.get("changed_paths", []),
     }
 
+    match_defects(plan.test_cases, state.get("rag_history") or [])
+    opt_report, optimized_cases = build_optimization_report(
+        plan,
+        changed_paths=state.get("changed_paths") or [],
+        snapshot=state.get("snapshot") or {},
+    )
+    settings = get_settings()
+    if settings.llm_enabled:
+        opt_report = await refine_optimization_report(opt_report, model=state.get("healer_model"))
+    plan.optimization_report = opt_report
+    plan.optimized_cases = optimized_cases
+    meta["pr_risk"] = plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None
+
     report_path = run_dir / "zentriq_report.xlsx"
     generate_report(plan, report_path, meta=meta, snapshot=state.get("snapshot", {}))
     export_bundle(plan, run_dir, meta=meta)
@@ -410,6 +494,10 @@ async def report_node(state: QAState) -> dict:
         "pytest": "tests/test_zentriq_suite.py",
         "workflow": ".github/workflows/zentriq.yml",
     }
+    if plan.optimization_report is not None:
+        artifacts["optimization"] = "optimization_report.json"
+    if plan.optimized_cases and (run_dir / "tests" / "test_zentriq_optimized.py").exists():
+        artifacts["optimized_pytest"] = "tests/test_zentriq_optimized.py"
 
     await bus.emit(
         rid,
@@ -440,6 +528,9 @@ async def _emit_case(rid: str, tc: TestCase, holder: dict, elapsed_ms: int, stat
             "actual_result": tc.actual_result[:800],
             "screenshot": Path(tc.screenshot_path).name if tc.screenshot_path else None,
             "elapsed_ms": elapsed_ms,
+            "retries": tc.retries,
+            "origin": tc.origin,
+            "route": tc.route,
             "telemetry": tc.telemetry.model_dump(mode="json"),
             "mobile": tc.mobile.model_dump(mode="json") if tc.mobile else None,
             "counts": _counts(plan),

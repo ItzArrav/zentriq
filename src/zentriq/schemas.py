@@ -35,7 +35,7 @@ ActionType = Literal[
     "api_request",
     "voice_turn",
 ]
-LocatorStrategy = Literal["role", "label", "placeholder", "text", "test_id", "url", "none"]
+LocatorStrategy = Literal["role", "label", "placeholder", "text", "test_id", "url", "css", "none"]
 CaseStatus = Literal["PASS", "FAIL", "BLOCKED", "NOT_RUN"]
 
 
@@ -97,6 +97,12 @@ class TestCase(PlannedCase):
     elapsed_ms: int = 0
     telemetry: CaseTelemetry = Field(default_factory=CaseTelemetry)
     mobile: MobileMetrics | None = None
+    origin: Literal["planner", "external"] = "planner"
+    route: str = ""
+    retries: int = 0
+    original_locator: str = ""
+    defect_matches: list[str] = Field(default_factory=list)
+    optimization: dict = Field(default_factory=dict)
 
 
 class TelemetryTriage(BaseModel):
@@ -124,6 +130,44 @@ class PlannerOutput(BaseModel):
     telemetry_triage: list[TelemetryTriage]
     testability_findings: list[TestabilityFinding]
     test_cases: list[PlannedCase]
+
+
+class OptimizationItem(BaseModel):
+    case_id: str
+    title: str
+    current_priority: Priority
+    suggested_priority: Priority | None = None
+    reasons: list[str] = Field(default_factory=list)
+    recommended_locator_strategy: LocatorStrategy | None = None
+    recommended_locator: str = ""
+    related_case_ids: list[str] = Field(default_factory=list)
+
+
+class OptimizationReport(BaseModel):
+    method: str = "deterministic"
+    summary: str = ""
+    counts: dict[str, int] = Field(default_factory=dict)
+    promoted: list[OptimizationItem] = Field(default_factory=list)
+    locator_hardened: list[OptimizationItem] = Field(default_factory=list)
+    merged_candidate: list[OptimizationItem] = Field(default_factory=list)
+    stale_candidate: list[OptimizationItem] = Field(default_factory=list)
+    changed_paths: list[str] = Field(default_factory=list)
+
+
+class PrRiskSignal(BaseModel):
+    rule: str
+    path: str
+    severity: Literal["high", "medium", "low"] = "medium"
+    reason: str
+    target_priority: Priority = "P1"
+
+
+class PrRiskAssessment(BaseModel):
+    level: Literal["high", "medium", "low"] = "low"
+    signals: list[PrRiskSignal] = Field(default_factory=list)
+    affected_routes: list[str] = Field(default_factory=list)
+    elevated_cases: list[str] = Field(default_factory=list)
+    summary: str = ""
 
 
 class SiteAuditCheck(BaseModel):
@@ -164,6 +208,9 @@ class TestPlan(BaseModel):
     telemetry_triage: list[TelemetryTriage] = Field(default_factory=list)
     testability_findings: list[TestabilityFinding] = Field(default_factory=list)
     site_audit: SiteAudit | None = None
+    pr_risk: PrRiskAssessment | None = None
+    optimization_report: OptimizationReport | None = None
+    optimized_cases: list[TestCase] = Field(default_factory=list)
     site_map: list[dict] = Field(default_factory=list)
     test_cases: list[TestCase] = Field(default_factory=list)
 
@@ -210,6 +257,7 @@ class CreateRunRequest(BaseModel):
     role_or_state: str = Field(default="guest", max_length=120)
     max_cases: int | None = Field(default=None, ge=3, le=30)
     product: Literal["web", "api", "mobile", "pr", "voice"] = "web"
+    cases: list[dict] | None = Field(default=None, max_length=50)
     config: dict = Field(default_factory=dict)
 
 
@@ -257,6 +305,10 @@ class FixRequest(BaseModel):
 
 class PrWebhookRequest(BaseModel):
     preview_url: str = Field(min_length=8, max_length=2048)
+    changed_files: list[str] = Field(default_factory=list)
+    deleted_files: list[str] = Field(default_factory=list)
+    baseline_url: str | None = None
+    baseline_run_id: str | None = None
     repo: str = ""
     pr_number: int = 0
     title: str = ""

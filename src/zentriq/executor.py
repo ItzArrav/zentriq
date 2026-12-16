@@ -127,6 +127,8 @@ async def _resolve_in(scope, strategy: str, target: str) -> Locator | None:
                 found = await _first_visible(scope.get_by_role(role, name=target, exact=False))
                 if found is not None:
                     return found
+        if strategy == "css":
+            return await _first_visible(scope.locator(target))
     except Exception:
         return None
     return None
@@ -445,8 +447,15 @@ async def attempt_case(
     telemetry = Telemetry()
     telemetry.attach(page)
     try:
-        if base_url:
-            await goto(page, base_url)
+        start_url = base_url
+        if tc.route and base_url:
+            try:
+                if urlparse(tc.route).netloc == urlparse(base_url).netloc:
+                    start_url = tc.route
+            except Exception:
+                pass
+        if start_url:
+            await goto(page, start_url)
         actual = await asyncio.wait_for(_perform(page, tc, base_url, telemetry), timeout=MAX_CASE_SECONDS)
         return AttemptResult("PASS", actual=actual, telemetry=_case_telemetry(telemetry))
     except TimeoutError:

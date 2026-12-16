@@ -34,6 +34,68 @@
   }
   html.light a:focus-visible, html.light button:focus-visible, html.light input:focus-visible,
   html.light select:focus-visible, html.light textarea:focus-visible { outline-color: #3f6212; }
+  /* ---------- declutter pass ---------- */
+  .nav-group-label { padding: 14px 10px 4px; font-size: 10.5px; font-weight: 500; color: #6F6F69; }
+  .nav-item { padding: 8px 10px; font-size: 13px; gap: 10px; }
+  #view-console > aside.order-3 { display: none !important; }
+  @media (min-width: 1024px) {
+    #view-console { grid-template-columns: minmax(0, 1fr) 320px; }
+    #view-console main { order: 1; }
+    #view-console > aside.order-2 { order: 2; grid-column: span 1 !important; }
+  }
+  #audit-panel.audit-collapsed { padding: 10px 12px; }
+  #audit-panel.audit-collapsed > .mb-3 { margin-bottom: 0 !important; }
+  #audit-panel.audit-collapsed #audit-form,
+  #audit-panel.audit-collapsed #status-line,
+  #audit-panel.audit-collapsed #llm-warning,
+  #audit-panel.audit-collapsed #demo-strip { display: none !important; }
+  #side-history .side-run { display: block; width: 100%; border-radius: 5px; padding: 5px 7px; text-align: left; }
+  #side-history .side-run:hover { background: #171717; }
+  #side-history .side-run.active { background: #1E1E1E; box-shadow: inset 2px 0 0 var(--zq-accent); }
+  #side-history .side-run .side-run-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; color: #A8A8A2; }
+  #side-history .side-run .side-run-meta { display: block; margin-top: 1px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; color: #6F6F69; }
+  .step-actual { display: none; }
+  .step-row { padding: 10px 12px; gap: 10px; border-radius: 8px; }
+  .step-title { font-size: 12.5px; }
+  .step-meta { font-size: 9px; }
+  .step-list { gap: 8px; max-height: 58vh; }
+  .assessment-card { padding: 16px; border-radius: 10px; }
+  .assessment-title { font-size: 13px; }
+  .assessment-sub { font-size: 9.5px; }
+  .assessment-summary { font-size: 12px; line-height: 1.65; }
+  .assess-grid { gap: 0; margin-top: 14px; border-top: 1px solid var(--zq-line); border-bottom: 1px solid var(--zq-line); }
+  .assess-pair { border: 0; border-radius: 0; padding: 10px 0; background: transparent; }
+  .assess-pair + .assess-pair { border-left: 1px solid var(--zq-line); padding-left: 14px; }
+  .assess-pair div:first-child { font-family: Geist, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--zq-faint); }
+  .assess-pair div:last-child { margin-top: 4px; font-size: 11.5px; line-height: 1.55; }
+  .assess-note { margin-top: 0; border: 0; border-top: 1px solid var(--zq-line); border-radius: 0; padding: 11px 0; background: transparent; font-size: 11.5px; line-height: 1.55; }
+  .assess-note[data-tone="fail"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
+  .assess-note[data-tone="pass"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
+  .assess-next { margin-top: 0; border-left: 0; border-top: 1px solid var(--zq-line); padding: 11px 0 0; font-size: 11.5px; line-height: 1.55; }
+  .assess-run { margin-top: 12px; gap: 6px 14px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; }
+  .uppercase { text-transform: none !important; }
+  .tracking-\[0\.1em\], .tracking-\[0\.12em\], .tracking-\[0\.14em\], .tracking-widest, .tracking-wider { letter-spacing: 0 !important; }
+  #metrics .font-mono { font-size: 10.5px; }
+  #results > .px-4.py-3 { padding-top: 12px; padding-bottom: 12px; }
+  .assess-plain { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel); }
+  .assess-plain > div { display: grid; gap: 2px; }
+  .assess-plain b { font-size: 10.5px; font-weight: 500; color: var(--zq-faint); }
+  .assess-plain span { font-size: 12px; line-height: 1.55; color: var(--zq-text); }
+  .pr-risk, .pr-compare { margin-top: 12px; border: 1px solid var(--zq-line); border-radius: 6px; padding: 10px 12px; font-size: 11px; line-height: 1.5; color: var(--zq-muted); background: var(--zq-panel); }
+  .pr-risk b, .pr-compare b { color: var(--zq-text); font-weight: 600; margin-right: 6px; }
+  .pr-risk[data-level="high"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); }
+  .pr-risk[data-level="medium"] { border-color: color-mix(in srgb, var(--zq-warn) 45%, var(--zq-line)); }
+  .pr-risk ul, .pr-compare ul { margin: 6px 0 0; padding-left: 16px; }
+  .pr-risk li, .pr-compare li { margin-top: 2px; }
+  .pr-risk code, .pr-compare code { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-text); }
+  #side-history .side-run.active { box-shadow: inset 2px 0 0 var(--zq-accent); }
+  html.light #side-history .side-run:hover { background: #f0efec; }
+  html.light #side-history .side-run.active { background: #edf5d8; }
+  html.light #side-history .side-run .side-run-url { color: #171717; }
+  html.light #side-history .side-run .side-run-meta { color: #6b7280; }
+  html.light .assess-plain, html.light .pr-risk, html.light .pr-compare { background: #ffffff; }
+  #audit-panel.audit-collapsed #status-line { display: none !important; }
+  .assess-plain span { overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) {
     .fade-in, .pulse-dot, .indeterminate { animation: none !important; }
   }
@@ -305,26 +367,33 @@
 </header>
 
 <div id="nav-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-[2px] lg:hidden"></div>
-<aside id="sidebar" class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[212px] flex-col border-r border-line bg-[#0d0d0d]">
+<aside id="sidebar" class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[232px] flex-col border-r border-line bg-[#0B0B0C]">
   <div class="px-4 pb-3 pt-4">
     <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
     <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
   </div>
-  <nav class="space-y-0.5 overflow-y-auto px-2 pb-3">
+  <nav class="overflow-y-auto px-2 pb-3">
     <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
     <button data-view="section" data-section="plans" class="nav-item"><span class="nav-dot"></span>Test plans</button>
     <button data-view="section" data-section="cases" class="nav-item"><span class="nav-dot"></span>Test cases</button>
     <button data-view="section" data-section="todos" class="nav-item"><span class="nav-dot"></span>Todos</button>
     <button data-view="console" class="nav-item"><span class="nav-dot"></span>Results</button>
     <button data-view="cicd" class="nav-item"><span class="nav-dot"></span>Pull requests</button>
+    <div class="nav-group-label">Quality</div>
     <button data-view="section" data-section="insights" class="nav-item"><span class="nav-dot"></span>Insights</button>
     <button data-view="section" data-section="coverage" class="nav-item"><span class="nav-dot"></span>Coverage</button>
+    <div class="nav-group-label">Setup</div>
     <button data-view="mcp" class="nav-item"><span class="nav-dot"></span>Configs</button>
     <button data-view="section" data-section="automations" class="nav-item"><span class="nav-dot"></span>Automations</button>
-    <button data-view="section" data-section="settings" class="nav-item"><span class="nav-dot"></span>Settings</button>
     <button data-view="section" data-section="integrations" class="nav-item"><span class="nav-dot"></span>Integrations</button>
     <button data-view="memory" class="nav-item"><span class="nav-dot"></span>Memory</button>
+    <div class="nav-group-label">Account</div>
+    <button data-view="section" data-section="settings" class="nav-item"><span class="nav-dot"></span>Settings</button>
   </nav>
+  <div class="hidden border-t border-line px-4 pb-2 pt-3 lg:block">
+    <div class="mb-1 text-[10.5px] font-medium text-slate-500">Recent runs</div>
+    <div id="side-history" class="max-h-[116px] space-y-0.5 overflow-y-auto"></div>
+  </div>
   <div class="mt-auto space-y-3 border-t border-line p-4">
     <form id="side-ask" class="relative">
       <input id="side-ask-input" name="ask" aria-label="Ask anything" placeholder="Ask anything…" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
@@ -346,7 +415,7 @@
 </aside>
 
 
-<div id="shell" class="lg:pl-[212px]">
+<div id="shell" class="lg:pl-[232px]">
 <section id="view-overview" class="mx-auto max-w-[1080px] space-y-8 px-5 py-8">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
@@ -455,6 +524,13 @@
   <!-- center -->
   <main class="order-1 lg:order-2 space-y-4 min-w-0">
     <section id="audit-panel" class="rounded-xl border border-line bg-panel/70 p-4 fade-in">
+      <div class="mb-3 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[12px] font-semibold text-slate-200">New audit</div>
+          <div id="audit-summary" class="mt-0.5 truncate text-[10.5px] text-slate-500">Enter a URL to start.</div>
+        </div>
+        <button type="button" id="audit-toggle" class="shrink-0 rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Collapse</button>
+      </div>
       <form id="audit-form" class="space-y-3">
         <div class="flex flex-wrap items-center gap-1.5" id="product-tabs">
           <button type="button" data-product="web" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Web</button>
@@ -469,6 +545,7 @@
           <button type="button" class="starter-chip" data-starter="auth">Auth &amp; forms</button>
           <button type="button" class="starter-chip" data-starter="mobile">Mobile layout</button>
           <button type="button" class="starter-chip" data-starter="pr">PR diff</button>
+          <button type="button" class="starter-chip" data-starter="cases">Existing tests</button>
         </div>
         <div id="device-wrap" class="hidden">
           <label for="device-select" class="text-[10px] uppercase tracking-wider text-slate-500">Device preset</label>
@@ -550,6 +627,12 @@
           <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + onboarding + contact form. Focus on validation and error states."
             class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2 text-xs placeholder:text-slate-600 focus:outline-none focus:border-accent/70 resize-y"></textarea>
         </div>
+        <details id="cases-wrap" class="rounded-lg border border-line bg-panel/30 px-3 py-2">
+          <summary class="cursor-pointer font-mono text-[9.5px] text-slate-500">Existing test cases (JSON, optional)</summary>
+          <textarea id="cases-json" rows="3" placeholder='[{"title":"Login rejects empty password","route":"/login","priority":"P1","steps":["Click Login"],"assertions":["Validation message appears"]}]'
+            class="mt-2 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[10.5px] focus:border-accent/70 focus:outline-none"></textarea>
+          <p class="mt-1.5 text-[10px] text-slate-600">Imported cases run first. Zentriq never deletes or silently rewrites them; the optimization report only suggests changes.</p>
+        </details>
       </form>
       <div id="status-line" class="mt-3 text-xs text-slate-500">Ready. Enter a staging URL to generate and execute a QA matrix.</div>
       <div id="demo-strip" class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-[10.5px] text-slate-500">
@@ -633,6 +716,8 @@
         <button data-dl="markdown" data-file="test_plan.md" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Plan .md</button>
         <button data-dl="pytest" data-file="test_zentriq_suite.py" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Pytest suite</button>
         <button data-dl="workflow" data-file="zentriq.yml" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">GitHub Actions</button>
+        <button data-dl="optimization" data-file="optimization_report.json" id="dl-optimization" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimization JSON</button>
+        <button data-dl="optimized_pytest" data-file="test_zentriq_optimized.py" id="dl-optimized-pytest" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimized suite</button>
         <button data-dl="visual" data-file="visual_diff.png" id="dl-visual" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Visual diff</button>
       </div>
     </section>
@@ -677,6 +762,7 @@
         <button type="button" class="drawer-tab" data-drawer-tab="graph">Graph</button>
         <button type="button" class="drawer-tab" data-drawer-tab="logs">Logs</button>
         <button type="button" class="drawer-tab" data-drawer-tab="site">Site audit</button>
+        <button type="button" class="drawer-tab" data-drawer-tab="optimize">Optimize</button>
       </div>
     </div>
     <div id="drawer-body" class="drawer-body"></div>
@@ -1056,15 +1142,24 @@ async function loadHistory() {
   const data = await api("/api/v1/runs?limit=20");
   S.runs = data.runs;
   const el = $("#history");
-  if (!data.runs.length) { el.innerHTML = '<div class="text-xs text-slate-600">No runs yet.</div>'; return; }
-  el.innerHTML = data.runs.map((r) => {
+  if (!data.runs.length) {
+    el.innerHTML = '<div class="text-xs text-slate-600">No runs yet.</div>';
+    const side = document.getElementById("side-history");
+    if (side) side.innerHTML = '<div class="text-[10px] text-slate-600">No runs yet.</div>';
+    return;
+  }
+  const runMeta = (r) => {
     const c = r.counts || {};
     const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
       : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
     const when = (r.created_at || "").slice(11, 16);
     const summary = r.status === "COMPLETED"
-      ? `${c.PASS || 0}P / ${c.FAIL || 0}F`
+      ? `${c.PASS || 0} passed / ${c.FAIL || 0} failed`
       : r.status === "FAILED" ? "failed" : r.status === "RUNNING" ? "running" : "queued";
+    return { dot, when, summary };
+  };
+  el.innerHTML = data.runs.map((r) => {
+    const { dot, when, summary } = runMeta(r);
     return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
@@ -1077,6 +1172,17 @@ async function loadHistory() {
     </button>`;
   }).join("");
   el.querySelectorAll("[data-run]").forEach((btn) => btn.onclick = () => loadRun(btn.dataset.run));
+  const side = document.getElementById("side-history");
+  if (side) {
+    side.innerHTML = data.runs.slice(0, 3).map((r) => {
+      const { dot, when, summary } = runMeta(r);
+      return `<button data-run="${esc(r.id)}" class="side-run ${r.id === S.runId ? "active" : ""}">
+        <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full ${dot}"></span><span class="side-run-url">${esc(r.url.replace(/^https?:\/\//, ""))}</span></span>
+        <span class="side-run-meta">${esc(when)} · ${esc(summary)}</span>
+      </button>`;
+    }).join("") || '<div class="text-[10px] text-slate-600">No runs yet.</div>';
+    side.querySelectorAll("[data-run]").forEach((btn) => btn.onclick = () => loadRun(btn.dataset.run));
+  }
   if (document.getElementById("view-overview")) renderOverview();
   return data.runs;
 }
@@ -1096,6 +1202,17 @@ $("#audit-form").onsubmit = async (e) => {
   if (!url) {
     $("#status-line").textContent = "Enter the page to audit, or a login URL to start from.";
     return;
+  }
+  let importedCases = null;
+  const rawCases = document.getElementById("cases-json") ? document.getElementById("cases-json").value.trim() : "";
+  if (rawCases) {
+    try {
+      importedCases = JSON.parse(rawCases);
+      if (!Array.isArray(importedCases)) throw new Error("Expected a JSON array");
+    } catch (err) {
+      $("#status-line").textContent = "Existing test cases must be valid JSON array: " + err.message;
+      return;
+    }
   }
   btn.disabled = true; btn.textContent = "Starting…";
   $("#status-line").textContent = "Validating target, reserving an audit credit and queueing the run…";
@@ -1165,6 +1282,7 @@ $("#audit-form").onsubmit = async (e) => {
         max_cases: parseInt($("#maxcases").value, 10) || 15,
         product: S.product || "web",
         config,
+        ...(importedCases && importedCases.length ? { cases: importedCases } : {}),
       }),
     });
     S.runId = data.run_id;
@@ -1172,7 +1290,8 @@ $("#audit-form").onsubmit = async (e) => {
     const demoExit = document.getElementById("demo-exit");
     if (demoExit) demoExit.classList.add("hidden");
     S.run = { id: data.run_id, status: "QUEUED", url, product: S.product || "web", counts: {}, stats: {} };
-    S.drawerOpen = true;
+    S.drawerOpen = false;
+    setAuditCollapsed(true);
     startLive();
     setProgress(0, 0);
     const fill = document.getElementById("progress-fill");
@@ -1197,6 +1316,19 @@ $("#audit-form").onsubmit = async (e) => {
   }
 };
 
+function setAuditCollapsed(collapsed) {
+  const panel = document.getElementById("audit-panel");
+  if (!panel) return;
+  panel.classList.toggle("audit-collapsed", collapsed);
+  const btn = document.getElementById("audit-toggle");
+  if (btn) btn.textContent = collapsed ? "Expand" : "Collapse";
+  const summary = document.getElementById("audit-summary");
+  if (summary) {
+    const target = (S.run && S.run.url) || (S.plan && S.plan.target_url) || "";
+    summary.textContent = collapsed ? (target || "No target yet") : "Enter a URL to start.";
+  }
+}
+
 function resetRunUI() {
   if (S.es) { S.es.close(); S.es = null; }
   clearScreenshotCache();
@@ -1209,6 +1341,7 @@ function resetRunUI() {
   $("#downloads").classList.add("hidden");
   const plannerEl = document.getElementById("m-planner");
   if (plannerEl) plannerEl.classList.add("hidden");
+  ["dl-optimization", "dl-optimized-pytest"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
   $("#inspector-body").classList.add("hidden");
   $("#inspector-empty").classList.remove("hidden");
   $("#steps").innerHTML = "";
@@ -1470,12 +1603,13 @@ function statusBadge(status, healed) {
     NOT_RUN: ["bg-slate-600", "text-slate-500"],
   };
   const [dot, text] = map[status] || map.NOT_RUN;
+  const label = status === "NOT_RUN" ? "Not run" : status.charAt(0) + status.slice(1).toLowerCase();
   const healedLabel = healed
     ? `<span class="font-mono text-[9px] text-sky-400/80">${status === "PASS" ? "healed" : "heal tried"}</span>`
     : "";
   return `<span class="inline-flex flex-col items-start gap-0.5">` +
     `<span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide ${text}">` +
-    `<span class="h-1.5 w-1.5 rounded-full ${dot}"></span>${esc(status.replace("_", " "))}</span>` +
+    `<span class="h-1.5 w-1.5 rounded-full ${dot}"></span>${esc(label)}</span>` +
     healedLabel +
     `</span>`;
 }
@@ -1508,6 +1642,31 @@ function isPrAudit() {
 
 function caseById(id) {
   return ((S.plan && S.plan.test_cases) || []).find((tc) => tc.id === id) || null;
+}
+
+function caseWhatHappened(tc) {
+  if (!tc) return "Select a test step to see what happened.";
+  if (tc.status === "PASS") return `This test passed. Zentriq checked that ${String(tc.expected_result || "the page behaved as expected").replace(/\.$/, "")}.`;
+  if (tc.status === "FAIL") return `This test failed. The page did not match the expected result: ${String(tc.actual_result || "the observed behavior differed").slice(0, 220)}`;
+  if (tc.status === "BLOCKED") return `This test could not run safely. ${String(tc.actual_result || "A precondition or guardrail blocked it.").slice(0, 220)}`;
+  if (tc.status === "RUNNING") return "This test is running in a real browser right now.";
+  return "This test has not run yet.";
+}
+
+function caseWhyItMatters(tc) {
+  if (!tc) return "";
+  const priority = tc.priority || "P2";
+  const area = tc.category || "Functional";
+  if (tc.status === "FAIL") {
+    return `${priority} ${area} coverage is failing, so this flow may break for real users and should block release review until it is understood.`;
+  }
+  if (tc.status === "BLOCKED") {
+    return `The flow could not be verified, so any release decision is missing evidence for this ${priority} ${area} path.`;
+  }
+  if (tc.status === "PASS") {
+    return `This ${priority} ${area} check passed, which helps confirm the current build keeps the expected behavior.`;
+  }
+  return `This ${priority} ${area} check is part of the planned evidence for the audit.`;
 }
 
 function caseNextStep(tc) {
@@ -1658,12 +1817,16 @@ async function showCase(tc) {
         ${statusBadge(tc.status, tc.healed)}
       </div>
       <div class="assessment-summary">${esc(runSummary)}</div>
+      <div class="assess-plain">
+        <div><b>What happened</b><span>${esc(caseWhatHappened(tc))}</span></div>
+        <div><b>Why it matters</b><span>${esc(caseWhyItMatters(tc))}</span></div>
+        <div><b>What to do next</b><span>${esc(caseNextStep(tc))}</span></div>
+      </div>
       <div class="assess-grid">
-        <div class="assess-pair" data-tone="${tone}"><div>Observed behavior</div><div>${esc(tc.actual_result || "Not executed yet.")}</div></div>
-        <div class="assess-pair"><div>Expected outcome</div><div>${esc(tc.expected_result || "—")}</div></div>
+        <div class="assess-pair" data-tone="${tone}"><div>Observed behavior · technical</div><div>${esc(tc.actual_result || "Not executed yet.")}</div></div>
+        <div class="assess-pair"><div>Expected outcome · technical</div><div>${esc(tc.expected_result || "—")}</div></div>
       </div>
       ${root ? `<div class="assess-note" data-tone="${tone}"><b>Failure / root cause</b><br>${esc(root).replace(/\n/g, "<br>")}</div>` : ""}
-      <div class="assess-next"><b>Actionability / next step</b><br>${esc(caseNextStep(tc))}</div>
       <div class="assess-run">
         <span>${esc(tc.priority)} · ${esc(tc.category)} · ${esc(tc.technique)}</span>
         <span>role ${esc(tc.role_or_state || S.plan && S.plan.role_or_state || "—")}</span>
@@ -1858,6 +2021,16 @@ function renderPrReport() {
     ? `<table class="pr-http"><thead><tr><th>Case</th><th>Kind</th><th>Status</th><th>Method</th><th>URL</th><th>Duration</th></tr></thead><tbody>${rows.slice(0, 12).map((row) => `<tr><td>${esc(row.case_id || "")}</td><td>${esc(row.kind || "")}</td><td>${esc(String(row.status ?? ""))}</td><td>${esc(row.method || "—")}</td><td>${esc(String(row.url || "").slice(0, 90))}</td><td>${row.duration_ms ? esc(String(row.duration_ms)) + "ms" : "—"}</td></tr>`).join("")}</tbody></table>`
     : http.captured ? '<div class="text-[10.5px] text-slate-500">No failed or slow HTTP requests were captured.</div>' : '<div class="text-[10.5px] text-slate-500">HTTP telemetry was not captured for this run.</div>';
   const areas = report.areas_for_improvement || [];
+  const risk = report.risk || (S.plan && S.plan.pr_risk) || (S.run && S.run.stats && S.run.stats.pr_risk) || null;
+  const comparison = report.comparison || (S.run && S.run.stats && S.run.stats.comparison) || null;
+  const riskLevel = risk && risk.level ? String(risk.level) : "";
+  const riskHtml = risk && risk.signals && risk.signals.length
+    ? `<div class="pr-risk" data-level="${esc(riskLevel)}"><b>Risk: ${esc(riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1))}</b> <span>${esc(risk.summary || "")}</span><ul>${(risk.signals || []).slice(0, 6).map((sig) => `<li><code>${esc(sig.rule)}</code> <code>${esc(sig.path)}</code> — ${esc(sig.reason)} · priority ${esc(sig.target_priority)}</li>`).join("")}</ul></div>`
+    : "";
+  const compCounts = (comparison && comparison.counts) || {};
+  const comparisonHtml = comparison && comparison.available
+    ? `<div class="pr-compare"><b>Before vs after</b> <span>Baseline ${esc(String(comparison.baseline_run_id || "").slice(0, 8))} · ${compCounts.regressions || 0} regression(s), ${compCounts.fixed || 0} fixed, ${compCounts.unchanged || 0} unchanged${comparison.visual_diff_pct !== undefined && comparison.visual_diff_pct !== null ? ` · visual diff ${esc(String(comparison.visual_diff_pct))}%` : ""}</span>${(comparison.regressions || []).length ? `<ul>${(comparison.regressions || []).slice(0, 6).map((row) => `<li>Regression: <code>${esc(row.case_id)}</code> ${esc(row.title)} — ${esc(row.before_status)} → ${esc(row.after_status)}</li>`).join("")}</ul>` : ""}${(comparison.fixed || []).length ? `<ul>${(comparison.fixed || []).slice(0, 6).map((row) => `<li>Fixed: <code>${esc(row.case_id)}</code> ${esc(row.title)} — ${esc(row.before_status)} → ${esc(row.after_status)}</li>`).join("")}</ul>` : ""}</div>`
+    : (comparison && comparison.reason ? `<div class="pr-compare"><b>Before vs after</b> <span>${esc(comparison.reason)}</span></div>` : "");
   el.innerHTML = `<div class="pr-report">
     <div class="pr-banner" data-tone="${esc(report.tone || "warning")}">
       <span class="pr-badge">${esc(report.status || "Blocked")}</span>
@@ -1893,6 +2066,8 @@ function renderPrReport() {
           ${httpHtml}
         </div>
       </div>
+      ${riskHtml}
+      ${comparisonHtml}
     </div>
   </div>`;
   el.classList.remove("hidden");
@@ -1967,7 +2142,9 @@ function renderDrawer() {
   else if (active === "shots") { body.innerHTML = drawerShots(tc); loadDrawerShots(); }
   else if (active === "graph") body.innerHTML = drawerGraph();
   else if (active === "site") body.innerHTML = drawerSiteAudit();
+  else if (active === "optimize") body.innerHTML = drawerOptimization();
   else body.innerHTML = drawerLogs();
+  if (active === "optimize") bindOptimizationActions(body);
   if (active === "logs") body.scrollTop = body.scrollHeight;
 }
 
@@ -2081,6 +2258,54 @@ function drawerGraph() {
   </div>`;
 }
 
+function drawerOptimization() {
+  const report = (S.plan && S.plan.optimization_report) || (S.run && S.run.stats && S.run.stats.optimization) || null;
+  if (!report || !report.counts) {
+    return drawerEmpty("No optimization report was captured for this run. Add existing test cases as JSON to run a non-destructive optimization pass.");
+  }
+  const counts = report.counts || {};
+  const bucket = (label, plain, items, tone) => {
+    if (!items || !items.length) return "";
+    return `<div style="margin-top:12px"><h4>${esc(label)} · ${plain} (${items.length})</h4>${items.map((item) => {
+      const target = item.suggested_priority ? ` → ${item.suggested_priority}` : "";
+      const loc = item.recommended_locator_strategy && item.recommended_locator ? ` <em>Use ${esc(item.recommended_locator_strategy)}: ${esc(item.recommended_locator)}</em>` : "";
+      const related = (item.related_case_ids || []).length ? ` <em>Compare with ${esc(item.related_case_ids.join(", "))}</em>` : "";
+      return `<div class="drawer-row" data-tone="${tone}"><code>${esc(item.case_id)}${esc(target)}</code><span><b>${esc(item.title)}</b> — ${esc((item.reasons || []).join("; "))}${loc}${related}</span></div>`;
+    }).join("")}</div>`;
+  };
+  const exportButtons = S.runId && !S.demo
+    ? `<div class="mt-3 flex flex-wrap gap-2"><button type="button" class="starter-chip" data-drawer-dl="optimization" data-file="optimization_report.json">Download report JSON</button><button type="button" class="starter-chip" data-drawer-dl="optimized_pytest" data-file="test_zentriq_optimized.py">Download optimized pytest</button></div>`
+    : "";
+  return `<div class="drawer-panel">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h4>Optimization report · ${esc(report.method || "deterministic")}</h4>
+      <div class="flex flex-wrap gap-2"><button type="button" class="starter-chip" data-copy-opt="json">Copy optimized JSON</button><button type="button" class="starter-chip" data-copy-opt="summary">Copy summary</button></div>
+    </div>
+    <div class="drawer-row"><span>${esc(report.summary || "No summary recorded.")}</span></div>
+    <div class="drawer-row"><code>${counts.total || 0} cases</code><span>${counts.promoted || 0} raise priority · ${counts.locator_hardened || 0} strengthen locators · ${counts.merged_candidate || 0} possible duplicates · ${counts.stale_candidate || 0} stale to review · ${counts.unchanged || 0} unchanged</span></div>
+    ${bucket("Raise risk", "promoted to P0/P1", report.promoted, "warn")}
+    ${bucket("Strengthen locators", "fragile selectors or healed locators", report.locator_hardened, "warn")}
+    ${bucket("Possible duplicates", "same route, action and assertion, no extra failure signal", report.merged_candidate, "")}
+    ${bucket("Review or retire", "missing targets, 404 routes or low-signal tests", report.stale_candidate, "fail")}
+    ${exportButtons}
+  </div>`;
+}
+
+function bindOptimizationActions(body) {
+  const copy = (kind, btn) => {
+    const cases = (S.plan && S.plan.optimized_cases) || (S.plan && S.plan.test_cases) || [];
+    const text = kind === "summary"
+      ? ((S.plan && S.plan.optimization_report && S.plan.optimization_report.summary) || "")
+      : JSON.stringify(cases, null, 2);
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => copyWithFeedback(btn, text));
+  };
+  body.querySelectorAll("[data-copy-opt]").forEach((btn) => { btn.onclick = () => copy(btn.dataset.copyOpt, btn); });
+  body.querySelectorAll("[data-drawer-dl]").forEach((btn) => {
+    btn.onclick = () => downloadArtifact(btn.dataset.drawerDl, btn.dataset.file, btn);
+  });
+}
+
 function drawerSiteAudit() {
   const audit = S.plan && S.plan.site_audit;
   if (!audit || !(audit.checks || []).length) return drawerEmpty("No site audit was captured for this run.");
@@ -2127,6 +2352,13 @@ document.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
 });
 const drawerToggleBtn = $("#drawer-toggle");
 if (drawerToggleBtn) drawerToggleBtn.onclick = () => { S.drawerOpen = !S.drawerOpen; renderDrawer(); };
+const auditToggleBtn = document.getElementById("audit-toggle");
+if (auditToggleBtn) auditToggleBtn.onclick = () => {
+  const panel = document.getElementById("audit-panel");
+  const collapsed = !panel.classList.contains("audit-collapsed");
+  setAuditCollapsed(collapsed);
+  if (!collapsed) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 /* ---------- guided prompt starters ---------- */
 function fillStarterField(id, value) {
@@ -2165,6 +2397,15 @@ function applyStarter(kind) {
     fillStarterField("context", "Review the changed routes for P0/P1 regressions, failed and slow HTTP requests, accessibility issues and validation failures.");
     fillStarterField("config", '{"changed_paths":["/"]}');
     fillStarterField("role", "guest");
+  } else if (kind === "cases") {
+    const sample = JSON.stringify([
+      { id: "EXT-001", title: "Home page loads cleanly", priority: "P0", route: "/", assertions: ["Page title is visible and no 5xx response"] },
+      { id: "EXT-002", title: "Primary form rejects empty input", priority: "P2", steps: ["Submit the primary form empty"], assertions: ["Validation message appears"] },
+      { id: "EXT-003", title: "Mobile layout has no horizontal overflow", priority: "P3", steps: ["Check the 390px layout"], assertions: ["No horizontal overflow"] }
+    ], null, 2);
+    fillStarterField("cases-json", sample);
+    const casesWrap = document.getElementById("cases-wrap");
+    if (casesWrap) casesWrap.open = true;
   }
   if (status) status.textContent = "Starter loaded — review the URL and context, then run the audit.";
 }
@@ -2246,7 +2487,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
     S.run = data.run;
     S.plan = data.plan;
     S.selected = null;
-    S.drawerOpen = true;
+    S.drawerOpen = false;
     S.drawerTab = opts.drawer || "console";
     S.events = data.events || [];
     S.logs = S.events.map((ev) => ({ time: eventTime(ev), message: ev.message || ev.type, tone: eventTone(ev) }));
@@ -2280,6 +2521,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
       }
     }
     $("#status-line").textContent = `Demo · ${label} · real captured run, no workspace key required.`;
+    setAuditCollapsed(true);
     const demoExit = document.getElementById("demo-exit");
     if (demoExit) demoExit.classList.remove("hidden");
     const sideWs = document.getElementById("side-workspace");
@@ -2294,7 +2536,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
     renderDrawer();
     switchView("console");
     const results = $("#results");
-    if (results && document.documentElement.dataset.embed !== "true") {
+    if (results) {
       const top = results.getBoundingClientRect().top + window.scrollY - 72;
       window.scrollTo({ top, behavior: "smooth" });
     }
@@ -2316,7 +2558,8 @@ async function loadRun(runId) {
     S.run = run;
     S.plan = data.plan;
     S.selected = null;
-    S.drawerOpen = true;
+    S.drawerOpen = false;
+    setAuditCollapsed(true);
     $("#run-chip").textContent = runId;
     $("#results").classList.remove("hidden");
     $("#metrics").classList.remove("hidden");
@@ -2369,6 +2612,11 @@ async function loadRun(runId) {
     }
     const visualBtn = document.getElementById("dl-visual");
     if (visualBtn) visualBtn.classList.toggle("hidden", visualPct === undefined || visualPct === null);
+    const optReport = S.plan && S.plan.optimization_report;
+    const optBtn = document.getElementById("dl-optimization");
+    if (optBtn) optBtn.classList.toggle("hidden", !optReport);
+    const optPytestBtn = document.getElementById("dl-optimized-pytest");
+    if (optPytestBtn) optPytestBtn.classList.toggle("hidden", !(optReport && S.plan && (S.plan.optimized_cases || []).length));
     stopLive();
     const totalCases = S.plan ? S.plan.test_cases.length : 0;
     const doneCases = S.plan ? S.plan.test_cases.filter((c) => ["PASS", "FAIL", "BLOCKED"].includes(c.status)).length : 0;

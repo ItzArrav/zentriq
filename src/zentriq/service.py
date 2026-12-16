@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import shutil
 import time
 import uuid
@@ -26,6 +27,7 @@ from .db import (
 from .events import bus
 from .graph import zentriq_graph
 from .models import KnowledgeItem, Run, RunCase, Schedule, Workspace
+from .pr_risk import assess_pr_risk
 from .rag import remember_plan
 from .schemas import CreateRunRequest, TestPlan
 from .security import SSRFGuard
@@ -76,6 +78,9 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
                 "An audit for this URL is already queued or running. Wait for it to finish."
             )
         await consume_audit_credit(session, ws)
+        run_config = dict(req.config or {})
+        if req.cases is not None:
+            run_config["cases"] = req.cases
         run = Run(
             workspace_id=ws.id,
             url=url,
@@ -83,7 +88,7 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
             role_or_state=req.role_or_state.strip() or "guest",
             max_cases=req.max_cases or settings.zentriq_max_cases,
             product=req.product,
-            config=req.config or {},
+            config=run_config,
             status="QUEUED",
         )
         session.add(run)
@@ -238,6 +243,105 @@ async def _send_outbound_webhook(run: Run, plan: TestPlan, elapsed: float) -> No
 
 
 
+def _case_key(tc) -> tuple[str, str]:
+    title = " ".join(re.findall(r"[a-z0-9]+", (tc.title or "").lower()))
+    return (tc.action_type, title)
+
+
+async def _baseline_comparison(session, run: Run, plan: TestPlan, visual: dict | None) -> dict:  # noqa: ANN001
+    """Compare the current PR run against a completed baseline when one exists."""
+    settings = get_settings()
+    config = run.config or {}
+    baseline: Run | None = None
+    requested = config.get("baseline_run_id")
+    if requested:
+        try:
+            baseline = await session.get(Run, uuid.UUID(str(requested)))
+        except (ValueError, TypeError):
+            baseline = None
+        if baseline is not None and (baseline.workspace_id != run.workspace_id or baseline.status != "COMPLETED"):
+            baseline = None
+        if baseline is None:
+            return {"available": False, "reason": "Requested baseline run was not found in this workspace"}
+    else:
+        baseline_url = str(config.get("baseline_url") or run.url).strip()
+        baseline = (
+            await session.execute(
+                select(Run)
+                .where(
+                    Run.workspace_id == run.workspace_id,
+                    Run.url == baseline_url,
+                    Run.status == "COMPLETED",
+                    Run.id != run.id,
+                    Run.created_at < run.created_at,
+                )
+                .order_by(Run.created_at.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if baseline is None:
+            return {"available": False, "reason": "No completed baseline run found for this target"}
+    if not baseline.plan:
+        return {"available": False, "reason": "Baseline run has no stored plan"}
+    try:
+        baseline_plan = TestPlan.model_validate(baseline.plan)
+    except Exception:  # noqa: BLE001
+        return {"available": False, "reason": "Baseline plan could not be read"}
+    before_map = {}
+    for case in baseline_plan.test_cases:
+        before_map.setdefault(_case_key(case), case)
+    current_map = {}
+    for case in plan.test_cases:
+        current_map.setdefault(_case_key(case), case)
+    rows: list[dict] = []
+    regressions: list[dict] = []
+    fixed: list[dict] = []
+    unchanged = 0
+    for key, current in current_map.items():
+        before = before_map.get(key)
+        if before is None:
+            continue
+        row = {
+            "case_id": current.id,
+            "baseline_case_id": before.id,
+            "title": current.title,
+            "before_status": before.status,
+            "after_status": current.status,
+        }
+        rows.append(row)
+        if before.status != "FAIL" and current.status == "FAIL":
+            regressions.append(row)
+        elif before.status == "FAIL" and current.status != "FAIL":
+            fixed.append(row)
+        else:
+            unchanged += 1
+    baseline_dir = settings.runs_dir / str(baseline.id)
+    current_dir = settings.runs_dir / str(run.id)
+    return {
+        "available": True,
+        "baseline_run_id": str(baseline.id),
+        "baseline_url": baseline.url,
+        "current_url": run.url,
+        "route": urlparse(run.url).path or "/",
+        "baseline_created_at": baseline.created_at.isoformat() if baseline.created_at else "",
+        "counts": {
+            "matched": len(rows),
+            "regressions": len(regressions),
+            "fixed": len(fixed),
+            "unchanged": unchanged,
+            "new_cases": len(current_map) - len(rows),
+            "baseline_only": len(before_map) - len(rows),
+        },
+        "regressions": regressions[:20],
+        "fixed": fixed[:20],
+        "cases": rows[:40],
+        "visual_diff_pct": visual.get("pct") if visual else None,
+        "visual_baseline_run_id": visual.get("baseline") if visual else None,
+        "baseline_screenshot_available": (baseline_dir / "screenshots" / "landing.png").exists(),
+        "current_screenshot_available": (current_dir / "screenshots" / "landing.png").exists(),
+    }
+
+
 async def _maybe_check_run(run: Run, plan: TestPlan) -> None:
     from . import github_app
 
@@ -311,6 +415,11 @@ async def _finish_run(
             if status == "COMPLETED" and plan is not None
             else None
         )
+        comparison = (
+            await _baseline_comparison(session, run, plan, visual)
+            if plan is not None and plan.product == "pr"
+            else None
+        )
         run_obj = run
         if artifact_dir:
             run.artifact_dir = artifact_dir
@@ -334,9 +443,19 @@ async def _finish_run(
                 "tokens_out": run.tokens_out,
                 "cost_usd": run.cost_usd,
             }
+            if plan.optimization_report is not None:
+                run.stats["optimization"] = {
+                    "counts": plan.optimization_report.counts,
+                    "summary": plan.optimization_report.summary,
+                    "method": plan.optimization_report.method,
+                }
             if plan.product == "pr":
                 from .pr_report import build_pr_report
 
+                risk = plan.pr_risk or assess_pr_risk(run.config or {})
+                plan.pr_risk = risk
+                run.stats["pr_risk"] = risk.model_dump(mode="json")
+                run.stats["comparison"] = comparison
                 run.stats["pr_report"] = build_pr_report(
                     plan,
                     {
@@ -350,6 +469,8 @@ async def _finish_run(
                         "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
                     },
                     (run.config or {}).get("changed_paths"),
+                    pr_risk=risk,
+                    comparison=comparison,
                 )
         if run.started_at is None:
             run.started_at = datetime.now(UTC)
@@ -522,6 +643,9 @@ async def process_run(run_id: uuid.UUID) -> None:
             "depth": int(config.get("depth") or 1),
             "max_pages": int(config.get("max_pages") or 3),
             "lighthouse": bool(config.get("lighthouse", True)),
+            "external_cases": config.get("cases") or config.get("external_cases") or [],
+            "include_generated_cases": bool(config.get("include_generated_cases", False)),
+            "pr_risk": assess_pr_risk(config) if product == "pr" else None,
             "session": session_obj,
             "page": None,
             "shots_dir": str(shots_dir),
@@ -950,21 +1074,24 @@ async def file_run_issues(
 
 
 async def _maybe_comment(run: Run, plan: TestPlan) -> None:
-    token = get_settings().github_token.strip()
+    from . import github_app
+
     config = run.config or {}
+    repo = str(config.get("repo") or "").strip()
+    number = config.get("pr_number") or 0
+    if not repo or not number:
+        return
+    token = await github_app.repo_token(repo)
     async with get_session() as session:
         workspace = await session.get(Workspace, run.workspace_id)
         mode = str((workspace.settings or {}).get("comment_mode") or "summary")
-    if mode == "off":
-        return
-    repo = str(config.get("repo") or "").strip()
-    number = config.get("pr_number") or 0
-    if not token or not repo or not number:
+    if mode == "off" or not token:
         return
     counts = plan.counts()
     fails = [c for c in plan.test_cases if c.status == "FAIL"][:5]
     if mode == "failures" and not fails:
         return
+    marker = "<!-- zentriq-pr-report -->" if plan.product == "pr" else "<!-- zentriq-audit-report -->"
     if plan.product == "pr":
         from .pr_report import build_pr_report, format_pr_report
 
@@ -980,6 +1107,8 @@ async def _maybe_comment(run: Run, plan: TestPlan) -> None:
                     "cost_usd": run.cost_usd,
                 },
                 (run.config or {}).get("changed_paths"),
+                pr_risk=(run.stats or {}).get("pr_risk") or plan.pr_risk,
+                comparison=(run.stats or {}).get("comparison"),
             )
         body = format_pr_report(report) + f"\n\nFull report: run `{run.id}` in the Zentriq console."
     else:
@@ -992,16 +1121,29 @@ async def _maybe_comment(run: Run, plan: TestPlan) -> None:
             f"{rows}\n\n"
             f"Full report: run `{run.id}` in the Zentriq console."
         )
+    full_body = f"{marker}\n{body}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    comments_url = f"https://api.github.com/repos/{repo}/issues/{number}/comments"
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
-            await client.post(
-                f"https://api.github.com/repos/{repo}/issues/{number}/comments",
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "Accept": "application/vnd.github+json",
-                    "X-GitHub-Api-Version": "2022-11-28",
-                },
-                json={"body": body},
-            )
+            existing_id = None
+            resp = await client.get(comments_url, headers=headers, params={"per_page": 100})
+            if resp.status_code < 400:
+                for comment in resp.json():
+                    if marker in (comment.get("body") or ""):
+                        existing_id = comment.get("id")
+                        break
+            if existing_id:
+                await client.patch(
+                    f"https://api.github.com/repos/{repo}/issues/comments/{existing_id}",
+                    headers=headers,
+                    json={"body": full_body},
+                )
+            else:
+                await client.post(comments_url, headers=headers, json={"body": full_body})
     except Exception:
         pass

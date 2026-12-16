@@ -246,6 +246,17 @@
   #showcase[data-layout="narrow"] .sc-pr-block { padding: 4px 6px; }
   #showcase[data-layout="narrow"] .showcase-scene[data-scene="pr"] .sc-pr-steps,
   #showcase[data-layout="narrow"] .showcase-scene[data-scene="pr"] .sc-pr-detail { display: none; }
+  .workflow-step { position: relative; overflow: hidden; border: 1px solid #E5E5E5; border-radius: 8px; background: #fff; padding: 16px 16px 20px; transition: border-color .25s ease, box-shadow .25s ease; }
+  .workflow-step.is-active { border-color: #171717; box-shadow: inset 0 2px 0 #E4F87A; }
+  .workflow-num { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid #E5E5E5; border-radius: 999px; font-family: "Geist Mono", monospace; font-size: 10px; color: #525252; }
+  .workflow-step h3 { margin-top: 10px; font-size: 14px; font-weight: 500; color: #171717; }
+  .workflow-step p { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: #6b7280; }
+  .workflow-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: #171717; transform-origin: left center; transform: scaleX(0); opacity: 0; }
+  .workflow-step.is-active .workflow-bar { opacity: .7; animation: workflow-progress 2.8s linear forwards; }
+  @keyframes workflow-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .workflow-step.is-active .workflow-bar { animation: none; opacity: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .showcase-scene, .showcase-scene * { animation: none !important; transition: none !important; }
     .showcase-tab-progress { display: none; }
@@ -778,6 +789,47 @@
         </figure>
       </div>
       </div>
+    </div>
+  </section>
+
+  <!-- how it works -->
+  <section id="how" class="border-t border-line">
+    <div class="mx-auto max-w-shell px-6 py-10">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="max-w-[640px]">
+          <div class="eyebrow">How it works</div>
+          <h2 class="mt-1 text-[24px] sm:text-[28px] leading-tight tracking-[-0.02em] font-medium">
+            From a URL to proof, in four steps.
+          </h2>
+        </div>
+        <a href="/signup" class="link font-mono text-[10.5px] text-muted">Try it</a>
+      </div>
+      <ol id="workflow-steps" class="workflow-steps mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <li class="workflow-step is-active" data-step="0">
+          <span class="workflow-num">1</span>
+          <h3>Point Zentriq at your app</h3>
+          <p>Paste a URL, connect a PR, or bring your existing test cases as JSON. No test code needed to start.</p>
+          <span class="workflow-bar" aria-hidden="true"></span>
+        </li>
+        <li class="workflow-step" data-step="1">
+          <span class="workflow-num">2</span>
+          <h3>A real browser tries it</h3>
+          <p>Chromium opens the page, clicks, types, checks mobile layout and API responses, then records console and network signals.</p>
+          <span class="workflow-bar" aria-hidden="true"></span>
+        </li>
+        <li class="workflow-step" data-step="2">
+          <span class="workflow-num">3</span>
+          <h3>See what broke, in plain English</h3>
+          <p>Every step explains what happened, why it matters and what to do next, with screenshots and technical telemetry behind it.</p>
+          <span class="workflow-bar" aria-hidden="true"></span>
+        </li>
+        <li class="workflow-step" data-step="3">
+          <span class="workflow-num">4</span>
+          <h3>Fix with proof and keep the suite</h3>
+          <p>Get optimization suggestions for existing tests, a runnable pytest suite, an Excel report and a CI gate. Zentriq can also open a fix PR.</p>
+          <span class="workflow-bar" aria-hidden="true"></span>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -1382,6 +1434,47 @@ jobs:
 
   activate("mobile", true);
   updateRunning();
+})();
+
+(function () {
+  var list = document.getElementById("workflow-steps");
+  if (!list) return;
+  var steps = Array.prototype.slice.call(list.querySelectorAll(".workflow-step"));
+  if (!steps.length) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  var index = 0;
+  var visible = true;
+  var timer = null;
+  function show(next) {
+    index = (next + steps.length) % steps.length;
+    steps.forEach(function (step, i) {
+      step.classList.remove("is-active");
+      if (i === index) {
+        void step.offsetWidth;
+        step.classList.add("is-active");
+      }
+    });
+  }
+  function start() {
+    if (timer || !visible || document.hidden) return;
+    timer = setInterval(function () { show(index + 1); }, 2800);
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  if ("IntersectionObserver" in window) {
+    visible = false;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { visible = entry.isIntersecting; });
+      if (visible) start(); else stop();
+    }, { threshold: 0.25 }).observe(list);
+  } else {
+    start();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop(); else start();
+  });
 })();
 </script>
 </body>
