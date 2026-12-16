@@ -170,6 +170,11 @@ async def landing() -> str:
     return _page("landing.html")
 
 
+@app.get("/demo", response_class=HTMLResponse)
+async def demo_page() -> str:
+    return _page("demo.html")
+
+
 @app.get("/app", response_class=HTMLResponse)
 async def console() -> str:
     return _page("index.html")

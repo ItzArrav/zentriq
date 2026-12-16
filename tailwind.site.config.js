@@ -1,6 +1,7 @@
 module.exports = {
   content: [
     "./src/zentriq/ui/landing.html",
+    "./src/zentriq/ui/demo.html",
     "./src/zentriq/ui/signup.html",
     "./src/zentriq/ui/login.html",
     "./src/zentriq/ui/onboarding.html",
