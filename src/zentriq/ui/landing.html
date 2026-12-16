@@ -32,6 +32,10 @@
   .hero-check-row .st.fail { color: #dc2626; }
   .hero-check-hl { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 58% / 100% .85em; padding: 0 .15em; margin: 0 -.15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .hero-check-note { padding: 8px 14px 10px; border-top: 1px solid #F0F0F0; font-size: 11.5px; color: #737373; }
+  .hero-check-sum { white-space: nowrap; }
+  .hero-check-sum b { font-weight: 500; }
+  .hero-check-sum b.p { color: #16a34a; }
+  .hero-check-sum b.f { color: #dc2626; }
   /* ---------- landing console showcase ---------- */
   .showcase { --showcase-play: running; contain: layout style; }
   .showcase.is-paused { --showcase-play: paused; }
@@ -495,8 +499,8 @@
       </div>
       <figure class="hero-check lg:justify-self-end w-full max-w-[440px]" aria-label="A captured Zentriq run: three checks pass, one mobile tap-target check fails with a highlighted row">
         <figcaption class="hero-check-head">
-          <span>Swag Labs · mobile 390×844</span>
-          <span>run 4/4</span>
+          <span>Captured run · Swag Labs · 390×844</span>
+          <span class="hero-check-sum"><b class="p">3 pass</b> · <b class="f">1 fail</b></span>
         </figcaption>
         <div class="hero-check-row"><span class="tick text-[#16a34a]">&#10003;</span><span class="truncate">Initial load smoke check</span><span class="st pass">pass · 1.9s</span></div>
         <div class="hero-check-row"><span class="tick text-[#16a34a]">&#10003;</span><span class="truncate">Console error must not reproduce</span><span class="st pass">pass · 3.5s</span></div>
