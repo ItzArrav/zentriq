@@ -31,6 +31,17 @@ services:
       MAILPIT_API_URL: http://mailpit:8025
       # One browser at a time keeps a small EC2 box predictable.
       ZENTRIQ_MAX_CONCURRENCY: ${ZENTRIQ_MAX_CONCURRENCY:-1}
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 256
     volumes:
       - zentriq_data:/app/data
     expose:
@@ -38,7 +49,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    shm_size: "1gb"
+    shm_size: "256m"
     restart: unless-stopped
 
   caddy:

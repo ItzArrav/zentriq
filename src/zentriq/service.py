@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 import httpx
 from sqlalchemy import delete, select
 
+from .audit import record_run_audit
 from .browser import BrowserSession
 from .config import get_settings
 from .db import (
@@ -26,14 +27,28 @@ from .db import (
 )
 from .events import bus
 from .graph import zentriq_graph
+from .guardrails import redact_obj, sanitize_model
 from .models import KnowledgeItem, Run, RunCase, Schedule, Workspace
 from .pr_risk import assess_pr_risk
 from .rag import remember_plan
+from .retention import retention_loop_interval, run_retention_cleanup
 from .schemas import CreateRunRequest, TestPlan
+from .secret_box import decrypt_config_secrets, encrypt_config_secrets
 from .security import SSRFGuard
 from .stability import record_plan_history
 
 log = logging.getLogger("zentriq.service")
+
+
+def effective_run_timeout() -> float:
+    settings = get_settings()
+    return float(max(10, min(int(settings.zentriq_run_timeout_sec), int(settings.zentriq_audit_timeout_sec))))
+
+
+def _security_summary(guard: SSRFGuard | None, holder: dict | None) -> dict:
+    data = dict((holder or {}).get("security") or {})
+    data["blocked_ssrf"] = guard.blocked_stats() if guard is not None else {"count": 0, "by_reason": {}, "samples": []}
+    return data
 
 
 class RunConflict(RuntimeError):
@@ -82,6 +97,9 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
         run_config = dict(req.config or {})
         if req.cases is not None:
             run_config["cases"] = req.cases
+        run_config.setdefault("triggered_by", "api")
+        # Encrypt auth headers/cookies/passwords before persisting run.config.
+        run_config = encrypt_config_secrets(run_config)
         run = Run(
             workspace_id=ws.id,
             url=url,
@@ -99,6 +117,7 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
 
 
 async def _persist_plan(run_id: uuid.UUID, plan: TestPlan) -> None:
+    plan = sanitize_model(plan)
     async with get_session() as session:
         run = await session.get(Run, run_id)
         if run is None:
@@ -393,7 +412,10 @@ async def _finish_run(
     elapsed: float,
     error: str | None = None,
     artifact_dir: str | None = None,
+    security: dict | None = None,
 ) -> None:
+    if plan is not None:
+        plan = sanitize_model(plan)
     async with get_session() as session:
         run = await session.get(Run, run_id)
         if run is None:
@@ -489,6 +511,30 @@ async def _finish_run(
                 log.warning("case history recording failed for %s: %s", run_id, exc)
         if run.started_at is None:
             run.started_at = datetime.now(UTC)
+        # Structured audit trail (actor, risk, blocked attempts, token usage).
+        try:
+            audit_payload = await record_run_audit(
+                session,
+                run,
+                plan,
+                usage,
+                security=security,
+                artifact_dir=Path(artifact_dir) if artifact_dir else get_settings().runs_dir / str(run_id),
+            )
+            run.stats = {
+                **(run.stats or {}),
+                "audit": {
+                    "actor": audit_payload.get("actor"),
+                    "risk_score": audit_payload.get("risk_score"),
+                    "risk_level": audit_payload.get("risk_level"),
+                    "blocked_ssrf": audit_payload.get("blocked_ssrf"),
+                    "injection_attempts": audit_payload.get("injection_attempts"),
+                    "secrets_redacted": audit_payload.get("secrets_redacted"),
+                    "artifact": f"/api/v1/runs/{run_id}/artifacts/audit",
+                },
+            }
+        except Exception as exc:  # noqa: BLE001 - audit must not lose run results
+            log.warning("audit trail failed for %s: %s", run_id, exc)
 
         usage_row = await get_usage(session, run.workspace_id)
         usage_row.tokens_in += run.tokens_in
@@ -534,7 +580,7 @@ async def process_run(run_id: uuid.UUID) -> None:
         role_or_state = run.role_or_state
         max_cases = run.max_cases
         product = run.product or "web"
-        config = run.config or {}
+        config = decrypt_config_secrets(run.config or {})
         ws = await session.get(Workspace, workspace_id)
         ws_settings = (ws.settings or {}) if ws else {}
         knowledge = (
@@ -574,7 +620,30 @@ async def process_run(run_id: uuid.UUID) -> None:
         role_or_state = "admin"
 
     if product in ("api", "voice"):
-        await run_http_product(run_id, url, product, config, auth_headers)
+        timeout = effective_run_timeout()
+        try:
+            await asyncio.wait_for(
+                run_http_product(run_id, url, product, config, auth_headers),
+                timeout=timeout,
+            )
+        except TimeoutError:
+            elapsed = time.perf_counter() - started
+            await _finish_run(
+                run_id,
+                status="FAILED",
+                plan=None,
+                usage={},
+                elapsed=elapsed,
+                error=f"Run exceeded {timeout:.0f}s budget",
+                artifact_dir=str(settings.runs_dir / str(run_id)),
+            )
+            await bus.emit(
+                str(run_id),
+                "run_failed",
+                phase="done",
+                message=f"Run timed out after {timeout:.0f}s",
+                payload={"error": "timeout"},
+            )
         return
 
     run_dir = settings.runs_dir / str(run_id)
@@ -587,6 +656,8 @@ async def process_run(run_id: uuid.UUID) -> None:
     }
     session_obj: BrowserSession | None = None
     plan: TestPlan | None = None
+    guard: SSRFGuard | None = None
+    timeout_sec = effective_run_timeout()
 
     try:
         async with get_session() as db:
@@ -686,7 +757,7 @@ async def process_run(run_id: uuid.UUID) -> None:
 
         final = await asyncio.wait_for(
             zentriq_graph.ainvoke(state, config={"recursion_limit": 400}),
-            timeout=settings.zentriq_run_timeout_sec,
+            timeout=timeout_sec,
         )
         plan = final.get("plan") or holder.get("plan")
         elapsed = time.perf_counter() - started
@@ -702,6 +773,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             usage={**holder.get("usage", {}), "plan_ms": holder.get("plan_ms")},
             elapsed=elapsed,
             artifact_dir=str(run_dir),
+            security=_security_summary(guard, holder),
         )
 
         counts = plan.counts() if plan else {}
@@ -734,14 +806,15 @@ async def process_run(run_id: uuid.UUID) -> None:
             plan=plan,
             usage=holder.get("usage", {}),
             elapsed=elapsed,
-            error=f"Run exceeded {settings.zentriq_run_timeout_sec}s budget",
+            error=f"Run exceeded {timeout_sec:.0f}s budget",
             artifact_dir=str(run_dir),
+            security=_security_summary(guard, holder),
         )
         await bus.emit(
             str(run_id),
             "run_failed",
             phase="done",
-            message=f"Run timed out after {settings.zentriq_run_timeout_sec}s",
+            message=f"Run timed out after {timeout_sec:.0f}s",
             payload={"error": "timeout"},
         )
     except Exception as exc:  # noqa: BLE001
@@ -758,8 +831,9 @@ async def process_run(run_id: uuid.UUID) -> None:
             plan=plan,
             usage=holder.get("usage", {}),
             elapsed=elapsed,
-            error=f"{type(exc).__name__}: {exc}"[:2000],
+            error=redact_obj(f"{type(exc).__name__}: {exc}")[:2000],
             artifact_dir=str(run_dir),
+            security=_security_summary(guard, holder),
         )
         log.exception("Run %s failed", run_id)
         await bus.emit(
@@ -787,6 +861,7 @@ class RunQueue:
         if stale:
             log.warning("Marked %s interrupted runs as FAILED", stale)
         self._scheduler = asyncio.create_task(self._schedule_loop())
+        self._retention = asyncio.create_task(self._retention_loop())
         for i in range(max(1, settings.zentriq_max_concurrency)):
             self._workers.append(asyncio.create_task(self._worker(i)))
         log.info("Run queue started with %s workers", len(self._workers))
@@ -808,6 +883,13 @@ class RunQueue:
                 await scheduler
             except (asyncio.CancelledError, Exception):
                 pass
+        retention = getattr(self, "_retention", None)
+        if retention is not None:
+            retention.cancel()
+            try:
+                await retention
+            except (asyncio.CancelledError, Exception):
+                pass
 
     async def enqueue(self, run_id: uuid.UUID) -> None:
         await self._queue.put(run_id)
@@ -819,6 +901,16 @@ class RunQueue:
             except Exception as exc:  # noqa: BLE001
                 log.warning("scheduler tick failed: %s", exc)
             await asyncio.sleep(20)
+
+    async def _retention_loop(self) -> None:
+        while not self._stopping:
+            try:
+                result = await run_retention_cleanup()
+                if result.get("deleted_files") or result.get("deleted_history_rows") or result.get("deleted_run_dirs"):
+                    log.info("retention cleanup: %s", result)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("retention cleanup failed: %s", exc)
+            await asyncio.sleep(retention_loop_interval())
 
     async def _run_due_schedules(self) -> None:
         now = datetime.now(UTC)
@@ -838,12 +930,14 @@ class RunQueue:
                 workspace = await session.get(Workspace, schedule.workspace_id)
                 if workspace is None:
                     continue
+                schedule_config = dict(schedule.config or {})
+                schedule_config.setdefault("triggered_by", "schedule")
                 request = CreateRunRequest(
                     url=schedule.url,
                     product=schedule.product,  # type: ignore[arg-type]
-                    max_cases=int((schedule.config or {}).get("max_cases") or 10),
-                    context=str((schedule.config or {}).get("context") or ""),
-                    config=dict(schedule.config or {}),
+                    max_cases=int(schedule_config.get("max_cases") or 10),
+                    context=str(schedule_config.get("context") or ""),
+                    config=schedule_config,
                 )
                 try:
                     run = await create_run_record(workspace, request)

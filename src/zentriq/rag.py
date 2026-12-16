@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import get_settings
+from .guardrails import redact_text
 from .models import RagMemory
 from .schemas import TestPlan
 
@@ -74,8 +75,10 @@ async def retrieve_memories(
     out: list[str] = []
     for score, memory in scored[:top_k]:
         out.append(
-            f"[{memory.kind}] {memory.title} — {memory.content} "
-            f"(similarity {score:.2f}, {memory.domain})"
+            redact_text(
+                f"[{memory.kind}] {memory.title} — {memory.content} "
+                f"(similarity {score:.2f}, {memory.domain})"
+            )
         )
     return out
 
@@ -123,15 +126,17 @@ async def remember_plan(
         )
 
     for kind, title, content, meta in items[:max_items]:
+        safe_title = redact_text(title)[:500]
+        safe_content = redact_text(content)[:4000]
         session.add(
             RagMemory(
                 workspace_id=workspace_id,
                 domain=domain,
                 kind=kind,
-                title=title[:500],
-                content=content[:4000],
+                title=safe_title,
+                content=safe_content,
                 meta=meta,
-                embedding=embed_text(f"{title} {content} {domain}"),
+                embedding=embed_text(f"{safe_title} {safe_content} {domain}"),
             )
         )
     await session.flush()

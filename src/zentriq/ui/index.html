@@ -719,6 +719,7 @@
         <button data-dl="selection" data-file="test_selection.json" id="dl-selection" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Selection JSON</button>
         <button data-dl="optimization" data-file="optimization_report.json" id="dl-optimization" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimization JSON</button>
         <button data-dl="optimized_pytest" data-file="test_zentriq_optimized.py" id="dl-optimized-pytest" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimized suite</button>
+        <button data-dl="audit" data-file="audit.json" id="dl-audit" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Audit JSON</button>
         <button data-dl="visual" data-file="visual_diff.png" id="dl-visual" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Visual diff</button>
       </div>
     </section>
@@ -1342,7 +1343,7 @@ function resetRunUI() {
   $("#downloads").classList.add("hidden");
   const plannerEl = document.getElementById("m-planner");
   if (plannerEl) plannerEl.classList.add("hidden");
-  ["dl-selection", "dl-optimization", "dl-optimized-pytest"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+  ["dl-selection", "dl-optimization", "dl-optimized-pytest", "dl-audit"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
   $("#inspector-body").classList.add("hidden");
   $("#inspector-empty").classList.remove("hidden");
   $("#steps").innerHTML = "";
@@ -1922,7 +1923,7 @@ function eventTone(ev) {
   if (ev.type === "run_failed") return "text-rose-400";
   if (ev.type === "heal") return "text-sky-300";
   if (ev.type === "artifacts" || ev.type === "run_completed") return "text-emerald-300";
-  if (ev.type === "warning" || ev.type === "case_retry") return "text-amber-300";
+  if (ev.type === "warning" || ev.type === "case_retry" || ev.type === "security_alert") return "text-amber-300";
   return "text-slate-400";
 }
 
@@ -2262,10 +2263,14 @@ function drawerGraph() {
 
 function drawerOptimization() {
   const report = (S.plan && S.plan.optimization_report) || (S.run && S.run.stats && S.run.stats.optimization) || null;
+  const audit = (S.run && S.run.stats && S.run.stats.audit) || null;
   if (!report || !report.counts) {
     return drawerEmpty("No optimization report was captured for this run. Add existing test cases as JSON to run a non-destructive optimization pass.");
   }
   const counts = report.counts || {};
+  const auditHtml = audit
+    ? `<div class="drawer-row"><code>audit · ${esc(audit.actor || "api")}</code><span>risk ${esc(String(audit.risk_score ?? 0))}/100 (${esc(audit.risk_level || "low")}) · ${esc(String(audit.blocked_ssrf ?? 0))} blocked egress · ${esc(String(audit.injection_attempts ?? 0))} injection attempts · ${esc(String(audit.secrets_redacted ?? 0))} secrets redacted</span></div>`
+    : "";
   const selection = S.plan && S.plan.test_selection;
   const selectionHtml = selection
     ? `<div style="margin-top:10px"><h4>Smart test selection · ${esc(selection.mode === "smart" ? "diff-aware" : "all tests")} (${selection.selected_count || 0}/${selection.total || 0} selected)</h4><div class="drawer-row"><span>${esc(selection.summary || "")}</span></div>${(selection.items || []).filter((item) => !item.selected).slice(0, 8).map((item) => `<div class="drawer-row"><code>skipped · ${esc(item.case_id)}</code><span>${esc(item.title)} — ${esc((item.reasons || []).join("; "))}</span></div>`).join("")}</div>`
@@ -2291,6 +2296,7 @@ function drawerOptimization() {
     <div class="drawer-row"><span>${esc(report.summary || "No summary recorded.")}</span></div>
     <div class="drawer-row"><code>${counts.total || 0} cases</code><span>${counts.promoted || 0} raise priority · ${counts.locator_hardened || 0} strengthen locators · ${counts.merged_candidate || 0} possible duplicates · ${counts.stale_candidate || 0} stale to review · ${counts.unchanged || 0} unchanged${counts.not_selected ? ` · ${counts.not_selected} not selected` : ""}</span></div>
     ${selectionHtml}
+    ${auditHtml}
     ${(report.stability_notes || []).map((note) => `<div class="drawer-row"><code>stability note · ${esc(note.case_id || "")}</code><span>${esc(note.note || "")}</span></div>`).join("")}
     ${bucket("Raise risk", "promoted to P0/P1", report.promoted, "warn")}
     ${bucket("Strengthen locators", "fragile selectors or healed locators", report.locator_hardened, "warn")}
@@ -2628,6 +2634,8 @@ async function loadRun(runId) {
     if (optBtn) optBtn.classList.toggle("hidden", !optReport);
     const optPytestBtn = document.getElementById("dl-optimized-pytest");
     if (optPytestBtn) optPytestBtn.classList.toggle("hidden", !(optReport && S.plan && (S.plan.optimized_cases || []).length));
+    const auditBtn = document.getElementById("dl-audit");
+    if (auditBtn) auditBtn.classList.toggle("hidden", !((run.stats || {}).audit));
     stopLive();
     const totalCases = S.plan ? S.plan.test_cases.length : 0;
     const doneCases = S.plan ? S.plan.test_cases.filter((c) => ["PASS", "FAIL", "BLOCKED"].includes(c.status)).length : 0;

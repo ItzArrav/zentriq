@@ -8,7 +8,8 @@ from urllib.parse import urlparse
 
 from playwright.async_api import Browser, BrowserContext, Page, async_playwright
 
-from .security import SSRFGuard
+from .config import get_settings
+from .security import SSRFGuard, is_blocked_url_scheme
 
 BLOCKED_RESOURCE_TYPES = {"media"}
 
@@ -119,10 +120,25 @@ class BrowserSession:
         self._context: BrowserContext | None = None
 
     async def start(self) -> None:
+        settings = get_settings()
+        memory_mb = max(256, int(settings.zentriq_browser_memory_mb or 1024))
+        # Cap the renderer V8 heap per browser context (the container also has a
+        # hard memory limit) and disable background services that widen egress.
+        heap_mb = max(192, min(memory_mb, int(memory_mb * 0.75)))
         self._pw = await async_playwright().start()
         self._browser = await self._pw.chromium.launch(
             headless=self.headless,
-            args=["--disable-dev-shm-usage", "--no-sandbox"],
+            args=[
+                "--disable-dev-shm-usage",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--disable-sync",
+                "--metrics-recording-only",
+                "--no-first-run",
+                f"--js-flags=--max-old-space-size={heap_mb}",
+            ],
         )
         viewport = (
             self.viewport
@@ -154,23 +170,54 @@ class BrowserSession:
         self._context.set_default_timeout(9000)
         self._context.set_default_navigation_timeout(25000)
         await self._context.route("**/*", self._route)
+        # WebSocket egress goes through the same SSRF guard when the Playwright
+        # build exposes WebSocket routing.
+        if hasattr(self._context, "route_web_socket"):
+            try:
+                await self._context.route_web_socket("**/*", self._route_web_socket)
+            except Exception:
+                pass
 
     async def _route(self, route) -> None:  # noqa: ANN001
         request = route.request
+        url = request.url
         if request.resource_type in BLOCKED_RESOURCE_TYPES:
+            self.guard.record_blocked(url, "blocked_resource_type")
             await route.abort()
             return
+        if is_blocked_url_scheme(url):
+            self.guard.record_blocked(url, "blocked_scheme")
+            await route.abort("blockedbyclient")
+            return
         try:
-            allowed = await self.guard.allow_request(request.url)
+            allowed = await self.guard.allow_request(url)
         except Exception:
+            self.guard.record_blocked(url, "guard_error")
             allowed = False
         if allowed:
             headers = None
-            if self.headers and self._origin and urlparse(request.url).netloc == self._origin:
+            if self.headers and self._origin and urlparse(url).netloc == self._origin:
                 headers = {**request.headers, **{k.lower(): v for k, v in self.headers.items()}}
             await route.continue_(headers=headers)
         else:
             await route.abort("blockedbyclient")
+
+    async def _route_web_socket(self, ws) -> None:  # noqa: ANN001
+        try:
+            if is_blocked_url_scheme(ws.url) or not await self.guard.allow_request(ws.url):
+                self.guard.record_blocked(ws.url, "blocked_websocket")
+                try:
+                    await ws.close()
+                except Exception:
+                    pass
+                return
+            ws.connect_to_server()
+        except Exception:
+            self.guard.record_blocked(getattr(ws, "url", ""), "websocket_guard_error")
+            try:
+                await ws.close()
+            except Exception:
+                pass
 
     async def new_page(self) -> Page:
         if self._context is None:

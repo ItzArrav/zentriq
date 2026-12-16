@@ -17,6 +17,7 @@ from .crawler import capture_pages, capture_snapshot
 from .db import get_session
 from .events import bus
 from .executor import attempt_case, capture_case, finalize_failure, live_elements
+from .guardrails import count_redactions, redact_obj, sanitize_model, scan_injection
 from .lighthouse import run_lighthouse
 from .models import Run
 from .optimizer import (
@@ -112,6 +113,34 @@ async def crawl_node(state: QAState) -> dict:
     except Exception as exc:  # noqa: BLE001
         raise RuntimeError(f"Crawl failed: {type(exc).__name__}: {exc}") from exc
 
+    # Untrusted page content: scan for prompt-injection phrases, redact secrets
+    # before it reaches the LLM, events/SSE or Postgres, then keep bounded data.
+    raw_snapshot = snapshot
+    injection_hits = scan_injection(raw_snapshot)
+    redactions = count_redactions(raw_snapshot)
+    holder_security = state.get("holder", {}).setdefault("security", {})
+    holder_security["injection_attempts"] = int(holder_security.get("injection_attempts") or 0) + len(
+        injection_hits
+    )
+    samples = list(holder_security.get("injection_samples") or [])
+    for hit in injection_hits[:5]:
+        if hit not in samples and len(samples) < 10:
+            samples.append(hit[:200])
+    holder_security["injection_samples"] = samples
+    holder_security["secrets_redacted"] = int(holder_security.get("secrets_redacted") or 0) + redactions
+    snapshot = redact_obj(raw_snapshot)
+    if injection_hits:
+        await bus.emit(
+            rid,
+            "security_alert",
+            phase="crawl",
+            message=(
+                f"Untrusted page content contained {len(injection_hits)} prompt-injection-like phrase(s); "
+                "treated as data only and never executed."
+            ),
+            payload={"injection_attempts": len(injection_hits), "samples": samples[:5]},
+        )
+
     if state.get("lighthouse", True):
         try:
             lh = await run_lighthouse(state["url"])
@@ -185,6 +214,15 @@ async def rag_node(state: QAState) -> dict:
         history = []
         await bus.emit(rid, "warning", phase="rag", message=f"RAG lookup skipped: {type(exc).__name__}")
 
+    hits = scan_injection(history)
+    if hits:
+        holder_security = state.get("holder", {}).setdefault("security", {})
+        holder_security["injection_attempts"] = int(holder_security.get("injection_attempts") or 0) + len(hits)
+        samples = list(holder_security.get("injection_samples") or [])
+        for hit in hits[:5]:
+            if hit not in samples and len(samples) < 10:
+                samples.append(hit[:200])
+        holder_security["injection_samples"] = samples
     await bus.emit(
         rid,
         "rag",
@@ -277,12 +315,15 @@ async def plan_node(state: QAState) -> dict:
         }
         for page in state.get("snapshot", {}).get("site_pages", [])
     ]
+    # Keep raw cases for execution, but never persist or broadcast raw secrets
+    # copied from imported cases/LLM. Persisted/emitted copies are sanitized.
+    safe_plan = sanitize_model(plan)
     _add_usage(state["holder"], usage)
     state["holder"]["plan"] = plan
     state["holder"]["planner_used_llm"] = used_llm
     state["holder"]["plan_ms"] = int((time.perf_counter() - started) * 1000)
 
-    queue_limit = max(int(state["max_cases"]), len(external_cases)) if external_cases else state["max_cases"]
+    queue_limit = max(int(state["max_cases"]), min(len(external_cases), 50)) if external_cases else state["max_cases"]
     selected_cases = [case for case in plan.test_cases if case.selected]
     queue = selected_cases[: min(max(queue_limit, 1), 50)]
     if plan.test_cases and not queue:
@@ -293,31 +334,31 @@ async def plan_node(state: QAState) -> dict:
         "plan",
         phase="plan",
         message=(
-            f"{len(external_cases)} imported + {max(0, len(plan.test_cases) - len(external_cases))} generated case(s) "
+            f"{len(external_cases)} imported + {max(0, len(safe_plan.test_cases) - len(external_cases))} generated case(s) "
             f"({'LLM planner' if used_llm else 'deterministic fallback'}) — {len(queue)} queued for execution"
             if external_cases
-            else f"{len(plan.test_cases)} cases generated ({'LLM planner' if used_llm else 'deterministic fallback'}) — {len(queue)} queued for execution"
+            else f"{len(safe_plan.test_cases)} cases generated ({'LLM planner' if used_llm else 'deterministic fallback'}) — {len(queue)} queued for execution"
         ),
         payload={
-            "summary": plan.application_summary,
-            "risk_areas": plan.risk_areas,
-            "product": plan.product,
-            "target_url": plan.target_url,
-            "role_or_state": plan.role_or_state,
-            "testability_findings": [f.model_dump(mode="json") for f in plan.testability_findings],
-            "telemetry_triage": [t.model_dump(mode="json") for t in plan.telemetry_triage],
-            "site_audit": plan.site_audit.model_dump(mode="json") if plan.site_audit else None,
-            "pr_risk": plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None,
+            "summary": safe_plan.application_summary,
+            "risk_areas": safe_plan.risk_areas,
+            "product": safe_plan.product,
+            "target_url": safe_plan.target_url,
+            "role_or_state": safe_plan.role_or_state,
+            "testability_findings": [f.model_dump(mode="json") for f in safe_plan.testability_findings],
+            "telemetry_triage": [t.model_dump(mode="json") for t in safe_plan.telemetry_triage],
+            "site_audit": safe_plan.site_audit.model_dump(mode="json") if safe_plan.site_audit else None,
+            "pr_risk": safe_plan.pr_risk.model_dump(mode="json") if safe_plan.pr_risk else None,
             "external_cases": len(external_cases),
-            "test_selection": plan.test_selection.model_dump(mode="json") if plan.test_selection else None,
-            "counts": _counts(plan),
+            "test_selection": safe_plan.test_selection.model_dump(mode="json") if safe_plan.test_selection else None,
+            "counts": _counts(safe_plan),
             "queued": len(queue),
             "used_llm": used_llm,
             "model": usage.get("model"),
             "planner_error": usage.get("error"),
-            "cases": [tc.model_dump(mode="json") for tc in plan.test_cases],
+            "cases": [tc.model_dump(mode="json") for tc in safe_plan.test_cases],
             "counts_by_priority": {
-                p: sum(1 for c in plan.test_cases if c.priority == p) for p in ("P0", "P1", "P2", "P3")
+                p: sum(1 for c in safe_plan.test_cases if c.priority == p) for p in ("P0", "P1", "P2", "P3")
             },
         },
     )
@@ -327,7 +368,7 @@ async def plan_node(state: QAState) -> dict:
         async with get_session() as session:
             run = await session.get(Run, uuid.UUID(rid))
             if run is not None:
-                run.plan = plan.model_dump(mode="json")
+                run.plan = safe_plan.model_dump(mode="json")
                 run.status = "RUNNING"
                 await session.commit()
     except Exception:
@@ -496,6 +537,9 @@ async def report_node(state: QAState) -> dict:
         opt_report = await refine_optimization_report(opt_report, model=state.get("healer_model"))
     plan.optimization_report = opt_report
     plan.optimized_cases = optimized_cases
+    # Redact any secrets captured in runtime errors before report/DB/artifact output.
+    plan = sanitize_model(plan)
+    state["holder"]["plan"] = plan
     meta["pr_risk"] = plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None
 
     report_path = run_dir / "zentriq_report.xlsx"
@@ -528,7 +572,7 @@ async def report_node(state: QAState) -> dict:
         message="Deliverables ready: Excel report, markdown plan, pytest suite, GitHub Actions workflow, zip bundle",
         payload=artifacts,
     )
-    return {"artifacts": artifacts}
+    return {"artifacts": artifacts, "plan": plan}
 
 
 async def _emit_case(rid: str, tc: TestCase, holder: dict, elapsed_ms: int, status: str) -> None:

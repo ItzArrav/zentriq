@@ -205,6 +205,12 @@ async def capture_snapshot(session: BrowserSession, url: str, shot_path=None) ->
         snapshot["final_url"] = page.url
         snapshot["https"] = page.url.startswith("https://")
         snapshot.update(telemetry.as_dict())
+        blocked = list(snapshot.get("blocked_requests") or [])
+        for item in getattr(session.guard, "blocked", [])[-10:]:
+            label = f"{item.get('reason', 'blocked')} {item.get('url', '')}".strip()
+            if label and label not in blocked:
+                blocked.append(label[:220])
+        snapshot["blocked_requests"] = blocked[:20]
         if shot_path is not None:
             try:
                 await page.screenshot(path=str(shot_path), full_page=True)

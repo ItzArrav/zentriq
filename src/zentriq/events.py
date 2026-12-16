@@ -10,6 +10,7 @@ from collections import defaultdict
 from sqlalchemy import select
 
 from .db import get_session
+from .guardrails import redact_obj, redact_text
 from .models import RunEvent
 
 
@@ -44,12 +45,14 @@ class EventBus:
             self._seq[rid] += 1
             seq = self._seq[rid]
 
+        safe_message = redact_text(str(message or ""))[:4000]
+        safe_payload = redact_obj(payload or {})
         event = {
             "seq": seq,
             "type": event_type,
             "phase": phase,
-            "message": message,
-            "payload": payload or {},
+            "message": safe_message,
+            "payload": safe_payload,
             "ts": time.time(),
         }
 
@@ -62,8 +65,8 @@ class EventBus:
                             seq=seq,
                             type=event_type,
                             phase=phase,
-                            message=message[:4000],
-                            payload=payload or {},
+                            message=safe_message,
+                            payload=safe_payload,
                         )
                     )
                     await session.commit()

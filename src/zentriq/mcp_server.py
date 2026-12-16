@@ -113,6 +113,7 @@ def _artifact_urls(run_id: uuid.UUID) -> dict[str, str]:
         "selection": f"{base}/api/v1/runs/{run_id}/artifacts/selection",
         "optimization": f"{base}/api/v1/runs/{run_id}/artifacts/optimization",
         "optimized_pytest": f"{base}/api/v1/runs/{run_id}/artifacts/optimized_pytest",
+        "audit": f"{base}/api/v1/runs/{run_id}/artifacts/audit",
     }
 
 
@@ -137,6 +138,7 @@ async def zentriq_run_audit(
             role_or_state=role_or_state,
             max_cases=max_cases,
             cases=cases,
+            config={"triggered_by": "mcp"},
         ),
     )
 
@@ -150,7 +152,9 @@ async def zentriq_run_audit(
             "events_url": f"{get_settings().public_base_url.rstrip('/')}/api/v1/runs/{run.id}/events",
         }
 
-    await asyncio.wait_for(run_now(run.id), timeout=get_settings().zentriq_run_timeout_sec + 60)
+    from .service import effective_run_timeout
+
+    await asyncio.wait_for(run_now(run.id), timeout=effective_run_timeout() + 60)
 
     async with get_session() as session:
         stored = await session.get(Run, run.id)

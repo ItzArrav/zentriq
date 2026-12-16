@@ -52,11 +52,26 @@ class Settings(BaseSettings):
     # --- execution ---------------------------------------------------------
     zentriq_max_concurrency: int = 2
     zentriq_run_timeout_sec: int = 240
+    # Hard per-audit wall-clock budget. The effective timeout is the smaller of
+    # zentriq_run_timeout_sec and this cap, so no single request can pin a worker.
+    zentriq_audit_timeout_sec: int = 90
+    zentriq_browser_memory_mb: int = 1024
     zentriq_max_cases: int = 15
     zentriq_headless: bool = True
     zentriq_allow_private_targets: bool = False
     zentriq_max_elements: int = 120
     zentriq_embedding_dim: int = 512
+
+    # --- API / MCP abuse protection ----------------------------------------
+    zentriq_rate_limit_per_minute: int = 120
+    zentriq_rate_limit_runs_per_minute: int = 20
+    zentriq_rate_limit_mcp_per_minute: int = 60
+    zentriq_trust_proxy_headers: bool = True
+
+    # --- retention / operational lifecycle ---------------------------------
+    zentriq_artifact_retention_days: int = 30
+    zentriq_history_retention_days: int = 30
+    zentriq_retention_interval_sec: int = 3600
 
     @property
     def data_dir(self) -> Path:

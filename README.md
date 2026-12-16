@@ -126,6 +126,52 @@ memory; artifacts live on the mounted volume.
   locator heal stay deterministic; LLM patches are allowlisted to small text source files and
   dry-run before pushing a branch.
 
+### Production hardening
+
+- **Browser sandbox isolation** — `docker-compose.vps.yml` runs the app as UID `1000`, with
+  `read_only: true`, `cap_drop: ALL`, `no-new-privileges`, writable `/tmp` tmpfs only, a 1 GB
+  memory cap and a 256 PID cap. Chromium matches an explicit V8 heap cap
+  (`ZENTRIQ_BROWSER_MEMORY_MB`) and the audit graph is wrapped in a hard wall-clock timeout
+  (`min(ZENTRIQ_RUN_TIMEOUT_SEC, ZENTRIQ_AUDIT_TIMEOUT_SEC)`).
+- **Egress network policy** — Playwright intercepts every request/WebSocket, blocks
+  `file://`, `chrome://`, `javascript:`, `data:`, `about:` and other non-HTTP schemes, rejects
+  credentials in URLs, and re-resolves hosts through the SSRF guard on every request. On the
+  Docker host, `sudo scripts/apply-egress-firewall.sh` installs an idempotent iptables
+  `DOCKER-USER` chain that drops app-container traffic to `169.254.0.0/16` (cloud metadata),
+  loopback, RFC1918 and other private ranges while allowing only Postgres and Mailpit.
+- **Untrusted DOM + prompt-injection guardrails** — all crawled DOM, console/network telemetry,
+  error strings, source snippets and RAG memories are wrapped in
+  `<untrusted_page_data>...</untrusted_page_data>` with an explicit never-follow-instructions
+  system rule. Injection-like phrases are detected and recorded as audit events.
+- **Redaction before LLM and Postgres** — Bearer tokens, API keys, JWTs, cookies, password-like
+  assignments, URL query secrets, emails, cards, phones and high-entropy tokens are redacted
+  before prompts, events/SSE, plans, pgvector memories, `case_run_history`, reports and audit
+  logs. Run auth headers/cookies/passwords are encrypted in `run.config` at rest.
+- **Scoped patch boundaries** — the repo fixer rejects `.env*`, `Dockerfile*`, Docker/Compose,
+  `.github`/workflows, CI/config/manifests, tests, and any auth/session/middleware/security/
+  permission/token path segment; only allowlisted UI/source suffixes can be patched.
+- **API, MCP and webhook protection** — sliding-window rate limits run per IP and per hashed API
+  token across `/api/v1/*` and `/mcp` (stricter for `POST /api/v1/runs`). Configure
+  `GITHUB_WEBHOOK_SECRET` and `/api/v1/webhooks/pr` (or `/github`) requires a valid
+  `X-Hub-Signature-256` HMAC. Use a fine-grained GitHub App/PAT with least-privilege
+  `pull_requests: write`, `issues: write`, and `contents: write` only for test branches, and keep
+  `.env` at mode `600`.
+- **Retention + structured audit trail** — a background retention worker removes run artifacts,
+  screenshots, selection JSON and `case_run_history` rows older than 30 days (configurable; also
+  `zentriq cleanup`). Every run writes a redacted `audit.json` artifact and `audit_logs` row with
+  run/workspace IDs, actor, risk score, blocked egress/injection counts, secrets-redacted count
+  and token usage.
+
+```bash
+# hardened VPS deployment
+sudo chown -R 1000:1000 "$(docker volume inspect zentriq_zentriq_data -f '{{.Mountpoint}}')"
+docker compose -f docker-compose.vps.yml up -d --build
+sudo bash scripts/apply-egress-firewall.sh
+# persist the egress policy across host reboots
+sudo cp deploy/zentriq-egress-firewall.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now zentriq-egress-firewall.service
+```
+
 Detailed design and tradeoffs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Interview / demo walkthrough: [`docs/DEMO.md`](docs/DEMO.md).
 
@@ -161,6 +207,7 @@ uv run zentriq serve --reload    # landing: /   console: /app   docs: /docs
 uv run zentriq audit https://staging.yourapp.com --max-cases 15
 uv run zentriq audit https://staging.yourapp.com --fail-on-fail   # CI gate: exit 1 on failures
 uv run zentriq initdb
+uv run zentriq cleanup        # apply artifact + case_run_history retention TTL
 uv run zentriq mcp            # stdio MCP server
 ```
 
@@ -192,12 +239,13 @@ curl -H "X-API-Key: $ZQ_KEY" -o report.xlsx \
 | `GET` | `/api/v1/runs/{id}/events` | SSE event stream (supports replay) |
 | `POST` | `/api/v1/runs/{id}/suite/run` | Execute the generated pytest suite, optionally filtered by `case_ids` |
 | `POST` | `/api/v1/runs/{id}/fix` | Patch the target GitHub repo from audit evidence, push a branch and open a PR |
-| `GET` | `/api/v1/runs/{id}/artifacts/{report,bundle,markdown,pytest,workflow,plan_json}` | Protected downloads |
+| `GET` | `/api/v1/runs/{id}/artifacts/{report,bundle,markdown,pytest,workflow,plan_json,selection,optimization,audit}` | Protected downloads |
+| `GET` | `/api/v1/runs/{id}/audit` | Structured audit trail (actor, risk, blocked attempts, tokens) |
 | `GET` | `/api/v1/runs/{id}/screenshots/{file}` | Failure screenshots |
 | `GET` | `/api/v1/rag/search?q=` | Query the defect memory |
 | `GET` | `/api/v1/integrations` | Real connection state + requested integrations |
 | `POST` | `/api/v1/integrations/requests` | Record a per-workspace integration request |
-| `POST` | `/api/v1/webhooks/pr` | Queue a PR audit (`X-Webhook-Token`); comments on GitHub when configured |
+| `POST` | `/api/v1/webhooks/pr` | Queue a PR audit (`X-Hub-Signature-256` HMAC when `GITHUB_WEBHOOK_SECRET` is set, otherwise `X-Webhook-Token`); comments on GitHub when configured |
 | `POST` | `/api/v1/workspaces` | Provision a tenant (`X-Admin-Token`), returns its key once |
 | `POST` | `/api/v1/api-keys` | Mint an additional workspace key |
 
@@ -250,7 +298,15 @@ All settings live in `.env` (see `.env.example`).
 | `ZENTRIQ_BOOTSTRAP_API_KEY` | dev key | First workspace key (also used by the UI) |
 | `ZENTRIQ_ADMIN_TOKEN` | dev token | Required for tenant provisioning |
 | `ZENTRIQ_MAX_CONCURRENCY` | `2` | Chromium instances are the cost driver |
-| `ZENTRIQ_RUN_TIMEOUT_SEC` | `240` | Hard per-run budget |
+| `ZENTRIQ_RUN_TIMEOUT_SEC` | `240` | Requested per-run budget |
+| `ZENTRIQ_AUDIT_TIMEOUT_SEC` | `90` | Hard cap (effective timeout is the smaller of the two) |
+| `ZENTRIQ_BROWSER_MEMORY_MB` | `1024` | Per-context Chromium V8 heap budget |
+| `ZENTRIQ_RATE_LIMIT_PER_MINUTE` | `120` | API sliding window per IP/token |
+| `ZENTRIQ_RATE_LIMIT_RUNS_PER_MINUTE` | `20` | Stricter window for `POST /api/v1/runs` |
+| `ZENTRIQ_RATE_LIMIT_MCP_PER_MINUTE` | `60` | `/mcp` sliding window per IP/token |
+| `GITHUB_WEBHOOK_SECRET` | empty | When set, requires valid `X-Hub-Signature-256` HMAC |
+| `ZENTRIQ_ARTIFACT_RETENTION_DAYS` | `30` | Screenshots/artifacts TTL |
+| `ZENTRIQ_HISTORY_RETENTION_DAYS` | `30` | `case_run_history` TTL |
 | `ZENTRIQ_MAX_CASES` | `15` | Plan size ceiling |
 | `ZENTRIQ_ALLOW_PRIVATE_TARGETS` | `false` | Never enable on a public host |
 | `ZENTRIQ_EMBEDDING_DIM` | `512` | Changing requires a schema/migration change |

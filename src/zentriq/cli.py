@@ -8,6 +8,7 @@ import json
 import sys
 
 from .config import get_settings
+from .guardrails import install_log_redaction
 
 
 async def _audit(args: argparse.Namespace) -> int:
@@ -31,6 +32,7 @@ async def _audit(args: argparse.Namespace) -> int:
             context=args.context,
             role_or_state=args.role,
             max_cases=args.max_cases,
+            config={"triggered_by": "cli"},
         ),
     )
     print(f"Zentriq run {run.id} queued for {run.url}")
@@ -98,6 +100,17 @@ async def _initdb() -> int:
     return 0
 
 
+async def _cleanup(args: argparse.Namespace) -> int:
+    from .retention import run_retention_cleanup
+
+    result = await run_retention_cleanup(
+        artifact_days=args.artifact_days,
+        history_days=args.history_days,
+    )
+    print(json.dumps(result, indent=2))
+    return 0
+
+
 async def _rotate_key() -> int:
     """Point the bootstrap workspace at the key currently in .env."""
     from sqlalchemy import select
@@ -130,6 +143,7 @@ async def _rotate_key() -> int:
 
 
 def main() -> None:
+    install_log_redaction()
     parser = argparse.ArgumentParser(prog="zentriq", description="Autonomous AI QA platform")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -146,6 +160,10 @@ def main() -> None:
     audit.add_argument("--max-cases", type=int, default=get_settings().zentriq_max_cases)
     audit.add_argument("--fail-on-fail", action="store_true", help="Exit 1 when any case fails (CI gate)")
 
+    cleanup = sub.add_parser("cleanup", help="Delete artifacts/history older than the retention TTL")
+    cleanup.add_argument("--artifact-days", type=int, default=None)
+    cleanup.add_argument("--history-days", type=int, default=None)
+
     sub.add_parser("initdb", help="Create schema and bootstrap workspace")
     sub.add_parser("rotate-key", help="Apply ZENTRIQ_BOOTSTRAP_API_KEY from .env to the bootstrap workspace")
     sub.add_parser("mcp", help="Run the MCP stdio server")
@@ -160,6 +178,8 @@ def main() -> None:
         raise SystemExit(asyncio.run(_initdb()))
     if args.cmd == "rotate-key":
         raise SystemExit(asyncio.run(_rotate_key()))
+    if args.cmd == "cleanup":
+        raise SystemExit(asyncio.run(_cleanup(args)))
     if args.cmd == "mcp":
         from .mcp_server import main as mcp_main
 

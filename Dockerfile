@@ -5,6 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=120000 \
     PLAYWRIGHT_VERSION=1.65.3 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    HOME=/tmp \
+    TMPDIR=/tmp \
     NODE_VERSION=22.20.0
 
 WORKDIR /app
@@ -32,5 +35,14 @@ RUN pip install . \
 
 COPY .env.example ./.env.example
 
+# Run Playwright/Chromium and the API as an unprivileged user (UID 1000).
+RUN groupadd --gid 1000 zentriq \
+    && useradd --uid 1000 --gid 1000 --home-dir /tmp --shell /bin/false zentriq \
+    && mkdir -p /app/data /tmp \
+    && chown -R zentriq:zentriq /app \
+    && chmod -R a+rX /ms-playwright \
+    && chmod 1777 /tmp
+
+USER 1000:1000
 EXPOSE 8000
 CMD ["zentriq", "serve", "--host", "0.0.0.0", "--port", "8000"]

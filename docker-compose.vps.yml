@@ -12,6 +12,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    networks:
+      zentriq_net:
+        ipv4_address: 172.30.0.2
     restart: unless-stopped
 
   mailpit:
@@ -19,6 +22,9 @@ services:
     expose:
       - "8025"
       - "1025"
+    networks:
+      zentriq_net:
+        ipv4_address: 172.30.0.3
     restart: unless-stopped
 
   app:
@@ -28,6 +34,18 @@ services:
     environment:
       ZENTRIQ_DATA_DIR: /app/data
       MAILPIT_API_URL: http://mailpit:8025
+    command: ["zentriq", "serve", "--host", "172.30.0.4", "--port", "8000"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 256
     volumes:
       - zentriq_data:/app/data
     ports:
@@ -35,8 +53,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    shm_size: "1gb"
+    networks:
+      zentriq_net:
+        ipv4_address: 172.30.0.4
+    shm_size: "256m"
     restart: unless-stopped
+
+networks:
+  zentriq_net:
+    driver: bridge
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
 
 volumes:
   zentriq_pgdata:

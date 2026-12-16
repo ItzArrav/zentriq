@@ -33,6 +33,56 @@ DESTRUCTIVE_WORDS = (
 )
 
 
+# Only network schemes are ever allowed through the Playwright route handler.
+# file://, chrome://, javascript:, data:/blob: navigation and browser-internal
+# schemes are explicitly blocked before any request leaves the process.
+ALLOWED_REQUEST_SCHEMES = frozenset({"http", "https", "ws", "wss"})
+BLOCKED_URL_SCHEMES = frozenset(
+    {
+        "file",
+        "chrome",
+        "chrome-extension",
+        "chrome-untrusted",
+        "devtools",
+        "view-source",
+        "javascript",
+        "data",
+        "blob",
+        "about",
+        "ftp",
+        "jar",
+        "vbscript",
+        "edge",
+        "brave",
+    }
+)
+
+
+def url_scheme(url: str) -> str:
+    try:
+        return (urlparse(url.strip()).scheme or "").lower()
+    except Exception:
+        return ""
+
+
+def is_blocked_url_scheme(url: str) -> bool:
+    scheme = url_scheme(url)
+    return scheme in BLOCKED_URL_SCHEMES or scheme not in ALLOWED_REQUEST_SCHEMES
+
+
+def sanitize_url_for_audit(url: str) -> str:
+    """Keep scheme/host/path only; drop credentials, query strings and fragments."""
+    try:
+        parsed = urlparse((url or "").strip())
+        host = parsed.hostname or ""
+        if parsed.port:
+            host = f"{host}:{parsed.port}"
+        path = (parsed.path or "/")[:160]
+        return f"{parsed.scheme}://{host}{path}" if parsed.scheme else path
+    except Exception:
+        return "[invalid-url]"
+
+
 def generate_api_key() -> str:
     return API_KEY_PREFIX + secrets.token_urlsafe(24)
 
@@ -165,12 +215,42 @@ async def host_is_public(host: str) -> bool:
         return allowed
 
 
+async def host_is_public_fresh(host: str) -> bool:
+    """Resolve without the 5-minute cache so DNS rebinding cannot bypass request checks."""
+    host = host.strip().rstrip(".").lower()
+    ip = _literal_ip(host)
+    if ip is not None:
+        return _ip_is_public(ip)
+    try:
+        ips = await asyncio.get_running_loop().run_in_executor(None, _resolve, host)
+    except DNSFailure:
+        return False
+    return bool(ips) and all(_ip_is_public(ip) for ip in ips)
+
+
 class SSRFGuard:
     """Validates the initial target URL and every subresource the browser loads."""
 
     def __init__(self, allow_private: bool = False) -> None:
         self.allow_private = allow_private
         self._denied: set[str] = set()
+        self.blocked: list[dict[str, str]] = []
+
+    def record_blocked(self, url: str, reason: str) -> None:
+        safe = sanitize_url_for_audit(url)
+        if len(self.blocked) < 100:
+            self.blocked.append({"url": safe, "reason": reason[:80]})
+
+    def blocked_stats(self) -> dict:
+        counts: dict[str, int] = {}
+        for item in self.blocked:
+            reason = item.get("reason") or "blocked"
+            counts[reason] = counts.get(reason, 0) + 1
+        return {
+            "count": len(self.blocked),
+            "by_reason": counts,
+            "samples": self.blocked[:10],
+        }
 
     async def validate_target(self, url: str) -> str:
         parsed = urlparse(url.strip())
@@ -190,6 +270,7 @@ class SSRFGuard:
                 f"({exc}). Check the hostname or retry in a few seconds."
             ) from exc
         if not public:
+            self.record_blocked(url, "private_target")
             raise ValueError(
                 f"Target host '{parsed.hostname}' resolves to a private, loopback or reserved address; "
                 "blocked by SSRF protection."
@@ -197,18 +278,37 @@ class SSRFGuard:
         return url
 
     async def allow_request(self, url: str) -> bool:
+        scheme = url_scheme(url)
+        if scheme in BLOCKED_URL_SCHEMES or scheme not in ALLOWED_REQUEST_SCHEMES:
+            self.record_blocked(url, "blocked_scheme")
+            return False
         parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https", "ws", "wss"):
-            return parsed.scheme in ("data", "blob")
-        if self.allow_private or not parsed.hostname:
+        if not parsed.hostname:
+            self.record_blocked(url, "missing_host")
+            return False
+        if parsed.username or parsed.password:
+            self.record_blocked(url, "url_credentials")
+            return False
+        if self.allow_private:
             return True
-        try:
-            allowed = await host_is_public(parsed.hostname)
-        except DNSFailure:
-            allowed = False
+        # Every routed request re-resolves the host instead of trusting the
+        # allowlist cache; combined with the host firewall this blocks DNS
+        # rebinding from public to metadata/RFC1918 addresses.
+        allowed = await host_is_public_fresh(parsed.hostname)
         if not allowed:
             self._denied.add(parsed.hostname)
+            self.record_blocked(url, "private_or_unresolved_host")
         return allowed
+
+
+def verify_github_signature(body: bytes, signature: str | None, secret: str | None) -> bool:
+    """Validate GitHub's X-Hub-Signature-256 HMAC for a raw webhook body."""
+    if not secret:
+        return False
+    if not signature or not signature.startswith("sha256="):
+        return False
+    expected = "sha256=" + hmac.new(secret.encode("utf-8"), body or b"", hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.strip())
 
 
 async def require_api_key(request: Request) -> object:

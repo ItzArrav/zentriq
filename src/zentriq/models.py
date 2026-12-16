@@ -290,6 +290,35 @@ class CaseRunHistory(Base):
     )
 
 
+class AuditLog(Base):
+    """Structured per-run security and usage audit record (JSONB details)."""
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("runs.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
+    )
+    actor: Mapped[str] = mapped_column(String(120), default="api")
+    event: Mapped[str] = mapped_column(String(40), default="run.completed")
+    target_host: Mapped[str] = mapped_column(String(255), default="")
+    product: Mapped[str] = mapped_column(String(16), default="web")
+    status: Mapped[str] = mapped_column(String(16), default="")
+    risk_score: Mapped[int] = mapped_column(Integer, default=0)
+    risk_level: Mapped[str] = mapped_column(String(16), default="low")
+    blocked_ssrf: Mapped[int] = mapped_column(Integer, default=0)
+    injection_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    secrets_redacted: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    details: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class RagMemory(Base):
     __tablename__ = "rag_memories"
 

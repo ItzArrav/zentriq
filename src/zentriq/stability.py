@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import get_session
+from .guardrails import redact_text
 from .models import CaseRunHistory
 from .schemas import CaseStability, TestCase, TestPlan
 
@@ -141,8 +142,8 @@ async def record_plan_history(
                 run_id=run_id,
                 case_id=case.id,
                 case_key=stability_key(case),
-                title=case.title[:1000],
-                route=(case.route or "")[:1024],
+                title=redact_text(case.title)[:1000],
+                route=redact_text(case.route or "")[:1024],
                 status=case.status,
                 duration_ms=max(0, int(case.elapsed_ms or 0)),
                 retries=max(0, int(case.retries or 0)),

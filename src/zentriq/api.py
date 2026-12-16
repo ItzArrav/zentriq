@@ -38,6 +38,7 @@ from .db import (
 )
 from .docs_site import render_core_concepts
 from .events import bus
+from .guardrails import install_log_redaction
 from .knowledge import search as knowledge_search
 from .llm import LLMClient
 from .mcp_server import mcp as mcp_server
@@ -45,6 +46,7 @@ from .mcp_server import remote_app as mcp_remote_app
 from .models import (
     ApiKey,
     Application,
+    AuditLog,
     DevicePreset,
     InboxMessage,
     IntegrationRequest,
@@ -59,7 +61,9 @@ from .models import (
     Workspace,
 )
 from .rag import retrieve_memories
+from .ratelimit import rate_limiter, token_fingerprint
 from .repo_fixer import fix_repository
+from .retention import run_retention_cleanup
 from .schemas import (
     AdminKeyIn,
     AdminLoginIn,
@@ -97,6 +101,7 @@ from .security import (
     hash_password,
     key_prefix,
     require_api_key,
+    verify_github_signature,
     verify_password,
 )
 from .service import RunConflict, create_run_record, run_queue
@@ -104,6 +109,7 @@ from .site import render_legal, render_service, render_services_index
 from .suite_runner import run_generated_suite
 
 settings = get_settings()
+install_log_redaction()
 
 
 async def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
@@ -158,6 +164,82 @@ async def _mcp_trailing_slash(request, call_next):
     if request.url.path == "/mcp":
         request.scope["path"] = "/mcp/"
     return await call_next(request)
+
+
+def _client_ip(request: Request) -> str:
+    cfg = get_settings()
+    if cfg.zentriq_trust_proxy_headers:
+        real = (request.headers.get("x-real-ip") or "").strip()
+        if real:
+            return real[:64]
+        forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        if forwarded:
+            return forwarded[:64]
+    return (request.client.host if request.client else "unknown")[:64]
+
+
+def _request_api_key(request: Request) -> str:
+    raw = request.headers.get("x-api-key", "").strip()
+    if not raw:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            raw = auth[7:].strip()
+    return raw
+
+
+@app.middleware("http")
+async def _api_rate_limit(request: Request, call_next):
+    path = request.url.path
+    is_mcp = path == "/mcp" or path.startswith("/mcp/")
+    is_api = path.startswith("/api/v1/")
+    if not (is_mcp or is_api):
+        return await call_next(request)
+    cfg = get_settings()
+    if is_mcp:
+        scope = "mcp"
+        limit = int(cfg.zentriq_rate_limit_mcp_per_minute)
+    elif path.rstrip("/") == "/api/v1/runs" and request.method == "POST":
+        scope = "runs"
+        limit = int(cfg.zentriq_rate_limit_runs_per_minute)
+    else:
+        scope = "api"
+        limit = int(cfg.zentriq_rate_limit_per_minute)
+    ip = _client_ip(request)
+    raw_key = _request_api_key(request)
+    ip_decision = await rate_limiter.check(f"{scope}:ip:{ip}", limit=limit)
+    if not ip_decision.allowed:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Rate limit exceeded. Slow down and retry shortly.", "scope": scope},
+            headers={
+                "Retry-After": str(ip_decision.retry_after),
+                "X-RateLimit-Limit": str(ip_decision.limit),
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": str(ip_decision.reset_after),
+            },
+        )
+    token_decision = None
+    if raw_key:
+        token_decision = await rate_limiter.check(
+            f"{scope}:tok:{token_fingerprint(raw_key)}", limit=limit
+        )
+        if not token_decision.allowed:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded for this API token.", "scope": scope},
+                headers={
+                    "Retry-After": str(token_decision.retry_after),
+                    "X-RateLimit-Limit": str(token_decision.limit),
+                    "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": str(token_decision.reset_after),
+                },
+            )
+    response = await call_next(request)
+    decision = token_decision or ip_decision
+    response.headers["X-RateLimit-Limit"] = str(decision.limit)
+    response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
+    response.headers["X-RateLimit-Reset"] = str(decision.reset_after)
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -1984,18 +2066,90 @@ def _run_summary(run: Run) -> dict:
     }
 
 
-@app.post("/api/v1/webhooks/pr", status_code=202)
-async def pr_webhook(
-    payload: PrWebhookRequest,
-    x_webhook_token: str | None = Header(default=None),
+def _normalize_pr_webhook(data: dict, github_event: str | None = None) -> dict:
+    """Accept both the preview webhook payload and GitHub pull_request/deployment events."""
+    if data.get("preview_url"):
+        return dict(data)
+    event = (github_event or "").lower()
+    pr = data.get("pull_request") if isinstance(data.get("pull_request"), dict) else {}
+    repo_obj = data.get("repository") if isinstance(data.get("repository"), dict) else {}
+    deployment_status = (
+        data.get("deployment_status") if isinstance(data.get("deployment_status"), dict) else {}
+    )
+    deployment = data.get("deployment") if isinstance(data.get("deployment"), dict) else {}
+    repo = str(repo_obj.get("full_name") or data.get("repo") or "")
+    head_sha = ""
+    pr_head = pr.get("head")
+    if isinstance(pr_head, dict):
+        head_sha = str(pr_head.get("sha") or "")
+    if not head_sha:
+        head_sha = str(data.get("head_sha") or "")
+    if not head_sha and isinstance(data.get("check_suite"), dict):
+        head_sha = str((data.get("check_suite") or {}).get("head_sha") or "")
+    preview = str(
+        data.get("preview_url")
+        or deployment_status.get("environment_url")
+        or deployment_status.get("target_url")
+        or (deployment.get("payload") or {}).get("web_url")
+        or repo_obj.get("homepage")
+        or ""
+    )
+    if event == "deployment_status" and not preview:
+        preview = str((data.get("deployment_status") or {}).get("environment_url") or "")
+    if not preview:
+        return {}
+    return {
+        "preview_url": preview,
+        "repo": repo,
+        "pr_number": int(pr.get("number") or data.get("pr_number") or 0),
+        "head_sha": head_sha,
+        "title": str(pr.get("title") or data.get("title") or "PR preview audit"),
+        "changed_paths": list(data.get("changed_paths") or []),
+        "changed_files": list(data.get("changed_files") or []),
+        "deleted_files": list(data.get("deleted_files") or []),
+        "baseline_url": data.get("baseline_url"),
+        "baseline_run_id": data.get("baseline_run_id"),
+    }
+
+
+async def _pr_webhook_handler(
+    request: Request,
+    x_webhook_token: str | None,
+    x_hub_signature_256: str | None,
+    x_github_event: str | None,
 ) -> dict:
-    expected = settings.zentriq_webhook_token or settings.zentriq_admin_token
-    if not x_webhook_token or x_webhook_token != expected:
-        raise HTTPException(status_code=401, detail="Invalid webhook token")
+    cfg = get_settings()
+    raw = await request.body()
+    secret = cfg.github_webhook_secret.strip()
+    if secret:
+        # When a GitHub webhook secret is configured, HMAC signature is mandatory;
+        # legacy static tokens are not accepted as a downgrade path.
+        if not verify_github_signature(raw, x_hub_signature_256, secret):
+            raise HTTPException(status_code=401, detail="Invalid X-Hub-Signature-256 signature")
+    else:
+        expected = (cfg.zentriq_webhook_token or cfg.zentriq_admin_token or "").strip()
+        if not x_webhook_token or not expected or not hmac.compare_digest(x_webhook_token, expected):
+            raise HTTPException(status_code=401, detail="Invalid webhook token")
+    try:
+        data = json.loads((raw or b"{}").decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Webhook body must be valid JSON") from exc
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Webhook body must be a JSON object")
+    normalized = _normalize_pr_webhook(data, x_github_event)
+    if not normalized:
+        raise HTTPException(
+            status_code=422,
+            detail="Webhook payload needs preview_url or a GitHub deployment/pull_request event with a preview URL",
+        )
+    try:
+        payload = PrWebhookRequest.model_validate(normalized)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=422, detail=f"Invalid webhook payload: {exc}") from exc
 
     from .service import get_active_api_key_workspace
 
-    workspace = await get_active_api_key_workspace(settings.zentriq_bootstrap_api_key)
+    workspace = await get_active_api_key_workspace(cfg.zentriq_bootstrap_api_key)
     if workspace is None:
         raise HTTPException(status_code=503, detail="Bootstrap workspace missing")
 
@@ -2014,11 +2168,32 @@ async def pr_webhook(
                 "deleted_files": payload.deleted_files,
                 "baseline_url": payload.baseline_url,
                 "baseline_run_id": payload.baseline_run_id,
+                "triggered_by": "github-webhook",
             },
         ),
     )
     await run_queue.enqueue(run.id)
     return {"run_id": str(run.id), "status": "QUEUED", "poll_url": f"/api/v1/runs/{run.id}"}
+
+
+@app.post("/api/v1/webhooks/pr", status_code=202)
+async def pr_webhook(
+    request: Request,
+    x_webhook_token: str | None = Header(default=None),
+    x_hub_signature_256: str | None = Header(default=None),
+    x_github_event: str | None = Header(default=None),
+) -> dict:
+    return await _pr_webhook_handler(request, x_webhook_token, x_hub_signature_256, x_github_event)
+
+
+@app.post("/api/v1/webhooks/github", status_code=202)
+async def github_webhook(
+    request: Request,
+    x_webhook_token: str | None = Header(default=None),
+    x_hub_signature_256: str | None = Header(default=None),
+    x_github_event: str | None = Header(default=None),
+) -> dict:
+    return await _pr_webhook_handler(request, x_webhook_token, x_hub_signature_256, x_github_event)
 
 
 @app.get("/api/v1/runs")
@@ -2062,8 +2237,57 @@ async def get_run(run_id: str, workspace: Workspace = Depends(require_api_key)) 
             "selection": f"/api/v1/runs/{run.id}/artifacts/selection",
             "optimization": f"/api/v1/runs/{run.id}/artifacts/optimization",
             "optimized_pytest": f"/api/v1/runs/{run.id}/artifacts/optimized_pytest",
+            "audit": f"/api/v1/runs/{run.id}/artifacts/audit",
         },
     }
+
+
+@app.get("/api/v1/runs/{run_id}/audit")
+async def get_run_audit(run_id: str, workspace: Workspace = Depends(require_api_key)) -> dict:
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+        row = await session.scalar(select(AuditLog).where(AuditLog.run_id == rid))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Audit log not available for this run")
+    return {
+        "audit": row.details
+        or {
+            "run_id": str(row.run_id),
+            "workspace_id": str(row.workspace_id),
+            "actor": row.actor,
+            "event": row.event,
+            "status": row.status,
+            "risk_score": row.risk_score,
+            "risk_level": row.risk_level,
+            "blocked_ssrf": row.blocked_ssrf,
+            "injection_attempts": row.injection_attempts,
+            "secrets_redacted": row.secrets_redacted,
+            "token_usage": {
+                "tokens_in": row.tokens_in,
+                "tokens_out": row.tokens_out,
+                "cost_usd": row.cost_usd,
+            },
+            "created_at": row.created_at.isoformat() if row.created_at else "",
+        }
+    }
+
+
+@app.post("/api/v1/admin/retention/run")
+async def admin_run_retention(
+    artifact_days: int | None = None,
+    history_days: int | None = None,
+    x_admin_token: str | None = Header(default=None),
+) -> dict:
+    expected = settings.zentriq_admin_token
+    if not x_admin_token or not hmac.compare_digest(x_admin_token, expected):
+        raise HTTPException(status_code=401, detail="Invalid admin token")
+    return await run_retention_cleanup(artifact_days=artifact_days, history_days=history_days)
 
 
 @app.post("/api/v1/runs/{run_id}/suite/run")
@@ -2281,6 +2505,7 @@ ARTIFACT_MAP = {
     "selection": ("test_selection.json", "application/json"),
     "optimization": ("optimization_report.json", "application/json"),
     "optimized_pytest": ("tests/test_zentriq_optimized.py", "text/x-python"),
+    "audit": ("audit.json", "application/json"),
     "workflow": (".github/workflows/zentriq.yml", "text/yaml"),
     "landing": ("screenshots/landing.png", "image/png"),
     "visual": ("visual_diff.png", "image/png"),
