@@ -622,7 +622,230 @@
       }
     ],
     "application_summary": "PR regression audit for the Swag Labs login page, covering load health, console-error regression and required-field validation.",
-    "testability_findings": []
+    "testability_findings": [],
+    "optimization_report": {
+      "method": "deterministic",
+      "summary": "Checked 3 case(s): 3 promoted for risk, 0 locator(s) to harden, 0 duplicate(s) to review, 0 stale candidate(s) to confirm. No tests were deleted or silently rewritten.",
+      "counts": {
+        "total": 3,
+        "promoted": 3,
+        "locator_hardened": 0,
+        "merged_candidate": 0,
+        "stale_candidate": 0,
+        "unchanged": 0
+      },
+      "promoted": [
+        {
+          "case_id": "TC-001",
+          "title": "Initial load smoke check for Swag Labs",
+          "current_priority": "P0",
+          "suggested_priority": "P0",
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "recommended_locator_strategy": null,
+          "recommended_locator": "",
+          "related_case_ids": []
+        },
+        {
+          "case_id": "TC-002",
+          "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+          "current_priority": "P0",
+          "suggested_priority": "P0",
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "recommended_locator_strategy": null,
+          "recommended_locator": "",
+          "related_case_ids": []
+        },
+        {
+          "case_id": "TC-003",
+          "title": "Required-field validation on 'Username' (empty submission)",
+          "current_priority": "P1",
+          "suggested_priority": "P1",
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "recommended_locator_strategy": null,
+          "recommended_locator": "",
+          "related_case_ids": []
+        }
+      ],
+      "locator_hardened": [],
+      "merged_candidate": [],
+      "stale_candidate": [],
+      "changed_paths": [
+        "/"
+      ]
+    },
+    "optimized_cases": [
+      {
+        "id": "TC-001",
+        "priority": "P0",
+        "category": "Smoke",
+        "technique": "Smoke",
+        "role_or_state": "guest",
+        "title": "Initial load smoke check for Swag Labs",
+        "preconditions": "Target URL is reachable.",
+        "test_data": "",
+        "steps": [
+          "Navigate to https://www.saucedemo.com/",
+          "Wait for DOM + initial network activity",
+          "Assert title, URL and error telemetry"
+        ],
+        "action_type": "smoke_check",
+        "locator_strategy": "none",
+        "target_locator": "",
+        "expected_result": "Page loads with a non-empty title, a document URL matching https://www.saucedemo.com/, zero uncaught page errors and zero HTTP 5xx responses.",
+        "automation_notes": "",
+        "status": "PASS",
+        "healed": false,
+        "heal_note": "",
+        "actual_result": "Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
+        "screenshot_path": "tc-001.png",
+        "elapsed_ms": 1785,
+        "telemetry": {
+          "captured": true,
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "page_errors": [],
+          "failed_requests": [],
+          "server_errors": [],
+          "blocked_requests": [],
+          "slow_requests": [],
+          "request_count": 7
+        },
+        "mobile": null,
+        "origin": "planner",
+        "route": "",
+        "retries": 0,
+        "original_locator": "",
+        "defect_matches": [],
+        "optimization": {
+          "buckets": [
+            "promoted"
+          ],
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "suggested_priority": "P0",
+          "recommended_locator_strategy": null,
+          "recommended_locator": ""
+        }
+      },
+      {
+        "id": "TC-002",
+        "priority": "P0",
+        "category": "Functional",
+        "technique": "Regression / Error handling",
+        "role_or_state": "guest",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "preconditions": "Captured telemetry contains this signal.",
+        "test_data": "",
+        "steps": [
+          "Locate 'https://www.saucedemo.com/'",
+          "Execute the step",
+          "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
+        ],
+        "action_type": "verify_error_handling",
+        "locator_strategy": "url",
+        "target_locator": "https://www.saucedemo.com/",
+        "expected_result": "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce.",
+        "automation_notes": "Auto-generated from captured runtime telemetry.",
+        "status": "PASS",
+        "healed": false,
+        "heal_note": "",
+        "actual_result": "Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
+        "screenshot_path": "tc-002.png",
+        "elapsed_ms": 3379,
+        "telemetry": {
+          "captured": true,
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "page_errors": [],
+          "failed_requests": [],
+          "server_errors": [],
+          "blocked_requests": [],
+          "slow_requests": [],
+          "request_count": 14
+        },
+        "mobile": null,
+        "origin": "planner",
+        "route": "",
+        "retries": 0,
+        "original_locator": "",
+        "defect_matches": [],
+        "optimization": {
+          "buckets": [
+            "promoted"
+          ],
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "suggested_priority": "P0",
+          "recommended_locator_strategy": null,
+          "recommended_locator": ""
+        }
+      },
+      {
+        "id": "TC-003",
+        "priority": "P1",
+        "category": "Negative",
+        "technique": "ECP",
+        "role_or_state": "guest",
+        "title": "Required-field validation on 'Username' (empty submission)",
+        "preconditions": "Target URL is reachable.",
+        "test_data": "",
+        "steps": [
+          "Locate 'Username'",
+          "Submit with an empty value",
+          "Observe validation message and URL"
+        ],
+        "action_type": "fill_and_submit",
+        "locator_strategy": "placeholder",
+        "target_locator": "Username",
+        "expected_result": "Form does not navigate away; a field-level validation message or native required-state blocks submission.",
+        "automation_notes": "",
+        "status": "PASS",
+        "healed": false,
+        "heal_note": "",
+        "actual_result": "Entered '' into 'Username' and submitted with Enter.",
+        "screenshot_path": "tc-003.png",
+        "elapsed_ms": 2624,
+        "telemetry": {
+          "captured": true,
+          "console_errors": [
+            "Permissions policy violation: unload is not allowed in this document."
+          ],
+          "page_errors": [],
+          "failed_requests": [],
+          "server_errors": [],
+          "blocked_requests": [],
+          "slow_requests": [],
+          "request_count": 7
+        },
+        "mobile": null,
+        "origin": "planner",
+        "route": "",
+        "retries": 0,
+        "original_locator": "",
+        "defect_matches": [],
+        "optimization": {
+          "buckets": [
+            "promoted"
+          ],
+          "reasons": [
+            "Touches changed route /"
+          ],
+          "suggested_priority": "P1",
+          "recommended_locator_strategy": null,
+          "recommended_locator": ""
+        }
+      }
+    ]
   },
   "events": [
     {
