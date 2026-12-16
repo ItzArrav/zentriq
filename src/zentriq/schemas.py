@@ -99,10 +99,17 @@ class TestCase(PlannedCase):
     mobile: MobileMetrics | None = None
     origin: Literal["planner", "external"] = "planner"
     route: str = ""
+    tags: list[str] = Field(default_factory=list)
     retries: int = 0
     original_locator: str = ""
     defect_matches: list[str] = Field(default_factory=list)
     optimization: dict = Field(default_factory=dict)
+    selected: bool = True
+    selection_reason: str = ""
+    flakiness_score: float = 0.0
+    pass_rate: float | None = None
+    p95_duration_ms: int = 0
+    history_runs: int = 0
 
 
 class TelemetryTriage(BaseModel):
@@ -141,6 +148,23 @@ class OptimizationItem(BaseModel):
     recommended_locator_strategy: LocatorStrategy | None = None
     recommended_locator: str = ""
     related_case_ids: list[str] = Field(default_factory=list)
+    flakiness_score: float = 0.0
+    pass_rate: float | None = None
+    p95_duration_ms: int = 0
+    history_runs: int = 0
+
+
+class CaseStability(BaseModel):
+    case_id: str
+    case_key: str = ""
+    runs: int = 0
+    pass_rate: float = 0.0
+    flakiness_score: float = 0.0
+    p95_duration_ms: int = 0
+    statuses: list[str] = Field(default_factory=list)
+    prior_pass_count: int = 0
+    prior_runs: int = 0
+    enough_history: bool = False
 
 
 class OptimizationReport(BaseModel):
@@ -152,6 +176,30 @@ class OptimizationReport(BaseModel):
     merged_candidate: list[OptimizationItem] = Field(default_factory=list)
     stale_candidate: list[OptimizationItem] = Field(default_factory=list)
     changed_paths: list[str] = Field(default_factory=list)
+    flakiness_scores: dict[str, float] = Field(default_factory=dict)
+    stability: list[CaseStability] = Field(default_factory=list)
+    stability_notes: list[dict] = Field(default_factory=list)
+
+
+class TestSelectionItem(BaseModel):
+    case_id: str
+    title: str
+    selected: bool = True
+    reasons: list[str] = Field(default_factory=list)
+    matched_routes: list[str] = Field(default_factory=list)
+    matched_tokens: list[str] = Field(default_factory=list)
+
+
+class TestSelectionReport(BaseModel):
+    mode: Literal["smart", "all"] = "all"
+    summary: str = ""
+    total: int = 0
+    selected_count: int = 0
+    skipped_count: int = 0
+    changed_routes: list[str] = Field(default_factory=list)
+    changed_files: list[str] = Field(default_factory=list)
+    deleted_files: list[str] = Field(default_factory=list)
+    items: list[TestSelectionItem] = Field(default_factory=list)
 
 
 class PrRiskSignal(BaseModel):
@@ -209,8 +257,10 @@ class TestPlan(BaseModel):
     testability_findings: list[TestabilityFinding] = Field(default_factory=list)
     site_audit: SiteAudit | None = None
     pr_risk: PrRiskAssessment | None = None
+    test_selection: TestSelectionReport | None = None
     optimization_report: OptimizationReport | None = None
     optimized_cases: list[TestCase] = Field(default_factory=list)
+    stability: list[CaseStability] = Field(default_factory=list)
     site_map: list[dict] = Field(default_factory=list)
     test_cases: list[TestCase] = Field(default_factory=list)
 

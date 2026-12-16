@@ -110,6 +110,9 @@ def _artifact_urls(run_id: uuid.UUID) -> dict[str, str]:
         "pytest_suite": f"{base}/api/v1/runs/{run_id}/artifacts/pytest",
         "ci_workflow": f"{base}/api/v1/runs/{run_id}/artifacts/workflow",
         "json_plan": f"{base}/api/v1/runs/{run_id}/artifacts/plan_json",
+        "selection": f"{base}/api/v1/runs/{run_id}/artifacts/selection",
+        "optimization": f"{base}/api/v1/runs/{run_id}/artifacts/optimization",
+        "optimized_pytest": f"{base}/api/v1/runs/{run_id}/artifacts/optimized_pytest",
     }
 
 

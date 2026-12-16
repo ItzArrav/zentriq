@@ -2059,6 +2059,9 @@ async def get_run(run_id: str, workspace: Workspace = Depends(require_api_key)) 
             "pytest": f"/api/v1/runs/{run.id}/artifacts/pytest",
             "workflow": f"/api/v1/runs/{run.id}/artifacts/workflow",
             "plan_json": f"/api/v1/runs/{run.id}/artifacts/plan_json",
+            "selection": f"/api/v1/runs/{run.id}/artifacts/selection",
+            "optimization": f"/api/v1/runs/{run.id}/artifacts/optimization",
+            "optimized_pytest": f"/api/v1/runs/{run.id}/artifacts/optimized_pytest",
         },
     }
 
@@ -2275,6 +2278,7 @@ ARTIFACT_MAP = {
     "plan_json": ("test_plan.json", "application/json"),
     "markdown": ("specs/test_plan.md", "text/markdown"),
     "pytest": ("tests/test_zentriq_suite.py", "text/x-python"),
+    "selection": ("test_selection.json", "application/json"),
     "optimization": ("optimization_report.json", "application/json"),
     "optimized_pytest": ("tests/test_zentriq_optimized.py", "text/x-python"),
     "workflow": (".github/workflows/zentriq.yml", "text/yaml"),

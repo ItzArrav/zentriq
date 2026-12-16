@@ -716,6 +716,7 @@
         <button data-dl="markdown" data-file="test_plan.md" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Plan .md</button>
         <button data-dl="pytest" data-file="test_zentriq_suite.py" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Pytest suite</button>
         <button data-dl="workflow" data-file="zentriq.yml" class="dl px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">GitHub Actions</button>
+        <button data-dl="selection" data-file="test_selection.json" id="dl-selection" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Selection JSON</button>
         <button data-dl="optimization" data-file="optimization_report.json" id="dl-optimization" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimization JSON</button>
         <button data-dl="optimized_pytest" data-file="test_zentriq_optimized.py" id="dl-optimized-pytest" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Optimized suite</button>
         <button data-dl="visual" data-file="visual_diff.png" id="dl-visual" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Visual diff</button>
@@ -1341,7 +1342,7 @@ function resetRunUI() {
   $("#downloads").classList.add("hidden");
   const plannerEl = document.getElementById("m-planner");
   if (plannerEl) plannerEl.classList.add("hidden");
-  ["dl-optimization", "dl-optimized-pytest"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+  ["dl-selection", "dl-optimization", "dl-optimized-pytest"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add("hidden"); });
   $("#inspector-body").classList.add("hidden");
   $("#inspector-empty").classList.remove("hidden");
   $("#steps").innerHTML = "";
@@ -1473,6 +1474,7 @@ function handleEvent(ev) {
       testability_findings: p.testability_findings || [],
       telemetry_triage: p.telemetry_triage || [],
       site_audit: p.site_audit || null,
+      test_selection: p.test_selection || null,
     };
     $("#metrics").classList.remove("hidden");
     $("#results").classList.remove("hidden");
@@ -1740,7 +1742,7 @@ function renderRows() {
   } else {
     body.innerHTML = rows.map((tc) => {
       const idx = S.plan.test_cases.indexOf(tc) + 1;
-      const duration = tc.elapsed_ms ? `${(tc.elapsed_ms / 1000).toFixed(1)}s` : "";
+      const duration = tc.selected === false ? "not selected" : tc.elapsed_ms ? `${(tc.elapsed_ms / 1000).toFixed(1)}s` : "";
       return `<button type="button" class="step-row" role="listitem" data-case="${esc(tc.id)}" data-status="${esc(tc.status)}" data-selected="${S.selected && S.selected.id === tc.id ? "true" : "false"}">
         <span class="step-index">${String(idx).padStart(2, "0")}</span>
         <span class="step-mark" aria-hidden="true"></span>
@@ -2264,13 +2266,18 @@ function drawerOptimization() {
     return drawerEmpty("No optimization report was captured for this run. Add existing test cases as JSON to run a non-destructive optimization pass.");
   }
   const counts = report.counts || {};
+  const selection = S.plan && S.plan.test_selection;
+  const selectionHtml = selection
+    ? `<div style="margin-top:10px"><h4>Smart test selection · ${esc(selection.mode === "smart" ? "diff-aware" : "all tests")} (${selection.selected_count || 0}/${selection.total || 0} selected)</h4><div class="drawer-row"><span>${esc(selection.summary || "")}</span></div>${(selection.items || []).filter((item) => !item.selected).slice(0, 8).map((item) => `<div class="drawer-row"><code>skipped · ${esc(item.case_id)}</code><span>${esc(item.title)} — ${esc((item.reasons || []).join("; "))}</span></div>`).join("")}</div>`
+    : "";
   const bucket = (label, plain, items, tone) => {
     if (!items || !items.length) return "";
     return `<div style="margin-top:12px"><h4>${esc(label)} · ${plain} (${items.length})</h4>${items.map((item) => {
       const target = item.suggested_priority ? ` → ${item.suggested_priority}` : "";
       const loc = item.recommended_locator_strategy && item.recommended_locator ? ` <em>Use ${esc(item.recommended_locator_strategy)}: ${esc(item.recommended_locator)}</em>` : "";
       const related = (item.related_case_ids || []).length ? ` <em>Compare with ${esc(item.related_case_ids.join(", "))}</em>` : "";
-      return `<div class="drawer-row" data-tone="${tone}"><code>${esc(item.case_id)}${esc(target)}</code><span><b>${esc(item.title)}</b> — ${esc((item.reasons || []).join("; "))}${loc}${related}</span></div>`;
+      const stability = item.history_runs ? ` <em>pass ${Math.round((item.pass_rate || 0) * 100)}% · flaky ${Number(item.flakiness_score || 0).toFixed(2)}${item.p95_duration_ms ? ` · p95 ${item.p95_duration_ms}ms` : ""}</em>` : "";
+      return `<div class="drawer-row" data-tone="${tone}"><code>${esc(item.case_id)}${esc(target)}</code><span><b>${esc(item.title)}</b> — ${esc((item.reasons || []).join("; "))}${loc}${related}${stability}</span></div>`;
     }).join("")}</div>`;
   };
   const exportButtons = S.runId && !S.demo
@@ -2282,7 +2289,9 @@ function drawerOptimization() {
       <div class="flex flex-wrap gap-2"><button type="button" class="starter-chip" data-copy-opt="json">Copy optimized JSON</button><button type="button" class="starter-chip" data-copy-opt="summary">Copy summary</button></div>
     </div>
     <div class="drawer-row"><span>${esc(report.summary || "No summary recorded.")}</span></div>
-    <div class="drawer-row"><code>${counts.total || 0} cases</code><span>${counts.promoted || 0} raise priority · ${counts.locator_hardened || 0} strengthen locators · ${counts.merged_candidate || 0} possible duplicates · ${counts.stale_candidate || 0} stale to review · ${counts.unchanged || 0} unchanged</span></div>
+    <div class="drawer-row"><code>${counts.total || 0} cases</code><span>${counts.promoted || 0} raise priority · ${counts.locator_hardened || 0} strengthen locators · ${counts.merged_candidate || 0} possible duplicates · ${counts.stale_candidate || 0} stale to review · ${counts.unchanged || 0} unchanged${counts.not_selected ? ` · ${counts.not_selected} not selected` : ""}</span></div>
+    ${selectionHtml}
+    ${(report.stability_notes || []).map((note) => `<div class="drawer-row"><code>stability note · ${esc(note.case_id || "")}</code><span>${esc(note.note || "")}</span></div>`).join("")}
     ${bucket("Raise risk", "promoted to P0/P1", report.promoted, "warn")}
     ${bucket("Strengthen locators", "fragile selectors or healed locators", report.locator_hardened, "warn")}
     ${bucket("Possible duplicates", "same route, action and assertion, no extra failure signal", report.merged_candidate, "")}
@@ -2613,6 +2622,8 @@ async function loadRun(runId) {
     const visualBtn = document.getElementById("dl-visual");
     if (visualBtn) visualBtn.classList.toggle("hidden", visualPct === undefined || visualPct === null);
     const optReport = S.plan && S.plan.optimization_report;
+    const selectionBtn = document.getElementById("dl-selection");
+    if (selectionBtn) selectionBtn.classList.toggle("hidden", !(S.plan && S.plan.test_selection));
     const optBtn = document.getElementById("dl-optimization");
     if (optBtn) optBtn.classList.toggle("hidden", !optReport);
     const optPytestBtn = document.getElementById("dl-optimized-pytest");

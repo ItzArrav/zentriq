@@ -258,6 +258,19 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
             "",
         ]
 
+    if plan.test_selection is not None:
+        sel = plan.test_selection
+        lines += [
+            "",
+            "## Smart test selection",
+            "",
+            f"Mode: **{sel.mode}** — {sel.summary}",
+            "",
+        ]
+        for item in sel.items:
+            state = "selected" if item.selected else "skipped"
+            lines.append(f"- `{item.case_id}` {item.title} — {state}: {'; '.join(item.reasons)}")
+
     if plan.optimization_report is not None:
         opt = plan.optimization_report
         counts = opt.counts or {}
@@ -271,6 +284,13 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
             f"{counts.get('merged_candidate', 0)} merge candidates, {counts.get('stale_candidate', 0)} stale candidates. "
             "No user cases were deleted.",
         ]
+        if opt.flakiness_scores:
+            rated = ", ".join(
+                f"{case_id}={score:.2f}" for case_id, score in list(opt.flakiness_scores.items())[:12]
+            )
+            lines += ["", f"Flakiness scores (last 5 runs): {rated}"]
+        for note in opt.stability_notes:
+            lines.append(f"- Stability note `{note.get('case_id')}`: {note.get('note')}")
         for title, bucket in (
             ("Promoted", opt.promoted),
             ("Locator hardening", opt.locator_hardened),
@@ -281,9 +301,16 @@ def generate_markdown(plan: TestPlan, meta: dict | None = None) -> str:
                 continue
             lines += ["", f"### {title}", ""]
             for item in bucket:
+                stability = ""
+                if item.history_runs:
+                    stability = (
+                        f" · pass {item.pass_rate or 0:.0%} · flaky {item.flakiness_score:.2f}"
+                        + (f" · p95 {item.p95_duration_ms}ms" if item.p95_duration_ms else "")
+                    )
                 lines.append(
                     f"- `{item.case_id}` {item.title} — {'; '.join(item.reasons)}"
                     + (f" (recommended {item.suggested_priority})" if item.suggested_priority else "")
+                    + stability
                 )
 
     if plan.site_audit:
@@ -458,6 +485,11 @@ def export_bundle(plan: TestPlan, out_dir: Path, *, meta: dict | None = None) ->
         (tests / "test_zentriq_http.py").write_text(generate_http_suite(plan), encoding="utf-8")
     else:
         (tests / "test_zentriq_suite.py").write_text(generate_pytest_suite(plan), encoding="utf-8")
+    if plan.test_selection is not None:
+        (out_dir / "test_selection.json").write_text(
+            json.dumps(plan.test_selection.model_dump(mode="json"), indent=2),
+            encoding="utf-8",
+        )
     if plan.optimization_report is not None:
         (out_dir / "optimization_report.json").write_text(
             json.dumps(plan.optimization_report.model_dump(mode="json"), indent=2),

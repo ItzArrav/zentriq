@@ -16,6 +16,7 @@ from .config import get_settings
 from .llm import LLMClient
 from .schemas import (
     ActionType,
+    CaseStability,
     Category,
     LocatorStrategy,
     OptimizationItem,
@@ -24,6 +25,7 @@ from .schemas import (
     TestCase,
     TestPlan,
 )
+from .stability import summarize_stability
 
 VALID_ACTIONS = set(get_args(ActionType))
 VALID_CATEGORIES = set(get_args(Category))
@@ -230,6 +232,13 @@ def normalize_external_cases(
         notes = str(raw.get("automation_notes") or raw.get("notes") or "").strip()
         if not assertions and not raw.get("expected_result") and not raw.get("expected"):
             notes = (notes + " " if notes else "") + "No explicit assertion supplied"
+        tags_raw = raw.get("tags") or raw.get("tag") or []
+        if isinstance(tags_raw, str):
+            tags = [item.strip() for item in tags_raw.split(",") if item.strip()]
+        elif isinstance(tags_raw, list):
+            tags = [str(item).strip() for item in tags_raw if str(item).strip()]
+        else:
+            tags = []
         cases.append(
             TestCase(
                 id=case_id,
@@ -248,6 +257,7 @@ def normalize_external_cases(
                 automation_notes=notes[:500],
                 origin="external",
                 route=route,
+                tags=tags[:12],
             )
         )
     return cases
@@ -342,10 +352,14 @@ def build_optimization_report(
     *,
     changed_paths: list[str] | None = None,
     snapshot: dict[str, Any] | None = None,
+    stability: list[CaseStability] | None = None,
 ) -> tuple[OptimizationReport, list[TestCase]]:
     """Deterministic non-destructive optimization report + optimized case copies."""
     elements = (snapshot or {}).get("elements") or []
     changed = [str(path) for path in (changed_paths or []) if str(path).strip()]
+    stability_by_id = {item.case_id: item for item in (stability or [])}
+    stability_list: list[CaseStability] = []
+    stability_notes: list[dict[str, Any]] = []
     promoted: list[OptimizationItem] = []
     hardened: list[OptimizationItem] = []
     merged: list[OptimizationItem] = []
@@ -356,6 +370,26 @@ def build_optimization_report(
     for tc in plan.test_cases:
         optimized = tc.model_copy(deep=True)
         optimized_by_id[tc.id] = optimized
+        stability_info = stability_by_id.get(tc.id) or summarize_stability(tc, [])
+        stability_list.append(stability_info)
+        for target_case in (tc, optimized):
+            target_case.flakiness_score = stability_info.flakiness_score
+            target_case.pass_rate = stability_info.pass_rate
+            target_case.p95_duration_ms = stability_info.p95_duration_ms
+            target_case.history_runs = stability_info.runs
+        if not tc.selected and tc.status == "NOT_RUN":
+            meta = {
+                "buckets": [],
+                "reasons": [f"Skipped by smart test selection: {tc.selection_reason or 'not matched to this diff'}"],
+                "suggested_priority": tc.priority,
+                "flakiness_score": stability_info.flakiness_score,
+                "pass_rate": stability_info.pass_rate,
+                "p95_duration_ms": stability_info.p95_duration_ms,
+                "history_runs": stability_info.runs,
+            }
+            tc.optimization = meta
+            optimized.optimization = meta
+            continue
         buckets: list[str] = []
         reasons: list[str] = []
         risk_reasons: list[str] = []
@@ -460,7 +494,36 @@ def build_optimization_report(
             stale_reasons.append("Target route returned HTTP 404")
         if tc.status == "PASS" and "no explicit assertion" in (tc.automation_notes or "").lower():
             stale_reasons.append("No explicit assertion supplied; low defect signal for review")
-        if stale_reasons:
+        transient_network = tc.status == "FAIL" and any(
+            marker in actual_l
+            for marker in (
+                "timeout",
+                "timed out",
+                "net::err",
+                "econnreset",
+                "econnrefused",
+                "connection reset",
+                "502",
+                "503",
+                "504",
+                "temporarily unavailable",
+                "networkerror",
+            )
+        )
+        guard_stale = bool(
+            stale_reasons
+            and transient_network
+            and stability_info.prior_pass_count >= 1
+            and not any("not visible" in r.lower() or "404" in r.lower() for r in stale_reasons)
+        )
+        if stale_reasons and guard_stale:
+            note = (
+                f"Not marked stale: {stability_info.prior_pass_count} prior pass(es) and the current failure "
+                "looks like a transient network problem."
+            )
+            reasons.append(note)
+            stability_notes.append({"case_id": tc.id, "title": tc.title, "note": note})
+        elif stale_reasons:
             buckets.append("stale_candidate")
             reasons.extend(stale_reasons)
             stale.append(
@@ -481,6 +544,10 @@ def build_optimization_report(
                 optimized.locator_strategy if "locator_hardened" in buckets else None
             ),
             "recommended_locator": optimized.target_locator if "locator_hardened" in buckets else "",
+            "flakiness_score": stability_info.flakiness_score,
+            "pass_rate": stability_info.pass_rate,
+            "p95_duration_ms": stability_info.p95_duration_ms,
+            "history_runs": stability_info.runs,
         }
         per_case[tc.id] = meta
         tc.optimization = meta
@@ -489,6 +556,8 @@ def build_optimization_report(
     # Duplicate candidates: same route + action + target/intent, all passing with no added failure signal.
     groups: dict[tuple[str, ...], list[TestCase]] = {}
     for tc in plan.test_cases:
+        if not tc.selected:
+            continue
         route_key = urlparse(tc.route or (tc.target_locator if tc.locator_strategy == "url" else "") or plan.target_url).path or "/"
         signature = (
             route_key.rstrip("/") or "/",
@@ -524,8 +593,20 @@ def build_optimization_report(
             if duplicate.id in optimized_by_id:
                 optimized_by_id[duplicate.id].optimization = meta
 
+    by_id = {item.case_id: item for item in stability_list}
+    for bucket in (promoted, hardened, merged, stale):
+        for item in bucket:
+            info = by_id.get(item.case_id)
+            if info is not None:
+                item.flakiness_score = info.flakiness_score
+                item.pass_rate = info.pass_rate
+                item.p95_duration_ms = info.p95_duration_ms
+                item.history_runs = info.runs
+    not_selected = sum(1 for tc in plan.test_cases if not tc.selected)
     counts = {
         "total": len(plan.test_cases),
+        "selected": sum(1 for tc in plan.test_cases if tc.selected),
+        "not_selected": not_selected,
         "promoted": len(promoted),
         "locator_hardened": len(hardened),
         "merged_candidate": len(merged),
@@ -533,13 +614,15 @@ def build_optimization_report(
         "unchanged": sum(
             1
             for tc in plan.test_cases
-            if not (tc.optimization.get("buckets") if tc.optimization else [])
+            if tc.selected and not (tc.optimization.get("buckets") if tc.optimization else [])
         ),
     }
     summary = (
         f"Checked {counts['total']} case(s): {counts['promoted']} promoted for risk, "
         f"{counts['locator_hardened']} locator(s) to harden, {counts['merged_candidate']} duplicate(s) to review, "
-        f"{counts['stale_candidate']} stale candidate(s) to confirm. No tests were deleted or silently rewritten."
+        f"{counts['stale_candidate']} stale candidate(s) to confirm. "
+        + (f"{not_selected} not selected for this diff. " if not_selected else "")
+        + "No tests were deleted or silently rewritten."
     )
     report = OptimizationReport(
         method="deterministic",
@@ -550,6 +633,9 @@ def build_optimization_report(
         merged_candidate=merged,
         stale_candidate=stale,
         changed_paths=changed,
+        flakiness_scores={tc.id: tc.flakiness_score for tc in plan.test_cases},
+        stability=stability_list,
+        stability_notes=stability_notes,
     )
     optimized_cases = [optimized_by_id[tc.id] for tc in plan.test_cases]
     return report, optimized_cases

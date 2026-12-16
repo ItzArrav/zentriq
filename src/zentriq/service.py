@@ -31,6 +31,7 @@ from .pr_risk import assess_pr_risk
 from .rag import remember_plan
 from .schemas import CreateRunRequest, TestPlan
 from .security import SSRFGuard
+from .stability import record_plan_history
 
 log = logging.getLogger("zentriq.service")
 
@@ -298,6 +299,8 @@ async def _baseline_comparison(session, run: Run, plan: TestPlan, visual: dict |
     fixed: list[dict] = []
     unchanged = 0
     for key, current in current_map.items():
+        if not getattr(current, "selected", True):
+            continue
         before = before_map.get(key)
         if before is None:
             continue
@@ -472,6 +475,18 @@ async def _finish_run(
                     pr_risk=risk,
                     comparison=comparison,
                 )
+        if plan is not None and plan.test_selection is not None:
+            run.stats["test_selection"] = {
+                "mode": plan.test_selection.mode,
+                "selected_count": plan.test_selection.selected_count,
+                "skipped_count": plan.test_selection.skipped_count,
+                "summary": plan.test_selection.summary,
+            }
+        if plan is not None:
+            try:
+                await record_plan_history(session, run_id=run_id, workspace_id=run.workspace_id, plan=plan)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("case history recording failed for %s: %s", run_id, exc)
         if run.started_at is None:
             run.started_at = datetime.now(UTC)
 
@@ -646,6 +661,19 @@ async def process_run(run_id: uuid.UUID) -> None:
             "external_cases": config.get("cases") or config.get("external_cases") or [],
             "include_generated_cases": bool(config.get("include_generated_cases", False)),
             "pr_risk": assess_pr_risk(config) if product == "pr" else None,
+            "changed_files": [
+                str(path) for path in (config.get("changed_files") or config.get("diff_paths") or []) if str(path).strip()
+            ],
+            "deleted_files": [
+                str(path)
+                for path in (config.get("deleted_files") or config.get("deleted_paths") or [])
+                if str(path).strip()
+            ],
+            "selection_config": {
+                key: config.get(key)
+                for key in ("smart_selection", "smart_test_selection", "always_run_tags", "always_run_cases")
+                if key in config
+            },
             "session": session_obj,
             "page": None,
             "shots_dir": str(shots_dir),

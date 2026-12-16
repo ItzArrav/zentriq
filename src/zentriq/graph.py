@@ -32,6 +32,8 @@ from .scaffolder import export_bundle
 from .schemas import PrRiskAssessment, TestCase, TestPlan
 from .security import is_safe_label
 from .site_audit import build_site_audit
+from .stability import load_plan_stability
+from .test_selector import select_impacted_cases
 
 PRIORITY_PLAN = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 
@@ -47,6 +49,9 @@ class QAState(TypedDict, total=False):
     planner_model: str | None
     healer_model: str | None
     changed_paths: list[str]
+    changed_files: list[str]
+    deleted_files: list[str]
+    selection_config: dict
     external_cases: list[dict]
     include_generated_cases: bool
     pr_risk: Any
@@ -254,6 +259,16 @@ async def plan_node(state: QAState) -> dict:
         )
         plan.pr_risk = pr_risk
         apply_pr_risk(plan.test_cases, pr_risk)
+    match_defects(plan.test_cases, state.get("rag_history") or [])
+    selection = select_impacted_cases(
+        plan,
+        changed_paths=state.get("changed_paths") or [],
+        changed_files=state.get("changed_files") or [],
+        deleted_files=state.get("deleted_files") or [],
+        config=state.get("selection_config") or {},
+    )
+    if selection.mode == "smart" or state.get("changed_paths") or state.get("changed_files"):
+        plan.test_selection = selection
     plan.site_map = [
         {
             "url": page.get("url", ""),
@@ -268,7 +283,8 @@ async def plan_node(state: QAState) -> dict:
     state["holder"]["plan_ms"] = int((time.perf_counter() - started) * 1000)
 
     queue_limit = max(int(state["max_cases"]), len(external_cases)) if external_cases else state["max_cases"]
-    queue = list(plan.test_cases)[: min(max(queue_limit, 1), 50)]
+    selected_cases = [case for case in plan.test_cases if case.selected]
+    queue = selected_cases[: min(max(queue_limit, 1), 50)]
     if plan.test_cases and not queue:
         queue = plan.test_cases[:1]
 
@@ -293,6 +309,7 @@ async def plan_node(state: QAState) -> dict:
             "site_audit": plan.site_audit.model_dump(mode="json") if plan.site_audit else None,
             "pr_risk": plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None,
             "external_cases": len(external_cases),
+            "test_selection": plan.test_selection.model_dump(mode="json") if plan.test_selection else None,
             "counts": _counts(plan),
             "queued": len(queue),
             "used_llm": used_llm,
@@ -466,10 +483,13 @@ async def report_node(state: QAState) -> dict:
     }
 
     match_defects(plan.test_cases, state.get("rag_history") or [])
+    stability = await load_plan_stability(state.get("workspace_id") or "", plan)
+    plan.stability = stability
     opt_report, optimized_cases = build_optimization_report(
         plan,
         changed_paths=state.get("changed_paths") or [],
         snapshot=state.get("snapshot") or {},
+        stability=stability,
     )
     settings = get_settings()
     if settings.llm_enabled:
@@ -494,6 +514,8 @@ async def report_node(state: QAState) -> dict:
         "pytest": "tests/test_zentriq_suite.py",
         "workflow": ".github/workflows/zentriq.yml",
     }
+    if plan.test_selection is not None:
+        artifacts["selection"] = "test_selection.json"
     if plan.optimization_report is not None:
         artifacts["optimization"] = "optimization_report.json"
     if plan.optimized_cases and (run_dir / "tests" / "test_zentriq_optimized.py").exists():

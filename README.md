@@ -50,7 +50,8 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 - **Multi-tenant SaaS core** — workspaces, users, hashed API keys, monthly audit quotas, per-workspace token
   & cost metering, run history, background job queue with concurrency limits, SSE live stream.
 - **MCP server** — `zentriq_run_audit`, `zentriq_get_run`, `zentriq_search_defects`, `zentriq_run_suite`, `zentriq_fix_repository`, `zentriq_file_issues` exposed to IDE agents.
-- **Bring your own tests** — pass existing JSON/structured cases on `POST /api/v1/runs` (`cases` or `config.cases`); they run first and get a non-destructive optimization report (promote risk, harden locators, merge candidates, stale review) plus exportable `optimization_report.json` / optimized pytest suite.
+- **Bring your own tests** — pass existing JSON/structured cases on `POST /api/v1/runs` (`cases` or `config.cases`); they run first and get a non-destructive optimization report (promote risk, harden locators, merge candidates, stale review, last-5-run flakiness/p95 stability) plus exportable `optimization_report.json`, `test_selection.json` and optimized pytest suite.
+- **PR-diff-aware smart test selection** — changed files/routes and past pgvector defect matches select the impacted subset of cases for PR runs (`config.smart_selection`, default on for PR) with P0 fallback and skipped-case reasons.
 - **Verified PR mode** — deterministic high-risk file rules (migrations, auth/security, CI, dependency manifests, deleted paths), base-vs-PR case/visual comparison, and one updating PR comment marked `<!-- zentriq-pr-report -->`.
 - **Fix + PR loop** — re-run the generated suite per case via API/MCP, then let Zentriq clone the target GitHub repo, ground a small patch in the audit evidence (LLM or deterministic HTML/meta/touch-target fallback), push a branch and open a PR. Requires `GITHUB_TOKEN` or a GitHub App with contents + pull-request write access.
 - **Workspace console** — sidebar shell with Overview, Test plans, Test cases, Todos, Insights, Coverage, Integrations, Settings and a RAG memory inspector.
@@ -68,19 +69,62 @@ Built with FastAPI, LangGraph, LangChain, pgvector, Playwright, OpenPyXL and MCP
 
 ```mermaid
 flowchart LR
-    UI[Console UI<br/>SSE live stream] --> API[FastAPI<br/>API keys · quotas]
-    API --> Q[Job queue<br/>bounded concurrency]
-    Q --> G{{LangGraph}}
-    G --> C[crawl<br/>pruned DOM + telemetry]
-    C --> R[rag recall<br/>pgvector]
-    R --> P[planner<br/>LangChain + strict JSON]
-    P --> E[execute<br/>Playwright]
-    E -->|locator drift| H[heal<br/>1 bounded retry]
-    H --> E
-    E -->|done| S[report<br/>xlsx · md · pytest · CI · zip]
-    S --> PG[(Postgres<br/>runs · usage · memory)]
-    S --> FS[(Artifacts<br/>screenshots · reports)]
+    subgraph Clients["Clients / agents"]
+        UI["Landing · /demo · Console<br/>REST + SSE"]
+        IDE["IDE / coding agent"]
+    end
+
+    UI -->|"REST + SSE (X-API-Key)"| API["FastAPI gateway<br/>auth · quotas · validation"]
+    IDE -->|"Streamable HTTP / stdio"| MCP["/mcp server boundary<br/>run_audit · get_run · run_suite<br/>fix_repository · file_issues"]
+    MCP --> API
+    API --> Q["RunQueue<br/>bounded concurrency"]
+
+    subgraph G["LangGraph orchestration"]
+        C["crawl<br/>pruned DOM · telemetry · Lighthouse"]
+        R["rag recall<br/>pgvector defect memory"]
+        P["deterministic rules → optional LLM<br/>test plan · PR risk · smart selection"]
+        E["Playwright execute<br/>real browser · one bounded self-heal"]
+        O["stability tracker + optimization diff<br/>flakiness · locator/merge/stale reasons"]
+        S["report & bundle builder<br/>xlsx · markdown · pytest · CI · JSON"]
+        C --> R --> P --> E --> O --> S
+    end
+
+    Q --> C
+    E <-->|"real Chromium"| Target[("Target web app")]
+    R <--> PG[("Postgres + pgvector<br/>runs · events · case history · memory")]
+    O <--> PG
+    O -->|"selected / optimized evidence"| S
+    S --> FS[("Artifact volume<br/>screenshots · reports · patches")]
+    S -.->|"optional token"| GH["GitHub API<br/>PR comment/check · issues · fix PR"]
 ```
+
+**One-page flow:** FastAPI owns auth/quotas and the `/mcp` boundary; LangGraph runs a bounded
+crawl → recall → plan/risk/select → Playwright execute/heal → stability/optimization → report
+pipeline. Postgres + pgvector keeps runs, event history, per-case stability history and defect
+memory; artifacts live on the mounted volume.
+
+### Engineering Trade-Offs
+
+- **Deterministic rules before LLM generation.** PR high-risk file rules, smart test selection,
+  optimization buckets, flakiness scores and accessibility guards run first. LLMs only polish
+  phrasing or propose patches when configured; if the key is missing or credits fail, the
+  deterministic path still produces grounded output.
+- **Context-bloat avoidance.** The crawler sends a pruned interactive DOM (`zentriq_max_elements`,
+  bounded element fields) and small snapshots to the planner instead of raw page HTML. The repo
+  fixer sends only ranked, size-capped source snippets and exact search/replace edits, while the
+  selector uses file/route tokens rather than dumping whole diffs into prompts.
+- **Smart selection is fail-safe.** Changed routes/files map to route/tag/history matches; if
+  nothing maps, the selector falls back to P0 cases instead of executing zero tests. Baseline
+  comparisons ignore skipped cases.
+- **Stability beats one-shot labels.** Optimization reads the last 5 runs per stable case key
+  (route + action + title) from `case_run_history`; pass rate, flakiness `4·p·(1−p)` and p95
+  duration are reported, and a single network-looking failure with prior passes is not marked
+  stale.
+- **Truthful evidence or explicit unavailability.** Missing screenshots, telemetry, Lighthouse
+  traces or baselines are shown as unavailable/empty, never fabricated as passing.
+- **Guardrails over convenience.** SSRF checks, destructive-action blocking and one bounded
+  locator heal stay deterministic; LLM patches are allowlisted to small text source files and
+  dry-run before pushing a branch.
 
 Detailed design and tradeoffs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Interview / demo walkthrough: [`docs/DEMO.md`](docs/DEMO.md).
