@@ -20,7 +20,7 @@
   .view-tab { border-bottom: 1px solid transparent; color: #8a8a84; transition: color .12s ease; }
   .view-tab:hover { color: #d8d8d2; }
   .view-tab.active { color: #E4F87A; border-bottom-color: #E4F87A; }
-  .nav-item { display: flex; width: 100%; align-items: center; gap: 10px; border-radius: 4px; padding: 7px 10px; font-size: 12.5px; color: #8a8a84; text-align: left; transition: background .12s ease, color .12s ease; }
+  .nav-item { display: flex; width: 100%; align-items: center; gap: 10px; border-radius: 4px; padding: 8px 10px; min-height: 34px; font-size: 12.5px; color: #8a8a84; text-align: left; transition: background .12s ease, color .12s ease; }
   .nav-item:hover { background: #1a1a1a; color: #e5e5e5; }
   .nav-item.active { background: #1f1f1f; color: #f5f5f5; }
   .nav-dot { height: 5px; width: 5px; border-radius: 999px; background: #3a3a36; }
@@ -35,7 +35,7 @@
   html.light a:focus-visible, html.light button:focus-visible, html.light input:focus-visible,
   html.light select:focus-visible, html.light textarea:focus-visible { outline-color: #3f6212; }
   /* ---------- declutter pass ---------- */
-  .nav-group-label { padding: 14px 10px 4px; font-size: 10.5px; font-weight: 500; color: #6F6F69; }
+  .nav-group-label { padding: 16px 10px 6px; font-size: 10.5px; font-weight: 500; color: #6F6F69; }
   .nav-item { padding: 8px 10px; font-size: 13px; gap: 10px; }
   #view-console > aside.order-3 { display: none !important; }
   @media (min-width: 1024px) {
@@ -52,16 +52,16 @@
   #side-history .side-run { display: block; width: 100%; border-radius: 5px; padding: 5px 7px; text-align: left; }
   #side-history .side-run:hover { background: #171717; }
   #side-history .side-run.active { background: #1E1E1E; box-shadow: inset 2px 0 0 var(--zq-accent); }
-  #side-history .side-run .side-run-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; color: #A8A8A2; }
-  #side-history .side-run .side-run-meta { display: block; margin-top: 1px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; color: #6F6F69; }
+  #side-history .side-run .side-run-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: #A8A8A2; }
+  #side-history .side-run .side-run-meta { display: block; margin-top: 1px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: #6F6F69; }
   .step-actual { display: none; }
   .step-row { padding: 10px 12px; gap: 10px; border-radius: 8px; }
-  .step-title { font-size: 12.5px; }
-  .step-meta { font-size: 9px; }
+  .step-title { font-size: 13px; }
+  .step-meta { font-size: 10px; }
   .step-list { gap: 8px; max-height: 58vh; }
   .assessment-card { padding: 16px; border-radius: 10px; }
   .assessment-title { font-size: 13px; }
-  .assessment-sub { font-size: 9.5px; }
+  .assessment-sub { font-size: 10px; }
   .assessment-summary { font-size: 12px; line-height: 1.65; }
   .assess-grid { gap: 0; margin-top: 14px; border-top: 1px solid var(--zq-line); border-bottom: 1px solid var(--zq-line); }
   .assess-pair { border: 0; border-radius: 0; padding: 10px 0; background: transparent; }
@@ -72,7 +72,7 @@
   .assess-note[data-tone="fail"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
   .assess-note[data-tone="pass"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
   .assess-next { margin-top: 0; border-left: 0; border-top: 1px solid var(--zq-line); padding: 11px 0 0; font-size: 11.5px; line-height: 1.55; }
-  .assess-run { margin-top: 12px; gap: 6px 14px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; }
+  .assess-run { margin-top: 12px; gap: 6px 14px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; }
   .uppercase { text-transform: none !important; }
   .tracking-\[0\.1em\], .tracking-\[0\.12em\], .tracking-\[0\.14em\], .tracking-widest, .tracking-wider { letter-spacing: 0 !important; }
   #metrics .font-mono { font-size: 10.5px; }
@@ -137,20 +137,12 @@
 
   /* Typography + breathing room */
   body { font-size: 14px; line-height: 1.55; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
-  [class~="text-[9px]"], [class~="text-[9.5px]"], [class~="text-[10px]"], [class~="text-[10.5px]"] { font-size: 11.5px !important; letter-spacing: .02em !important; }
-  [class~="text-[11px]"], [class~="text-[11.5px]"], [class~="text-[12px]"] { font-size: 12.5px !important; }
-  [class~="text-[12.5px]"], [class~="text-[13px]"] { font-size: 13.5px !important; }
-  [class~="text-[13.5px]"], [class~="text-[14px]"], [class~="text-[15px]"] { font-size: 14.5px !important; }
-  [class~="text-[16px]"] { font-size: 17px !important; }
   html:not(.light) .text-slate-500 { color: #94a3b8 !important; }
   html:not(.light) .text-slate-600 { color: #8492a6 !important; }
   html:not(.light) .text-slate-400 { color: #b6c2d1 !important; }
-  .nav-item { font-size: 13.5px; padding: 9px 10px; }
   #side-workspace { font-size: 14px; }
   #view-console thead th { padding-top: 12px; padding-bottom: 12px; }
   #metrics b { font-size: 15px !important; }
-  #view-console input, #view-console textarea { font-size: 13.5px !important; }
-  #view-console .nav-item, #view-overview .nav-item { font-size: 13.5px; }
   #view-overview h1 { line-height: 1.1; }
   #view-overview p { line-height: 1.65; }
   .rounded.border.border-line.bg-panel\/40.p-5 { padding: 1.5rem !important; }
@@ -224,20 +216,20 @@
   .step-row[data-status="BLOCKED"] .step-mark { background: var(--zq-warn); }
   .step-row[data-status="RUNNING"] .step-mark { background: var(--zq-accent); animation: pulse 1.2s infinite; }
   .step-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .step-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--zq-text); }
-  .step-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .step-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--zq-text); }
+  .step-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .step-actual { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--zq-muted); }
   .step-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  .step-time { font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-faint); }
+  .step-time { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
   .step-empty { padding: 28px 12px; text-align: center; font-size: 12px; color: var(--zq-muted); }
   .assessment-card { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
   .assessment-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
   .assessment-title { font-size: 12px; font-weight: 600; color: var(--zq-text); }
-  .assessment-sub { margin-top: 3px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .assessment-sub { margin-top: 3px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .assessment-summary { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: var(--zq-muted); }
   .assess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .assess-pair { border: 1px solid var(--zq-line); border-radius: 5px; padding: 8px; background: var(--zq-panel); }
-  .assess-pair div:first-child { font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .assess-pair div:first-child { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
   .assess-pair div:last-child { margin-top: 4px; font-size: 10.5px; line-height: 1.5; color: var(--zq-text); }
   .assess-pair[data-tone="fail"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); }
   .assess-pair[data-tone="fail"] div:last-child { color: var(--zq-fail); }
@@ -245,28 +237,28 @@
   .assess-note[data-tone="fail"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); background: var(--zq-fail-soft); }
   .assess-note[data-tone="pass"] { border-color: color-mix(in srgb, var(--zq-pass) 45%, var(--zq-line)); background: var(--zq-pass-soft); }
   .assess-next { margin-top: 8px; border-left: 2px solid var(--zq-accent); padding: 5px 0 5px 9px; font-size: 10.5px; line-height: 1.5; color: var(--zq-text); }
-  .assess-run { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 5px 12px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; color: var(--zq-faint); }
+  .assess-run { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 5px 12px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
   .pr-report { border: 1px solid var(--zq-line); border-radius: 8px; overflow: hidden; background: var(--zq-panel-2); }
   .pr-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--zq-line); background: var(--zq-panel); }
   .pr-banner[data-tone="fail"] { background: var(--zq-fail-soft); border-bottom-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
   .pr-banner[data-tone="warning"] { background: var(--zq-warn-soft); border-bottom-color: color-mix(in srgb, var(--zq-warn) 40%, var(--zq-line)); }
   .pr-banner[data-tone="pass"] { background: var(--zq-pass-soft); border-bottom-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
-  .pr-badge { font-family: var(--ss-mono, ui-monospace); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; background: var(--zq-accent-soft); color: var(--zq-accent); }
+  .pr-badge { font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; padding: 3px 7px; border-radius: 3px; background: var(--zq-accent-soft); color: var(--zq-accent); }
   .pr-banner[data-tone="fail"] .pr-badge { background: var(--zq-fail); color: #fff; }
   .pr-banner[data-tone="warning"] .pr-badge { background: var(--zq-warn); color: #171717; }
   .pr-banner[data-tone="pass"] .pr-badge { background: var(--zq-pass); color: #fff; }
-  .pr-banner-meta { font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .pr-banner-meta { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .pr-body { padding: 12px; }
   .pr-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
   .pr-section { min-width: 0; }
-  .pr-section h3 { margin: 0 0 6px; font-family: var(--ss-mono, ui-monospace); font-size: 8.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .pr-section h3 { margin: 0 0 6px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
   .pr-section p, .pr-section li { font-size: 10.5px; line-height: 1.55; color: var(--zq-muted); }
   .pr-section ul { margin: 0; padding-left: 16px; }
   .pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .pr-stat { border: 1px solid var(--zq-line); border-radius: 4px; padding: 6px; text-align: center; }
   .pr-stat b { display: block; font-family: var(--ss-mono, ui-monospace); font-size: 14px; color: var(--zq-text); }
-  .pr-stat span { font-family: var(--ss-mono, ui-monospace); font-size: 7.5px; text-transform: uppercase; color: var(--zq-faint); }
-  .pr-http { width: 100%; border-collapse: collapse; font-family: var(--ss-mono, ui-monospace); font-size: 8px; }
+  .pr-stat span { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  .pr-http { width: 100%; border-collapse: collapse; font-family: var(--ss-mono, ui-monospace); font-size: 10px; }
   .pr-http th, .pr-http td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--zq-line); color: var(--zq-muted); }
   .pr-http th { color: var(--zq-faint); font-weight: 500; }
   .mobile-preview { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
@@ -275,7 +267,7 @@
   .phone-screen { position: relative; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 26px; background: #fff; display: grid; place-items: center; }
   .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
   .phone-placeholder { padding: 18px; text-align: center; font-size: 10px; line-height: 1.5; color: #737373; }
-  .mobile-meta { margin-top: 10px; display: grid; gap: 5px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-muted); }
+  .mobile-meta { margin-top: 10px; display: grid; gap: 5px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .mobile-meta b { color: var(--zq-text); font-weight: 500; }
   .mobile-finding { border-top: 1px solid var(--zq-line); padding-top: 5px; }
   .mobile-finding[data-tone="fail"] { color: var(--zq-fail); }
@@ -289,33 +281,33 @@
   .drawer-empty { padding: 18px 8px; text-align: center; font-size: 11.5px; color: var(--zq-muted); }
   .drawer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
   .drawer-panel { border: 1px solid var(--zq-line); border-radius: 5px; padding: 9px; background: var(--zq-panel-2); }
-  .drawer-panel h4 { margin: 0 0 5px; font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .drawer-panel h4 { margin: 0 0 5px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
   .drawer-row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--zq-line); font-size: 10px; line-height: 1.45; color: var(--zq-muted); }
   .drawer-row:last-child { border-bottom: 0; }
-  .drawer-row code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 9px; white-space: nowrap; }
+  .drawer-row code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 10px; white-space: nowrap; }
   .drawer-row span { min-width: 0; overflow-wrap: anywhere; }
   .drawer-row em { font-style: normal; color: var(--zq-faint); }
   .drawer-row[data-tone="fail"] code { color: var(--zq-fail); }
   .drawer-row[data-tone="warn"] code { color: var(--zq-warn); }
-  .log-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; }
+  .log-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; }
   .log-line { display: grid; grid-template-columns: 68px 86px minmax(0, 1fr); gap: 7px; padding: 2px 0; border-bottom: 1px solid var(--zq-line); }
   .log-line time { color: var(--zq-faint); }
   .log-line b { color: var(--zq-muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
   .log-line span { color: var(--zq-text); }
   .log-line[data-selected="true"] span { color: var(--zq-accent); }
   .graph-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .graph-node { border: 1px solid var(--zq-line); border-radius: 5px; padding: 5px 8px; font-family: var(--ss-mono, ui-monospace); font-size: 9px; color: var(--zq-faint); background: var(--zq-panel-2); }
+  .graph-node { border: 1px solid var(--zq-line); border-radius: 5px; padding: 5px 8px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); background: var(--zq-panel-2); }
   .graph-node[data-state="active"] { border-color: var(--zq-accent); color: var(--zq-accent); }
   .graph-node[data-state="done"] { border-color: color-mix(in srgb, var(--zq-pass) 45%, var(--zq-line)); color: var(--zq-pass); }
   .graph-arrow { color: var(--zq-faint); font-size: 11px; }
   .graph-cases { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; }
-  .graph-case { border: 1px solid var(--zq-line); border-radius: 3px; padding: 2px 5px; font-family: var(--ss-mono, ui-monospace); font-size: 8px; color: var(--zq-muted); }
+  .graph-case { border: 1px solid var(--zq-line); border-radius: 3px; padding: 2px 5px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .graph-case[data-status="PASS"] { color: var(--zq-pass); }
   .graph-case[data-status="FAIL"] { color: var(--zq-fail); }
   .graph-case[data-status="BLOCKED"] { color: var(--zq-warn); }
   .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
   .shot-card { border: 1px solid var(--zq-line); border-radius: 5px; overflow: hidden; background: var(--zq-panel-2); }
-  .shot-card h4 { margin: 0; padding: 6px 8px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--zq-faint); }
+  .shot-card h4 { margin: 0; padding: 6px 8px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
   .shot-card img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #0a0a0a; }
   .shot-card .shot-fallback { display: none; padding: 16px; text-align: center; font-size: 10.5px; color: var(--zq-muted); }
   @media (max-width: 1023px) {
@@ -340,26 +332,26 @@
   <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <button id="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"
-        class="lg:hidden grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition">
+        class="lg:hidden grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
-        <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-black">Z</div>
+        <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-semibold">Z</div>
         <div>
-          <div class="text-[15px] font-display font-bold tracking-tight leading-none">Zentriq</div>
+          <div class="text-[15px] font-display font-semibold tracking-tight leading-none">Zentriq</div>
           <div class="hidden sm:block text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
         </div>
       </a>
     </div>
     <div class="flex items-center gap-3 text-xs">
-      <div id="usage-badge" class="hidden md:block font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500"></div>
-      <button id="theme-btn" type="button" title="Toggle light / dark" class="grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition">
+      <div id="usage-badge" class="hidden md:block text-[10.5px] font-medium text-slate-500"></div>
+      <button id="theme-btn" type="button" title="Toggle light / dark" class="grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-4 w-4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a href="/docs" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
+      <a href="/docs" target="_blank" class="hidden sm:inline-block px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition-colors text-slate-300">
         Docs
       </a>
-      <button id="key-btn" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition text-slate-300">
+      <button id="key-btn" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border border-line hover:border-accent/60 hover:text-accent transition-colors text-slate-300">
         API key
       </button>
     </div>
@@ -369,8 +361,8 @@
 <div id="nav-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-[2px] lg:hidden"></div>
 <aside id="sidebar" class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[232px] flex-col border-r border-line bg-[#0B0B0C]">
   <div class="px-4 pb-3 pt-4">
-    <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
-    <div id="side-workspace" class="mt-1 truncate text-[12.5px] text-slate-300">—</div>
+    <div class="text-[10.5px] font-medium text-slate-500">Workspace</div>
+    <div id="side-workspace" class="mt-1 truncate text-[13px] text-slate-300">—</div>
   </div>
   <nav class="overflow-y-auto px-2 pb-3">
     <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
@@ -396,15 +388,15 @@
   </div>
   <div class="mt-auto space-y-3 border-t border-line p-4">
     <form id="side-ask" class="relative">
-      <input id="side-ask-input" name="ask" aria-label="Ask anything" placeholder="Ask anything…" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
-      <button class="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded bg-accent/90 text-ink" title="Ask">↑</button>
+      <input id="side-ask-input" name="ask" aria-label="Ask anything" placeholder="Ask" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
+      <button class="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded bg-accent/90 text-ink" title="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </form>
     <div>
-      <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-slate-600">
+      <div class="flex items-center justify-between font-mono text-[10px] text-slate-600">
         <span>Usage</span><span id="side-usage-label">0/0</span>
       </div>
       <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="side-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
-      <div id="side-usage-meta" class="mt-2 font-mono text-[9.5px] text-slate-600">—</div>
+      <div id="side-usage-meta" class="mt-2 font-mono text-[10px] text-slate-600">—</div>
     </div>
     <div class="flex items-center gap-3 text-[11px] text-slate-500">
       <a href="/docs" class="hover:text-slate-200">Docs</a>
@@ -419,19 +411,19 @@
 <section id="view-overview" class="mx-auto max-w-[1080px] space-y-8 px-5 py-8">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-accent/80">Workspace</div>
-      <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">What should we test today?</h1>
-      <p class="mt-2 text-[12.5px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
+      <div class="text-[10.5px] font-medium text-accent/80">Workspace</div>
+      <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">Overview</h1>
+      <p class="mt-2 text-[13px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
     </div>
   </div>
 
   <form id="quick-form" class="rounded-xl border border-line bg-panel/60 p-4">
-    <textarea id="quick-url" rows="2" placeholder="Paste a staging URL, or describe what to test…"
-      class="w-full resize-none bg-transparent text-[14.5px] leading-7 text-slate-100 placeholder:text-slate-600 focus:outline-none"></textarea>
+    <textarea id="quick-url" rows="2" placeholder="Paste a staging URL"
+      class="w-full resize-none bg-transparent text-[14px] leading-7 text-slate-100 placeholder:text-slate-600 focus:outline-none"></textarea>
     <div class="mt-2 flex flex-wrap items-center gap-2">
-      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Swag Labs</button>
-      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Example Domain</button>
-      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Books to Scrape</button>
+      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Swag Labs</button>
+      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Example Domain</button>
+      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Books to Scrape</button>
       <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ml-auto h-8 w-full rounded border border-line bg-ink px-2.5 text-[12px] sm:w-72" />
       <button class="grid h-9 w-9 place-items-center rounded-full bg-accent text-ink hover:bg-[#d8ef5f]" title="Run audit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
@@ -442,19 +434,19 @@
   <div class="grid gap-4 md:grid-cols-2">
     <div class="rounded-lg border border-line bg-panel/40 p-5">
       <div class="flex items-center justify-between">
-        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Get started</div>
+        <div class="text-[10.5px] font-medium text-slate-500">Get started</div>
         <div class="flex items-center gap-3"><span id="ov-progress" class="font-mono text-[10px] text-slate-500">0 of 5</span><button id="ov-skip" class="text-[11px] text-slate-500 hover:text-slate-200">Skip</button></div>
       </div>
-      <div class="mt-3 divide-y divide-line text-[12.5px]">
-        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Run your first audit</span></div>
-        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-report" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Download the workbook</span></div>
-        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-mcp" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><button data-view="mcp" class="text-left text-slate-400 hover:text-slate-200">Connect an MCP client</button></div>
-        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-ci" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
-        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-key" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[9px] text-slate-600">·</span><span class="text-slate-400">Store your workspace API key</span></div>
+      <div class="mt-3 divide-y divide-line text-[13px]">
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><span class="text-slate-400">Run your first audit</span></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-report" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><span class="text-slate-400">Download the workbook</span></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-mcp" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><button data-view="mcp" class="text-left text-slate-400 hover:text-slate-200">Connect an MCP client</button></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-ci" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
+        <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-key" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><span class="text-slate-400">Store your workspace API key</span></div>
       </div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Usage</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Usage</div>
       <div class="mt-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
       <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
       <div id="ov-spend" class="mt-3 font-mono text-[10px] text-slate-600">—</div>
@@ -463,7 +455,7 @@
 
   <div class="grid gap-4 md:grid-cols-2">
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Ideas for you</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Ideas for you</div>
       <div class="mt-2 divide-y divide-line text-[12px]">
         <button data-idea="full" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Run a full smoke + validation audit</button>
         <button data-idea="a11y" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Check accessibility and 390px reflow</button>
@@ -472,20 +464,20 @@
       </div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Connect your tools</div>
-      <div class="mt-2 divide-y divide-line text-[12.5px]">
-        <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">CI</span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
-        <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2.5 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">M</span>MCP server</span><span class="font-mono text-[10px] text-slate-600">Open →</span></button>
-        <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">{ }</span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
-        <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 place-items-center rounded border border-line text-[10px]">?</span>Docs</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+      <div class="text-[10.5px] font-medium text-slate-500">Connect your tools</div>
+      <div class="mt-2 divide-y divide-line text-[13px]">
+        <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+        <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2.5 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>MCP server</span><span class="font-mono text-[10px] text-slate-600">Open →</span></button>
+        <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+        <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Docs</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
       </div>
     </div>
   </div>
 
   <div>
     <div class="flex items-center justify-between">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Recent runs</div>
-      <button data-view="console" class="font-mono text-[10px] text-slate-500 hover:text-accent">open results →</button>
+      <div class="text-[10.5px] font-medium text-slate-500">Recent runs</div>
+      <button data-view="console" class="font-mono text-[10px] text-slate-500 hover:text-accent">Results →</button>
     </div>
     <div id="ov-runs" class="mt-3 divide-y divide-line border-y border-line text-[12px] text-slate-600">Loading…</div>
   </div>
@@ -495,7 +487,7 @@
 <section id="view-section" class="view-hidden mx-auto max-w-[1080px] space-y-6 px-5 py-8">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <div id="section-eyebrow" class="font-mono text-[10px] uppercase tracking-[0.14em] text-accent/80">Workspace</div>
+      <div id="section-eyebrow" class="text-[10.5px] font-medium text-accent/80">Workspace</div>
       <h1 id="section-title" class="mt-2 font-display text-[32px] tracking-[-0.03em]">—</h1>
       <p id="section-sub" class="mt-1.5 text-[13px] text-slate-500"></p>
     </div>
@@ -509,14 +501,14 @@
   <!-- history -->
   <aside class="order-3 lg:order-1 space-y-3">
     <div class="flex items-center justify-between">
-      <h2 class="text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Run history</h2>
+      <h2 class="text-[11px] font-medium text-slate-500">Run history</h2>
       <button id="refresh-history" class="text-[11px] text-slate-500 hover:text-accent">refresh</button>
     </div>
     <div id="history" class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
       <div class="text-xs text-slate-600">No runs yet.</div>
     </div>
     <div class="border-l border-line pl-3 text-[10px] leading-relaxed text-slate-600">
-      <div class="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">pipeline</div>
+      <div class="mb-1 text-[10.5px] font-medium text-slate-500">pipeline</div>
       crawl → recall → plan → execute → heal → report
     </div>
   </aside>
@@ -526,21 +518,21 @@
     <section id="audit-panel" class="rounded-xl border border-line bg-panel/70 p-4 fade-in">
       <div class="mb-3 flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <div class="text-[12px] font-semibold text-slate-200">New audit</div>
+          <div class="text-[12px] font-medium text-slate-200">New audit</div>
           <div id="audit-summary" class="mt-0.5 truncate text-[10.5px] text-slate-500">Enter a URL to start.</div>
         </div>
         <button type="button" id="audit-toggle" class="shrink-0 rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Collapse</button>
       </div>
       <form id="audit-form" class="space-y-3">
         <div class="flex flex-wrap items-center gap-1.5" id="product-tabs">
-          <button type="button" data-product="web" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Web</button>
-          <button type="button" data-product="api" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">API</button>
-          <button type="button" data-product="mobile" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Mobile</button>
-          <button type="button" data-product="pr" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">PR</button>
-          <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[11.5px]">Voice</button>
+          <button type="button" data-product="web" class="prod-tab rounded border px-2.5 py-1 text-[12px]">Web</button>
+          <button type="button" data-product="api" class="prod-tab rounded border px-2.5 py-1 text-[12px]">API</button>
+          <button type="button" data-product="mobile" class="prod-tab rounded border px-2.5 py-1 text-[12px]">Mobile</button>
+          <button type="button" data-product="pr" class="prod-tab rounded border px-2.5 py-1 text-[12px]">PR</button>
+          <button type="button" data-product="voice" class="prod-tab rounded border px-2.5 py-1 text-[12px]">Voice</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">Start with</span>
+          <span class="text-[10.5px] font-medium text-slate-500">Start with</span>
           <button type="button" class="starter-chip" data-starter="flow">User flow</button>
           <button type="button" class="starter-chip" data-starter="auth">Auth &amp; forms</button>
           <button type="button" class="starter-chip" data-starter="mobile">Mobile layout</button>
@@ -548,37 +540,37 @@
           <button type="button" class="starter-chip" data-starter="cases">Existing tests</button>
         </div>
         <div id="device-wrap" class="hidden">
-          <label for="device-select" class="text-[10px] uppercase tracking-wider text-slate-500">Device preset</label>
-          <select id="device-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
+          <label for="device-select" class="text-[10.5px] font-medium text-slate-500">Device preset</label>
+          <select id="device-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/60 focus:outline-none"></select>
         </div>
         <div id="app-wrap" class="hidden">
-          <label for="app-select" class="text-[10px] uppercase tracking-wider text-slate-500">Application</label>
-          <select id="app-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px] focus:border-accent/60 focus:outline-none"></select>
+          <label for="app-select" class="text-[10.5px] font-medium text-slate-500">Application</label>
+          <select id="app-select" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/60 focus:outline-none"></select>
         </div>
-        <div id="depth-wrap" class="flex w-fit items-center gap-2 text-[11.5px] text-slate-400">
+        <div id="depth-wrap" class="flex w-fit items-center gap-2 text-[12px] text-slate-400">
           <span>Crawl depth</span>
-          <select id="depth" class="h-8 rounded border border-line bg-ink px-2 text-[11.5px] text-slate-300 focus:border-accent/60 focus:outline-none">
+          <select id="depth" class="h-8 rounded border border-line bg-ink px-2 text-[12px] text-slate-300 focus:border-accent/60 focus:outline-none">
             <option value="1">1 · page only</option>
             <option value="2" selected>2 · follow links</option>
             <option value="3">3 · two hops</option>
           </select>
         </div>
         <div id="auth-wrap" class="rounded-lg border border-line bg-panel/30 p-3">
-          <label class="flex cursor-pointer items-center gap-2 text-[11.5px] text-slate-300">
+          <label class="flex cursor-pointer items-center gap-2 text-[12px] text-slate-300">
             <input id="auth-enabled" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" />
             Sign in before auditing
           </label>
           <div id="auth-fields" class="mt-3 hidden space-y-3">
             <div>
-              <label for="auth-url" class="text-[10px] uppercase tracking-wider text-slate-500">Login URL <span class="normal-case tracking-normal text-slate-600">(optional, defaults to target)</span></label>
-              <input id="auth-url" type="url" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
+              <label for="auth-url" class="text-[10.5px] font-medium text-slate-500">Login URL <span class="normal-case tracking-normal text-slate-600">(optional, defaults to target)</span></label>
+              <input id="auth-url" type="url" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" />
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
-              <div><label for="auth-username" class="text-[10px] uppercase tracking-wider text-slate-500">Username / email</label><input id="auth-username" name="auth_username" autocomplete="off" placeholder="" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-              <div><label for="auth-password" class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="auth-password" name="auth_password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
+              <div><label for="auth-username" class="text-[10.5px] font-medium text-slate-500">Username / email</label><input id="auth-username" name="auth_username" autocomplete="off" placeholder="" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+              <div><label for="auth-password" class="text-[10.5px] font-medium text-slate-500">Password</label><input id="auth-password" name="auth_password" type="password" autocomplete="new-password" placeholder="••••••••" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
             </div>
             <details class="rounded border border-line/70 px-3 py-2">
-              <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Selector overrides</summary>
+              <summary class="cursor-pointer text-[10.5px] font-medium text-slate-500">Selector overrides</summary>
               <div class="mt-2 grid gap-2 sm:grid-cols-3">
                 <input id="auth-user-sel" placeholder="#email" class="h-9 rounded border border-line bg-ink px-2 font-mono text-[10.5px]" />
                 <input id="auth-pass-sel" placeholder="#password" class="h-9 rounded border border-line bg-ink px-2 font-mono text-[10.5px]" />
@@ -589,46 +581,46 @@
             <p class="text-[10.5px] text-slate-600">Used for this run only; the password is removed from the run record when it finishes.</p>
           </div>
         </div>
-        <label id="admin-login-wrap" class="hidden w-fit cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel/30 px-3 py-2 text-[11.5px] text-slate-300">
+        <label id="admin-login-wrap" class="hidden w-fit cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel/30 px-3 py-2 text-[12px] text-slate-300">
           <input id="use-admin" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" />
           Sign in as workspace admin
         </label>
         <details id="config-wrap" class="rounded-lg border border-line bg-panel/30 px-3 py-2">
-          <summary class="cursor-pointer font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">Advanced config (JSON)</summary>
+          <summary class="cursor-pointer text-[10.5px] font-medium text-slate-500">Advanced config (JSON)</summary>
           <textarea id="config" rows="3" class="mt-2 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[11px] focus:border-accent/70 focus:outline-none"></textarea>
         </details>
         <div class="space-y-3">
           <div>
-            <label for="url" class="text-[10px] uppercase tracking-wider text-slate-500">Page to audit <span class="normal-case tracking-normal text-slate-600">(optional if a login URL is set)</span></label>
+            <label for="url" class="text-[10.5px] font-medium text-slate-500">Page to audit <span class="normal-case tracking-normal text-slate-600">(optional if a login URL is set)</span></label>
             <input id="url" type="url" placeholder="https://staging.yourapp.com"
               class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 font-mono text-[13px] placeholder:text-slate-600 focus:border-accent/70 focus:outline-none" />
           </div>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem] items-end">
             <div>
-              <label for="role" class="text-[10px] uppercase tracking-wider text-slate-500">Role / state</label>
+              <label for="role" class="text-[10.5px] font-medium text-slate-500">Role / state</label>
               <input id="role" type="text" value="guest" placeholder="guest"
                 class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/70 focus:outline-none" />
             </div>
             <div>
-              <label for="maxcases" class="text-[10px] uppercase tracking-wider text-slate-500">Max cases</label>
+              <label for="maxcases" class="text-[10.5px] font-medium text-slate-500">Max cases</label>
               <input id="maxcases" type="number" min="3" max="30" value="15"
                 class="mt-1 h-11 w-full rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/70 focus:outline-none" />
             </div>
             <div class="col-span-2 sm:col-span-1">
               <button id="run-btn" type="submit"
-                class="h-11 w-full rounded bg-accent text-[13px] font-semibold text-slate-950 transition hover:bg-[#d8ef5f] disabled:cursor-not-allowed disabled:opacity-50">
+                class="h-11 w-full rounded bg-accent text-[13px] font-medium text-slate-950 transition-colors hover:bg-[#d8ef5f] disabled:cursor-not-allowed disabled:opacity-50">
                 Run audit
               </button>
             </div>
           </div>
         </div>
         <div>
-          <label for="context" class="text-[10px] uppercase tracking-wider text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
+          <label for="context" class="text-[10.5px] font-medium text-slate-500">Business context / acceptance criteria <span class="text-slate-600 normal-case tracking-normal">(optional)</span></label>
           <textarea id="context" rows="2" placeholder="e.g. B2B SaaS signup + onboarding + contact form. Focus on validation and error states."
             class="mt-1 w-full bg-ink border border-line rounded-lg px-3 py-2 text-xs placeholder:text-slate-600 focus:outline-none focus:border-accent/70 resize-y"></textarea>
         </div>
         <details id="cases-wrap" class="rounded-lg border border-line bg-panel/30 px-3 py-2">
-          <summary class="cursor-pointer font-mono text-[9.5px] text-slate-500">Existing test cases (JSON, optional)</summary>
+          <summary class="cursor-pointer font-mono text-[10px] text-slate-500">Existing test cases (JSON, optional)</summary>
           <textarea id="cases-json" rows="3" placeholder='[{"title":"Login rejects empty password","route":"/login","priority":"P1","steps":["Click Login"],"assertions":["Validation message appears"]}]'
             class="mt-2 w-full rounded border border-line bg-ink px-3 py-2 font-mono text-[10.5px] focus:border-accent/70 focus:outline-none"></textarea>
           <p class="mt-1.5 text-[10px] text-slate-600">Imported cases run first. Zentriq never deletes or silently rewrites them; the optimization report only suggests changes.</p>
@@ -636,7 +628,7 @@
       </form>
       <div id="status-line" class="mt-3 text-xs text-slate-500">Ready. Enter a staging URL to generate and execute a QA matrix.</div>
       <div id="demo-strip" class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-[10.5px] text-slate-500">
-        <span class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600">Demo</span>
+        <span class="text-[10.5px] font-medium text-slate-500">Demo</span>
         <span>No key or audit needed — open a captured run:</span>
         <button type="button" data-demo="mobile" class="starter-chip">Mobile audit</button>
         <button type="button" data-demo="pr" class="starter-chip">PR regression</button>
@@ -648,7 +640,7 @@
     </section>
 
     <!-- phases -->
-    <section id="phases" class="hidden items-center gap-2 flex-wrap font-mono text-[10px] uppercase tracking-[0.12em]">
+    <section id="phases" class="hidden items-center gap-2 flex-wrap font-mono text-[10.5px] text-slate-500">
       <span data-phase="crawl" class="phase" data-state="idle">crawl</span>
       <span class="text-line/80">/</span>
       <span data-phase="rag" class="phase" data-state="idle">recall</span>
@@ -665,18 +657,18 @@
 
     <!-- metrics -->
     <section id="metrics" class="hidden">
-      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded border border-line bg-panel/50 px-3.5 py-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-        <span class="flex items-baseline gap-1.5">cases <b id="m-total" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded border border-line bg-panel/50 px-3.5 py-2.5 font-mono text-[10px] text-slate-500">
+        <span class="flex items-baseline gap-1.5">cases <b id="m-total" class="tnum text-[13px] font-medium text-slate-200">0</b></span>
         <span class="h-3 w-px bg-line"></span>
-        <span class="flex items-baseline gap-1.5">pass <b id="m-pass" class="tnum text-[13px] font-semibold text-emerald-400">0</b></span>
-        <span class="flex items-baseline gap-1.5">fail <b id="m-fail" class="tnum text-[13px] font-semibold text-rose-400">0</b></span>
-        <span class="flex items-baseline gap-1.5">blocked <b id="m-blocked" class="tnum text-[13px] font-semibold text-amber-400">0</b></span>
-        <span class="flex items-baseline gap-1.5">healed <b id="m-healed" class="tnum text-[13px] font-semibold text-sky-300">0</b></span>
+        <span class="flex items-baseline gap-1.5">pass <b id="m-pass" class="tnum text-[13px] font-medium text-emerald-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">fail <b id="m-fail" class="tnum text-[13px] font-medium text-rose-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">blocked <b id="m-blocked" class="tnum text-[13px] font-medium text-amber-400">0</b></span>
+        <span class="flex items-baseline gap-1.5">healed <b id="m-healed" class="tnum text-[13px] font-medium text-accent">0</b></span>
         <span class="h-3 w-px bg-line"></span>
-        <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-semibold text-slate-200">0</b></span>
-        <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-semibold text-slate-200">$0</b></span>
-        <span id="m-gate" class="hidden items-baseline gap-1.5">pr gate <b id="m-gate-val" class="tnum text-[13px] font-semibold text-rose-400">-</b></span>
-        <span id="m-planner" class="hidden items-baseline gap-1.5" title="">planner <b id="m-planner-val" class="tnum text-[13px] font-semibold text-amber-300">heuristic</b></span>
+        <span class="flex items-baseline gap-1.5">tokens <b id="m-tokens" class="tnum text-[13px] font-medium text-slate-200">0</b></span>
+        <span class="flex items-baseline gap-1.5">cost <b id="m-cost" class="tnum text-[13px] font-medium text-slate-200">$0</b></span>
+        <span id="m-gate" class="hidden items-baseline gap-1.5">pr gate <b id="m-gate-val" class="tnum text-[13px] font-medium text-rose-400">-</b></span>
+        <span id="m-planner" class="hidden items-baseline gap-1.5" title="">planner <b id="m-planner-val" class="tnum text-[13px] font-medium text-amber-300">heuristic</b></span>
         <span id="progress-label" class="ml-auto font-mono text-[10px] text-slate-500">0 / 0</span>
       </div>
       <div class="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-line/50">
@@ -687,7 +679,7 @@
     <!-- results -->
     <section id="results" class="hidden rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex flex-wrap items-center gap-2">
-        <h2 class="text-sm font-semibold">Run steps</h2>
+        <h2 class="text-sm font-medium">Run steps</h2>
         <span id="run-chip" class="text-[10px] font-mono text-slate-500"></span>
         <span id="live-chip" class="hidden items-center gap-1.5 font-mono text-[10px] text-accent"><span class="h-1.5 w-1.5 rounded-full bg-accent pulse-dot"></span><span id="live-elapsed">live 00:00</span></span>
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
@@ -729,7 +721,7 @@
   <aside class="order-2 lg:order-3 lg:col-span-2 min-[1360px]:col-span-1 space-y-3 min-w-0">
     <div class="rounded-xl border border-line bg-panel/70 overflow-hidden">
       <div class="flex border-b border-line text-[11px]">
-        <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-semibold text-accent border-b-2 border-accent bg-ink/40">Assessment</button>
+        <button id="tab-inspector" class="tab flex-1 px-3 py-2.5 font-medium text-accent border-b-2 border-accent bg-ink/40">Assessment</button>
         <button id="tab-log" class="tab flex-1 px-3 py-2.5 text-slate-500 hover:text-slate-300">Run log <span id="log-count" class="text-slate-600"></span></button>
       </div>
 
@@ -737,7 +729,7 @@
         <div id="inspector-empty" class="text-xs text-slate-600 leading-relaxed">
           Select a run step to open its assessment report and evidence.
           <div class="mt-3 rounded-lg border border-line bg-ink/60 p-3">
-            <div class="text-slate-400 font-semibold mb-1">Self-healing policy</div>
+            <div class="text-slate-400 font-medium mb-1">Self-healing policy</div>
             One bounded retry, locator drift only. Guardrails block destructive actions (delete, logout, checkout, purchase).
           </div>
         </div>
@@ -751,8 +743,8 @@
   <!-- inspection drawer -->
   <section id="inspection-drawer" class="col-span-full rounded-xl border border-line bg-panel/70 overflow-hidden" data-open="false">
     <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
-      <button id="drawer-toggle" type="button" class="flex items-center gap-2 text-[12px] font-semibold text-slate-200 hover:text-accent" aria-expanded="false" aria-controls="drawer-body">
-        <span class="grid h-4 w-4 place-items-center rounded border border-line text-[9px] text-slate-500" id="drawer-chevron">▸</span>
+      <button id="drawer-toggle" type="button" class="flex items-center gap-2 text-[12px] font-medium text-slate-200 hover:text-accent" aria-expanded="false" aria-controls="drawer-body">
+        <span class="grid h-4 w-4 place-items-center rounded border border-line text-[10px] text-slate-500" id="drawer-chevron">▸</span>
         Inspection
       </button>
       <span id="drawer-context" class="min-w-0 truncate font-mono text-[10px] text-slate-500">No run selected</span>
@@ -775,28 +767,28 @@
 <section id="view-cicd" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-accent">Delivery gate</div>
-      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">CI/CD pipeline export</h2>
+      <div class="text-[10.5px] font-medium text-accent">Delivery gate</div>
+      <h2 class="font-display text-2xl font-medium tracking-tight mt-1">CI/CD pipeline export</h2>
       <p class="text-xs text-slate-500 mt-1">Every run ships a pytest suite and a GitHub Actions gate. P0/P1 regressions block the merge.</p>
     </div>
-    <button id="cicd-refresh" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-300 hover:border-accent/50 transition">Refresh</button>
+    <button id="cicd-refresh" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-300 hover:border-accent/50 transition-colors">Refresh</button>
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
     <div class="rounded-xl border border-line bg-panel p-4">
-      <div class="text-[10px] uppercase tracking-wider text-slate-500">Latest run</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Latest run</div>
       <div id="cicd-run" class="mt-1 font-mono text-sm text-slate-300 truncate">—</div>
     </div>
     <div class="rounded-xl border border-line bg-panel p-4">
-      <div class="text-[10px] uppercase tracking-wider text-rose-400">P0 failures</div>
-      <div id="cicd-p0" class="tnum mt-1 text-2xl font-bold text-rose-400">—</div>
+      <div class="text-[10.5px] font-medium text-rose-400">P0 failures</div>
+      <div id="cicd-p0" class="tnum mt-1 text-2xl font-medium text-rose-400">—</div>
     </div>
     <div class="rounded-xl border border-line bg-panel p-4">
-      <div class="text-[10px] uppercase tracking-wider text-amber-300">P1 failures</div>
-      <div id="cicd-p1" class="tnum mt-1 text-2xl font-bold text-amber-300">—</div>
+      <div class="text-[10.5px] font-medium text-amber-300">P1 failures</div>
+      <div id="cicd-p1" class="tnum mt-1 text-2xl font-medium text-amber-300">—</div>
     </div>
     <div class="rounded-xl border border-line bg-panel p-4">
-      <div class="text-[10px] uppercase tracking-wider text-slate-500">Gate result</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Gate result</div>
       <div id="cicd-gate" class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono px-2 py-0.5 rounded border border-line text-slate-400">—</div>
     </div>
   </div>
@@ -805,13 +797,13 @@
     <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between gap-3">
         <div class="font-mono text-[11px] text-accent truncate">.github/workflows/zentriq.yml</div>
-        <button id="cicd-copy" class="shrink-0 text-[11px] text-slate-400 hover:text-accent transition">copy</button>
+        <button id="cicd-copy" class="shrink-0 text-[11px] text-slate-400 hover:text-accent transition-colors">copy</button>
       </div>
       <pre id="cicd-yaml" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto max-h-[54vh] leading-relaxed">Select a completed run to load its generated workflow…</pre>
     </div>
     <div class="space-y-4">
       <div class="rounded-xl border border-line bg-panel p-4">
-        <div class="text-xs font-semibold">Gate policy</div>
+        <div class="text-xs font-medium">Gate policy</div>
         <ul class="mt-3 space-y-2 text-[11px] text-slate-500">
           <li class="flex items-center gap-2"><span class="font-mono text-rose-400 w-6">P0</span> failure blocks merge</li>
           <li class="flex items-center gap-2"><span class="font-mono text-amber-300 w-6">P1</span> failure blocks merge</li>
@@ -822,7 +814,7 @@
       </div>
       <div class="rounded-xl border border-line bg-panel p-4">
         <div class="flex items-center justify-between mb-2">
-          <div class="text-xs font-semibold">Recent runs</div>
+          <div class="text-xs font-medium">Recent runs</div>
           <span class="text-[10px] text-slate-600">click to load</span>
         </div>
         <div id="cicd-runs" class="space-y-2 text-[11px] text-slate-600">No runs yet.</div>
@@ -835,18 +827,18 @@
 <section id="view-mcp" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-accent">Agent interface</div>
-      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">MCP server</h2>
+      <div class="text-[10.5px] font-medium text-accent">Agent interface</div>
+      <h2 class="font-display text-2xl font-medium tracking-tight mt-1">MCP server</h2>
       <p class="text-xs text-slate-500 mt-1">Expose audits to Claude Code, Cursor or OpenCode as Model Context Protocol tools.</p>
     </div>
     <span class="px-2.5 py-1 rounded border border-accent/30 bg-accent/10 text-accent font-mono text-[11px]">HTTP · Streamable</span>
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Transport</div><div class="mt-1 font-mono text-sm">Streamable HTTP</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Tools</div><div class="tnum mt-1 text-2xl font-bold">3</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Auth</div><div class="mt-1 font-mono text-[11px] text-slate-300">Bearer API key</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Endpoint</div><div class="mt-1 font-mono text-[11px] text-slate-300 truncate" id="mcp-base">/mcp</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Transport</div><div class="mt-1 font-mono text-sm">Streamable HTTP</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Tools</div><div class="tnum mt-1 text-2xl font-medium">3</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Auth</div><div class="mt-1 font-mono text-[11px] text-slate-300">Bearer API key</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Endpoint</div><div class="mt-1 font-mono text-[11px] text-slate-300 truncate" id="mcp-base">/mcp</div></div>
   </div>
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
@@ -890,8 +882,8 @@
     <div class="space-y-4">
       <div class="rounded-xl border border-line bg-panel overflow-hidden">
         <div class="px-4 py-3 border-b border-line flex items-center justify-between">
-          <div class="text-xs font-semibold">Client config</div>
-          <button id="mcp-copy" class="text-[11px] text-slate-400 hover:text-accent transition">copy</button>
+          <div class="text-xs font-medium">Client config</div>
+          <button id="mcp-copy" class="text-[11px] text-slate-400 hover:text-accent transition-colors">copy</button>
         </div>
         <pre id="mcp-config" class="p-4 text-[11px] font-mono text-slate-300 overflow-auto leading-relaxed">{
   "mcpServers": {
@@ -905,7 +897,7 @@
 }</pre>
       </div>
       <div class="rounded-xl border border-line bg-panel p-4 text-[11px] text-slate-500 leading-relaxed">
-        <div class="text-slate-300 font-semibold mb-1">Hosted endpoint</div>
+        <div class="text-slate-300 font-medium mb-1">Hosted endpoint</div>
         <span class="font-mono text-slate-300">POST /mcp</span> accepts Streamable HTTP with <span class="font-mono text-slate-300">Authorization: Bearer &lt;workspace key&gt;</span>. Running from the repo? <span class="font-mono text-slate-300">zentriq mcp</span> still works over stdio.
       </div>
     </div>
@@ -916,34 +908,34 @@
 <section id="view-memory" class="view-hidden max-w-[1280px] mx-auto px-5 py-6 space-y-4">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <div class="text-[10px] uppercase tracking-widest text-accent">RAG</div>
-      <h2 class="font-display text-2xl font-bold tracking-tight mt-1">Defect memory</h2>
+      <div class="text-[10.5px] font-medium text-accent">RAG</div>
+      <h2 class="font-display text-2xl font-medium tracking-tight mt-1">Defect memory</h2>
       <p class="text-xs text-slate-500 mt-1">Failures, healed locators and testability findings recalled per workspace and domain before planning.</p>
     </div>
     <form id="memory-form" class="flex w-full sm:w-auto gap-2">
       <input id="memory-query" placeholder="login validation, checkout error, 401…" class="w-full sm:w-72 bg-ink border border-line rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-accent/60" />
-      <button class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Search</button>
+      <button class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-medium">Search</button>
     </form>
   </div>
 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Memories</div><div id="mem-total" class="tnum mt-1 text-2xl font-bold">0</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Retrieved</div><div id="mem-retrieved" class="tnum mt-1 text-2xl font-bold">0</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Best similarity</div><div id="mem-sim" class="tnum mt-1 text-2xl font-bold">—</div></div>
-    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">Domains</div><div id="mem-domains" class="tnum mt-1 text-2xl font-bold">0</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Memories</div><div id="mem-total" class="tnum mt-1 text-2xl font-medium">0</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Retrieved</div><div id="mem-retrieved" class="tnum mt-1 text-2xl font-medium">0</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Best similarity</div><div id="mem-sim" class="tnum mt-1 text-2xl font-medium">—</div></div>
+    <div class="rounded-xl border border-line bg-panel p-4"><div class="text-[10.5px] font-medium text-slate-500">Domains</div><div id="mem-domains" class="tnum mt-1 text-2xl font-medium">0</div></div>
   </div>
 
   <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-4">
     <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between">
-        <div class="text-xs font-semibold">Retrieved records</div>
+        <div class="text-xs font-medium">Retrieved records</div>
         <span id="mem-meta" class="text-[10px] font-mono text-slate-600"></span>
       </div>
       <div id="mem-results" class="p-4 space-y-2 text-[11px] text-slate-600">Run a search to inspect the workspace memory.</div>
     </div>
     <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between">
-        <div class="text-xs font-semibold">Prompt injection block</div>
+        <div class="text-xs font-medium">Prompt injection block</div>
         <span class="text-[10px] text-slate-600">exact planner input</span>
       </div>
       <pre id="mem-injection" class="p-4 text-[10px] font-mono text-slate-400 overflow-auto max-h-[48vh] leading-relaxed whitespace-pre-wrap">—</pre>
@@ -955,7 +947,7 @@
 <!-- key modal -->
 <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
   <div class="w-full max-w-md rounded-xl border border-line bg-panel p-5 space-y-3">
-    <div class="text-sm font-semibold">Workspace API key</div>
+    <div class="text-sm font-medium">Workspace API key</div>
     <p class="text-xs text-slate-500">Stored in this browser only. Use the bootstrap key from <span class="font-mono">.env</span> (<span class="font-mono">ZENTRIQ_BOOTSTRAP_API_KEY</span>) or provision a workspace.</p>
     <form onsubmit="return false" class="block">
       <label for="key-input" class="sr-only">Workspace API key</label>
@@ -965,7 +957,7 @@
     <div class="flex flex-wrap items-center justify-end gap-2">
       <button id="key-demo" type="button" class="mr-auto px-3 py-2 rounded-lg border border-accent/40 text-xs text-accent hover:bg-accent/10">Explore the demo</button>
       <button id="key-cancel" class="px-3 py-2 rounded-lg border border-line text-xs text-slate-400">Cancel</button>
-      <button id="key-save" class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-bold">Save &amp; connect</button>
+      <button id="key-save" class="px-3 py-2 rounded-lg bg-accent text-slate-950 text-xs font-medium">Save &amp; connect</button>
     </div>
   </div>
 </div>
@@ -974,10 +966,10 @@
   <div class="w-full max-w-lg space-y-3 rounded-xl border border-line bg-panel p-5">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <div class="text-sm font-semibold">Ask Zentriq</div>
-        <div id="ask-question" class="mt-1 text-[11.5px] text-slate-500"></div>
+        <div class="text-sm font-medium">Ask Zentriq</div>
+        <div id="ask-question" class="mt-1 text-[12px] text-slate-500"></div>
       </div>
-      <button id="ask-close" class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500 hover:text-slate-200">close</button>
+      <button id="ask-close" class="font-mono text-[10px] text-slate-500 hover:text-slate-200">close</button>
     </div>
     <div id="ask-suggestions" class="flex flex-wrap gap-1.5">
       <button data-ask="What can Zentriq do?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">What can it do?</button>
@@ -985,8 +977,8 @@
       <button data-ask="Why Zentriq instead of scripted Playwright suites, manual QA or hosted AI QA?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">Why Zentriq?</button>
       <button data-ask="How do I test a logged-in admin flow?" class="rounded border border-line px-2 py-1 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-accent">Admin login</button>
     </div>
-    <div id="ask-answer" class="whitespace-pre-wrap text-[12.5px] leading-6 text-slate-300"></div>
-    <div id="ask-model" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600"></div>
+    <div id="ask-answer" class="whitespace-pre-wrap text-[13px] leading-6 text-slate-300"></div>
+    <div id="ask-model" class="text-[10.5px] font-medium text-slate-500"></div>
   </div>
 </div>
 
@@ -1162,12 +1154,12 @@ async function loadHistory() {
   };
   el.innerHTML = data.runs.map((r) => {
     const { dot, when, summary } = runMeta(r);
-    return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition">
+    return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition-colors">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
         <span class="truncate text-[10px] text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
       </div>
-      <div class="mt-1 flex items-center justify-between gap-2 whitespace-nowrap pl-3.5 font-mono text-[9px] text-slate-600">
+      <div class="mt-1 flex items-center justify-between gap-2 whitespace-nowrap pl-3.5 font-mono text-[10px] text-slate-600">
         <span>${esc(when)}</span>
         <span>${esc(summary)}</span>
       </div>
@@ -1608,7 +1600,7 @@ function statusBadge(status, healed) {
   const [dot, text] = map[status] || map.NOT_RUN;
   const label = status === "NOT_RUN" ? "Not run" : status.charAt(0) + status.slice(1).toLowerCase();
   const healedLabel = healed
-    ? `<span class="font-mono text-[9px] text-sky-400/80">${status === "PASS" ? "healed" : "heal tried"}</span>`
+    ? `<span class="font-mono text-[10px] text-accent/80">${status === "PASS" ? "healed" : "heal tried"}</span>`
     : "";
   return `<span class="inline-flex flex-col items-start gap-0.5">` +
     `<span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide ${text}">` +
@@ -1619,7 +1611,7 @@ function statusBadge(status, healed) {
 
 function priorityBadge(p) {
   const c = p === "P0" ? "text-rose-400" : p === "P1" ? "text-amber-300" : p === "P2" ? "text-sky-300" : "text-slate-400";
-  return `<span class="font-bold ${c}">${esc(p)}</span>`;
+  return `<span class="font-medium ${c}">${esc(p)}</span>`;
 }
 
 function runCounts() {
@@ -1850,11 +1842,11 @@ async function showCase(tc) {
       ${tc.preconditions ? `<div><span class="text-slate-500">Preconditions</span> <span class="text-slate-300">${esc(tc.preconditions)}</span></div>` : ""}
     </div>
     <div>
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Steps</div>
+      <div class="text-[10.5px] font-medium text-slate-500 mb-1">Steps</div>
       <ol class="text-[11px] text-slate-300 space-y-1 leading-relaxed">${steps || "<li class='text-slate-600'>—</li>"}</ol>
     </div>
     ${shot ? `<div>
-      <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Captured screenshot</div>
+      <div class="text-[10.5px] font-medium text-slate-500 mb-1">Captured screenshot</div>
       <div class="shot-card"><img data-shot="${esc(shot)}" alt="captured screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback">Screenshot unavailable for this step.</div></div>
     </div>` : ""}
   `;
@@ -1921,7 +1913,7 @@ function eventTone(ev) {
     return status === "FAIL" ? "text-rose-400" : status === "BLOCKED" ? "text-amber-300" : "text-emerald-400";
   }
   if (ev.type === "run_failed") return "text-rose-400";
-  if (ev.type === "heal") return "text-sky-300";
+  if (ev.type === "heal") return "text-accent";
   if (ev.type === "artifacts" || ev.type === "run_completed") return "text-emerald-300";
   if (ev.type === "warning" || ev.type === "case_retry" || ev.type === "security_alert") return "text-amber-300";
   return "text-slate-400";
@@ -2100,8 +2092,8 @@ function renderMobilePreview() {
        ${(mobile.samples || []).length ? `<div class="mobile-finding">Samples: ${esc((mobile.samples || []).slice(0, 4).join(", "))}</div>` : ""}`
     : `<div class="mobile-finding">Viewport metrics were not captured for this step.</div>`;
   preview.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2">
-      <div class="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">Mobile preview</div>
-      <span class="font-mono text-[9px] text-slate-500">${esc(tc.id)}</span>
+      <div class="font-mono text-[10px] tracking-[0.12em] text-slate-500 ">Mobile preview</div>
+      <span class="font-mono text-[10px] text-slate-500">${esc(tc.id)}</span>
     </div>
     <div class="phone-shell"><div class="phone-notch"></div><div class="phone-screen">
       ${shot ? `<img data-shot="${esc(shot)}" alt="mobile screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback" style="display:none;padding:16px;text-align:center;font-size:10px;color:#737373">Screenshot unavailable for this step.</div>` : `<div class="phone-placeholder">No screenshot captured for this step.</div>`}
@@ -2227,7 +2219,7 @@ function drawerShots(tc) {
     cards.push(`<div class="shot-card"><h4>Landing capture</h4><img data-artifact="landing" alt="landing page capture" loading="lazy" /><div class="shot-fallback">Landing capture is not available for this run.</div></div>`);
     const visualPct = S.run && S.run.stats ? S.run.stats.visual_diff_pct : null;
     if (visualPct !== undefined && visualPct !== null) {
-      cards.push(`<div class="shot-card"><h4>Visual diff · Δ ${esc(String(visualPct))}%</h4><img data-artifact="visual" alt="visual difference capture" loading="lazy" /><div class="shot-fallback">Visual diff image is not available.</div><div class="px-2 py-1.5 font-mono text-[9px] text-slate-500">baseline ${esc(String((S.run.stats && S.run.stats.visual_baseline) || "—"))}</div></div>`);
+      cards.push(`<div class="shot-card"><h4>Visual diff · Δ ${esc(String(visualPct))}%</h4><img data-artifact="visual" alt="visual difference capture" loading="lazy" /><div class="shot-fallback">Visual diff image is not available.</div><div class="px-2 py-1.5 font-mono text-[10px] text-slate-500">baseline ${esc(String((S.run.stats && S.run.stats.visual_baseline) || "—"))}</div></div>`);
     } else {
       cards.push('<div class="drawer-panel"><h4>Visual diff</h4><div class="text-[10.5px] text-slate-500">No visual diff baseline was captured for this run.</div></div>');
     }
@@ -2438,8 +2430,8 @@ if (demoExitBtn) demoExitBtn.onclick = () => { window.location.href = "/app"; };
 /* ---------- tabs / filters / downloads ---------- */
 function switchTab(name) {
   const inspector = name === "inspector";
-  $("#tab-inspector").className = `tab flex-1 px-3 py-2.5 ${inspector ? "font-semibold text-accent border-b-2 border-accent bg-ink/40" : "text-slate-500 hover:text-slate-300"}`;
-  $("#tab-log").className = `tab flex-1 px-3 py-2.5 ${inspector ? "text-slate-500 hover:text-slate-300" : "font-semibold text-accent border-b-2 border-accent bg-ink/40"}`;
+  $("#tab-inspector").className = `tab flex-1 px-3 py-2.5 ${inspector ? "font-medium text-accent border-b-2 border-accent bg-ink/40" : "text-slate-500 hover:text-slate-300"}`;
+  $("#tab-log").className = `tab flex-1 px-3 py-2.5 ${inspector ? "text-slate-500 hover:text-slate-300" : "font-medium text-accent border-b-2 border-accent bg-ink/40"}`;
   $("#pane-inspector").classList.toggle("hidden", !inspector);
   $("#pane-log").classList.toggle("hidden", inspector);
 }
@@ -2532,7 +2524,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
       const gateVal = document.getElementById("m-gate-val");
       if (gateVal) {
         gateVal.textContent = gate || "—";
-        gateVal.className = "tnum text-[13px] font-semibold " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
+        gateVal.className = "tnum text-[13px] font-medium " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
       }
     }
     $("#status-line").textContent = `Demo · ${label} · real captured run, no workspace key required.`;
@@ -2600,7 +2592,7 @@ async function loadRun(runId) {
       const gateVal = document.getElementById("m-gate-val");
       if (gateVal && gate) {
         gateVal.textContent = gate;
-        gateVal.className = "tnum text-[13px] font-semibold " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
+        gateVal.className = "tnum text-[13px] font-medium " + (gate === "BLOCKED" ? "text-rose-400" : "text-emerald-400");
       }
     }
     $("#status-line").textContent = `${run.status} · ${run.url} · ${run.elapsed_sec ?? "?"}s`;
@@ -2725,7 +2717,7 @@ async function loadCicd(force = false) {
     runsEl.innerHTML = runs.map((r) => {
       const c = r.counts || {};
       const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
-      return `<button data-gate="${esc(r.id)}" class="w-full flex items-center justify-between gap-2 rounded-lg border border-line/70 bg-ink/40 px-2.5 py-2 hover:border-accent/40 transition">
+      return `<button data-gate="${esc(r.id)}" class="w-full flex items-center justify-between gap-2 rounded-lg border border-line/70 bg-ink/40 px-2.5 py-2 hover:border-accent/40 transition-colors">
         <span class="truncate font-mono text-[10px] text-slate-300">${esc(r.id.slice(0, 8))} · ${esc((r.url || "").replace(/^https?:\/\//, "").slice(0, 26))}</span>
         <span class="shrink-0 font-mono text-[10px] ${tone}">${c.PASS || 0}P/${c.FAIL || 0}F</span>
       </button>`;
@@ -2830,17 +2822,17 @@ async function searchMemory(query) {
     resultsEl.innerHTML = rows.map((line) => {
       const m = parseMemory(line);
       const kindTone = m.kind === "failure" ? "text-rose-300 border-rose-500/30 bg-rose-500/10"
-        : m.kind === "heal" ? "text-sky-300 border-sky-500/30 bg-sky-500/10"
+        : m.kind === "heal" ? "text-accent border-accent/30 bg-accent/10"
         : m.kind === "testability" ? "text-amber-300 border-amber-500/30 bg-amber-500/10"
         : "text-slate-300 border-line bg-ink";
       return `<div class="rounded-lg border border-line bg-ink/50 p-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-1.5 py-0.5 rounded border font-mono text-[9px] uppercase ${kindTone}">${esc(m.kind)}</span>
+          <span class="px-1.5 py-0.5 rounded border text-[10px] font-medium ${kindTone}">${esc(m.kind)}</span>
           <span class="text-[11px] text-slate-200 font-medium">${esc(m.title)}</span>
           <span class="ml-auto font-mono text-[10px] text-slate-500">${m.sim != null ? m.sim.toFixed(2) : ""}</span>
         </div>
         <div class="mt-1.5 text-[11px] text-slate-500 leading-relaxed break-words">${esc(m.content)}</div>
-        ${m.domain ? `<div class="mt-1 font-mono text-[9px] text-slate-600">${esc(m.domain)}</div>` : ""}
+        ${m.domain ? `<div class="mt-1 font-mono text-[10px] text-slate-600">${esc(m.domain)}</div>` : ""}
       </div>`;
     }).join("");
   } catch (err) {
@@ -2857,7 +2849,7 @@ function checkStep(id, done) {
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = done ? "✓" : "·";
-  el.className = "grid h-4 w-4 place-items-center rounded-full text-[9px] " +
+  el.className = "grid h-4 w-4 place-items-center rounded-full text-[10px] " +
     (done ? "bg-accent text-ink" : "border border-line text-slate-600");
 }
 
@@ -2910,7 +2902,7 @@ function setProduct(name) {
   S.product = name;
   document.querySelectorAll(".prod-tab").forEach((b) => {
     const on = b.dataset.product === name;
-    b.className = "prod-tab rounded border px-2.5 py-1 text-[11.5px] " +
+    b.className = "prod-tab rounded border px-2.5 py-1 text-[12px] " +
       (on ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-slate-400 hover:text-slate-200");
   });
   const deviceWrap = document.getElementById("device-wrap");
@@ -3071,7 +3063,7 @@ function sectionTable(headers, rows, empty) {
   }
   return `<div class="overflow-x-auto rounded-lg border border-line bg-panel/40">
     <table class="w-full min-w-[640px] text-left">
-      <thead><tr class="border-b border-line">${headers.map((h) => `<th class="px-4 py-3 font-mono text-[9px] font-normal uppercase tracking-[0.12em] text-slate-600">${h}</th>`).join("")}</tr></thead>
+      <thead><tr class="border-b border-line">${headers.map((h) => `<th class="px-4 py-3 text-[10.5px] font-medium text-slate-500">${h}</th>`).join("")}</tr></thead>
       <tbody class="divide-y divide-line">${rows.join("")}</tbody>
     </table>
   </div>`;
@@ -3113,8 +3105,8 @@ const SETTINGS_TABS = [
 
 function settingsTabClass(active) {
   return active
-    ? "rounded border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11.5px] text-accent"
-    : "rounded border border-line px-2.5 py-1 text-[11.5px] text-slate-400 hover:text-slate-200";
+    ? "rounded border border-accent/40 bg-accent/10 px-2.5 py-1 text-[12px] text-accent"
+    : "rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:text-slate-200";
 }
 
 function settingsTabRow(active) {
@@ -3134,19 +3126,19 @@ async function renderSettingsReviews(panel) {
   panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Reviews</div>
-      <p class="mt-1 max-w-[600px] text-[11.5px] leading-5 text-slate-500">Rules applied to pull-request audits: skip paths that cannot be tested, and choose what lands on the PR.</p>
+      <p class="mt-1 max-w-[600px] text-[12px] leading-5 text-slate-500">Rules applied to pull-request audits: skip paths that cannot be tested, and choose what lands on the PR.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <label for="review-skip" class="text-[10px] uppercase tracking-wider text-slate-500">Skip paths (comma separated)</label>
-      <input id="review-skip" value="${esc((cfg.skip_paths || []).join(", "))}" placeholder="docs/, migrations/, .github/" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
-      <label for="review-mode" class="mt-4 block text-[10px] uppercase tracking-wider text-slate-500">PR comment mode</label>
-      <select id="review-mode" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">
+      <label for="review-skip" class="text-[10.5px] font-medium text-slate-500">Skip paths (comma separated)</label>
+      <input id="review-skip" value="${esc((cfg.skip_paths || []).join(", "))}" placeholder="docs/, migrations/, .github/" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" />
+      <label for="review-mode" class="mt-4 block text-[10.5px] font-medium text-slate-500">PR comment mode</label>
+      <select id="review-mode" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">
         <option value="summary">Summary + failures</option>
         <option value="failures">Only when there are failures</option>
         <option value="off">Do not comment</option>
       </select>
-      <button id="review-save" class="mt-4 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save rules</button>
-      <span id="review-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+      <button id="review-save" class="mt-4 h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save rules</button>
+      <span id="review-msg" class="ml-3 text-[10.5px] font-medium text-slate-500"></span>
     </div>
   </div>`;
   document.getElementById("review-mode").value = cfg.comment_mode || "summary";
@@ -3165,18 +3157,18 @@ async function renderSettingsLabels(panel) {
   const labels = (await api("/api/v1/labels")).labels || [];
   if (stalePanel(panel, token)) return;
   const rows = labels.map((l) => `<div class="flex items-center justify-between gap-3 px-4 py-3">
-    <span class="text-[12.5px] text-slate-200">${esc(l.name)}</span>
-    <button data-del-label="${esc(l.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+    <span class="text-[13px] text-slate-200">${esc(l.name)}</span>
+    <button data-del-label="${esc(l.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[640px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Labels</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Group runs and cases by team, flow or release.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Group runs and cases by team, flow or release.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No labels yet.</div>'}</div>
     <form id="label-form" class="flex gap-2">
       <input id="label-name" required placeholder="e.g. checkout" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
-      <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add label</button>
+      <button class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add label</button>
     </form>
   </div>`;
   panel.querySelectorAll("[data-del-label]").forEach((b) => b.onclick = async () => {
@@ -3203,11 +3195,11 @@ async function renderSettingsOsTools(panel) {
   if (stalePanel(panel, token)) return;
   const mailRows = (mailpit.messages || []).map((m) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <span class="text-[12.5px] text-slate-200">${esc(m.subject || "(no subject)")}</span>
-      <span class="font-mono text-[9.5px] text-slate-600">${esc((m.created || "").replace("T", " ").slice(0, 16))}</span>
+      <span class="text-[13px] text-slate-200">${esc(m.subject || "(no subject)")}</span>
+      <span class="font-mono text-[10px] text-slate-600">${esc((m.created || "").replace("T", " ").slice(0, 16))}</span>
     </div>
     <div class="text-[11px] text-slate-500">${esc(m.from || "unknown")} → ${esc(m.to || "inbox")}</div>
-    <div class="mt-1 text-[11.5px] leading-5 text-slate-400">${esc((m.snippet || "").slice(0, 240))}</div>
+    <div class="mt-1 text-[12px] leading-5 text-slate-400">${esc((m.snippet || "").slice(0, 240))}</div>
     <div class="mt-2 flex flex-wrap items-center gap-2">
       ${m.code ? `<button data-copy-text="${esc(m.code)}" class="rounded border border-accent/30 bg-accent/5 px-2 py-1 font-mono text-[10.5px] text-accent">OTP ${esc(m.code)} · copy</button>` : ""}
       ${m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener" class="rounded border border-line px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-accent/40">magic link</a>` : ""}
@@ -3215,22 +3207,22 @@ async function renderSettingsOsTools(panel) {
   </div>`).join("");
   const webhookRows = messages.map((m) => `<div class="px-4 py-3">
     <div class="flex items-baseline justify-between gap-3">
-      <span class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500">${esc(m.channel)}</span>
-      <span class="font-mono text-[9.5px] text-slate-600">${esc((m.received_at || "").replace("T", " ").slice(0, 16))}</span>
+      <span class="text-[10.5px] font-medium text-slate-500">${esc(m.channel)}</span>
+      <span class="font-mono text-[10px] text-slate-600">${esc((m.received_at || "").replace("T", " ").slice(0, 16))}</span>
     </div>
-    <div class="mt-1 text-[12.5px] text-slate-200">${esc(m.subject || "(no subject)")}</div>
+    <div class="mt-1 text-[13px] text-slate-200">${esc(m.subject || "(no subject)")}</div>
     <div class="text-[11px] text-slate-500">${esc(m.sender || "unknown sender")}</div>
-    <div class="mt-1 whitespace-pre-wrap text-[11.5px] leading-5 text-slate-400">${esc((m.body || "").slice(0, 400))}</div>
+    <div class="mt-1 whitespace-pre-wrap text-[12px] leading-5 text-slate-400">${esc((m.body || "").slice(0, 400))}</div>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[820px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">OS tools</div>
-      <p class="mt-1 max-w-[640px] text-[11.5px] leading-5 text-slate-500">Local email inbox for OTP and magic-link flows. Mailpit captures mail sent by your app; codes and links are extracted automatically.</p>
+      <p class="mt-1 max-w-[640px] text-[12px] leading-5 text-slate-500">Local email inbox for OTP and magic-link flows. Mailpit captures mail sent by your app; codes and links are extracted automatically.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Mailpit inbox</div>
+          <div class="text-[10.5px] font-medium text-slate-500">Mailpit inbox</div>
           <div class="mt-1 font-mono text-[10.5px] text-slate-400">SMTP mailpit:1025 · API ${esc(mailpit.configured ? "connected" : "not reachable")}</div>
         </div>
         <button id="mailpit-refresh" class="h-8 rounded border border-line px-3 text-[11px] text-slate-300 hover:border-accent/50">Refresh</button>
@@ -3238,15 +3230,15 @@ async function renderSettingsOsTools(panel) {
       <div class="mt-3 divide-y divide-line rounded border border-line bg-ink/30">${mailRows || `<div class="px-4 py-8 text-center text-[12px] text-slate-500">${mailpit.configured ? "Inbox is empty." : "Mailpit is not reachable from the app."}</div>`}</div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Inbound webhook (email / SMS)</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Inbound webhook (email / SMS)</div>
       <div class="mt-2 break-all font-mono text-[10.5px] text-slate-300">POST /api/v1/inbox/email &nbsp;|&nbsp; /api/v1/inbox/sms &nbsp;·&nbsp; header X-API-Key</div>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${webhookRows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No webhook messages yet.</div>'}</div>
     <form id="inbox-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label for="inbox-sender" class="text-[10px] uppercase tracking-wider text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-      <div><label for="inbox-subject" class="text-[10px] uppercase tracking-wider text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-      <div class="sm:col-span-2"><label for="inbox-body" class="text-[10px] uppercase tracking-wider text-slate-500">Body</label><textarea id="inbox-body" rows="2" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]">Code: 482913</textarea></div>
-      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Send test message</button></div>
+      <div><label for="inbox-sender" class="text-[10.5px] font-medium text-slate-500">Sender</label><input id="inbox-sender" value="qa@example.test" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="inbox-subject" class="text-[10.5px] font-medium text-slate-500">Subject</label><input id="inbox-subject" value="Your sign-in code" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div class="sm:col-span-2"><label for="inbox-body" class="text-[10.5px] font-medium text-slate-500">Body</label><textarea id="inbox-body" rows="2" class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[13px]">Code: 482913</textarea></div>
+      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Send test message</button></div>
     </form>
   </div>`;
   document.getElementById("mailpit-refresh").onclick = () => renderSettingsOsTools(panel);
@@ -3271,14 +3263,14 @@ async function renderSettingsTestData(panel) {
   panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Test data</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Generate values for forms and API checks without touching production data.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Generate values for forms and API checks without touching production data.</p>
     </div>
     <form id="data-form" class="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-panel/40 p-5">
-      <div><label for="data-kind" class="text-[10px] uppercase tracking-wider text-slate-500">Kind</label><select id="data-kind" class="mt-1 h-10 rounded border border-line bg-ink px-3 text-[12.5px]"><option value="email">Email</option><option value="name">Name</option><option value="phone">Phone</option><option value="card">Card</option><option value="uuid">UUID</option><option value="date">Date</option><option value="text">Text</option></select></div>
-      <div><label for="data-count" class="text-[10px] uppercase tracking-wider text-slate-500">Count</label><input id="data-count" type="number" value="5" min="1" max="50" class="mt-1 h-10 w-24 rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-      <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Generate</button>
+      <div><label for="data-kind" class="text-[10.5px] font-medium text-slate-500">Kind</label><select id="data-kind" class="mt-1 h-10 rounded border border-line bg-ink px-3 text-[13px]"><option value="email">Email</option><option value="name">Name</option><option value="phone">Phone</option><option value="card">Card</option><option value="uuid">UUID</option><option value="date">Date</option><option value="text">Text</option></select></div>
+      <div><label for="data-count" class="text-[10.5px] font-medium text-slate-500">Count</label><input id="data-count" type="number" value="5" min="1" max="50" class="mt-1 h-10 w-24 rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <button class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Generate</button>
     </form>
-    <pre id="data-out" class="min-h-[80px] whitespace-pre-wrap rounded-lg border border-line bg-panel/40 p-4 font-mono text-[11.5px] text-slate-300"></pre>
+    <pre id="data-out" class="min-h-[80px] whitespace-pre-wrap rounded-lg border border-line bg-panel/40 p-4 font-mono text-[12px] text-slate-300"></pre>
   </div>`;
   document.getElementById("data-form").onsubmit = async (e) => {
     e.preventDefault();
@@ -3301,7 +3293,7 @@ async function renderSettingsPanel(tab) {
   const panel = document.getElementById("set-panel");
   if (!panel) return;
   panel.dataset.renderToken = String(++S.panelSeq);
-  panel.innerHTML = '<div class="py-10 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-slate-600">Loading…</div>';
+  panel.innerHTML = '<div class="py-10 text-center text-[10.5px] font-medium text-slate-500">Loading…</div>';
   try {
     if (tab === "general") return renderSettingsGeneral(panel);
     if (tab === "applications") return await renderSettingsApplications(panel);
@@ -3319,7 +3311,7 @@ async function renderSettingsPanel(tab) {
     if (tab === "domains") return await renderSettingsAuthentication(panel);
     return renderSettingsGeneral(panel);
   } catch (err) {
-    panel.innerHTML = `<div class="rounded-lg border border-line bg-panel/40 p-5 text-[12.5px] text-rose-300">${esc(err.message)}</div>`;
+    panel.innerHTML = `<div class="rounded-lg border border-line bg-panel/40 p-5 text-[13px] text-rose-300">${esc(err.message)}</div>`;
   }
 }
 
@@ -3330,19 +3322,19 @@ function renderSettingsGeneral(panel) {
   const limit = u.audits_limit || 0;
   panel.innerHTML = `<div class="grid max-w-[880px] gap-4 md:grid-cols-2">
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Workspace</div>
-      <label for="set-name" class="mt-4 block text-[11px] uppercase tracking-wider text-slate-500">Name</label>
+      <div class="text-[10.5px] font-medium text-slate-500">Workspace</div>
+      <label for="set-name" class="mt-4 block text-[11px] font-medium text-slate-500">Name</label>
       <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
-      <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save changes</button>
-      <div class="mt-4 space-y-1 text-[11.5px] text-slate-500">
+      <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save changes</button>
+      <div class="mt-4 space-y-1 text-[12px] text-slate-500">
         <div>Audits <span class="ml-2 text-slate-300">${used} / ${limit}</span></div>
       </div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Access</div>
-      <button id="set-key" class="mt-4 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-500">manage</span></button>
-      <button id="set-theme" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-slate-300 hover:border-accent/40"><span>Appearance</span><span class="font-mono text-[10px] text-slate-500">light / dark</span></button>
-      <button id="set-signout" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[12.5px] text-rose-300 hover:border-rose-400/40"><span>Sign out</span><span class="font-mono text-[10px] text-slate-500">→</span></button>
+      <div class="text-[10.5px] font-medium text-slate-500">Access</div>
+      <button id="set-key" class="mt-4 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[13px] text-slate-300 hover:border-accent/40"><span>Workspace API key</span><span class="font-mono text-[10px] text-slate-500">manage</span></button>
+      <button id="set-theme" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[13px] text-slate-300 hover:border-accent/40"><span>Appearance</span><span class="font-mono text-[10px] text-slate-500">light / dark</span></button>
+      <button id="set-signout" class="mt-2 flex w-full items-center justify-between rounded border border-line px-3 py-2.5 text-left text-[13px] text-rose-300 hover:border-rose-400/40"><span>Sign out</span><span class="font-mono text-[10px] text-slate-500">→</span></button>
     </div>
   </div>`;
   document.getElementById("set-save").onclick = async () => {
@@ -3365,23 +3357,23 @@ async function renderSettingsApplications(panel) {
   if (stalePanel(panel, token)) return;
   const rows = apps.map((a) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="h-1.5 w-1.5 rounded-full ${a.is_default ? "bg-accent" : "bg-slate-600"}"></span>
-    <span class="text-[12.5px] text-slate-200">${esc(a.name)}</span>
-    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(a.environment)}</span>
+    <span class="text-[13px] text-slate-200">${esc(a.name)}</span>
+    <span class="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500">${esc(a.environment)}</span>
     <span class="min-w-0 flex-1 truncate font-mono text-[10.5px] text-slate-500">${esc(a.url)}</span>
-    <button data-del-app="${esc(a.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+    <button data-del-app="${esc(a.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Applications & environments</div>
-      <p class="mt-1 max-w-[620px] text-[11.5px] leading-5 text-slate-500">Tests belong to an application; environments point the same matrix at development, staging or production. The default shows up in the run form.</p>
+      <p class="mt-1 max-w-[620px] text-[12px] leading-5 text-slate-500">Tests belong to an application; environments point the same matrix at development, staging or production. The default shows up in the run form.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-10 text-center text-[12px] text-slate-500">No applications yet. Add one below.</div>'}</div>
     <form id="app-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label for="app-name" class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="app-name" required placeholder="Web app" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label for="app-url" class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="app-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" /></div>
-      <div><label for="app-env" class="text-[10px] uppercase tracking-wider text-slate-500">Environment</label><select id="app-env" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option></select></div>
-      <label class="mt-6 flex items-center gap-2 text-[11.5px] text-slate-400"><input id="app-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default application</label>
-      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add application</button></div>
+      <div><label for="app-name" class="text-[10.5px] font-medium text-slate-500">Name</label><input id="app-name" required placeholder="Web app" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="app-url" class="text-[10.5px] font-medium text-slate-500">URL</label><input id="app-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px]" /></div>
+      <div><label for="app-env" class="text-[10.5px] font-medium text-slate-500">Environment</label><select id="app-env" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]"><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option></select></div>
+      <label class="mt-6 flex items-center gap-2 text-[12px] text-slate-400"><input id="app-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default application</label>
+      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add application</button></div>
     </form>
   </div>`;
   panel.querySelectorAll("[data-del-app]").forEach((b) => b.onclick = async () => {
@@ -3418,22 +3410,22 @@ async function renderSettingsModels(panel) {
   panel.innerHTML = `<div class="max-w-[640px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Models</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Choose the model for each agent. Defaults come from the deployment environment; overrides apply to new runs in this workspace.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Choose the model for each agent. Defaults come from the deployment environment; overrides apply to new runs in this workspace.</p>
       <div id="model-balance" class="mt-3 hidden rounded border px-3 py-2 text-[11px]"></div>
     </div>
     <div class="space-y-5 rounded-lg border border-line bg-panel/40 p-5">
       <div>
-        <label for="model-planner" class="text-[10px] uppercase tracking-wider text-slate-500">Planner</label>
-        <select id="model-planner" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.planner_model, cfg.defaults.planner_model)}</select>
+        <label for="model-planner" class="text-[10.5px] font-medium text-slate-500">Planner</label>
+        <select id="model-planner" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">${options(cfg.planner_model, cfg.defaults.planner_model)}</select>
         <p class="mt-1.5 text-[10.5px] text-slate-600">Designs the P0–P3 matrix from the live snapshot.</p>
       </div>
       <div>
-        <label for="model-healer" class="text-[10px] uppercase tracking-wider text-slate-500">Self-healer</label>
-        <select id="model-healer" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]">${options(cfg.healer_model, cfg.defaults.healer_model)}</select>
+        <label for="model-healer" class="text-[10.5px] font-medium text-slate-500">Self-healer</label>
+        <select id="model-healer" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">${options(cfg.healer_model, cfg.defaults.healer_model)}</select>
         <p class="mt-1.5 text-[10.5px] text-slate-600">Proposes one bounded locator repair when a step breaks.</p>
       </div>
-      <button id="model-save" class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save models</button>
-      <span id="model-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+      <button id="model-save" class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save models</button>
+      <span id="model-msg" class="ml-3 text-[10.5px] font-medium text-slate-500"></span>
     </div>
   </div>`;
   api("/api/v1/settings/balance").then(({ balance_usd }) => {
@@ -3464,13 +3456,13 @@ async function renderSettingsKnowledge(panel) {
   const block = (kind, title, hint) => {
     const list = items.filter((i) => i.kind === kind);
     const rows = list.map((i) => `<div class="flex items-start gap-3 px-4 py-3">
-      <div class="min-w-0 flex-1"><div class="text-[12.5px] text-slate-200">${esc(i.title)}</div><div class="mt-0.5 text-[11px] leading-5 text-slate-500">${esc(i.body)}</div></div>
-      <button data-del-knowledge="${esc(i.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+      <div class="min-w-0 flex-1"><div class="text-[13px] text-slate-200">${esc(i.title)}</div><div class="mt-0.5 text-[11px] leading-5 text-slate-500">${esc(i.body)}</div></div>
+      <button data-del-knowledge="${esc(i.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
     </div>`).join("");
     return `<div>
       <div class="text-[13px] font-medium text-slate-200">${title}</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">${hint}</p>
-      <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-6 text-center text-[11.5px] text-slate-600">Nothing yet.</div>'}</div>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">${hint}</p>
+      <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-6 text-center text-[12px] text-slate-600">Nothing yet.</div>'}</div>
     </div>`;
   };
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
@@ -3478,11 +3470,11 @@ async function renderSettingsKnowledge(panel) {
     ${block("test_agent", "Test agent knowledge", "Rules applied while executing: selectors to prefer, known banners, wait conditions.")}
     <form id="knowledge-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5">
       <div class="grid gap-3 sm:grid-cols-[10rem_1fr]">
-        <div><label for="knowledge-kind" class="text-[10px] uppercase tracking-wider text-slate-500">Agent</label><select id="knowledge-kind" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="assistant">Assistant</option><option value="test_agent">Test agent</option></select></div>
-        <div><label for="knowledge-title" class="text-[10px] uppercase tracking-wider text-slate-500">Title</label><input id="knowledge-title" required placeholder="Checkout requires a test card" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+        <div><label for="knowledge-kind" class="text-[10.5px] font-medium text-slate-500">Agent</label><select id="knowledge-kind" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]"><option value="assistant">Assistant</option><option value="test_agent">Test agent</option></select></div>
+        <div><label for="knowledge-title" class="text-[10.5px] font-medium text-slate-500">Title</label><input id="knowledge-title" required placeholder="Checkout requires a test card" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
       </div>
-      <div><label for="knowledge-body" class="text-[10px] uppercase tracking-wider text-slate-500">Detail</label><textarea id="knowledge-body" required rows="3" placeholder="Use card 4242 4242 4242 4242; dismiss the cookie banner before asserting." class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[12.5px]"></textarea></div>
-      <div><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add knowledge</button></div>
+      <div><label for="knowledge-body" class="text-[10.5px] font-medium text-slate-500">Detail</label><textarea id="knowledge-body" required rows="3" placeholder="Use card 4242 4242 4242 4242; dismiss the cookie banner before asserting." class="mt-1 w-full rounded border border-line bg-ink px-3 py-2 text-[13px]"></textarea></div>
+      <div><button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add knowledge</button></div>
     </form>
   </div>`;
   panel.querySelectorAll("[data-del-knowledge]").forEach((b) => b.onclick = async () => {
@@ -3521,28 +3513,28 @@ async function renderSettingsCrawling(panel) {
   panel.innerHTML = `<div class="max-w-[980px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Crawling</div>
-      <p class="mt-1 max-w-[640px] text-[11.5px] leading-5 text-slate-500">Control which hosts audits may target and review recent crawls. Depth-2 runs follow same-origin links from the landing page.</p>
+      <p class="mt-1 max-w-[640px] text-[12px] leading-5 text-slate-500">Control which hosts audits may target and review recent crawls. Depth-2 runs follow same-origin links from the landing page.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Allowed crawl domains</div>
-      <p class="mt-2 text-[11.5px] leading-5 text-slate-500">When set, audits can only target these hosts and their subdomains. Leave empty to allow any public host.</p>
+      <div class="text-[10.5px] font-medium text-slate-500">Allowed crawl domains</div>
+      <p class="mt-2 text-[12px] leading-5 text-slate-500">When set, audits can only target these hosts and their subdomains. Leave empty to allow any public host.</p>
       <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-        <input id="crawl-domains" value="${esc((cfg.allowed_domains || []).join(", "))}" placeholder="staging.yourapp.com, yourapp.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
-        <button id="crawl-save" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save allowlist</button>
+        <input id="crawl-domains" value="${esc((cfg.allowed_domains || []).join(", "))}" placeholder="staging.yourapp.com, yourapp.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[12px]" />
+        <button id="crawl-save" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save allowlist</button>
       </div>
-      <div id="crawl-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+      <div id="crawl-msg" class="mt-2 text-[10.5px] font-medium text-slate-500"></div>
     </div>
     <div>
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Recent crawls</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Recent crawls</div>
       <div class="mt-3 overflow-x-auto rounded-lg border border-line bg-panel/40">
         <table class="w-full min-w-[640px] text-left"><tbody>${rows || '<tr><td class="px-4 py-8 text-center text-[12px] text-slate-500">No crawls yet.</td></tr>'}</tbody></table>
       </div>
     </div>
     <div class="rounded-lg border border-rose-400/20 bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-rose-300">Danger zone</div>
-      <p class="mt-2 text-[11.5px] leading-5 text-slate-500">Reset the knowledge graph deletes recalled defects for this workspace. Use it when the base URL or data model changes.</p>
+      <div class="font-mono text-[10px] tracking-[0.14em] text-rose-300 ">Danger zone</div>
+      <p class="mt-2 text-[12px] leading-5 text-slate-500">Reset the knowledge graph deletes recalled defects for this workspace. Use it when the base URL or data model changes.</p>
       <button id="rag-reset" class="mt-3 h-9 rounded border border-rose-400/40 px-4 text-[12px] text-rose-300 hover:bg-rose-400/10">Reset knowledge graph</button>
-      <div id="rag-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+      <div id="rag-msg" class="mt-2 text-[10.5px] font-medium text-slate-500"></div>
     </div>
   </div>`;
   document.getElementById("crawl-save").onclick = async () => {
@@ -3566,22 +3558,22 @@ async function renderSettingsKeys(panel) {
   if (stalePanel(panel, token)) return;
   const rows = keys.map((k) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="font-mono text-[10.5px] text-slate-300">${esc(k.prefix)}…</span>
-    <span class="text-[11.5px] text-slate-400">${esc(k.name)}</span>
-    <span class="min-w-0 flex-1 font-mono text-[9.5px] uppercase tracking-[0.1em] ${k.revoked ? "text-rose-300" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
-    <span class="font-mono text-[9.5px] text-slate-600">${esc((k.created_at || "").slice(0, 10))}</span>
-    ${k.revoked ? "" : `<button data-revoke="${esc(k.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">revoke</button>`}
+    <span class="text-[12px] text-slate-400">${esc(k.name)}</span>
+    <span class="min-w-0 flex-1 text-[10.5px] font-medium ${k.revoked ? "text-rose-300" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
+    <span class="font-mono text-[10px] text-slate-600">${esc((k.created_at || "").slice(0, 10))}</span>
+    ${k.revoked ? "" : `<button data-revoke="${esc(k.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">revoke</button>`}
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">API keys</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Service keys for CI and server-side calls. The raw value is shown once at creation.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Service keys for CI and server-side calls. The raw value is shown once at creation.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No keys yet.</div>'}</div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <label for="key-name" class="text-[10px] uppercase tracking-wider text-slate-500">New key name</label>
+      <label for="key-name" class="text-[10.5px] font-medium text-slate-500">New key name</label>
       <div class="mt-1 flex flex-col gap-2 sm:flex-row">
         <input id="key-name" name="key_name" placeholder="CI runner" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px]" />
-        <button id="key-create" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Create key</button>
+        <button id="key-create" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Create key</button>
       </div>
       <div id="key-raw" class="mt-3 hidden rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[11px] text-accent"></div>
     </div>
@@ -3610,35 +3602,35 @@ async function renderSettingsMembers(panel) {
   if (stalePanel(panel, token)) return;
   const pending = invites.filter((i) => !i.used_at);
   const rows = members.map((m) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
-    <span class="grid h-7 w-7 place-items-center rounded-full border border-line bg-ink font-mono text-[9px] text-slate-400">${esc((m.email || "?").slice(0, 2).toUpperCase())}</span>
-    <span class="text-[12.5px] text-slate-200">${esc(m.email)}</span>
-    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(m.role)}</span>
-    <span class="min-w-0 flex-1 font-mono text-[9.5px] text-slate-600">${m.has_password ? "password set" : "no password"}</span>
+    <span class="grid h-7 w-7 place-items-center rounded-full border border-line bg-ink font-mono text-[10px] text-slate-400">${esc((m.email || "?").slice(0, 2).toUpperCase())}</span>
+    <span class="text-[13px] text-slate-200">${esc(m.email)}</span>
+    <span class="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500">${esc(m.role)}</span>
+    <span class="min-w-0 flex-1 font-mono text-[10px] text-slate-600">${m.has_password ? "password set" : "no password"}</span>
   </div>`).join("");
   const inviteRows = pending.map((i) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="text-[12px] text-slate-300">${esc(i.email)}</span>
-    <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">${esc(i.role)}</span>
-    <span class="min-w-0 flex-1 font-mono text-[9.5px] text-slate-600">expires ${esc((i.expires_at || "").slice(0, 10))}</span>
-    <span class="font-mono text-[9px] uppercase tracking-[0.1em] text-amber-300">pending</span>
+    <span class="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500">${esc(i.role)}</span>
+    <span class="min-w-0 flex-1 font-mono text-[10px] text-slate-600">expires ${esc((i.expires_at || "").slice(0, 10))}</span>
+    <span class="text-[10px] font-medium text-amber-300">pending</span>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Members</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Invite a teammate with a one-time link, or add them with a temporary password. Each email is a single account across workspaces.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Invite a teammate with a one-time link, or add them with a temporary password. Each email is a single account across workspaces.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows}</div>
     ${inviteRows ? `<div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${inviteRows}</div>` : ""}
     <form id="invite-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
-      <div><label for="invite-email" class="text-[10px] uppercase tracking-wider text-slate-500">Invite email</label><input id="invite-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label for="invite-role" class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="invite-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div><label for="invite-email" class="text-[10.5px] font-medium text-slate-500">Invite email</label><input id="invite-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="invite-role" class="text-[10.5px] font-medium text-slate-500">Role</label><select id="invite-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
       <div class="flex items-end"><button class="h-10 w-full rounded border border-line px-4 text-[12px] text-slate-200 hover:border-accent/50">Create invite link</button></div>
       <div id="invite-link" class="hidden sm:col-span-3 rounded border border-accent/30 bg-accent/5 px-3 py-2 font-mono text-[10.5px] text-accent"></div>
     </form>
     <form id="member-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-3">
-      <div><label for="member-email" class="text-[10px] uppercase tracking-wider text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label for="member-password" class="text-[10px] uppercase tracking-wider text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div><label for="member-role" class="text-[10px] uppercase tracking-wider text-slate-500">Role</label><select id="member-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
-      <div class="sm:col-span-3"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add member</button><span id="member-msg" class="ml-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span></div>
+      <div><label for="member-email" class="text-[10.5px] font-medium text-slate-500">Email</label><input id="member-email" type="email" required placeholder="qa@company.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="member-password" class="text-[10.5px] font-medium text-slate-500">Temp password</label><input id="member-password" type="password" required minlength="8" placeholder="8+ characters" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div><label for="member-role" class="text-[10.5px] font-medium text-slate-500">Role</label><select id="member-role" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]"><option value="member">Member</option><option value="owner">Owner</option></select></div>
+      <div class="sm:col-span-3"><button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add member</button><span id="member-msg" class="ml-3 text-[10.5px] font-medium text-slate-500"></span></div>
     </form>
   </div>`;
   document.getElementById("invite-form").onsubmit = async (e) => {
@@ -3715,23 +3707,23 @@ async function renderSettingsDevices(panel) {
   if (stalePanel(panel, token)) return;
   const rows = devices.map((d) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="h-1.5 w-1.5 rounded-full ${d.is_default ? "bg-accent" : "bg-slate-600"}"></span>
-    <span class="text-[12.5px] text-slate-200">${esc(d.name)}</span>
+    <span class="text-[13px] text-slate-200">${esc(d.name)}</span>
     <span class="font-mono text-[10px] text-slate-500">${d.width}×${d.height}</span>
-    <span class="min-w-0 flex-1 truncate font-mono text-[9.5px] text-slate-600">${esc(d.user_agent || "default mobile UA")}</span>
-    <button data-del-device="${esc(d.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+    <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-slate-600">${esc(d.user_agent || "default mobile UA")}</span>
+    <button data-del-device="${esc(d.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Device presets</div>
-      <p class="mt-1 max-w-[620px] text-[11.5px] leading-5 text-slate-500">Viewport and user-agent presets used by mobile audits. The default is selected in the run form.</p>
+      <p class="mt-1 max-w-[620px] text-[12px] leading-5 text-slate-500">Viewport and user-agent presets used by mobile audits. The default is selected in the run form.</p>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-10 text-center text-[12px] text-slate-500">No presets yet. Mobile runs use 390×844.</div>'}</div>
     <form id="device-form" class="grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-2">
-      <div><label for="device-name" class="text-[10px] uppercase tracking-wider text-slate-500">Name</label><input id="device-name" required placeholder="Pixel 8" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
-      <div class="grid grid-cols-2 gap-3"><div><label for="device-width" class="text-[10px] uppercase tracking-wider text-slate-500">Width</label><input id="device-width" type="number" value="412" min="200" max="2000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div><div><label for="device-height" class="text-[10px] uppercase tracking-wider text-slate-500">Height</label><input id="device-height" type="number" value="915" min="200" max="3000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div></div>
-      <div class="sm:col-span-2"><label for="device-ua" class="text-[10px] uppercase tracking-wider text-slate-500">User agent (optional)</label><input id="device-ua" placeholder="Mozilla/5.0 (Linux; Android 14; Pixel 8) …" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
-      <label class="flex items-center gap-2 text-[11.5px] text-slate-400"><input id="device-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default preset</label>
-      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add preset</button></div>
+      <div><label for="device-name" class="text-[10.5px] font-medium text-slate-500">Name</label><input id="device-name" required placeholder="Pixel 8" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+      <div class="grid grid-cols-2 gap-3"><div><label for="device-width" class="text-[10.5px] font-medium text-slate-500">Width</label><input id="device-width" type="number" value="412" min="200" max="2000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div><div><label for="device-height" class="text-[10.5px] font-medium text-slate-500">Height</label><input id="device-height" type="number" value="915" min="200" max="3000" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div></div>
+      <div class="sm:col-span-2"><label for="device-ua" class="text-[10.5px] font-medium text-slate-500">User agent (optional)</label><input id="device-ua" placeholder="Mozilla/5.0 (Linux; Android 14; Pixel 8) …" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+      <label class="flex items-center gap-2 text-[12px] text-slate-400"><input id="device-default" type="checkbox" class="h-3.5 w-3.5 rounded border-line bg-ink accent-[#d4ff3f]" /> Default preset</label>
+      <div class="sm:col-span-2"><button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add preset</button></div>
     </form>
   </div>`;
   panel.querySelectorAll("[data-del-device]").forEach((b) => b.onclick = async () => {
@@ -3763,21 +3755,21 @@ async function renderSettingsNetwork(panel) {
   panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Network</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Audits run from this deployment. Add the egress address to private-network allowlists, and restrict which hosts can be targeted.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Audits run from this deployment. Add the egress address to private-network allowlists, and restrict which hosts can be targeted.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Egress IP</div>
+      <div class="text-[10.5px] font-medium text-slate-500">Egress IP</div>
       <div class="mt-2 font-mono text-[15px] text-slate-200">${esc(info.egress_ip || "unavailable")}</div>
       <p class="mt-2 text-[11px] text-slate-500">${esc(info.note || "")}</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Allowed crawl domains</div>
-      <p class="mt-2 text-[11.5px] leading-5 text-slate-500">When set, audits can only target these hosts and their subdomains.</p>
+      <div class="text-[10.5px] font-medium text-slate-500">Allowed crawl domains</div>
+      <p class="mt-2 text-[12px] leading-5 text-slate-500">When set, audits can only target these hosts and their subdomains.</p>
       <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-        <input id="net-domains" value="${esc((info.allowed_domains || []).join(", "))}" placeholder="staging.yourapp.com, yourapp.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[11.5px]" />
-        <button id="net-save" class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save allowlist</button>
+        <input id="net-domains" value="${esc((info.allowed_domains || []).join(", "))}" placeholder="staging.yourapp.com, yourapp.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[12px]" />
+        <button id="net-save" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save allowlist</button>
       </div>
-      <div id="net-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+      <div id="net-msg" class="mt-2 text-[10.5px] font-medium text-slate-500"></div>
     </div>
   </div>`;
   document.getElementById("net-save").onclick = async () => {
@@ -3794,47 +3786,47 @@ async function renderSettingsAuthentication(panel) {
   if (stalePanel(panel, token)) return;
   const rows = domains.map((d) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-center gap-3">
-      <span class="text-[12.5px] text-slate-200">${esc(d.domain)}</span>
-      <span class="font-mono text-[9px] uppercase tracking-[0.1em] ${d.verified ? "text-emerald-400" : "text-amber-300"}">${d.verified ? "verified" : "pending"}</span>
+      <span class="text-[13px] text-slate-200">${esc(d.domain)}</span>
+      <span class="text-[10px] font-medium ${d.verified ? "text-emerald-400" : "text-amber-300"}">${d.verified ? "verified" : "pending"}</span>
       <span class="min-w-0 flex-1"></span>
-      ${d.verified ? "" : `<button data-verify-domain="${esc(d.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">verify</button>`}
-      <button data-del-domain="${esc(d.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+      ${d.verified ? "" : `<button data-verify-domain="${esc(d.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-accent">verify</button>`}
+      <button data-del-domain="${esc(d.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
     </div>
     ${d.verified ? "" : `<div class="mt-2 rounded border border-line bg-ink/40 px-3 py-2 font-mono text-[10px] text-slate-400">TXT ${esc(d.domain)} = ${esc(d.token)}</div>`}
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[820px] space-y-6">
     <div>
       <div class="text-[13px] font-medium text-slate-200">Authentication</div>
-      <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Save an admin login for this workspace, verify domain ownership, and prepare for enterprise SSO.</p>
+      <p class="mt-1 text-[12px] leading-5 text-slate-500">Save an admin login for this workspace, verify domain ownership, and prepare for enterprise SSO.</p>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Admin login</div>
+          <div class="text-[10.5px] font-medium text-slate-500">Admin login</div>
           <p class="mt-1 text-[11px] text-slate-500">Used when a run enables “Sign in as workspace admin”. Password is encrypted at rest.</p>
         </div>
-        <span class="font-mono text-[9px] uppercase tracking-[0.1em] ${admin.configured ? "text-emerald-400" : "text-slate-600"}">${admin.configured ? "saved" : "not set"}</span>
+        <span class="font-mono text-[10px] ${admin.configured ? "text-emerald-400" : "text-slate-600"}">${admin.configured ? "saved" : "not set"}</span>
       </div>
       <form id="admin-login-form" class="mt-4 grid gap-3 sm:grid-cols-2">
-        <div class="sm:col-span-2"><label for="admin-url" class="text-[10px] uppercase tracking-wider text-slate-500">Login URL</label><input id="admin-url" value="${esc(admin.url || "")}" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
-        <div><label for="admin-username" class="text-[10px] uppercase tracking-wider text-slate-500">Admin ID / email</label><input id="admin-username" value="${esc(admin.username || "")}" required class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-        <div><label for="admin-password" class="text-[10px] uppercase tracking-wider text-slate-500">Password</label><input id="admin-password" type="password" placeholder="${admin.configured ? "leave blank to keep" : "required"}" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[12.5px]" /></div>
-        <div><label for="admin-user-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Username selector</label><input id="admin-user-sel" value="${esc(admin.username_selector || "")}" placeholder="#email" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
-        <div><label for="admin-pass-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Password selector</label><input id="admin-pass-sel" value="${esc(admin.password_selector || "")}" placeholder="#password" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
-        <div><label for="admin-submit-sel" class="text-[10px] uppercase tracking-wider text-slate-500">Submit selector</label><input id="admin-submit-sel" value="${esc(admin.submit_selector || "")}" placeholder="button[type=submit]" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div class="sm:col-span-2"><label for="admin-url" class="text-[10.5px] font-medium text-slate-500">Login URL</label><input id="admin-url" value="${esc(admin.url || "")}" placeholder="https://app.test/login" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+        <div><label for="admin-username" class="text-[10.5px] font-medium text-slate-500">Admin ID / email</label><input id="admin-username" value="${esc(admin.username || "")}" required class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+        <div><label for="admin-password" class="text-[10.5px] font-medium text-slate-500">Password</label><input id="admin-password" type="password" placeholder="${admin.configured ? "leave blank to keep" : "required"}" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" /></div>
+        <div><label for="admin-user-sel" class="text-[10.5px] font-medium text-slate-500">Username selector</label><input id="admin-user-sel" value="${esc(admin.username_selector || "")}" placeholder="#email" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label for="admin-pass-sel" class="text-[10.5px] font-medium text-slate-500">Password selector</label><input id="admin-pass-sel" value="${esc(admin.password_selector || "")}" placeholder="#password" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
+        <div><label for="admin-submit-sel" class="text-[10.5px] font-medium text-slate-500">Submit selector</label><input id="admin-submit-sel" value="${esc(admin.submit_selector || "")}" placeholder="button[type=submit]" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[10.5px]" /></div>
         <div class="flex items-end gap-2 sm:col-span-2">
-          <button class="h-9 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Save admin login</button>
-          <button type="button" id="admin-delete" class="h-9 rounded border border-line px-3 text-[11.5px] text-slate-400 hover:text-rose-300">Remove</button>
-          <span id="admin-msg" class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></span>
+          <button class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save admin login</button>
+          <button type="button" id="admin-delete" class="h-9 rounded border border-line px-3 text-[12px] text-slate-400 hover:text-rose-300">Remove</button>
+          <span id="admin-msg" class="text-[10.5px] font-medium text-slate-500"></span>
         </div>
       </form>
     </div>
     <div class="divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No domains added.</div>'}</div>
     <form id="domain-form" class="flex flex-col gap-2 sm:flex-row">
       <input id="domain-name" required placeholder="company.com" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[12px]" />
-      <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Add domain</button>
+      <button class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Add domain</button>
     </form>
-    <div class="rounded-lg border border-line bg-panel/40 p-5 text-[11.5px] leading-6 text-slate-500">
+    <div class="rounded-lg border border-line bg-panel/40 p-5 text-[12px] leading-6 text-slate-500">
       SSO / SAML is not configured in this deployment. Domain verification is the prerequisite; add an OIDC/SAML provider next.
     </div>
   </div>`;
@@ -3924,7 +3916,7 @@ async function renderSection(kind) {
       const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
       return `<tr class="hover:bg-white/[0.02] cursor-pointer" data-plan="${esc(r.id)}">
         <td class="px-4 py-3 font-mono text-[11px] text-slate-300">${esc(r.id.slice(0, 8))}</td>
-        <td class="px-4 py-3 text-[12.5px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
+        <td class="px-4 py-3 text-[13px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
         <td class="px-4 py-3 font-mono text-[10px] ${tone}">${esc(r.status)}</td>
         <td class="px-4 py-3 font-mono text-[11px]">${c.TOTAL || 0} cases · ${c.PASS || 0}P/${c.FAIL || 0}F</td>
         <td class="px-4 py-3 font-mono text-[11px] text-slate-500">${r.elapsed_sec ?? "—"}s</td>
@@ -3933,7 +3925,7 @@ async function renderSection(kind) {
     });
     body.innerHTML = sectionTable(["Run", "Target", "Status", "Result", "Duration", "Created"], rows, "No plans yet. Run an audit first.");
     body.querySelectorAll("[data-plan]").forEach((tr) => tr.onclick = () => { switchView("console"); loadRun(tr.dataset.plan); });
-    actions.innerHTML = `<a href="/app" class="rounded bg-accent px-3 py-1.5 text-[12px] font-semibold text-ink" onclick="switchView('overview');return false;">New plan</a>`;
+    actions.innerHTML = `<a href="/app" class="rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-ink" onclick="switchView('overview');return false;">New plan</a>`;
     return;
   }
 
@@ -3946,8 +3938,8 @@ async function renderSection(kind) {
     const rows = cases.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-case-open="${esc(c.id)}">
       <td class="px-4 py-3 font-mono text-[11px] text-accent/80">${esc(c.id)}</td>
       <td class="px-4 py-3 font-mono text-[10px]">${esc(c.priority)}</td>
-      <td class="px-4 py-3 text-[11.5px] text-slate-400">${esc(c.category)}</td>
-      <td class="px-4 py-3 text-[12.5px] text-slate-200">${esc(c.title)}</td>
+      <td class="px-4 py-3 text-[12px] text-slate-400">${esc(c.category)}</td>
+      <td class="px-4 py-3 text-[13px] text-slate-200">${esc(c.title)}</td>
       <td class="px-4 py-3">${statusBadge(c.status, c.healed)}</td>
       <td class="px-4 py-3 text-[11px] text-slate-500">${esc((c.target_locator || "—").slice(0, 40))}</td>
     </tr>`);
@@ -3965,8 +3957,8 @@ async function renderSection(kind) {
     const rows = fails.map((c) => `<tr class="hover:bg-white/[0.02] cursor-pointer" data-todo="${esc(c.id)}">
       <td class="px-4 py-3"><span class="inline-block h-3.5 w-3.5 rounded border border-line"></span></td>
       <td class="px-4 py-3 font-mono text-[10px] text-rose-400">${esc(c.priority)}</td>
-      <td class="px-4 py-3 text-[12.5px] text-slate-200">${esc(c.title)}</td>
-      <td class="px-4 py-3 text-[11.5px] text-slate-500">${esc((c.actual_result || "").slice(0, 140))}</td>
+      <td class="px-4 py-3 text-[13px] text-slate-200">${esc(c.title)}</td>
+      <td class="px-4 py-3 text-[12px] text-slate-500">${esc((c.actual_result || "").slice(0, 140))}</td>
       <td class="px-4 py-3 text-[11px] text-slate-600">${esc((c.target_locator || "—").slice(0, 30))}</td>
     </tr>`);
     body.innerHTML = sectionTable(["Done", "Pri", "Issue", "Evidence", "Locator"], rows, "No failed cases — nothing to triage.");
@@ -3984,7 +3976,7 @@ async function renderSection(kind) {
     const avg = done.length ? (done.reduce((a, r) => a + (r.elapsed_sec || 0), 0) / done.length).toFixed(1) : "—";
     const tokens = runs.reduce((a, r) => a + (r.tokens_in || 0) + (r.tokens_out || 0), 0);
     const cost = runs.reduce((a, r) => a + (r.cost_usd || 0), 0);
-    const card = (label, value, tone) => `<div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">${label}</div><div class="tnum mt-2 text-[22px] font-medium ${tone || "text-slate-100"}">${value}</div></div>`;
+    const card = (label, value, tone) => `<div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">${label}</div><div class="tnum mt-2 text-[22px] font-medium ${tone || "text-slate-100"}">${value}</div></div>`;
     body.innerHTML = `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       ${card("Runs", runs.length)}
       ${card("Pass rate", rate + "%", "text-emerald-400")}
@@ -4011,7 +4003,7 @@ async function renderSection(kind) {
     }).join("");
     const chart = document.createElement("div");
     chart.className = "mt-4 rounded-lg border border-line bg-panel/40 p-5";
-    chart.innerHTML = `<div class="flex items-center justify-between"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Outcomes · last ${recent.length} runs</div><div class="flex items-center gap-3 font-mono text-[9px] text-slate-500"><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>pass</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>fail</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>blocked</span></div></div>
+    chart.innerHTML = `<div class="flex items-center justify-between"><div class="text-[10.5px] font-medium text-slate-500">Outcomes · last ${recent.length} runs</div><div class="flex items-center gap-3 font-mono text-[10px] text-slate-500"><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>pass</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>fail</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>blocked</span></div></div>
       <div class="mt-5 flex h-32 items-end gap-1.5">${bars}</div>`;
     body.appendChild(chart);
 
@@ -4032,7 +4024,7 @@ async function renderSection(kind) {
         : "";
       return `<div class="mt-2 flex items-baseline justify-between">
           <div class="tnum text-[18px] font-medium text-slate-100">${fmt(values[values.length - 1])}</div>
-          <div class="font-mono text-[9px] text-slate-600">${fmt(min)} – ${fmt(max)}</div>
+          <div class="font-mono text-[10px] text-slate-600">${fmt(min)} – ${fmt(max)}</div>
         </div>
         <svg viewBox="0 0 100 32" preserveAspectRatio="none" class="mt-1 h-10 w-full" aria-hidden="true">
           <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.4" vector-effect="non-scaling-stroke" />
@@ -4040,7 +4032,7 @@ async function renderSection(kind) {
         </svg>`;
     };
     const trendCard = (label, values, color, fmt) => `<div class="rounded-lg border border-line bg-panel/40 p-4">
-      <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">${label}</div>
+      <div class="text-[10.5px] font-medium text-slate-500">${label}</div>
       ${spark(values, color, fmt)}
     </div>`;
     const passRate = trendRuns.map((r) => {
@@ -4082,7 +4074,7 @@ async function renderSection(kind) {
     const siteMap = detail.plan?.site_map || [];
     const mapRows = siteMap.map((page) => `<div class="flex items-center justify-between gap-3 py-2">
       <span class="min-w-0 flex-1 truncate font-mono text-[10.5px] text-slate-400">${esc((page.url || "").replace(/^https?:\/\//, ""))}</span>
-      <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">L${esc(String(page.level || 2))}</span>
+      <span class="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500">L${esc(String(page.level || 2))}</span>
     </div>`).join("");
     const routeRows = routes.map(([route, count]) => `<div class="flex items-center justify-between gap-3 py-2">
       <span class="min-w-0 flex-1 truncate font-mono text-[10.5px] text-slate-400">${esc(route.replace(/^https?:\/\//, ""))}</span>
@@ -4093,10 +4085,10 @@ async function renderSection(kind) {
       return `<div class="py-2.5"><div class="flex items-center justify-between text-[12px]"><span class="text-slate-300">${esc(label)}</span><span class="font-mono text-[10px] text-slate-500">${count} · ${pct}%</span></div><div class="mt-1.5 h-1 w-full rounded bg-[#242424]"><div class="h-full rounded bg-accent" style="width:${pct}%"></div></div></div>`;
     };
     body.innerHTML = `<div class="grid gap-4 md:grid-cols-2">
-      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By category</div><div class="mt-2 divide-y divide-line">${Object.entries(byCategory).map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
-      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">By priority</div><div class="mt-2 divide-y divide-line">${Object.entries(byPriority).sort().map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
-      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">App map</div><div class="mt-2 divide-y divide-line">${mapRows || '<div class="py-3 text-[12px] text-slate-500">Run a depth 2–3 crawl to build the map.</div>'}</div></div>
-      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Routes covered</div><div class="mt-2 divide-y divide-line">${routeRows || '<div class="py-3 text-[12px] text-slate-500">No routes recorded</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">By category</div><div class="mt-2 divide-y divide-line">${Object.entries(byCategory).map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">By priority</div><div class="mt-2 divide-y divide-line">${Object.entries(byPriority).sort().map(([k, v]) => bar(k, v)).join("") || '<div class="py-3 text-[12px] text-slate-500">No data</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">App map</div><div class="mt-2 divide-y divide-line">${mapRows || '<div class="py-3 text-[12px] text-slate-500">Run a depth 2–3 crawl to build the map.</div>'}</div></div>
+      <div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">Routes covered</div><div class="mt-2 divide-y divide-line">${routeRows || '<div class="py-3 text-[12px] text-slate-500">No routes recorded</div>'}</div></div>
     </div>`;
     return;
   }
@@ -4107,13 +4099,13 @@ async function renderSection(kind) {
     const schedules = (await api("/api/v1/schedules")).schedules || [];
     if (seq !== S.sectionSeq) return;
     const rows = schedules.map((sch) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
-      <span class="text-[12.5px] text-slate-200">${esc(sch.name)}</span>
+      <span class="text-[13px] text-slate-200">${esc(sch.name)}</span>
       <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-slate-500">${esc(sch.url)}</span>
-      <span class="font-mono text-[9.5px] text-slate-500">${sch.interval_minutes}m</span>
-      <span class="font-mono text-[9.5px] ${sch.enabled ? "text-emerald-400" : "text-slate-600"}">${sch.enabled ? "on" : "paused"}</span>
-      <span class="font-mono text-[9.5px] text-slate-600">next ${esc((sch.next_run_at || "").replace("T", " ").slice(5, 16))}</span>
-      <button data-toggle-schedule="${esc(sch.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">${sch.enabled ? "pause" : "resume"}</button>
-      <button data-del-schedule="${esc(sch.id)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 hover:text-rose-300">remove</button>
+      <span class="font-mono text-[10px] text-slate-500">${sch.interval_minutes}m</span>
+      <span class="font-mono text-[10px] ${sch.enabled ? "text-emerald-400" : "text-slate-600"}">${sch.enabled ? "on" : "paused"}</span>
+      <span class="font-mono text-[10px] text-slate-600">next ${esc((sch.next_run_at || "").replace("T", " ").slice(5, 16))}</span>
+      <button data-toggle-schedule="${esc(sch.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-accent">${sch.enabled ? "pause" : "resume"}</button>
+      <button data-del-schedule="${esc(sch.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">remove</button>
     </div>`).join("");
     body.innerHTML = `<div class="max-w-[1040px] space-y-6">
       <div class="grid gap-4 md:grid-cols-2">
@@ -4123,23 +4115,23 @@ async function renderSection(kind) {
         ${item("Generated workflow", "Every completed run ships a zentriq.yml tailored to its suite.", "/docs", "See an example")}
       </div>
       <div>
-        <div class="flex items-baseline justify-between"><div class="text-[13px] font-medium text-slate-200">Scheduled audits</div><span class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600">${schedules.length} schedules</span></div>
+        <div class="flex items-baseline justify-between"><div class="text-[13px] font-medium text-slate-200">Scheduled audits</div><span class="text-[10.5px] font-medium text-slate-500">${schedules.length} schedules</span></div>
         <div class="mt-3 divide-y divide-line rounded-lg border border-line bg-panel/40">${rows || '<div class="px-4 py-8 text-center text-[12px] text-slate-500">No schedules yet.</div>'}</div>
         <form id="schedule-form" class="mt-3 grid gap-3 rounded-lg border border-line bg-panel/40 p-5 sm:grid-cols-5">
-          <div class="sm:col-span-2"><label for="schedule-url" class="text-[10px] uppercase tracking-wider text-slate-500">URL</label><input id="schedule-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
-          <div><label for="schedule-product" class="text-[10px] uppercase tracking-wider text-slate-500">Product</label><select id="schedule-product" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="pr">PR</option></select></div>
-          <div><label for="schedule-interval" class="text-[10px] uppercase tracking-wider text-slate-500">Every</label><select id="schedule-interval" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></div>
-          <div class="flex items-end"><button class="h-10 w-full rounded bg-accent px-3 text-[12px] font-semibold text-ink">Schedule</button></div>
+          <div class="sm:col-span-2"><label for="schedule-url" class="text-[10.5px] font-medium text-slate-500">URL</label><input id="schedule-url" type="url" required placeholder="https://staging.yourapp.com" class="mt-1 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[11px]" /></div>
+          <div><label for="schedule-product" class="text-[10.5px] font-medium text-slate-500">Product</label><select id="schedule-product" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="pr">PR</option></select></div>
+          <div><label for="schedule-interval" class="text-[10.5px] font-medium text-slate-500">Every</label><select id="schedule-interval" class="mt-1 h-10 w-full rounded border border-line bg-ink px-2 text-[12px]"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></div>
+          <div class="flex items-end"><button class="h-10 w-full rounded bg-accent px-3 text-[12px] font-medium text-ink">Schedule</button></div>
         </form>
       </div>
       <div class="rounded-lg border border-line bg-panel/40 p-5">
         <div class="text-[13px] font-medium text-slate-200">Outbound webhook</div>
-        <p class="mt-1 text-[11.5px] leading-5 text-slate-500">POST a JSON summary to your endpoint when a run completes (status, counts, gate, visual diff).</p>
+        <p class="mt-1 text-[12px] leading-5 text-slate-500">POST a JSON summary to your endpoint when a run completes (status, counts, gate, visual diff).</p>
         <div class="mt-3 flex flex-col gap-2 sm:flex-row">
           <input id="webhook-url" value="${esc(cfg.webhook_url || "")}" placeholder="https://hooks.example.com/zentriq" class="h-10 flex-1 rounded border border-line bg-ink px-3 font-mono text-[11px]" />
           <button id="webhook-save" class="h-10 rounded border border-line px-4 text-[12px] text-slate-200 hover:border-accent/50">Save</button>
         </div>
-        <div id="webhook-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+        <div id="webhook-msg" class="mt-2 text-[10.5px] font-medium text-slate-500"></div>
       </div>
     </div>`;
     body.querySelectorAll("[data-del-schedule]").forEach((b) => b.onclick = async () => {
@@ -4232,22 +4224,22 @@ async function renderSection(kind) {
       if (it.planned) {
         action = requested.has(it.name)
           ? ""
-          : `<button data-request="${esc(it.name)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">Request</button>`;
+          : `<button data-request="${esc(it.name)}" class="text-[10.5px] font-medium text-slate-500 hover:text-accent">Request</button>`;
       } else if (it.action === "copy") {
-        action = `<button data-copy="${esc(it.target)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">Copy endpoint</button>`;
+        action = `<button data-copy="${esc(it.target)}" class="text-[10.5px] font-medium text-slate-500 hover:text-accent">Copy endpoint</button>`;
       } else {
-        action = `<button data-open="${esc(it.target)}" class="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 hover:text-accent">Open</button>`;
+        action = `<button data-open="${esc(it.target)}" class="text-[10.5px] font-medium text-slate-500 hover:text-accent">Open</button>`;
       }
       return `<div class="rounded-lg border border-line bg-panel/40 p-4">
         <div class="flex items-start gap-3">
-          <span class="grid h-7 w-7 shrink-0 place-items-center rounded border border-line bg-ink font-mono text-[9px] text-slate-400">${esc(it.mark)}</span>
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded border border-line bg-ink font-mono text-[10px] text-slate-400">${esc(it.mark)}</span>
           <div class="min-w-0 flex-1">
             <div class="flex items-baseline justify-between gap-2">
               <div class="truncate text-[13px] font-medium text-slate-200">${esc(it.name)}</div>
               ${action}
             </div>
-            <p class="mt-1.5 text-[11.5px] leading-5 text-slate-500">${esc(it.desc)}</p>
-            <div class="mt-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] ${tone}">
+            <p class="mt-1.5 text-[12px] leading-5 text-slate-500">${esc(it.desc)}</p>
+            <div class="mt-3 flex items-center gap-1.5 text-[10px] font-medium ${tone}">
               <span class="h-1 w-1 rounded-full bg-current"></span>${label}
             </div>
           </div>
@@ -4259,39 +4251,39 @@ async function renderSection(kind) {
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="max-w-[620px]">
           <div class="flex items-center gap-2.5">
-            <span class="grid h-7 w-7 place-items-center rounded border border-line bg-ink font-mono text-[9px] text-slate-400">GH</span>
-            <span class="text-[13.5px] font-medium text-slate-200">GitHub PR reviews</span>
+            <span class="grid h-7 w-7 place-items-center rounded border border-line bg-ink font-mono text-[10px] text-slate-400">GH</span>
+            <span class="text-[14px] font-medium text-slate-200">GitHub PR reviews</span>
           </div>
           <p class="mt-2 text-[12px] leading-6 text-slate-500">Audit every preview deployment, post the summary as a pull request comment, and block merges when P0/P1 cases fail.</p>
         </div>
         <div class="flex shrink-0 items-center gap-3">
-          <span class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] ${gh.connected ? "text-emerald-400" : "text-amber-300"}"><span class="h-1 w-1 rounded-full bg-current"></span>${gh.connected ? "Connected" : "Needs GITHUB_TOKEN"}</span>
-          <button data-open="automations" class="rounded border border-line px-3 py-1.5 text-[11.5px] text-slate-300 hover:border-accent/40">Setup</button>
+          <span class="flex items-center gap-1.5 font-mono text-[10px] ${gh.connected ? "text-emerald-400" : "text-amber-300"}"><span class="h-1 w-1 rounded-full bg-current"></span>${gh.connected ? "Connected" : "Needs GITHUB_TOKEN"}</span>
+          <button data-open="automations" class="rounded border border-line px-3 py-1.5 text-[12px] text-slate-300 hover:border-accent/40">Setup</button>
         </div>
       </div>
     </div>`;
     body.innerHTML = `<div class="max-w-[1000px] space-y-6">
       <input id="int-search" placeholder="Search integrations" class="h-10 w-full max-w-[420px] rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/60 focus:outline-none" />
       <div>
-        <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Featured</div>
+        <div class="text-[10.5px] font-medium text-slate-500">Featured</div>
         <div class="mt-3">${featured}</div>
       </div>
       <div>
         <div class="flex items-baseline justify-between">
-          <div class="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">All integrations</div>
-          <div id="int-count" class="font-mono text-[9px] text-slate-600"></div>
+          <div class="text-[10.5px] font-medium text-slate-500">All integrations</div>
+          <div id="int-count" class="font-mono text-[10px] text-slate-600"></div>
         </div>
         <div id="int-grid" class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
       </div>
       <div class="rounded-lg border border-line bg-panel/40 p-5">
         <div class="text-[13px] font-medium text-slate-200">Missing an integration?</div>
-        <p class="mt-1 text-[11.5px] leading-5 text-slate-500">Tell us which tool you want connected. Requests are stored per workspace and reviewed in roadmap order.</p>
+        <p class="mt-1 text-[12px] leading-5 text-slate-500">Tell us which tool you want connected. Requests are stored per workspace and reviewed in roadmap order.</p>
         <form id="int-req" class="mt-3 flex max-w-[520px] flex-col gap-2 sm:flex-row">
           <input id="int-req-name" maxlength="80" placeholder="e.g. Jira, Slack, Playwright trace viewer" class="h-10 flex-1 rounded border border-line bg-ink px-3 text-[13px] focus:border-accent/60 focus:outline-none" />
-          <button class="h-10 rounded bg-accent px-4 text-[12px] font-semibold text-ink">Request an integration</button>
+          <button class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Request an integration</button>
         </form>
-        <div id="int-req-msg" class="mt-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
-        <div id="int-req-list" class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-500"></div>
+        <div id="int-req-msg" class="mt-2 text-[10.5px] font-medium text-slate-500"></div>
+        <div id="int-req-list" class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[10.5px] font-medium text-slate-500"></div>
       </div>
     </div>`;
     const draw = (q) => {
@@ -4300,7 +4292,7 @@ async function renderSection(kind) {
       const grid = document.getElementById("int-grid");
       grid.innerHTML = items.length
         ? items.map(card).join("")
-        : `<div class="rounded-lg border border-line bg-panel/40 px-5 py-10 text-center text-[12.5px] text-slate-500 sm:col-span-2 xl:col-span-3">No integration matches “${esc(q)}”. Request it below.</div>`;
+        : `<div class="rounded-lg border border-line bg-panel/40 px-5 py-10 text-center text-[13px] text-slate-500 sm:col-span-2 xl:col-span-3">No integration matches “${esc(q)}”. Request it below.</div>`;
       document.getElementById("int-count").textContent = `${items.length} of ${catalog.length}`;
       const known = new Set(catalog.map((c) => c.name));
       const extras = [...requested].filter((n) => !known.has(n));

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/static/site.css" />
 <style>
   html { color-scheme: light; }
-  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
+  .eyebrow { font-size: 11px; font-weight: 500; color: #525252; }
   .rule { display: flex; align-items: center; gap: 1rem; color: #A3A3A3; font-size: 12px; }
   .rule::before, .rule::after { content: ""; height: 1px; background: #E5E5E5; flex: 1; }
   input:focus { outline: none; border-color: #171717; box-shadow: 0 0 0 3px rgba(228,248,122,.55); }
@@ -21,7 +21,7 @@
 
 <header class="px-6 py-5">
   <a href="/" class="inline-flex items-center gap-2.5">
-    <span class="h-7 w-7 rounded-[4px] bg-ink grid place-items-center text-mark text-[13px] font-bold">Z</span>
+    <span class="h-7 w-7 rounded-[4px] bg-ink grid place-items-center text-mark text-[13px] font-semibold">Z</span>
     <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
   </a>
 </header>
@@ -47,7 +47,7 @@
           <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required
             class="h-12 w-full rounded-[4px] border border-line bg-white px-3.5 pr-11 text-[14px] placeholder:text-[#A3A3A3]" />
           <button type="button" id="reveal" class="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-faint hover:text-ink" aria-label="Show password" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4.5 w-4.5"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
           </button>
         </div>
         <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[11.5px] text-muted">
