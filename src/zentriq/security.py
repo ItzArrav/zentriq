@@ -238,8 +238,11 @@ class SSRFGuard:
 
     def record_blocked(self, url: str, reason: str) -> None:
         safe = sanitize_url_for_audit(url)
+        reason = reason[:80]
+        if any(item.get("url") == safe and item.get("reason") == reason for item in self.blocked):
+            return
         if len(self.blocked) < 100:
-            self.blocked.append({"url": safe, "reason": reason[:80]})
+            self.blocked.append({"url": safe, "reason": reason})
 
     def blocked_stats(self) -> dict:
         counts: dict[str, int] = {}
@@ -294,10 +297,16 @@ class SSRFGuard:
         # Every routed request re-resolves the host instead of trusting the
         # allowlist cache; combined with the host firewall this blocks DNS
         # rebinding from public to metadata/RFC1918 addresses.
-        allowed = await host_is_public_fresh(parsed.hostname)
+        try:
+            ips = await asyncio.get_running_loop().run_in_executor(None, _resolve, parsed.hostname.strip().lower())
+        except DNSFailure:
+            # Unresolvable host is a failed fetch, not an SSRF/private-host attempt.
+            self.record_blocked(url, "dns_unresolved")
+            return False
+        allowed = bool(ips) and all(_ip_is_public(ip) for ip in ips)
         if not allowed:
             self._denied.add(parsed.hostname)
-            self.record_blocked(url, "private_or_unresolved_host")
+            self.record_blocked(url, "private_host")
         return allowed
 
 

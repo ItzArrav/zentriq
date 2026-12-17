@@ -19,6 +19,17 @@ from .schemas import TestPlan
 log = logging.getLogger("zentriq.audit")
 
 RISK_BASE = {"high": 80, "medium": 50, "low": 10}
+# Resource-policy blocks (media) and DNS failures are not SSRF/security attempts.
+SECURITY_BLOCK_REASONS = {
+    "private_target",
+    "private_host",
+    "blocked_scheme",
+    "missing_host",
+    "url_credentials",
+    "blocked_websocket",
+    "guard_error",
+    "websocket_guard_error",
+}
 
 
 def _risk_score(plan: TestPlan | None, blocked: int, injections: int) -> tuple[int, str]:
@@ -44,7 +55,17 @@ def build_run_audit(
     blocked_stats = security.get("blocked_ssrf") or {}
     if not isinstance(blocked_stats, dict):
         blocked_stats = {"count": int(blocked_stats or 0), "by_reason": {}, "samples": []}
-    blocked_count = int(blocked_stats.get("count") or 0)
+    all_by_reason = blocked_stats.get("by_reason") or {}
+    security_by_reason = {
+        reason: int(count)
+        for reason, count in all_by_reason.items()
+        if reason in SECURITY_BLOCK_REASONS
+    }
+    blocked_count = sum(security_by_reason.values())
+    blocked_samples = [
+        item for item in (blocked_stats.get("samples") or [])
+        if isinstance(item, dict) and item.get("reason") in SECURITY_BLOCK_REASONS
+    ]
     injection = int(security.get("injection_attempts") or 0)
     secrets = int(security.get("secrets_redacted") or 0)
     risk_score, risk_level = _risk_score(plan, blocked_count, injection)
@@ -80,8 +101,9 @@ def build_run_audit(
         "risk_score": risk_score,
         "risk_level": risk_level,
         "blocked_ssrf": blocked_count,
-        "blocked_ssrf_by_reason": blocked_stats.get("by_reason") or {},
-        "blocked_ssrf_samples": blocked_stats.get("samples") or [],
+        "blocked_ssrf_by_reason": security_by_reason,
+        "blocked_ssrf_samples": blocked_samples[:10],
+        "blocked_requests_by_reason": all_by_reason,
         "injection_attempts": injection,
         "injection_samples": security.get("injection_samples") or [],
         "secrets_redacted": secrets,

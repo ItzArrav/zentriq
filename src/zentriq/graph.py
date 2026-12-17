@@ -493,10 +493,24 @@ async def heal_node(state: QAState) -> dict:
     holder = state["holder"]
 
     elements = await live_elements(state["page"])
+    if tc.action_type in ("fill_and_submit", "fill_only"):
+        eligible = [
+            el for el in elements
+            if str(el.get("tag") or "").lower() in ("input", "textarea", "select")
+            or str(el.get("role") or "").lower() in ("textbox", "searchbox", "combobox")
+        ]
+    elif tc.action_type in ("click_element", "verify_navigation"):
+        eligible = [
+            el for el in elements
+            if str(el.get("tag") or "").lower() not in ("input", "textarea", "select")
+            or str(el.get("type") or "").lower() in ("submit", "button", "checkbox", "radio")
+        ]
+    else:
+        eligible = elements
     patch, usage = await propose_heal(
         tc,
         state.get("last_error", ""),
-        elements,
+        eligible,
         model=state.get("healer_model"),
         llm_api_key=state.get("llm_api_key") or None,
         llm_provider=state.get("llm_provider") or None,

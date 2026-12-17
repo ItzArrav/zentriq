@@ -46,7 +46,7 @@ PRUNE_JS = """
     if (txt) return txt.slice(0, 80);
     const val = (el.getAttribute('value') || '').trim();
     if (val) return val.slice(0, 80);
-    return (el.getAttribute('title') || el.getAttribute('name') || el.id || '').slice(0, 80);
+    return '';
   };
 
   const nodes = Array.from(document.querySelectorAll(

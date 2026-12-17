@@ -77,9 +77,19 @@ def _ground_case(tc: TestCase, elements: list[dict]) -> TestCase | None:
     if not elements:
         return tc
 
-    element = _find_element(tc.target_locator, elements)
-    if element is None:
-        return None
+    if tc.locator_strategy == "css":
+        match = re.match(r"^#([A-Za-z0-9_-]+)$", tc.target_locator.strip())
+        if not match:
+            return None
+        element = next(
+            (el for el in elements if str(el.get("element_id") or "") == match.group(1)), None
+        )
+        if element is None:
+            return None
+    else:
+        element = _find_element(tc.target_locator, elements)
+        if element is None:
+            return None
 
     tag = (element.get("tag") or "").lower()
     input_type = (element.get("type") or "").lower()
@@ -556,10 +566,31 @@ def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "
     def label_of(el: dict) -> str:
         return (el.get("name") or el.get("label") or el.get("placeholder") or el.get("text") or "").strip()
 
+    def field_locator(el: dict) -> tuple[str, str, str]:
+        """Pick the strongest grounded locator for an input-like control."""
+        test_id = str(el.get("test_id") or "").strip()
+        if test_id:
+            return "test_id", test_id, test_id
+        placeholder = str(el.get("placeholder") or "").strip()
+        if placeholder:
+            return "placeholder", placeholder, placeholder
+        label = str(el.get("label") or "").strip()
+        if label:
+            return "label", label, label
+        name = str(el.get("name") or "").strip()
+        if name:
+            return "role", name, name
+        text = str(el.get("text") or "").strip()
+        if text:
+            return "text", text, text
+        element_id = str(el.get("element_id") or "").strip()
+        if element_id:
+            return "css", f"#{element_id}", element_id
+        return "none", "", "field"
+
     if inputs:
         first = inputs[0]
-        target = label_of(first)
-        strategy = "placeholder" if first.get("placeholder") else ("label" if first.get("label") else "text")
+        strategy, target, field_label = field_locator(first)
         cases.append(
             _mk(
                 n,
@@ -1097,6 +1128,24 @@ async def plan_tests(
 # ---------------------------------------------------------------------------
 
 
+def _heal_candidates(tc: TestCase, elements: list[dict]) -> list[dict]:
+    """Never heal a fill onto a button/link or a click onto a text field."""
+    if tc.action_type in FILL_ACTIONS:
+        return [
+            el for el in elements
+            if (str(el.get("tag") or "").lower() in ("input", "textarea", "select")
+                and str(el.get("type") or "").lower() not in NON_FILLABLE)
+            or str(el.get("role") or "").lower() in ("textbox", "searchbox", "combobox")
+        ]
+    if tc.action_type in CLICK_ACTIONS:
+        return [
+            el for el in elements
+            if str(el.get("tag") or "").lower() not in ("input", "textarea", "select")
+            or str(el.get("type") or "").lower() in ("submit", "button", "checkbox", "radio")
+        ]
+    return list(elements)
+
+
 def heuristic_heal(tc: TestCase, elements: list[dict]) -> HealPatch | None:
     """Offline fallback: fuzzy-match the stale locator against live elements."""
     target = tc.target_locator.strip().lower()
@@ -1105,7 +1154,7 @@ def heuristic_heal(tc: TestCase, elements: list[dict]) -> HealPatch | None:
 
     best: tuple[float, dict, str, str] | None = None
 
-    for el in elements:
+    for el in _heal_candidates(tc, elements):
         for strategy, key in (
             ("test_id", "test_id"),
             ("label", "label"),

@@ -71,7 +71,7 @@ async def test_guard_blocks_dns_rebinding_on_each_request(monkeypatch) -> None:
     guard = SSRFGuard()
     assert await guard.allow_request("https://rebind.example.test/data") is True
     assert await guard.allow_request("https://rebind.example.test/secret") is False
-    assert guard.blocked_stats()["by_reason"]["private_or_unresolved_host"] == 1
+    assert guard.blocked_stats()["by_reason"]["private_host"] == 1
 
 
 @pytest.mark.asyncio
