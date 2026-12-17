@@ -503,26 +503,28 @@ async def admin_set_quota(
 # Workspace settings, applications, knowledge, members
 # ---------------------------------------------------------------------------
 
-_balance_cache: dict[str, float | None] = {"value": None, "at": 0.0}
+_balance_cache: dict[str, object] = {"value": None, "at": 0.0, "fp": ""}
 
 
-async def _openrouter_balance() -> float | None:
+async def _openrouter_balance(api_key: str | None = None) -> float | None:
     """Remaining OpenRouter credit, so the Models page can explain 402 fallbacks."""
-    if not settings.openrouter_api_key:
+    key = (api_key or settings.openrouter_api_key or "").strip()
+    if not key:
         return None
-    if time.time() - _balance_cache["at"] < 120:
-        return _balance_cache["value"]
+    fp = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+    if _balance_cache.get("fp") == fp and time.time() - float(_balance_cache.get("at") or 0) < 120:
+        return _balance_cache.get("value")  # type: ignore[return-value]
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
             resp = await client.get(
                 "https://openrouter.ai/api/v1/credits",
-                headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+                headers={"Authorization": f"Bearer {key}"},
             )
         if resp.status_code != 200:
             return None
         data = resp.json().get("data") or {}
         value = round(float(data.get("total_credits", 0)) - float(data.get("total_usage", 0)), 4)
-        _balance_cache.update({"value": value, "at": time.time()})
+        _balance_cache.update({"value": value, "at": time.time(), "fp": fp})
         return value
     except Exception:  # noqa: BLE001
         return None
@@ -662,9 +664,9 @@ async def save_llm_key(
             note = f"Saved; {meta['label']} could not be reached to verify the key just now."
     else:
         verified = False
-        if saved_cfg["source"] == "workspace":
-            note = f"Using the saved {meta['label']} key ({saved_cfg['hint']})."
-        elif saved_cfg["source"] == "server" and provider == "openrouter":
+        if saved_cfg["key_source"] == "workspace":
+            note = f"Using the saved {meta['label']} key ({saved_cfg['key_hint']})."
+        elif saved_cfg["key_source"] == "server" and provider == "openrouter":
             note = "Using the deployment OpenRouter key. Add your own key to take control of model spend."
         elif provider in ("ollama", "custom"):
             note = "Using this endpoint without a key."
@@ -673,8 +675,8 @@ async def save_llm_key(
     return {
         "saved": True,
         "provider": provider,
-        "hint": saved_cfg["hint"],
-        "source": saved_cfg["source"],
+        "hint": saved_cfg["key_hint"],
+        "source": saved_cfg["key_source"],
         "verified": verified,
         "label": upstream_note,
         "note": note,
@@ -714,8 +716,11 @@ async def clear_llm_key(
 
 
 @app.get("/api/v1/settings/balance")
-async def openrouter_balance() -> dict:
-    return {"balance_usd": await _openrouter_balance()}
+async def openrouter_balance(workspace: Workspace = Depends(require_api_key)) -> dict:
+    cfg = active_llm_config(workspace.settings or {}, settings)
+    if cfg["provider"] != "openrouter":
+        return {"balance_usd": None, "source": "none"}
+    return {"balance_usd": await _openrouter_balance(cfg["workspace_key"] or None), "source": cfg["key_source"]}
 
 
 @app.patch("/api/v1/settings")
