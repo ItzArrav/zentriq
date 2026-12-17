@@ -636,7 +636,7 @@
         <button type="button" id="demo-exit" class="starter-chip hidden">Exit demo</button>
       </div>
       <div id="llm-warning" class="hidden mt-3 text-xs text-amber-300/90 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
-        No LLM key on this workspace — running the deterministic planner. Add your own OpenRouter key in Settings &rarr; Models.
+        No LLM key on this workspace — running the deterministic planner. <button id="llm-key-goto" type="button" class="underline underline-offset-2 hover:text-amber-200">Add your own OpenRouter key</button>
       </div>
     </section>
 
@@ -1028,6 +1028,8 @@ function fmtDetail(detail, fallback) {
   return fallback;
 }
 const $ = (sel) => document.querySelector(sel);
+const cleanRunUrl = (u) => String(u || "").replace(/^https?:\/\//, "").split(/[?#]/)[0];
+const runChipLabel = (url, product) => [cleanRunUrl(url), product].filter(Boolean).join(" · ");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function setAuthState(authed) {
@@ -1133,9 +1135,15 @@ async function boot() {
 function renderMe() {
   if (!S.me) return;
   const u = S.me.usage;
-  $("#usage-badge").textContent = `${S.me.workspace.name} · ${u.audits_used}/${u.audits_limit} audits · ${S.me.rag_memories} memories`;
+  $("#usage-badge").textContent = `${S.me.workspace.name} · ${u.audits_used}/${u.audits_limit} audits`;
   $("#llm-warning").classList.toggle("hidden", S.me.llm_enabled);
 }
+const llmKeyGoto = document.getElementById("llm-key-goto");
+if (llmKeyGoto) llmKeyGoto.onclick = () => {
+  S.section = "settings";
+  S.stab = "models";
+  switchView("section");
+};
 
 async function refreshMe() {
   try {
@@ -1173,7 +1181,7 @@ async function loadHistory() {
     return `<button data-run="${esc(r.id)}" class="w-full text-left border-l-2 ${r.id === S.runId ? "border-accent" : "border-transparent"} pl-2.5 pr-1 py-2 hover:bg-white/[0.02] transition-colors">
       <div class="flex items-center gap-2 text-[11px]">
         <span class="h-1.5 w-1.5 rounded-full ${dot}"></span>
-        <span class="truncate text-[10px] text-slate-300 font-mono">${esc(r.url.replace(/^https?:\/\//, ""))}</span>
+        <span class="truncate text-[10px] text-slate-300 font-mono">${esc(cleanRunUrl(r.url))}</span>
       </div>
       <div class="mt-1 flex items-center justify-between gap-2 whitespace-nowrap pl-3.5 font-mono text-[10px] text-slate-600">
         <span>${esc(when)}</span>
@@ -1187,7 +1195,7 @@ async function loadHistory() {
     side.innerHTML = data.runs.slice(0, 3).map((r) => {
       const { dot, when, summary } = runMeta(r);
       return `<button data-run="${esc(r.id)}" class="side-run ${r.id === S.runId ? "active" : ""}">
-        <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full ${dot}"></span><span class="side-run-url">${esc(r.url.replace(/^https?:\/\//, ""))}</span></span>
+        <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 shrink-0 rounded-full ${dot}"></span><span class="side-run-url">${esc(cleanRunUrl(r.url))}</span></span>
         <span class="side-run-meta">${esc(when)} · ${esc(summary)}</span>
       </button>`;
     }).join("") || '<div class="text-[10px] text-slate-600">No runs yet.</div>';
@@ -1311,7 +1319,8 @@ $("#audit-form").onsubmit = async (e) => {
     $("#phases").classList.remove("hidden");
     $("#phases").classList.add("flex");
     $("#results").classList.remove("hidden");
-    $("#run-chip").textContent = data.run_id;
+    $("#run-chip").textContent = runChipLabel(url, S.product);
+    $("#run-chip").title = data.run_id;
     $("#status-line").textContent = "Audit queued. Streaming live events…";
     logEvent({ type: "info", message: "run queued: " + data.run_id });
     connectStream(data.run_id);
@@ -2583,7 +2592,8 @@ async function loadRun(runId) {
     S.selected = null;
     S.drawerOpen = false;
     setAuditCollapsed(true);
-    $("#run-chip").textContent = runId;
+    $("#run-chip").textContent = runChipLabel(run.url, run.product);
+    $("#run-chip").title = run.id;
     $("#results").classList.remove("hidden");
     $("#metrics").classList.remove("hidden");
     $("#phases").classList.remove("hidden");
