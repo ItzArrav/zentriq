@@ -364,7 +364,7 @@
     <div class="text-[10.5px] font-medium text-slate-500">Workspace</div>
     <div id="side-workspace" class="mt-1 truncate text-[13px] text-slate-300">—</div>
   </div>
-  <nav class="overflow-y-auto px-2 pb-3">
+  <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
     <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
     <button data-view="section" data-section="plans" class="nav-item"><span class="nav-dot"></span>Test plans</button>
     <button data-view="section" data-section="cases" class="nav-item"><span class="nav-dot"></span>Test cases</button>
@@ -382,10 +382,6 @@
     <div class="nav-group-label">Account</div>
     <button data-view="section" data-section="settings" class="nav-item"><span class="nav-dot"></span>Settings</button>
   </nav>
-  <div class="hidden border-t border-line px-4 pb-2 pt-3 lg:block">
-    <div class="mb-1 text-[10.5px] font-medium text-slate-500">Recent runs</div>
-    <div id="side-history" class="max-h-[116px] space-y-0.5 overflow-y-auto"></div>
-  </div>
   <div class="mt-auto space-y-3 border-t border-line p-4">
     <form id="side-ask" class="relative">
       <input id="side-ask-input" name="ask" aria-label="Ask anything" placeholder="Ask" class="h-9 w-full rounded border border-line bg-ink px-3 pr-9 text-[12px] focus:border-accent/60 focus:outline-none" />
