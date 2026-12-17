@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     zentriq_run_timeout_sec: int = 240
     # Hard per-audit wall-clock budget. The effective timeout is the smaller of
     # zentriq_run_timeout_sec and this cap, so no single request can pin a worker.
-    zentriq_audit_timeout_sec: int = 90
+    zentriq_audit_timeout_sec: int = 240
     zentriq_browser_memory_mb: int = 1024
     zentriq_max_cases: int = 15
     zentriq_headless: bool = True

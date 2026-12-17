@@ -335,7 +335,7 @@
         class="lg:hidden grid h-8 w-8 place-items-center rounded border border-line text-slate-400 hover:border-accent/50 hover:text-accent transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <a href="/" title="Back to site" class="flex items-center gap-3 hover:opacity-90">
+      <a href="/app" title="Console overview" class="flex items-center gap-3 hover:opacity-90">
         <div class="h-8 w-8 rounded-lg bg-accent grid place-items-center text-ink font-semibold">Z</div>
         <div>
           <div class="text-[15px] font-display font-semibold tracking-tight leading-none">Zentriq</div>
@@ -2888,7 +2888,7 @@ function renderOverview() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("side-workspace", S.me.workspace.name);
   set("side-usage-label", `${used}/${limit}`);
-  set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}`);
+  set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}${S.me.llm_key_source === "workspace" ? " · your key" : ""}`);
   const sideBar = document.getElementById("side-usage-bar");
   if (sideBar) sideBar.style.width = pct + "%";
   set("ov-usage", `${used} / ${limit} audits`);
@@ -3544,11 +3544,19 @@ async function renderSettingsModels(panel) {
     }
     balanceEl.classList.add("hidden");
     if (providerId === "openrouter" && isActive) {
-      api("/api/v1/settings/balance").then(({ balance_usd }) => {
+      api("/api/v1/settings/balance").then(({ balance_usd, source }) => {
         if (!balanceEl || balance_usd === null || balance_usd === undefined) return;
         const low = balance_usd < 0.5;
+        const negative = balance_usd <= 0;
+        const owns = source === "workspace";
         balanceEl.className = "rounded border px-3 py-2 text-[11px] leading-5 " + (low ? "border-amber-400/30 text-amber-300" : "border-line text-slate-500");
-        balanceEl.textContent = "OpenRouter balance: $" + Number(balance_usd).toFixed(2) + (low ? " — add credits or switch provider." : "");
+        if (owns) {
+          balanceEl.textContent = "Your OpenRouter key balance: $" + Number(balance_usd).toFixed(2)
+            + (negative ? " — this key has no credits left. Add credits or switch provider." : (low ? " — low balance; add credits before large runs." : ""));
+        } else {
+          balanceEl.textContent = "Deployment OpenRouter key balance: $" + Number(balance_usd).toFixed(2)
+            + (negative ? " — the shared deployment key is out of credits. Save your own OpenRouter key above (or switch provider) to use your credits." : (low ? " — shared key is low; save your own key to avoid interruption." : ""));
+        }
       }).catch(() => {});
     }
   };

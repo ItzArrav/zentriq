@@ -299,7 +299,7 @@ All settings live in `.env` (see `.env.example`).
 | `ZENTRIQ_ADMIN_TOKEN` | dev token | Required for tenant provisioning |
 | `ZENTRIQ_MAX_CONCURRENCY` | `2` | Chromium instances are the cost driver |
 | `ZENTRIQ_RUN_TIMEOUT_SEC` | `240` | Requested per-run budget |
-| `ZENTRIQ_AUDIT_TIMEOUT_SEC` | `90` | Hard cap (effective timeout is the smaller of the two) |
+| `ZENTRIQ_AUDIT_TIMEOUT_SEC` | `240` | Hard cap (effective timeout is the smaller of the two) |
 | `ZENTRIQ_BROWSER_MEMORY_MB` | `1024` | Per-context Chromium V8 heap budget |
 | `ZENTRIQ_RATE_LIMIT_PER_MINUTE` | `120` | API sliding window per IP/token |
 | `ZENTRIQ_RATE_LIMIT_RUNS_PER_MINUTE` | `20` | Stricter window for `POST /api/v1/runs` |
