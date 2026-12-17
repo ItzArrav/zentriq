@@ -28,6 +28,10 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "base_url": "https://openrouter.ai/api/v1",
         "key_url": "https://openrouter.ai/settings/keys",
         "models": [
+            "z-ai/glm-5.3:free",
+            "nvidia/nemotron-3.5-super-vl:free",
+            "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "recursive/flint-v1.1:free",
             "openai/gpt-4o-mini",
             "openai/gpt-4.1-mini",
             "openai/gpt-4o",
