@@ -404,7 +404,29 @@ async def execute_node(state: QAState) -> dict:
             await previous.close()
         except Exception:
             pass
-    page = await state["session"].new_page()
+    session = state["session"]
+    page = None
+    try:
+        page = await session.new_page()
+    except Exception as exc:  # noqa: BLE001 - renderer/context crash
+        await bus.emit(
+            rid,
+            "warning",
+            phase="execute",
+            message=f"{tc.id}: browser page could not open ({type(exc).__name__}); recovering browser",
+            payload={"case_id": tc.id},
+        )
+        try:
+            recovered = await session.recover()
+            if recovered:
+                page = await session.new_page()
+        except Exception:
+            page = None
+    if page is None:
+        tc.status = "FAIL"
+        tc.actual_result = "Browser target crashed before this case could run."
+        await _emit_case(rid, tc, holder, 0, "FAIL")
+        return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": None}
     state["page"] = page
 
     await bus.emit(

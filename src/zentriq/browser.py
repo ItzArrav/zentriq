@@ -119,27 +119,27 @@ class BrowserSession:
         self._browser: Browser | None = None
         self._context: BrowserContext | None = None
 
-    async def start(self) -> None:
+    def _browser_args(self) -> list[str]:
         settings = get_settings()
         memory_mb = max(256, int(settings.zentriq_browser_memory_mb or 1024))
         # Cap the renderer V8 heap per browser context (the container also has a
         # hard memory limit) and disable background services that widen egress.
-        heap_mb = max(192, min(memory_mb, int(memory_mb * 0.75)))
-        self._pw = await async_playwright().start()
-        self._browser = await self._pw.chromium.launch(
-            headless=self.headless,
-            args=[
-                "--disable-dev-shm-usage",
-                "--no-sandbox",
-                "--disable-gpu",
-                "--disable-extensions",
-                "--disable-background-networking",
-                "--disable-sync",
-                "--metrics-recording-only",
-                "--no-first-run",
-                f"--js-flags=--max-old-space-size={heap_mb}",
-            ],
-        )
+        heap_mb = max(192, min(memory_mb, int(memory_mb * 0.5)))
+        return [
+            "--disable-dev-shm-usage",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-extensions",
+            "--disable-background-networking",
+            "--disable-sync",
+            "--metrics-recording-only",
+            "--no-first-run",
+            f"--js-flags=--max-old-space-size={heap_mb}",
+        ]
+
+    async def _new_context(self) -> BrowserContext:
+        if self._browser is None:
+            raise RuntimeError("BrowserSession.start() must be awaited first")
         viewport = (
             self.viewport
             if self.mobile and self.viewport
@@ -156,7 +156,7 @@ class BrowserSession:
                 "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 Zentriq/0.1"
             )
         )
-        self._context = await self._browser.new_context(
+        context = await self._browser.new_context(
             viewport=viewport,
             user_agent=user_agent,
             is_mobile=self.mobile,
@@ -164,19 +164,51 @@ class BrowserSession:
             ignore_https_errors=True,
         )
         if self.cookies and self.base_url:
-            await self._context.add_cookies(
+            await context.add_cookies(
                 [{"name": k, "value": v, "url": self.base_url} for k, v in self.cookies.items()]
             )
-        self._context.set_default_timeout(9000)
-        self._context.set_default_navigation_timeout(25000)
-        await self._context.route("**/*", self._route)
-        # WebSocket egress goes through the same SSRF guard when the Playwright
-        # build exposes WebSocket routing.
-        if hasattr(self._context, "route_web_socket"):
+        context.set_default_timeout(9000)
+        context.set_default_navigation_timeout(25000)
+        await context.route("**/*", self._route)
+        if hasattr(context, "route_web_socket"):
             try:
-                await self._context.route_web_socket("**/*", self._route_web_socket)
+                await context.route_web_socket("**/*", self._route_web_socket)
             except Exception:
                 pass
+        return context
+
+    async def start(self) -> None:
+        self._pw = await async_playwright().start()
+        self._browser = await self._pw.chromium.launch(headless=self.headless, args=self._browser_args())
+        self._context = await self._new_context()
+
+    async def recover(self) -> bool:
+        """Rebuild the browser context (or full browser) after a page crash."""
+        try:
+            if self._context is not None:
+                try:
+                    await self._context.close()
+                except Exception:
+                    pass
+                self._context = None
+            if self._browser is None or not self._browser.is_connected():
+                try:
+                    if self._browser is not None:
+                        await self._browser.close()
+                except Exception:
+                    pass
+                if self._pw is None:
+                    self._pw = await async_playwright().start()
+                self._browser = await self._pw.chromium.launch(headless=self.headless, args=self._browser_args())
+            self._context = await self._new_context()
+            return True
+        except Exception:  # noqa: BLE001 - last resort: full restart
+            try:
+                await self.close()
+                await self.start()
+                return True
+            except Exception:  # noqa: BLE001
+                return False
 
     async def _route(self, route) -> None:  # noqa: ANN001
         request = route.request

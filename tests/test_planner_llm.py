@@ -202,6 +202,34 @@ async def test_plan_tests_normalizes_minimal_llm_cases(snapshot):
     assert click.target_locator
 
 
+async def test_planner_normalizes_partial_findings_and_triage(snapshot):
+    payload = _payload(
+        snapshot["url"],
+        [
+            {
+                "id": "TC001",
+                "priority": "P0",
+                "title": "Initial load smoke check",
+                "action": "smoke",
+                "expected_result": "Page loads cleanly",
+            }
+        ],
+    )
+    payload["testability_findings"] = [
+        {"area": "Locator hygiene", "issue": "Duplicate names on nav links", "impact": "Ambiguous locators"},
+        "not-a-dict",
+    ]
+    payload["telemetry_triage"] = [
+        {"source": "console", "signal": "401 on /api/session", "likely_cause": "expired session"},
+        "garbage",
+    ]
+    plan, usage, used_llm = await plan_tests(snapshot, max_cases=5, client=FakeLLM(payload))
+    assert used_llm is True
+    assert plan.testability_findings and plan.testability_findings[0].fix_recommendation == ""
+    assert plan.telemetry_triage and plan.telemetry_triage[0].classification == "potential_flakiness"
+    assert plan.test_cases
+
+
 async def test_ungrounded_locator_is_dropped(snapshot):
     plan, _, _ = await plan_tests(
         snapshot, max_cases=10, client=FakeLLM(_payload(snapshot["url"], [_case("C1", "Ghost button")]))

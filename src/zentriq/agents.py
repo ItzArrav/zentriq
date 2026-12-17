@@ -359,6 +359,48 @@ def _normalize_planner_payload(raw: dict, snapshot: dict, role_or_state: str) ->
         })
         cases.append(c)
     data["test_cases"] = cases
+    # Normalize nested findings/triage so cheap models omitting optional-looking
+    # keys do not invalidate an otherwise useful plan.
+    triage: list[dict] = []
+    raw_triage = data.get("telemetry_triage")
+    if isinstance(raw_triage, list):
+        for item in raw_triage[:20]:
+            if not isinstance(item, dict):
+                continue
+            source = str(item.get("source") or "console_error").strip().lower()
+            if source not in ("console_error", "page_error", "failed_request", "dom_state"):
+                source = "console_error"
+            classification = str(item.get("classification") or "potential_flakiness").strip().lower()
+            if classification not in ("application_bug", "environment_or_auth", "potential_flakiness"):
+                classification = "potential_flakiness"
+            triage.append({
+                "source": source,
+                "signal": str(item.get("signal") or "")[:300],
+                "classification": classification,
+                "likely_cause": str(item.get("likely_cause") or "")[:500],
+                "recommended_action": str(item.get("recommended_action") or "")[:500],
+            })
+    data["telemetry_triage"] = triage
+    findings: list[dict] = []
+    raw_findings = data.get("testability_findings")
+    if isinstance(raw_findings, list):
+        for item in raw_findings[:20]:
+            if not isinstance(item, dict):
+                continue
+            area = str(item.get("area") or "General")[:120]
+            issue = str(item.get("issue") or "").strip()
+            if not issue:
+                continue
+            findings.append({
+                "area": area,
+                "issue": issue[:500],
+                "impact": str(item.get("impact") or "")[:500],
+                "fix_recommendation": str(
+                    item.get("fix_recommendation") or item.get("fix") or item.get("recommendation") or ""
+                )[:500],
+            })
+    data["testability_findings"] = findings
+    data["risk_areas"] = [str(item)[:120] for item in (data.get("risk_areas") or []) if str(item).strip()][:12]
     return data
 
 
