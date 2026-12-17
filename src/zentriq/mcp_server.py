@@ -277,7 +277,10 @@ async def zentriq_fix_repository(
     token = await github_app.repo_token(target_repo)
     if not token:
         raise ToolError("GitHub token is not configured (GITHUB_TOKEN or GitHub App).")
+    from .llm_providers import active_llm_config
+
     ws_settings = dict(getattr(workspace, "settings", {}) or {})
+    llm_cfg = active_llm_config(ws_settings, get_settings())
     result = await fix_repository(
         plan,
         repo=target_repo,
@@ -286,8 +289,11 @@ async def zentriq_fix_repository(
         run_id=str(rid),
         dry_run=dry_run,
         open_pr=open_pr,
-        model=ws_settings.get("healer_model") or ws_settings.get("planner_model"),
+        model=llm_cfg["healer_model"] or llm_cfg["planner_model"],
         artifact_dir=get_settings().runs_dir / str(rid),
+        llm_provider=llm_cfg["provider"],
+        llm_api_key=llm_cfg["workspace_key"] or None,
+        llm_base_url=llm_cfg["base_url"],
     )
     result["run_id"] = str(rid)
     async with get_session() as session:

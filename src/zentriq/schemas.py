@@ -343,7 +343,11 @@ class GoogleExchangeIn(BaseModel):
 
 
 class LLMKeyIn(BaseModel):
-    api_key: str = Field(min_length=8, max_length=300)
+    provider: str | None = Field(default=None, max_length=32)
+    api_key: str = Field(default="", max_length=400)
+    base_url: str | None = Field(default=None, max_length=500)
+    planner_model: str | None = Field(default=None, max_length=160)
+    healer_model: str | None = Field(default=None, max_length=160)
 
 
 class WorkspaceRename(BaseModel):

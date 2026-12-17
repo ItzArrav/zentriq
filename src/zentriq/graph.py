@@ -50,6 +50,9 @@ class QAState(TypedDict, total=False):
     planner_model: str | None
     healer_model: str | None
     llm_api_key: str
+    llm_provider: str
+    llm_base_url: str
+    llm_enabled: bool
     changed_paths: list[str]
     changed_files: list[str]
     deleted_files: list[str]
@@ -252,6 +255,8 @@ async def plan_node(state: QAState) -> dict:
                 product=state.get("product", "web"),
                 changed_paths=state.get("changed_paths", []),
                 llm_api_key=state.get("llm_api_key") or None,
+                llm_provider=state.get("llm_provider") or None,
+                llm_base_url=state.get("llm_base_url") or None,
             )
             external_ids = {case.id for case in external_cases}
             generated = [case for case in plan.test_cases if case.id not in external_ids]
@@ -288,6 +293,8 @@ async def plan_node(state: QAState) -> dict:
             product=state.get("product", "web"),
             changed_paths=state.get("changed_paths", []),
             llm_api_key=state.get("llm_api_key") or None,
+            llm_provider=state.get("llm_provider") or None,
+            llm_base_url=state.get("llm_base_url") or None,
         )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
     plan.site_audit = build_site_audit(state.get("snapshot", {}))
@@ -468,6 +475,8 @@ async def heal_node(state: QAState) -> dict:
         elements,
         model=state.get("healer_model"),
         llm_api_key=state.get("llm_api_key") or None,
+        llm_provider=state.get("llm_provider") or None,
+        llm_base_url=state.get("llm_base_url") or None,
     )
     _add_usage(holder, usage)
 
@@ -539,12 +548,13 @@ async def report_node(state: QAState) -> dict:
         snapshot=state.get("snapshot") or {},
         stability=stability,
     )
-    settings = get_settings()
-    if settings.llm_enabled or (state.get("llm_api_key") or "").strip():
+    if state.get("llm_enabled"):
         opt_report = await refine_optimization_report(
             opt_report,
             model=state.get("healer_model"),
             api_key=state.get("llm_api_key") or None,
+            provider=state.get("llm_provider") or None,
+            base_url=state.get("llm_base_url") or None,
         )
     plan.optimization_report = opt_report
     plan.optimized_cases = optimized_cases

@@ -28,6 +28,7 @@ from .db import (
 from .events import bus
 from .graph import zentriq_graph
 from .guardrails import redact_obj, sanitize_model
+from .llm_providers import active_llm_config
 from .models import KnowledgeItem, Run, RunCase, Schedule, Workspace
 from .pr_risk import assess_pr_risk
 from .rag import remember_plan
@@ -461,6 +462,7 @@ async def _finish_run(
                 "model": usage.get("model"),
                 "via": usage.get("via"),
                 "llm_key": usage.get("llm_key") or "server",
+                "llm_provider": usage.get("llm_provider") or "openrouter",
                 "planner_error": usage.get("error"),
                 "planner_ms": usage.get("plan_ms"),
                 "visual_diff_pct": visual["pct"] if visual else None,
@@ -584,13 +586,8 @@ async def process_run(run_id: uuid.UUID) -> None:
         config = decrypt_config_secrets(run.config or {})
         ws = await session.get(Workspace, workspace_id)
         ws_settings = (ws.settings or {}) if ws else {}
-        llm_api_key = ""
-        enc_key = str(ws_settings.get("llm_api_key_enc") or "")
-        if enc_key:
-            try:
-                llm_api_key = decrypt(enc_key)
-            except Exception:  # noqa: BLE001 - a bad key falls back to the server key
-                llm_api_key = ""
+        llm_cfg = active_llm_config(ws_settings, settings)
+        llm_api_key = llm_cfg["workspace_key"]
         knowledge = (
             await session.execute(
                 select(KnowledgeItem)
@@ -721,9 +718,12 @@ async def process_run(run_id: uuid.UUID) -> None:
             "role_or_state": role_or_state,
             "max_cases": max_cases,
             "product": product,
-            "planner_model": ws_settings.get("planner_model"),
-            "healer_model": ws_settings.get("healer_model"),
+            "planner_model": llm_cfg["planner_model"],
+            "healer_model": llm_cfg["healer_model"],
             "llm_api_key": llm_api_key,
+            "llm_provider": llm_cfg["provider"],
+            "llm_base_url": llm_cfg["base_url"] if llm_cfg["provider"] in ("ollama", "custom") else "",
+            "llm_enabled": bool(llm_cfg["configured"]),
             "changed_paths": [
                 path
                 for path in (config.get("changed_paths") or [])
@@ -780,7 +780,8 @@ async def process_run(run_id: uuid.UUID) -> None:
             usage={
                 **holder.get("usage", {}),
                 "plan_ms": holder.get("plan_ms"),
-                "llm_key": "workspace" if llm_api_key else "server",
+                "llm_key": llm_cfg["key_source"],
+                "llm_provider": llm_cfg["provider"],
             },
             elapsed=elapsed,
             artifact_dir=str(run_dir),

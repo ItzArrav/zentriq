@@ -41,7 +41,19 @@ from .docs_site import render_core_concepts
 from .events import bus
 from .guardrails import install_log_redaction
 from .knowledge import search as knowledge_search
-from .llm import LLMClient, mask_api_key, validate_openrouter_key
+from .llm import LLMClient
+from .llm_providers import (
+    active_llm_config,
+    normalize_base_url,
+    provider_catalog,
+    provider_id,
+    provider_meta,
+    remove_provider_key,
+    store_provider_config,
+    store_provider_key,
+    stored_provider_key,
+    validate_provider_key,
+)
 from .mcp_server import mcp as mcp_server
 from .mcp_server import remote_app as mcp_remote_app
 from .models import (
@@ -97,7 +109,7 @@ from .schemas import (
     TestPlan,
     WorkspaceRename,
 )
-from .secret_box import decrypt, encrypt
+from .secret_box import encrypt
 from .security import (
     generate_api_key,
     hash_api_key,
@@ -383,6 +395,7 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         )
         runs = await session.scalar(select(func.count(Run.id)).where(Run.workspace_id == workspace.id))
         await session.commit()
+    llm_cfg = active_llm_config(workspace.settings or {}, settings)
     return {
         "workspace": {"id": str(workspace.id), "name": workspace.name},
         "usage": {
@@ -395,9 +408,10 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         },
         "rag_memories": memories or 0,
         "runs": runs or 0,
-        "llm_enabled": settings.llm_enabled or bool((workspace.settings or {}).get("llm_api_key_enc")),
-        "llm_key_source": "workspace" if (workspace.settings or {}).get("llm_api_key_enc") else "server",
-        "planner_model": settings.zentriq_planner_model,
+        "llm_enabled": bool(llm_cfg["configured"]),
+        "llm_key_source": llm_cfg["key_source"],
+        "llm_provider": llm_cfg["provider"],
+        "planner_model": llm_cfg["planner_model"],
         "concurrency": settings.zentriq_max_concurrency,
     }
 
@@ -537,72 +551,165 @@ def _app_dict(app: Application) -> dict:
 @app.get("/api/v1/settings")
 async def read_settings(workspace: Workspace = Depends(require_api_key)) -> dict:
     current = dict(workspace.settings or {})
+    llm_cfg = active_llm_config(current, settings)
+    meta = provider_meta(llm_cfg["provider"])
     return {
-        "planner_model": current.get("planner_model") or settings.zentriq_planner_model,
-        "healer_model": current.get("healer_model") or settings.zentriq_healer_model,
+        "planner_model": llm_cfg["planner_model"],
+        "healer_model": llm_cfg["healer_model"],
         "allowed_domains": current.get("allowed_domains") or [],
         "webhook_url": current.get("webhook_url") or "",
         "skip_paths": current.get("skip_paths") or [],
         "comment_mode": current.get("comment_mode") or "summary",
+        "llm_provider": llm_cfg["provider"],
         "llm_key": {
-            "source": "workspace" if current.get("llm_api_key_enc") else "server",
-            "hint": current.get("llm_api_key_hint") or "",
-            "server_key": settings.llm_enabled,
+            "provider": llm_cfg["provider"],
+            "source": llm_cfg["key_source"],
+            "hint": llm_cfg["key_hint"],
+            "server_key": llm_cfg["server_key"],
+            "requires_key": llm_cfg["requires_key"],
+            "configured": llm_cfg["configured"],
+            "key_url": meta.get("key_url") or "",
         },
+        "llm_hints": {
+            pid: stored_provider_key(current, pid)[1]
+            for pid in ("openrouter", "openai", "anthropic", "google", "groq", "deepseek", "mistral", "together", "xai", "ollama", "custom")
+            if stored_provider_key(current, pid)[1]
+        },
+        "llm_base_urls": current.get("llm_base_urls") or {},
+        "llm_models": current.get("llm_models") or {},
+        "providers": provider_catalog(),
         "defaults": {
-            "planner_model": settings.zentriq_planner_model,
-            "healer_model": settings.zentriq_healer_model,
+            "planner_model": llm_cfg["planner_model"],
+            "healer_model": llm_cfg["healer_model"],
         },
         "models": MODEL_CATALOG,
     }
 
 
+@app.post("/api/v1/settings/llm")
 @app.post("/api/v1/settings/llm-key")
 async def save_llm_key(
     payload: LLMKeyIn, workspace: Workspace = Depends(require_api_key)
 ) -> dict:
-    """Bring your own OpenRouter key: validated, encrypted at rest, never returned."""
-    raw = payload.api_key.strip()
-    if not raw.startswith("sk-or-"):
+    """Save provider + optional key + models. Any supported API, any model id.
+
+    Keys are validated live when reachable, stored encrypted and never returned -
+    only a masked hint.
+    """
+    current = dict(workspace.settings or {})
+    provider = provider_id(payload.provider or current.get("llm_provider") or "openrouter")
+    meta = provider_meta(provider)
+    raw_key = (payload.api_key or "").strip()
+    if provider == "openrouter" and raw_key and not raw_key.startswith("sk-or-"):
         raise HTTPException(status_code=400, detail="This does not look like an OpenRouter key (they start with sk-or-).")
-    validation = await validate_openrouter_key(raw)
-    if validation["error"]:
-        raise HTTPException(status_code=400, detail=validation["error"])
+
+    # Resolve + validate the base URL for custom/local providers (SSRF-guarded).
+    custom_base = bool(meta.get("custom_base"))
+    final_base = str(meta.get("base_url") or "")
+    if custom_base:
+        existing_urls = current.get("llm_base_urls") if isinstance(current.get("llm_base_urls"), dict) else {}
+        if payload.base_url is not None and payload.base_url.strip():
+            candidate_base = payload.base_url.strip()
+        elif payload.base_url is not None and not payload.base_url.strip():
+            candidate_base = ""
+        else:
+            candidate_base = str(existing_urls.get(provider) or current.get("llm_base_url") or meta.get("base_url") or "")
+        try:
+            final_base = await normalize_base_url(provider, candidate_base)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    existing_key, _existing_hint = stored_provider_key(current, provider)
+    validation = {"verified": False, "label": "", "error": ""}
+    upstream_note = ""
+    if raw_key:
+        validation = await validate_provider_key(provider, raw_key, final_base)
+        if validation.get("error"):
+            raise HTTPException(status_code=400, detail=str(validation["error"]))
+        upstream_note = str(validation.get("label") or "")
+    else:
+        server_fallback = provider == "openrouter" and settings.llm_enabled
+        if meta.get("requires_key") and not existing_key and not server_fallback:
+            raise HTTPException(status_code=400, detail=f"{meta['label']} needs an API key.")
+        if provider == "ollama" and not raw_key and not existing_key and not settings.zentriq_allow_private_targets:
+            raise HTTPException(
+                status_code=400,
+                detail="Local Ollama is blocked by SSRF protection on this deployment (private targets are disabled).",
+            )
+
     async with get_session() as session:
         ws = await session.get(Workspace, workspace.id)
         if ws is None:
             raise HTTPException(status_code=404, detail="Workspace not found")
         stored = dict(ws.settings or {})
-        stored["llm_api_key_enc"] = encrypt(raw)
-        stored["llm_api_key_hint"] = mask_api_key(raw)
+        if raw_key:
+            stored = store_provider_key(stored, provider, raw_key)
+        stored = store_provider_config(
+            stored,
+            provider,
+            base_url=(final_base if custom_base else None),
+            planner_model=payload.planner_model,
+            healer_model=payload.healer_model,
+        )
         ws.settings = stored
         await session.commit()
+        saved_cfg = active_llm_config(stored, settings)
+    if raw_key:
+        verified = bool(validation.get("verified"))
+        if verified:
+            note = f"Verified with {meta['label']}" + (f" — {upstream_note}" if upstream_note else "") + "."
+        else:
+            note = f"Saved; {meta['label']} could not be reached to verify the key just now."
+    else:
+        verified = False
+        if saved_cfg["source"] == "workspace":
+            note = f"Using the saved {meta['label']} key ({saved_cfg['hint']})."
+        elif saved_cfg["source"] == "server" and provider == "openrouter":
+            note = "Using the deployment OpenRouter key. Add your own key to take control of model spend."
+        elif provider in ("ollama", "custom"):
+            note = "Using this endpoint without a key."
+        else:
+            note = f"{meta['label']} is configured."
     return {
         "saved": True,
-        "hint": mask_api_key(raw),
-        "source": "workspace",
-        "verified": validation["verified"],
-        "label": validation["label"],
-        "note": "Verified with OpenRouter" if validation["verified"] else "Saved; OpenRouter could not be reached to verify it just now.",
+        "provider": provider,
+        "hint": saved_cfg["hint"],
+        "source": saved_cfg["source"],
+        "verified": verified,
+        "label": upstream_note,
+        "note": note,
+        "configured": bool(saved_cfg["configured"]),
+        "planner_model": saved_cfg["planner_model"],
+        "healer_model": saved_cfg["healer_model"],
+        "base_url": final_base if custom_base else "",
     }
 
 
+@app.delete("/api/v1/settings/llm")
 @app.delete("/api/v1/settings/llm-key")
-async def clear_llm_key(workspace: Workspace = Depends(require_api_key)) -> dict:
+async def clear_llm_key(
+    provider: str | None = None, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    current = dict(workspace.settings or {})
+    target = provider_id(provider or current.get("llm_provider") or "openrouter")
     async with get_session() as session:
         ws = await session.get(Workspace, workspace.id)
         if ws is None:
             raise HTTPException(status_code=404, detail="Workspace not found")
-        stored = dict(ws.settings or {})
-        stored.pop("llm_api_key_enc", None)
-        stored.pop("llm_api_key_hint", None)
+        stored = remove_provider_key(dict(ws.settings or {}), target)
         ws.settings = stored
         await session.commit()
+        cfg = active_llm_config(stored, settings)
+    if cfg["configured"]:
+        note = f"{provider_meta(target)['label']} key removed. Runs will use the deployment key." if target == "openrouter" and settings.llm_enabled else f"{provider_meta(target)['label']} key removed."
+    else:
+        note = f"{provider_meta(target)['label']} key removed. No LLM key remains; the deterministic planner will be used."
     return {
         "saved": False,
-        "source": "server" if settings.llm_enabled else "none",
-        "note": "Workspace key removed. Runs use the deployment key." if settings.llm_enabled
-        else "Workspace key removed. No LLM key remains; the deterministic planner will be used.",
+        "provider": target,
+        "source": cfg["key_source"],
+        "configured": bool(cfg["configured"]),
+        "note": note,
     }
 
 
@@ -620,10 +727,25 @@ async def update_settings(
         if ws is None:
             raise HTTPException(status_code=404, detail="Workspace not found")
         current = dict(ws.settings or {})
+        active_provider = provider_id(current.get("llm_provider"))
         if payload.planner_model is not None:
-            current["planner_model"] = payload.planner_model.strip()[:120] or None
+            planner_val = payload.planner_model.strip()[:160] or None
+            current["planner_model"] = planner_val
+            if planner_val:
+                models_map = dict(current.get("llm_models") or {}) if isinstance(current.get("llm_models"), dict) else {}
+                entry = dict(models_map.get(active_provider) or {})
+                entry["planner"] = planner_val
+                models_map[active_provider] = entry
+                current["llm_models"] = models_map
         if payload.healer_model is not None:
-            current["healer_model"] = payload.healer_model.strip()[:120] or None
+            healer_val = payload.healer_model.strip()[:160] or None
+            current["healer_model"] = healer_val
+            if healer_val:
+                models_map = dict(current.get("llm_models") or {}) if isinstance(current.get("llm_models"), dict) else {}
+                entry = dict(models_map.get(active_provider) or {})
+                entry["healer"] = healer_val
+                models_map[active_provider] = entry
+                current["llm_models"] = models_map
         if payload.webhook_url is not None:
             hook = payload.webhook_url.strip()
             if hook and not hook.startswith(("http://", "https://")):
@@ -933,14 +1055,13 @@ async def ask_assistant(
     answer = fallback
     model_used = None
     try:
-        ws_key_enc = str((workspace.settings or {}).get("llm_api_key_enc") or "")
-        ws_key = ""
-        if ws_key_enc:
-            try:
-                ws_key = decrypt(ws_key_enc)
-            except Exception:  # noqa: BLE001 - fall back to the deployment key
-                ws_key = ""
-        client = LLMClient(settings, api_key=ws_key or None)
+        llm_cfg = active_llm_config(workspace.settings or {}, settings)
+        client = LLMClient(
+            settings,
+            api_key=llm_cfg["workspace_key"] or None,
+            provider=llm_cfg["provider"],
+            base_url=llm_cfg["base_url"],
+        )
         resp = await client.chat(
             system=(
                 "You are Zentriq's product and QA assistant. Answer from PRODUCT KNOWLEDGE first, then "
@@ -954,7 +1075,7 @@ async def ask_assistant(
                 + "\n".join(lines)
                 + f"\n\nQuestion: {question}"
             ),
-            model=settings.zentriq_planner_model,
+            model=llm_cfg["planner_model"],
             schema=ASSISTANT_SCHEMA,
             schema_name="zentriq_answer",
             temperature=0.2,
@@ -2569,6 +2690,7 @@ async def fix_run(
     base_branch = (payload.base_branch if payload else None) or config.get("base_branch")
     dry_run = bool(payload.dry_run) if payload else False
     open_pr = bool(payload.open_pr) if payload else True
+    llm_cfg = active_llm_config(ws_settings, settings)
     result = await fix_repository(
         plan,
         repo=repo,
@@ -2577,8 +2699,11 @@ async def fix_run(
         run_id=str(rid),
         dry_run=dry_run,
         open_pr=open_pr,
-        model=ws_settings.get("healer_model") or ws_settings.get("planner_model"),
+        model=llm_cfg["healer_model"] or llm_cfg["planner_model"],
         artifact_dir=settings.runs_dir / str(rid),
+        llm_provider=llm_cfg["provider"],
+        llm_api_key=llm_cfg["workspace_key"] or None,
+        llm_base_url=llm_cfg["base_url"],
     )
     result["run_id"] = str(rid)
     result["fixed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

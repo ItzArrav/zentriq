@@ -330,6 +330,16 @@ github.com/settings/developers, callback `https://your-domain/auth/github/callba
 scopes `read:user user:email`; a verified primary email is required). Social buttons are
 hidden when their provider is not configured - no fake "coming soon" states.
 
+## Bring your own model provider
+
+Settings → **Models & keys** lets each workspace choose any supported provider — OpenRouter, OpenAI,
+Anthropic, Google Gemini, Groq, DeepSeek, Mistral, Together, xAI, Ollama or a custom
+OpenAI-compatible base URL — and any model ID for the planner and self-healer. Keys are validated
+live when the provider is reachable, stored encrypted, and returned only as a masked hint. The
+deployment's OpenRouter key is a fallback only for the OpenRouter provider; Ollama/custom endpoints
+without a key must pass the deployment's SSRF checks (private/plain-HTTP hosts require
+`ZENTRIQ_ALLOW_PRIVATE_TARGETS=true` on a self-hosted box).
+
 ## How the self-healer stays honest
 
 1. A step fails on a stale locator → the executor captures the **live** interactive elements.

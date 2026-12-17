@@ -494,8 +494,12 @@ async def _llm_proposal(
     plan: TestPlan,
     files: list[RepoFile],
     model: str,
+    *,
+    provider: str | None = None,
+    api_key: str | None = None,
+    base_url: str | None = None,
 ) -> tuple[list[ProposedChange], dict, str]:
-    client = LLMClient()
+    client = LLMClient(api_key=api_key, provider=provider, base_url=base_url)
     if not client.enabled:
         return [], {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "via": "deterministic"}, "LLM key not configured"
     selected = _rank_files(files, plan)
@@ -645,6 +649,9 @@ async def fix_repository(
     artifact_dir: Path | None = None,
     clone_url: str | None = None,
     api_base: str = "https://api.github.com",
+    llm_provider: str | None = None,
+    llm_api_key: str | None = None,
+    llm_base_url: str | None = None,
 ) -> dict:
     """Patch the target repository, push a branch and open a pull request."""
     if not REPO_RE.match(repo or ""):
@@ -676,7 +683,14 @@ async def fix_repository(
         if not files:
             return {"status": "blocked", "error": "No supported text source files found in the repository"}
 
-        llm_changes, usage, llm_note = await _llm_proposal(plan, files, model)
+        llm_changes, usage, llm_note = await _llm_proposal(
+            plan,
+            files,
+            model,
+            provider=llm_provider,
+            api_key=llm_api_key,
+            base_url=llm_base_url,
+        )
         if llm_note:
             notes.append(llm_note)
         changes = [c for c in llm_changes if c.after != c.before]

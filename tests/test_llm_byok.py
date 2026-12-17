@@ -99,8 +99,9 @@ async def test_plan_tests_threads_the_workspace_key_to_the_client(monkeypatch, s
     captured = {}
 
     class CapturingClient:
-        def __init__(self, settings=None, api_key=None):
+        def __init__(self, settings=None, api_key=None, provider=None, base_url=None):
             captured["api_key"] = api_key
+            captured["provider"] = provider
             self.enabled = True
 
         async def chat(self, **kwargs):

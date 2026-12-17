@@ -3115,7 +3115,7 @@ async function openCase(runId, caseId) {
 const SETTINGS_TABS = [
   ["general", "General"],
   ["applications", "Applications & Envs"],
-  ["models", "Models"],
+  ["models", "Models & keys"],
   ["devices", "Device presets"],
   ["network", "Network"],
   ["knowledge", "Knowledge"],
@@ -3425,100 +3425,176 @@ async function renderSettingsApplications(panel) {
 
 async function renderSettingsModels(panel) {
   const token = panel.dataset.renderToken;
-  const cfg = await api("/api/v1/settings");
+  let cfg = await api("/api/v1/settings");
   if (stalePanel(panel, token)) return;
-  const options = (current, fallback) => {
-    const known = cfg.models.map((m) => m.id);
-    const extra = known.includes(current) || current === fallback ? "" : `<option value="${esc(current)}">Custom · ${esc(current)}</option>`;
-    return `<option value="${esc(fallback)}">Default · ${esc(fallback)}</option>${extra}`
-      + cfg.models.filter((m) => m.id !== fallback).map((m) => `<option value="${esc(m.id)}">${esc(m.label)} — ${esc(m.note)}</option>`).join("");
-  };
-  panel.innerHTML = `<div class="max-w-[640px] space-y-6">
+  const providers = cfg.providers || [];
+  const activeId = cfg.llm_provider || "openrouter";
+  let providerId = activeId;
+
+  const metaFor = (id) => providers.find((p) => p.id === id) || providers[0] || { id, label: id, models: [], custom_base: false };
+  const savedModels = (id) => (cfg.llm_models || {})[id] || {};
+  const savedHint = (id) => (cfg.llm_hints || {})[id] || "";
+  const keyPlaceholder = (id) => ({
+    openrouter: "sk-or-v1-…",
+    openai: "sk-…",
+    anthropic: "sk-ant-…",
+    google: "AIza…",
+    groq: "gsk_…",
+    deepseek: "sk-…",
+    mistral: "…",
+    together: "…",
+    xai: "xai-…",
+    ollama: "optional for local Ollama",
+    custom: "optional for keyless endpoint",
+  }[id] || "API key");
+
+  panel.innerHTML = `<div class="max-w-[720px] space-y-6">
     <div>
-      <div class="text-[13px] font-medium text-slate-200">Models</div>
-      <p class="mt-1 text-[12px] leading-5 text-slate-500">Choose the model for each agent. Defaults come from the deployment environment; overrides apply to new runs in this workspace.</p>
-      <div id="model-balance" class="mt-3 hidden rounded border px-3 py-2 text-[11px]"></div>
+      <div class="text-[13px] font-medium text-slate-200">Model provider</div>
+      <p class="mt-1 max-w-[620px] text-[12px] leading-5 text-slate-500">Use any supported API and any model ID. Your key is validated live when reachable, encrypted at rest and never shown again.</p>
     </div>
-    <div class="space-y-5 rounded-lg border border-line bg-panel/40 p-5">
+    <div class="space-y-4 rounded-lg border border-line bg-panel/40 p-5">
       <div>
-        <label for="model-planner" class="text-[10.5px] font-medium text-slate-500">Planner</label>
-        <select id="model-planner" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">${options(cfg.planner_model, cfg.defaults.planner_model)}</select>
-        <p class="mt-1.5 text-[10.5px] text-slate-600">Designs the P0–P3 matrix from the live snapshot.</p>
+        <label for="llm-provider" class="text-[10.5px] font-medium text-slate-500">Provider</label>
+        <select id="llm-provider" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">
+          ${providers.map((p) => `<option value="${esc(p.id)}">${esc(p.label)}${(cfg.llm_hints || {})[p.id] ? " · key saved" : ""}</option>`).join("")}
+        </select>
+      </div>
+      <div id="llm-base-wrap">
+        <label for="llm-base-url" class="text-[10.5px] font-medium text-slate-500">Base URL</label>
+        <input id="llm-base-url" placeholder="https://your-host/v1" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
+        <p class="mt-1.5 text-[10.5px] text-slate-600">OpenAI-compatible base URL. Private/plain-HTTP endpoints are blocked by SSRF protection on this deployment.</p>
       </div>
       <div>
-        <label for="model-healer" class="text-[10.5px] font-medium text-slate-500">Self-healer</label>
-        <select id="model-healer" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]">${options(cfg.healer_model, cfg.defaults.healer_model)}</select>
-        <p class="mt-1.5 text-[10.5px] text-slate-600">Proposes one bounded locator repair when a step breaks.</p>
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="llm-key-input" class="text-[10.5px] font-medium text-slate-500">API key</label>
+          <a id="llm-key-link" href="#" target="_blank" rel="noopener" class="text-[10.5px] text-slate-500 underline underline-offset-2 hover:text-accent">Get a key</a>
+        </div>
+        <input id="llm-key-input" type="password" autocomplete="off" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
+        <p class="mt-1.5 text-[10.5px] text-slate-600">Leave blank to keep an already-saved key for this provider.</p>
       </div>
-      <button id="model-save" class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save models</button>
-      <span id="model-msg" class="ml-3 text-[10.5px] font-medium text-slate-500"></span>
-    </div>
-    <div class="space-y-3 rounded-lg border border-line bg-panel/40 p-5">
-      <div>
-        <div class="text-[13px] font-medium text-slate-200">OpenRouter API key</div>
-        <p class="mt-1 text-[12px] leading-5 text-slate-500">Bring your own key. Runs in this workspace use it first; the deployment key is the fallback. Stored encrypted, never shown again.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="model-planner" class="text-[10.5px] font-medium text-slate-500">Planner model</label>
+          <input id="model-planner" list="llm-model-list" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
+        </div>
+        <div>
+          <label for="model-healer" class="text-[10.5px] font-medium text-slate-500">Self-healer model</label>
+          <input id="model-healer" list="llm-model-list" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
+        </div>
       </div>
-      <div id="llm-key-status" class="text-[11px] font-medium text-slate-500"></div>
+      <datalist id="llm-model-list"></datalist>
       <div class="flex flex-wrap items-center gap-2">
-        <input id="llm-key-input" type="password" autocomplete="off" placeholder="sk-or-v1-…" class="h-10 min-w-[220px] flex-1 rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
-        <button id="llm-key-save" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save key</button>
-        <button id="llm-key-remove" class="hidden h-10 rounded border border-line px-4 text-[12px] font-medium text-rose-300 hover:border-rose-400/40">Remove</button>
+        <button id="llm-key-save" type="button" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save provider</button>
+        <button id="llm-key-remove" type="button" class="h-10 rounded border border-line px-4 text-[12px] font-medium text-rose-300 hover:border-rose-400/40">Remove saved key</button>
+        <span id="llm-key-status" class="text-[11px] font-medium text-slate-500"></span>
       </div>
       <div id="llm-key-msg" class="hidden rounded border border-line px-3 py-2 text-[11px] leading-5 text-slate-400"></div>
+      <div id="model-balance" class="hidden rounded border border-line px-3 py-2 text-[11px] leading-5 text-slate-500"></div>
     </div>
   </div>`;
-  api("/api/v1/settings/balance").then(({ balance_usd }) => {
-    const el = document.getElementById("model-balance");
-    if (!el || balance_usd === null || balance_usd === undefined) return;
-    const low = balance_usd < 0.5;
-    el.className = "mt-3 rounded border px-3 py-2 text-[11px] " + (low ? "border-amber-400/30 text-amber-300" : "border-line text-slate-500");
-    el.textContent = "OpenRouter balance: $" + Number(balance_usd).toFixed(2) + (low ? " — only GPT-4o mini is affordable; add credits to run the other models." : "");
-  });
-  document.getElementById("model-planner").value = cfg.planner_model;
-  document.getElementById("model-healer").value = cfg.healer_model;
-  document.getElementById("model-save").onclick = async () => {
-    await api("/api/v1/settings", {
-      method: "PATCH",
-      body: JSON.stringify({
-        planner_model: document.getElementById("model-planner").value,
-        healer_model: document.getElementById("model-healer").value,
-      }),
-    });
-    document.getElementById("model-msg").textContent = "Saved";
-  };
 
-  const keyStatus = document.getElementById("llm-key-status");
-  const keyMsg = document.getElementById("llm-key-msg");
-  const keyRemove = document.getElementById("llm-key-remove");
-  const renderKeyStatus = (llmKey) => {
-    const src = (llmKey && llmKey.source) || "server";
-    keyRemove.classList.toggle("hidden", src !== "workspace");
-    if (src === "workspace") keyStatus.textContent = "Using your workspace key (" + (llmKey.hint || "saved") + ")";
-    else if (llmKey && llmKey.server_key) keyStatus.textContent = "Using the deployment key. Add your own to take control of model spend.";
-    else keyStatus.textContent = "No LLM key configured — the deterministic planner runs without one.";
+  const providerEl = document.getElementById("llm-provider");
+  const baseWrap = document.getElementById("llm-base-wrap");
+  const baseEl = document.getElementById("llm-base-url");
+  const keyEl = document.getElementById("llm-key-input");
+  const linkEl = document.getElementById("llm-key-link");
+  const plannerEl = document.getElementById("model-planner");
+  const healerEl = document.getElementById("model-healer");
+  const listEl = document.getElementById("llm-model-list");
+  const statusEl = document.getElementById("llm-key-status");
+  const removeEl = document.getElementById("llm-key-remove");
+  const msgEl = document.getElementById("llm-key-msg");
+  const balanceEl = document.getElementById("model-balance");
+
+  const showMsg = (text, bad) => {
+    msgEl.textContent = text;
+    msgEl.classList.remove("hidden");
+    msgEl.className = "rounded border px-3 py-2 text-[11px] leading-5 " + (bad ? "border-rose-400/40 text-rose-300" : "border-line text-slate-400");
   };
-  renderKeyStatus(cfg.llm_key);
-  const showKeyMsg = (text, bad) => {
-    keyMsg.textContent = text;
-    keyMsg.classList.remove("hidden");
-    keyMsg.className = "rounded border px-3 py-2 text-[11px] leading-5 " + (bad ? "border-rose-400/40 text-rose-300" : "border-line text-slate-400");
+  const applyProvider = () => {
+    const meta = metaFor(providerId);
+    const saved = savedModels(providerId);
+    baseWrap.classList.toggle("hidden", !meta.custom_base);
+    baseEl.value = (cfg.llm_base_urls || {})[providerId] || (providerId === "ollama" ? "http://localhost:11434/v1" : "");
+    baseEl.placeholder = providerId === "ollama" ? "http://localhost:11434/v1" : "https://your-host/v1";
+    keyEl.value = "";
+    keyEl.placeholder = keyPlaceholder(providerId) + (savedHint(providerId) ? " · saved " + savedHint(providerId) : "");
+    const keyUrl = meta.key_url || "";
+    linkEl.classList.toggle("hidden", !keyUrl);
+    if (keyUrl) linkEl.href = keyUrl;
+    plannerEl.value = saved.planner || (meta.models && meta.models[0]) || "";
+    healerEl.value = saved.healer || plannerEl.value;
+    listEl.innerHTML = (meta.models || []).map((m) => `<option value="${esc(m)}"></option>`).join("");
+    const hint = savedHint(providerId);
+    const isActive = providerId === activeId;
+    removeEl.classList.toggle("hidden", !hint);
+    if (hint) {
+      statusEl.textContent = isActive ? "Active provider — using your saved key (" + hint + ")" : "Key saved for " + meta.label + " (" + hint + ")";
+    } else if (isActive && cfg.llm_key && cfg.llm_key.source === "server" && providerId === "openrouter") {
+      statusEl.textContent = "Using the deployment OpenRouter key. Save your own key to take control of model spend.";
+    } else if (isActive && cfg.llm_key && cfg.llm_key.configured) {
+      statusEl.textContent = "Active provider — no key needed for this endpoint.";
+    } else if (meta.requires_key) {
+      statusEl.textContent = "No key saved for " + meta.label + " yet.";
+    } else {
+      statusEl.textContent = "Key optional for this provider.";
+    }
+    balanceEl.classList.add("hidden");
+    if (providerId === "openrouter" && isActive) {
+      api("/api/v1/settings/balance").then(({ balance_usd }) => {
+        if (!balanceEl || balance_usd === null || balance_usd === undefined) return;
+        const low = balance_usd < 0.5;
+        balanceEl.className = "rounded border px-3 py-2 text-[11px] leading-5 " + (low ? "border-amber-400/30 text-amber-300" : "border-line text-slate-500");
+        balanceEl.textContent = "OpenRouter balance: $" + Number(balance_usd).toFixed(2) + (low ? " — add credits or switch provider." : "");
+      }).catch(() => {});
+    }
   };
+  providerEl.value = providerId;
+  applyProvider();
+  providerEl.onchange = () => { providerId = providerEl.value; applyProvider(); msgEl.classList.add("hidden"); };
+
   document.getElementById("llm-key-save").onclick = async () => {
-    const value = document.getElementById("llm-key-input").value.trim();
-    if (!value) { showKeyMsg("Paste an OpenRouter key first (sk-or-…).", true); return; }
+    const provider = providerId;
+    const meta = metaFor(provider);
+    const body = {
+      provider,
+      api_key: keyEl.value.trim(),
+      planner_model: plannerEl.value.trim(),
+      healer_model: healerEl.value.trim(),
+    };
+    if (meta.custom_base) body.base_url = baseEl.value.trim();
     try {
-      const res = await api("/api/v1/settings/llm-key", { method: "POST", body: JSON.stringify({ api_key: value }) });
-      document.getElementById("llm-key-input").value = "";
-      renderKeyStatus({ source: "workspace", hint: res.hint });
-      showKeyMsg(res.verified ? ("Verified with OpenRouter" + (res.label ? " — " + res.label : "") + ".") : res.note, false);
-    } catch (err) { showKeyMsg(err.message, true); }
+      const res = await api("/api/v1/settings/llm", { method: "POST", body: JSON.stringify(body) });
+      cfg = await api("/api/v1/settings");
+      token && (panel.dataset.renderToken = token);
+      await renderSettingsModels(panel);
+      const m = document.getElementById("llm-key-msg");
+      if (m) {
+        m.textContent = res.note + (res.verified ? "" : "");
+        m.classList.remove("hidden");
+        m.className = "rounded border px-3 py-2 text-[11px] leading-5 border-line text-slate-400";
+      }
+      refreshMe();
+    } catch (err) {
+      showMsg(err.message, true);
+    }
   };
-  keyRemove.onclick = async () => {
+  removeEl.onclick = async () => {
     try {
-      const res = await api("/api/v1/settings/llm-key", { method: "DELETE" });
-      renderKeyStatus({ source: res.source === "none" ? "none" : "server", server_key: res.source !== "none" });
-      showKeyMsg(res.note, false);
-    } catch (err) { showKeyMsg(err.message, true); }
+      const res = await api(`/api/v1/settings/llm?provider=${encodeURIComponent(providerId)}`, { method: "DELETE" });
+      cfg = await api("/api/v1/settings");
+      await renderSettingsModels(panel);
+      const m = document.getElementById("llm-key-msg");
+      if (m) {
+        m.textContent = res.note;
+        m.classList.remove("hidden");
+        m.className = "rounded border px-3 py-2 text-[11px] leading-5 border-line text-slate-400";
+      }
+      refreshMe();
+    } catch (err) {
+      showMsg(err.message, true);
+    }
   };
 }
 
