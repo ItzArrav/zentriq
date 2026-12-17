@@ -49,6 +49,9 @@ class User(Base):
     )
     email: Mapped[str] = mapped_column(String(320), index=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    google_sub: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    name: Mapped[str] = mapped_column(String(160), default="")
+    picture: Mapped[str] = mapped_column(String(512), default="")
     role: Mapped[str] = mapped_column(String(20), default="owner")  # owner | admin | member
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

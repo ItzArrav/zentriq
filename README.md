@@ -313,6 +313,20 @@ All settings live in `.env` (see `.env.example`).
 
 ---
 
+## Authentication
+
+Accounts sign in with an email and password, or with **Google** when
+`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are configured (Google Cloud Console
+→ Credentials → OAuth client, redirect URI `https://your-domain/auth/google/callback`).
+The flow is a standard authorization-code exchange: the callback verifies a
+HMAC-signed `state`, exchanges the code server-side, verifies Google's `id_token`
+against its JWKS (audience, issuer, expiry, `email_verified`) and hands the browser
+a one-time, 10-minute connect token that the console exchanges once for a workspace
+API key. A Google identity whose verified email matches an existing account links
+to it instead of creating a duplicate; new identities get a trial workspace and the
+same guided onboarding. The button is hidden when Google is not configured - no
+fake "coming soon" states.
+
 ## How the self-healer stays honest
 
 1. A step fails on a stale locator → the executor captures the **live** interactive elements.

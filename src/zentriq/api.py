@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import re
 import secrets
 import time
@@ -13,7 +14,7 @@ import uuid
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
@@ -21,7 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, func, select, update
 
-from . import billing, github_app
+from . import billing, github_app, google_oauth
 from .compare import REDIRECTS, render_compare, render_compare_index
 from .config import get_settings
 from .db import (
@@ -78,6 +79,7 @@ from .schemas import (
     DeviceIn,
     DomainIn,
     FixRequest,
+    GoogleExchangeIn,
     IntegrationRequestIn,
     InviteAcceptIn,
     InviteIn,
@@ -110,6 +112,7 @@ from .suite_runner import run_generated_suite
 
 settings = get_settings()
 install_log_redaction()
+log = logging.getLogger("zentriq.api")
 
 
 async def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
@@ -1971,6 +1974,100 @@ async def login(payload: LoginRequest, request: Request) -> dict:
         "api_key": raw_key,
         "workspace": {"id": str(workspace.id), "name": workspace.name},
         "email": user.email,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Google Sign-In (optional). Email/password above stays the always-on path.
+# ---------------------------------------------------------------------------
+
+_oauth_connect: dict[str, tuple[float, dict]] = {}
+CONNECT_TTL_SEC = 600.0
+
+
+def _stash_connect_token(payload: dict) -> str:
+    """One-time, hashed, 10-minute connect token; consumed on exchange."""
+    now = time.time()
+    for stale in [k for k, (exp, _) in _oauth_connect.items() if exp < now]:
+        _oauth_connect.pop(stale, None)
+    token = "zq_connect_" + secrets.token_urlsafe(24)
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    _oauth_connect[digest] = (now + CONNECT_TTL_SEC, payload)
+    return token
+
+
+def _pop_connect_token(token: str) -> dict | None:
+    digest = hashlib.sha256((token or "").strip().encode("utf-8")).hexdigest()
+    entry = _oauth_connect.pop(digest, None)
+    if entry is None:
+        return None
+    expires, payload = entry
+    if expires < time.time():
+        return None
+    return payload
+
+
+@app.get("/api/v1/auth/providers")
+async def auth_providers() -> dict:
+    """Truthful state for the auth pages: Google shows only when configured."""
+    return {"google": google_oauth.configured()}
+
+
+@app.get("/auth/google")
+async def google_signin() -> RedirectResponse:
+    if not google_oauth.configured():
+        return RedirectResponse(
+            "/login?oauth_error=" + quote("Google sign-in is not configured on this deployment")
+        )
+    return RedirectResponse(google_oauth.authorize_url(google_oauth.make_state()))
+
+
+@app.get("/auth/google/callback")
+async def google_callback(
+    request: Request, code: str = "", state: str = "", error: str = ""
+) -> RedirectResponse:
+    def fail(message: str) -> RedirectResponse:
+        return RedirectResponse("/login?oauth_error=" + quote(message))
+
+    ip = _client_ip(request)
+    if not _auth_rate_ok("google", ip, limit=20):
+        return fail("Too many Google sign-in attempts from this address. Try again later.")
+    if error:
+        return fail(f"Google sign-in was cancelled ({error}).")
+    if not code or not state or not google_oauth.verify_state(state):
+        return fail("The sign-in link expired or looks tampered with. Start again.")
+    try:
+        tokens = await google_oauth.exchange_code(code)
+        claims = google_oauth.verify_id_token(tokens["id_token"])
+        workspace, raw_key, created = await google_oauth.upsert_google_user(claims)
+    except google_oauth.GoogleAuthError as exc:
+        return fail(str(exc))
+    except Exception as exc:  # noqa: BLE001 - never leak internals to the browser
+        log.warning("Google callback failed: %s", exc)
+        return fail("Google sign-in could not be completed. Try again.")
+
+    connect = _stash_connect_token(
+        {
+            "workspace_id": str(workspace.id),
+            "workspace_name": workspace.name,
+            "api_key": raw_key,
+            "email": str(claims["email"]).strip().lower(),
+        }
+    )
+    destination = "/onboarding?step=org" if created else "/app"
+    return RedirectResponse(f"{destination}?connect={connect}")
+
+
+@app.post("/api/v1/auth/google/exchange")
+async def google_exchange(payload: GoogleExchangeIn) -> dict:
+    """Trade the one-time connect token for a workspace API key (single use)."""
+    data = _pop_connect_token(payload.token)
+    if data is None:
+        raise HTTPException(status_code=401, detail="This sign-in link expired. Use Google sign-in again.")
+    return {
+        "api_key": data["api_key"],
+        "workspace": {"id": data["workspace_id"], "name": data["workspace_name"]},
+        "email": data.get("email"),
     }
 
 

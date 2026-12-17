@@ -46,6 +46,20 @@ async def init_db(retries: int = 30, delay: float = 2.0) -> None:
                     text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS config JSONB DEFAULT '{}'::jsonb")
                 )
                 await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
+                await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub VARCHAR(64)"))
+                await conn.execute(
+                    text("ALTER TABLE users ADD COLUMN IF NOT EXISTS name VARCHAR(160) DEFAULT ''")
+                )
+                await conn.execute(
+                    text("ALTER TABLE users ADD COLUMN IF NOT EXISTS picture VARCHAR(512) DEFAULT ''")
+                )
+                # One account per Google identity; NULL rows stay allowed.
+                await conn.execute(
+                    text(
+                        "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_google_sub "
+                        "ON users (google_sub) WHERE google_sub IS NOT NULL"
+                    )
+                )
                 await conn.execute(
                     text("ALTER TABLE runs ADD COLUMN IF NOT EXISTS quota_refunded BOOLEAN DEFAULT FALSE")
                 )

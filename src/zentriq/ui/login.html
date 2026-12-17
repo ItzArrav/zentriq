@@ -49,6 +49,14 @@
       <button id="submit" class="h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Sign in</button>
     </form>
 
+    <div id="google-wrap">
+  <div class="flex items-center gap-3" aria-hidden="true"><span class="h-px flex-1 border-t border-line"></span><span class="text-[11.5px] text-faint">or</span><span class="h-px flex-1 border-t border-line"></span></div>
+  <a href="/auth/google" class="mt-4 flex h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-line bg-white text-[14px] font-medium text-ink hover:border-ink">
+    <svg viewBox="0 0 18 18" aria-hidden="true" class="h-[18px] w-[18px]"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V5H.96a9 9 0 0 0 0 8l3-2.28z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.9 11.42 0 9 0A9 9 0 0 0 .96 4.97l3 2.34C4.68 5.2 6.66 3.58 9 3.58z"/></svg>
+    Continue with Google
+  </a>
+</div>
+
     <p class="mt-6 text-center text-[12.5px] text-muted">No account? <a href="/signup" class="text-ink underline underline-offset-2">Start free</a></p>
   </div>
 </main>
@@ -66,6 +74,13 @@ function fmtDetail(detail, fallback) {
   return fallback;
 }
 const $ = (s) => document.querySelector(s);
+const oauthError = new URLSearchParams(location.search).get("oauth_error");
+if (oauthError) {
+  const err = document.getElementById("error");
+  err.textContent = oauthError;
+  err.classList.remove("hidden");
+  history.replaceState(null, "", "/login");
+}
 const reveal = $("#reveal");
 reveal.onclick = () => {
   const input = $("#password");
@@ -74,6 +89,15 @@ reveal.onclick = () => {
   reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
   reveal.setAttribute("aria-pressed", String(show));
 };
+(async () => {
+  const wrap = document.getElementById("google-wrap");
+  try {
+    const res = await fetch("/api/v1/auth/providers");
+    const data = await res.json();
+    if (!res.ok || !(data && data.google)) throw new Error("hidden");
+  } catch { if (wrap) wrap.classList.add("hidden"); }
+})();
+
 $("#f").onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("#submit"), err = $("#error");

@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     github_app_id: str = ""
     github_app_private_key: str = ""
     github_webhook_secret: str = ""
+    # Google Sign-In (OAuth 2.0 authorization code). Empty = button hidden.
+    google_client_id: str = ""
+    google_client_secret: str = ""
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_starter: str = ""
