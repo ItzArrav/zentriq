@@ -111,7 +111,7 @@ def _normalize(report: dict) -> LighthouseAudit:
     )
 
 
-async def run_lighthouse(url: str, *, timeout: float = 75.0) -> LighthouseAudit:
+async def run_lighthouse(url: str, *, timeout: float = 40.0) -> LighthouseAudit:
     """Run Lighthouse against the page. Returns an unavailable result on runtime errors."""
     binary = shutil.which("lighthouse")
     if not binary:
@@ -131,7 +131,7 @@ async def run_lighthouse(url: str, *, timeout: float = 75.0) -> LighthouseAudit:
             "--only-categories=performance,accessibility,best-practices,seo",
             "--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu",
             "--quiet",
-            "--max-wait-for-load=45000",
+            "--max-wait-for-load=25000",
         ]
         env = os.environ.copy()
         if chrome:

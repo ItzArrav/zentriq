@@ -147,7 +147,9 @@ async def crawl_node(state: QAState) -> dict:
 
     if state.get("lighthouse", True):
         try:
-            lh = await run_lighthouse(state["url"])
+            lh = await run_lighthouse(
+                state["url"], timeout=float(getattr(settings, "zentriq_lighthouse_timeout_sec", 40))
+            )
             snapshot["lighthouse"] = lh.model_dump(mode="json")
             await bus.emit(
                 rid,

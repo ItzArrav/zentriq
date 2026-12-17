@@ -167,6 +167,41 @@ async def test_page_level_checks_are_deduplicated_and_unscoped(snapshot):
     assert a11y_cases[0].target_locator == ""
 
 
+async def test_plan_tests_normalizes_minimal_llm_cases(snapshot):
+    payload = _payload(
+        snapshot["url"],
+        [
+            {
+                "id": "TC001",
+                "priority": "P0",
+                "title": "Initial load smoke check",
+                "steps": "Load the page",
+                "expected_result": "Page loads with zero page errors",
+            },
+            {
+                "id": "TC002",
+                "priority": "P1",
+                "title": "Sign in button",
+                "action": "click",
+                "target": "Sign in",
+                "technique": "Primary journey",
+                "expected_result": "No uncaught page errors",
+            },
+        ],
+    )
+    plan, usage, used_llm = await plan_tests(snapshot, max_cases=10, client=FakeLLM(payload))
+    assert used_llm is True
+    assert len(plan.test_cases) == 2
+    smoke = next(c for c in plan.test_cases if c.title.startswith("Initial load"))
+    assert smoke.action_type == "smoke_check"
+    assert smoke.locator_strategy == "none"
+    assert smoke.category == "Smoke"
+    click = next(c for c in plan.test_cases if c.title == "Sign in button")
+    assert click.action_type == "click_element"
+    assert click.locator_strategy in ("role", "text", "label", "test_id")
+    assert click.target_locator
+
+
 async def test_ungrounded_locator_is_dropped(snapshot):
     plan, _, _ = await plan_tests(
         snapshot, max_cases=10, client=FakeLLM(_payload(snapshot["url"], [_case("C1", "Ghost button")]))

@@ -218,6 +218,150 @@ def _render(template: ChatPromptTemplate, payload: dict) -> tuple[str, str]:
     return system, user
 
 
+_ACTIONS = {
+    "smoke_check", "fill_and_submit", "fill_only", "click_element", "verify_navigation",
+    "verify_error_handling", "viewport_check", "accessibility_check", "mobile_check",
+    "api_request", "voice_turn",
+}
+_STRATEGIES = {"role", "label", "placeholder", "text", "test_id", "url", "css", "none"}
+_PRIORITIES = {"P0", "P1", "P2", "P3"}
+_CATEGORIES = {
+    "Smoke", "Functional", "Negative", "Boundary", "Security", "UI/Responsive",
+    "Accessibility", "API/Network", "Voice/Conversational",
+}
+_ACTION_ALIASES = {
+    "smoke": "smoke_check", "load": "smoke_check", "smokecheck": "smoke_check",
+    "click": "click_element", "clickelement": "click_element",
+    "fill": "fill_only", "type": "fill_only", "enter": "fill_only", "fillonly": "fill_only",
+    "submit": "fill_and_submit", "fillandsubmit": "fill_and_submit",
+    "navigate": "verify_navigation", "navigation": "verify_navigation", "verify_navigation": "verify_navigation",
+    "verifyerrorhandling": "verify_error_handling", "regression": "verify_error_handling", "error": "verify_error_handling",
+    "viewport": "viewport_check", "responsive": "viewport_check", "viewportcheck": "viewport_check",
+    "accessibility": "accessibility_check", "a11y": "accessibility_check", "accessibilitycheck": "accessibility_check",
+    "mobile": "mobile_check", "mobilecheck": "mobile_check",
+}
+_STRATEGY_ALIASES = {
+    "id": "test_id", "testid": "test_id", "test_id": "test_id", "data-testid": "test_id",
+    "aria": "role", "role": "role", "label": "label", "placeholder": "placeholder",
+    "text": "text", "url": "url", "css": "css", "selector": "css", "xpath": "css", "none": "none",
+}
+
+
+def _norm_enum(value: object) -> str:
+    return re.sub(r"[^a-z0-9_]+", "_", str(value or "").strip().lower()).strip("_")
+
+
+def _normalize_planner_payload(raw: dict, snapshot: dict, role_or_state: str) -> dict:
+    """Accept small schema drift from cheaper models without losing valid cases.
+
+    A free model may use `action` instead of `action_type`, omit
+    `locator_strategy`, or return string steps. Fill those grounded defaults;
+    the normal grounding pass still drops anything not present in the DOM.
+    """
+    if not isinstance(raw, dict) or not any(
+        key in raw for key in ("test_cases", "application_summary", "role_or_state", "target_url", "risk_areas")
+    ):
+        raise ValueError("Planner returned no recognizable plan payload")
+    data = dict(raw)
+    url = snapshot.get("url") or ""
+    data["target_url"] = str(data.get("target_url") or url)
+    data["role_or_state"] = str(data.get("role_or_state") or role_or_state)
+    data["application_summary"] = str(data.get("application_summary") or f"Audit plan for {url}")
+    for key in ("risk_areas", "telemetry_triage", "testability_findings"):
+        if not isinstance(data.get(key), list):
+            data[key] = []
+    raw_cases = data.get("test_cases")
+    if not isinstance(raw_cases, list):
+        raw_cases = []
+    cases: list[dict] = []
+    for index, item in enumerate(raw_cases):
+        if not isinstance(item, dict):
+            continue
+        c = dict(item)
+        title = str(c.get("title") or c.get("name") or c.get("description") or "").strip()
+        target = str(
+            c.get("target_locator") or c.get("target") or c.get("locator")
+            or c.get("selector") or c.get("url") or ""
+        ).strip()
+        priority = str(c.get("priority") or "P2").upper()
+        if priority not in _PRIORITIES:
+            priority = "P2"
+        action_raw = c.get("action_type") or c.get("action") or c.get("actionType") or c.get("type") or ""
+        action = _norm_enum(action_raw)
+        action = action if action in _ACTIONS else _ACTION_ALIASES.get(action.replace("_", ""), "")
+        blob = f"{title} {c.get('category', '')} {c.get('technique', '')} {c.get('expected_result', '')}".lower()
+        if not action:
+            if not target and ("smoke" in blob or "page load" in blob):
+                action = "smoke_check"
+            elif not target and any(k in blob for k in ("viewport", "responsive", "overflow", "mobile")):
+                action = "viewport_check" if "mobile" not in blob else "mobile_check"
+            elif not target and any(k in blob for k in ("accessib", "aria", "heading", "h1")):
+                action = "accessibility_check"
+            elif any(k in blob for k in ("regression", "console error", "must not reproduce", "reproduce")):
+                action = "verify_error_handling"
+            elif target and any(k in blob for k in ("submit", "validation", "fill", "enter")):
+                action = "fill_and_submit"
+            elif target:
+                action = "click_element"
+            else:
+                action = "smoke_check"
+        strategy_raw = c.get("locator_strategy") or c.get("strategy") or c.get("locatorStrategy") or ""
+        strategy = _norm_enum(strategy_raw)
+        strategy = strategy if strategy in _STRATEGIES else _STRATEGY_ALIASES.get(strategy.replace("_", ""), "")
+        page_action = action in ("smoke_check", "viewport_check", "accessibility_check", "mobile_check")
+        if page_action:
+            strategy, target = "none", ""
+        elif not strategy:
+            if action == "verify_error_handling" or target.startswith(("http://", "https://")):
+                strategy = "url"
+            elif target:
+                strategy = "text"
+            else:
+                strategy = "none"
+        category = str(c.get("category") or "").strip()
+        if category not in _CATEGORIES:
+            if action == "smoke_check":
+                category = "Smoke"
+            elif action == "accessibility_check":
+                category = "Accessibility"
+            elif action in ("viewport_check", "mobile_check"):
+                category = "UI/Responsive"
+            elif action == "verify_navigation":
+                category = "Functional"
+            else:
+                category = "Functional"
+        steps = c.get("steps")
+        if isinstance(steps, str):
+            steps = [steps]
+        if not isinstance(steps, list):
+            steps = []
+        steps = [str(step)[:300] for step in steps if str(step).strip()]
+        if not steps:
+            steps = ["Open the page", "Perform the action", "Assert the expected result"]
+        expected = str(c.get("expected_result") or c.get("expected") or "").strip()
+        if not expected:
+            expected = "Step completes without uncaught page errors or HTTP 5xx responses."
+        c.update({
+            "id": str(c.get("id") or f"TC-{index + 1:03d}")[:40],
+            "priority": priority,
+            "category": category,
+            "technique": str(c.get("technique") or "Heuristic")[:80],
+            "role_or_state": str(c.get("role_or_state") or role_or_state)[:120],
+            "title": title[:240],
+            "preconditions": str(c.get("preconditions") or "")[:600],
+            "test_data": str(c.get("test_data") or "")[:600],
+            "steps": steps,
+            "action_type": action,
+            "locator_strategy": strategy,
+            "target_locator": target[:500],
+            "expected_result": expected[:600],
+            "automation_notes": str(c.get("automation_notes") or "")[:600],
+        })
+        cases.append(c)
+    data["test_cases"] = cases
+    return data
+
+
 def _parse_json(text: str) -> dict:
     try:
         return _json_parser.parse(text)
@@ -885,6 +1029,7 @@ async def plan_tests(
             )
             note = f" Selected model {chosen} was unavailable; used {default_model}."
         raw = _parse_json(resp.content)
+        raw = _normalize_planner_payload(raw, snapshot, role_or_state)
         out = PlannerOutput.model_validate(raw)
         plan = TestPlan(**out.model_dump())
         plan.application_summary += note
