@@ -523,7 +523,13 @@ async def _openrouter_balance(api_key: str | None = None) -> float | None:
         if resp.status_code != 200:
             return None
         data = resp.json().get("data") or {}
-        value = round(float(data.get("total_credits", 0)) - float(data.get("total_usage", 0)), 4)
+        purchased_remaining = float(data.get("total_credits", 0)) - float(data.get("total_usage", 0))
+        # Promo credits arrive as active grant pools (grant_credits/grant_usage),
+        # separate from purchased credits; include them when OpenRouter reports them.
+        grant_remaining = 0.0
+        if data.get("grant_credits") is not None:
+            grant_remaining = max(0.0, float(data.get("grant_credits") or 0) - float(data.get("grant_usage") or 0))
+        value = round(purchased_remaining + grant_remaining, 4)
         _balance_cache.update({"value": value, "at": time.time(), "fp": fp})
         return value
     except Exception:  # noqa: BLE001
