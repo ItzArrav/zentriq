@@ -12,3 +12,7 @@ runs/
 .ruff_cache/
 .uv/
 *.zip
+
+# Local-only project docs (not pushed)
+PROJECT_BIBLE.md
+INTERVIEW_QA.md
