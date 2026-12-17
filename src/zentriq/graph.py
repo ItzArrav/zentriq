@@ -398,33 +398,43 @@ async def execute_node(state: QAState) -> dict:
 
     # Fresh page per case: guarantees isolation and cancels any navigation still
     # in flight from the previous case (e.g. a slow third-party destination).
-    previous = state.get("page")
-    if previous is not None:
-        try:
-            await previous.close()
-        except Exception:
-            pass
     session = state["session"]
+    previous = state.get("page")
     page = None
+    exc_first: Exception | None = None
     try:
+        # Open the blank next page *before* closing the previous one: closing the
+        # last page of a context on a heavy site could race Playwright's renderer
+        # teardown and make the next new_page() fail with "Target crashed".
         page = await session.new_page()
     except Exception as exc:  # noqa: BLE001 - renderer/context crash
-        await bus.emit(
-            rid,
-            "warning",
-            phase="execute",
-            message=f"{tc.id}: browser page could not open ({type(exc).__name__}); recovering browser",
-            payload={"case_id": tc.id},
-        )
+        exc_first = exc
         try:
             recovered = await session.recover()
             if recovered:
                 page = await session.new_page()
         except Exception:
             page = None
+    if previous is not None:
+        try:
+            await previous.close()
+        except Exception:
+            pass
     if page is None:
+        message = (
+            "Browser target crashed before this case could run"
+            + (f" ({str(exc_first)[:140]})" if exc_first is not None else "")
+            + "."
+        )
         tc.status = "FAIL"
-        tc.actual_result = "Browser target crashed before this case could run."
+        tc.actual_result = message
+        await bus.emit(
+            rid,
+            "warning",
+            phase="execute",
+            message=f"{tc.id}: browser recovery failed; continuing with remaining cases",
+            payload={"case_id": tc.id, "error": str(exc_first or "")[:300]},
+        )
         await _emit_case(rid, tc, holder, 0, "FAIL")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": None}
     state["page"] = page

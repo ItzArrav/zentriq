@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import shutil
+import signal
 import tempfile
 import time
 from datetime import UTC, datetime
@@ -143,7 +144,9 @@ async def run_lighthouse(url: str, *, timeout: float = 40.0) -> LighthouseAudit:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
                 env=env,
+                start_new_session=True,
             )
+            pgid = os.getpgid(proc.pid)
         except Exception as exc:  # noqa: BLE001
             return LighthouseAudit(
                 available=False,
@@ -155,8 +158,19 @@ async def run_lighthouse(url: str, *, timeout: float = 40.0) -> LighthouseAudit:
             timed_out = False
         except TimeoutError:
             timed_out = True
-            proc.kill()
+            # Kill the whole process group: lighthouse spawns its own Chrome,
+            # and a dangling Chrome steals memory from the Playwright browser.
+            try:
+                os.killpg(pgid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                proc.kill()
             stdout, _ = await proc.communicate()
+        finally:
+            # Clean up any child Chrome left behind (also on nonzero exits).
+            try:
+                os.killpg(pgid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
         if timed_out:
             return LighthouseAudit(
                 available=False,
