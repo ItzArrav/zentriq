@@ -33,7 +33,7 @@ from .pr_risk import assess_pr_risk
 from .rag import remember_plan
 from .retention import retention_loop_interval, run_retention_cleanup
 from .schemas import CreateRunRequest, TestPlan
-from .secret_box import decrypt_config_secrets, encrypt_config_secrets
+from .secret_box import decrypt, decrypt_config_secrets, encrypt_config_secrets
 from .security import SSRFGuard
 from .stability import record_plan_history
 
@@ -460,6 +460,7 @@ async def _finish_run(
                 "gate": gate,
                 "model": usage.get("model"),
                 "via": usage.get("via"),
+                "llm_key": usage.get("llm_key") or "server",
                 "planner_error": usage.get("error"),
                 "planner_ms": usage.get("plan_ms"),
                 "visual_diff_pct": visual["pct"] if visual else None,
@@ -583,6 +584,13 @@ async def process_run(run_id: uuid.UUID) -> None:
         config = decrypt_config_secrets(run.config or {})
         ws = await session.get(Workspace, workspace_id)
         ws_settings = (ws.settings or {}) if ws else {}
+        llm_api_key = ""
+        enc_key = str(ws_settings.get("llm_api_key_enc") or "")
+        if enc_key:
+            try:
+                llm_api_key = decrypt(enc_key)
+            except Exception:  # noqa: BLE001 - a bad key falls back to the server key
+                llm_api_key = ""
         knowledge = (
             await session.execute(
                 select(KnowledgeItem)
@@ -602,8 +610,6 @@ async def process_run(run_id: uuid.UUID) -> None:
                 "Admin login is enabled but no saved credentials exist. "
                 "Save them in Settings -> Authentication."
             )
-        from .secret_box import decrypt
-
         login_spec = {
             "url": saved.get("url") or url,
             "username": saved.get("username") or "",
@@ -717,6 +723,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             "product": product,
             "planner_model": ws_settings.get("planner_model"),
             "healer_model": ws_settings.get("healer_model"),
+            "llm_api_key": llm_api_key,
             "changed_paths": [
                 path
                 for path in (config.get("changed_paths") or [])
@@ -770,7 +777,11 @@ async def process_run(run_id: uuid.UUID) -> None:
             run_id,
             status="COMPLETED",
             plan=plan,
-            usage={**holder.get("usage", {}), "plan_ms": holder.get("plan_ms")},
+            usage={
+                **holder.get("usage", {}),
+                "plan_ms": holder.get("plan_ms"),
+                "llm_key": "workspace" if llm_api_key else "server",
+            },
             elapsed=elapsed,
             artifact_dir=str(run_dir),
             security=_security_summary(guard, holder),

@@ -636,7 +636,7 @@
         <button type="button" id="demo-exit" class="starter-chip hidden">Exit demo</button>
       </div>
       <div id="llm-warning" class="hidden mt-3 text-xs text-amber-300/90 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
-        No <span class="font-mono">OPENROUTER_API_KEY</span> detected — running the deterministic planner. Add a key to .env for LLM test design.
+        No LLM key on this workspace — running the deterministic planner. Add your own OpenRouter key in Settings &rarr; Models.
       </div>
     </section>
 
@@ -3443,6 +3443,19 @@ async function renderSettingsModels(panel) {
       <button id="model-save" class="h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save models</button>
       <span id="model-msg" class="ml-3 text-[10.5px] font-medium text-slate-500"></span>
     </div>
+    <div class="space-y-3 rounded-lg border border-line bg-panel/40 p-5">
+      <div>
+        <div class="text-[13px] font-medium text-slate-200">OpenRouter API key</div>
+        <p class="mt-1 text-[12px] leading-5 text-slate-500">Bring your own key. Runs in this workspace use it first; the deployment key is the fallback. Stored encrypted, never shown again.</p>
+      </div>
+      <div id="llm-key-status" class="text-[11px] font-medium text-slate-500"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="llm-key-input" type="password" autocomplete="off" placeholder="sk-or-v1-…" class="h-10 min-w-[220px] flex-1 rounded border border-line bg-ink px-3 font-mono text-[12px] focus:border-accent/70 focus:outline-none" />
+        <button id="llm-key-save" class="h-10 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save key</button>
+        <button id="llm-key-remove" class="hidden h-10 rounded border border-line px-4 text-[12px] font-medium text-rose-300 hover:border-rose-400/40">Remove</button>
+      </div>
+      <div id="llm-key-msg" class="hidden rounded border border-line px-3 py-2 text-[11px] leading-5 text-slate-400"></div>
+    </div>
   </div>`;
   api("/api/v1/settings/balance").then(({ balance_usd }) => {
     const el = document.getElementById("model-balance");
@@ -3462,6 +3475,40 @@ async function renderSettingsModels(panel) {
       }),
     });
     document.getElementById("model-msg").textContent = "Saved";
+  };
+
+  const keyStatus = document.getElementById("llm-key-status");
+  const keyMsg = document.getElementById("llm-key-msg");
+  const keyRemove = document.getElementById("llm-key-remove");
+  const renderKeyStatus = (llmKey) => {
+    const src = (llmKey && llmKey.source) || "server";
+    keyRemove.classList.toggle("hidden", src !== "workspace");
+    if (src === "workspace") keyStatus.textContent = "Using your workspace key (" + (llmKey.hint || "saved") + ")";
+    else if (llmKey && llmKey.server_key) keyStatus.textContent = "Using the deployment key. Add your own to take control of model spend.";
+    else keyStatus.textContent = "No LLM key configured — the deterministic planner runs without one.";
+  };
+  renderKeyStatus(cfg.llm_key);
+  const showKeyMsg = (text, bad) => {
+    keyMsg.textContent = text;
+    keyMsg.classList.remove("hidden");
+    keyMsg.className = "rounded border px-3 py-2 text-[11px] leading-5 " + (bad ? "border-rose-400/40 text-rose-300" : "border-line text-slate-400");
+  };
+  document.getElementById("llm-key-save").onclick = async () => {
+    const value = document.getElementById("llm-key-input").value.trim();
+    if (!value) { showKeyMsg("Paste an OpenRouter key first (sk-or-…).", true); return; }
+    try {
+      const res = await api("/api/v1/settings/llm-key", { method: "POST", body: JSON.stringify({ api_key: value }) });
+      document.getElementById("llm-key-input").value = "";
+      renderKeyStatus({ source: "workspace", hint: res.hint });
+      showKeyMsg(res.verified ? ("Verified with OpenRouter" + (res.label ? " — " + res.label : "") + ".") : res.note, false);
+    } catch (err) { showKeyMsg(err.message, true); }
+  };
+  keyRemove.onclick = async () => {
+    try {
+      const res = await api("/api/v1/settings/llm-key", { method: "DELETE" });
+      renderKeyStatus({ source: res.source === "none" ? "none" : "server", server_key: res.source !== "none" });
+      showKeyMsg(res.note, false);
+    } catch (err) { showKeyMsg(err.message, true); }
   };
 }
 

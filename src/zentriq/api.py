@@ -41,7 +41,7 @@ from .docs_site import render_core_concepts
 from .events import bus
 from .guardrails import install_log_redaction
 from .knowledge import search as knowledge_search
-from .llm import LLMClient
+from .llm import LLMClient, mask_api_key, validate_openrouter_key
 from .mcp_server import mcp as mcp_server
 from .mcp_server import remote_app as mcp_remote_app
 from .models import (
@@ -85,6 +85,7 @@ from .schemas import (
     InviteIn,
     KnowledgeIn,
     LabelIn,
+    LLMKeyIn,
     LoginRequest,
     MemberIn,
     PrWebhookRequest,
@@ -96,7 +97,7 @@ from .schemas import (
     TestPlan,
     WorkspaceRename,
 )
-from .secret_box import encrypt
+from .secret_box import decrypt, encrypt
 from .security import (
     generate_api_key,
     hash_api_key,
@@ -394,7 +395,8 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         },
         "rag_memories": memories or 0,
         "runs": runs or 0,
-        "llm_enabled": settings.llm_enabled,
+        "llm_enabled": settings.llm_enabled or bool((workspace.settings or {}).get("llm_api_key_enc")),
+        "llm_key_source": "workspace" if (workspace.settings or {}).get("llm_api_key_enc") else "server",
         "planner_model": settings.zentriq_planner_model,
         "concurrency": settings.zentriq_max_concurrency,
     }
@@ -542,11 +544,65 @@ async def read_settings(workspace: Workspace = Depends(require_api_key)) -> dict
         "webhook_url": current.get("webhook_url") or "",
         "skip_paths": current.get("skip_paths") or [],
         "comment_mode": current.get("comment_mode") or "summary",
+        "llm_key": {
+            "source": "workspace" if current.get("llm_api_key_enc") else "server",
+            "hint": current.get("llm_api_key_hint") or "",
+            "server_key": settings.llm_enabled,
+        },
         "defaults": {
             "planner_model": settings.zentriq_planner_model,
             "healer_model": settings.zentriq_healer_model,
         },
         "models": MODEL_CATALOG,
+    }
+
+
+@app.post("/api/v1/settings/llm-key")
+async def save_llm_key(
+    payload: LLMKeyIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    """Bring your own OpenRouter key: validated, encrypted at rest, never returned."""
+    raw = payload.api_key.strip()
+    if not raw.startswith("sk-or-"):
+        raise HTTPException(status_code=400, detail="This does not look like an OpenRouter key (they start with sk-or-).")
+    validation = await validate_openrouter_key(raw)
+    if validation["error"]:
+        raise HTTPException(status_code=400, detail=validation["error"])
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        stored = dict(ws.settings or {})
+        stored["llm_api_key_enc"] = encrypt(raw)
+        stored["llm_api_key_hint"] = mask_api_key(raw)
+        ws.settings = stored
+        await session.commit()
+    return {
+        "saved": True,
+        "hint": mask_api_key(raw),
+        "source": "workspace",
+        "verified": validation["verified"],
+        "label": validation["label"],
+        "note": "Verified with OpenRouter" if validation["verified"] else "Saved; OpenRouter could not be reached to verify it just now.",
+    }
+
+
+@app.delete("/api/v1/settings/llm-key")
+async def clear_llm_key(workspace: Workspace = Depends(require_api_key)) -> dict:
+    async with get_session() as session:
+        ws = await session.get(Workspace, workspace.id)
+        if ws is None:
+            raise HTTPException(status_code=404, detail="Workspace not found")
+        stored = dict(ws.settings or {})
+        stored.pop("llm_api_key_enc", None)
+        stored.pop("llm_api_key_hint", None)
+        ws.settings = stored
+        await session.commit()
+    return {
+        "saved": False,
+        "source": "server" if settings.llm_enabled else "none",
+        "note": "Workspace key removed. Runs use the deployment key." if settings.llm_enabled
+        else "Workspace key removed. No LLM key remains; the deterministic planner will be used.",
     }
 
 
@@ -877,7 +933,14 @@ async def ask_assistant(
     answer = fallback
     model_used = None
     try:
-        client = LLMClient(settings)
+        ws_key_enc = str((workspace.settings or {}).get("llm_api_key_enc") or "")
+        ws_key = ""
+        if ws_key_enc:
+            try:
+                ws_key = decrypt(ws_key_enc)
+            except Exception:  # noqa: BLE001 - fall back to the deployment key
+                ws_key = ""
+        client = LLMClient(settings, api_key=ws_key or None)
         resp = await client.chat(
             system=(
                 "You are Zentriq's product and QA assistant. Answer from PRODUCT KNOWLEDGE first, then "

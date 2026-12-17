@@ -813,11 +813,12 @@ async def plan_tests(
     model: str | None = None,
     product: str = "web",
     changed_paths: list[str] | None = None,
+    llm_api_key: str | None = None,
 ) -> tuple[TestPlan, dict, bool]:
     """Returns (plan, usage, used_llm)."""
     settings = get_settings()
     limit = max_cases or settings.zentriq_max_cases
-    client = client or LLMClient(settings)
+    client = client or LLMClient(settings, api_key=llm_api_key)
 
     if not client.enabled:
         plan = fallback_plan(snapshot, role_or_state, context)
@@ -952,9 +953,10 @@ async def propose_heal(
     *,
     client: LLMClient | None = None,
     model: str | None = None,
+    llm_api_key: str | None = None,
 ) -> tuple[HealPatch | None, dict]:
     settings = get_settings()
-    client = client or LLMClient(settings)
+    client = client or LLMClient(settings, api_key=llm_api_key)
 
     if not client.enabled:
         return heuristic_heal(tc, elements), usage_dict(None)

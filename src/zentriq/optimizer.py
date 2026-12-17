@@ -645,10 +645,11 @@ def build_optimization_report(
 async def refine_optimization_report(
     report: OptimizationReport,
     model: str | None = None,
+    api_key: str | None = None,
 ) -> OptimizationReport:
     """Optional LLM copy polish. Never changes buckets, counts or case decisions."""
     settings = get_settings()
-    client = LLMClient(settings)
+    client = LLMClient(settings, api_key=api_key)
     if not client.enabled:
         return report
     payload = {

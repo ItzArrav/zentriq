@@ -66,16 +66,20 @@ def sanitize_strict_schema(schema: dict) -> dict:
 
 
 class LLMClient:
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(self, settings: Settings | None = None, api_key: str | None = None) -> None:
         self.settings = settings or get_settings()
+        # A workspace's own key (bring-your-own) wins; the deployment key is the fallback.
+        override = (api_key or "").strip()
+        self.api_key = override or self.settings.openrouter_api_key.strip()
+        self.key_source = "workspace" if override else "server"
 
     @property
     def enabled(self) -> bool:
-        return self.settings.llm_enabled
+        return bool(self.api_key)
 
     def _headers(self) -> dict[str, str]:
         return {
-            "Authorization": f"Bearer {self.settings.openrouter_api_key.strip()}",
+            "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": self.settings.openrouter_site_url,
             "X-Title": self.settings.openrouter_app_name,
@@ -199,3 +203,34 @@ def usage_dict(resp: LLMResponse | None) -> dict:
         "via": resp.via,
         "model": resp.model,
     }
+
+
+OPENROUTER_KEY_URL = "https://openrouter.ai/api/v1/auth/key"
+
+
+def mask_api_key(raw: str) -> str:
+    """A non-reversible hint for UI display, e.g. `sk-or-v1…9f2c`."""
+    cleaned = (raw or "").strip()
+    if len(cleaned) <= 14:
+        return "…"
+    return f"{cleaned[:10]}…{cleaned[-4:]}"
+
+
+async def validate_openrouter_key(api_key: str) -> dict:
+    """Best-effort validation. Returns {verified, label, error} with a safe message."""
+    import httpx
+
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            response = await client.get(
+                OPENROUTER_KEY_URL, headers={"Authorization": f"Bearer {api_key.strip()}"}
+            )
+    except httpx.HTTPError:
+        return {"verified": False, "label": "", "error": ""}
+    if response.status_code in (401, 403):
+        return {"verified": False, "label": "", "error": "OpenRouter rejected this key. Check it and try again."}
+    if response.status_code == 200:
+        data = (response.json() or {}).get("data") or {}
+        return {"verified": True, "label": str(data.get("label") or ""), "error": ""}
+    # Unexpected status: do not block the save, but be honest that it is unverified.
+    return {"verified": False, "label": "", "error": ""}
