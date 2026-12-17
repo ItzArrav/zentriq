@@ -32,11 +32,21 @@ def _settings(**overrides):
 
 def test_catalog_covers_multiple_providers_and_styles():
     ids = {p["id"] for p in provider_catalog()}
-    assert {"openrouter", "openai", "anthropic", "google", "groq", "deepseek", "mistral", "together", "xai", "ollama", "custom"} <= ids
+    assert {"openrouter", "openai", "anthropic", "google", "groq", "deepseek", "mistral", "together", "xai", "opencode", "opencode_go", "ollama", "custom"} <= ids
     styles = {p["id"]: p["style"] for p in provider_catalog()}
     assert styles["openai"] == "openai"
     assert styles["anthropic"] == "anthropic"
     assert styles["google"] == "gemini"
+
+
+def test_opencode_providers_point_at_console_gateway():
+    payg = llm_providers.provider_meta("opencode")
+    go = llm_providers.provider_meta("opencode_go")
+    assert payg["base_url"] == "https://opencode.ai/inference/openai/v1"
+    assert payg["models_url"] == "https://opencode.ai/inference/v1/models"
+    assert go["base_url"] == "https://opencode.ai/inference/go/openai/v1"
+    assert llm_providers.provider_meta("anthropic")["label"] == "Anthropic (Claude)"
+    assert llm_providers.provider_meta("xai")["label"] == "xAI (Grok)"
 
 
 def test_workspace_provider_config_encrypts_keys_and_reports_truthfully():

@@ -48,7 +48,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "custom_base": False,
     },
     "anthropic": {
-        "label": "Anthropic",
+        "label": "Anthropic (Claude)",
         "style": "anthropic",
         "base_url": "https://api.anthropic.com",
         "key_url": "https://console.anthropic.com/settings/keys",
@@ -110,6 +110,42 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "base_url": "https://api.x.ai/v1",
         "key_url": "https://console.x.ai",
         "models": ["grok-3-mini", "grok-4"],
+        "requires_key": True,
+        "custom_base": False,
+    },
+    "opencode": {
+        "label": "OpenCode Console",
+        "style": "openai",
+        "base_url": "https://opencode.ai/inference/openai/v1",
+        "models_url": "https://opencode.ai/inference/v1/models",
+        "key_url": "https://opencode.ai/console",
+        "models": [
+            "gpt-5.4-mini",
+            "claude-sonnet-4-6",
+            "claude-haiku-4-5",
+            "gemini-3.5-flash",
+            "grok-4.5",
+            "deepseek-v4.1-flash",
+            "qwen3.8-max",
+            "kimi-k2.6",
+            "glm-5.3",
+        ],
+        "requires_key": True,
+        "custom_base": False,
+    },
+    "opencode_go": {
+        "label": "OpenCode Go",
+        "style": "openai",
+        "base_url": "https://opencode.ai/inference/go/openai/v1",
+        "models_url": "https://opencode.ai/inference/v1/models",
+        "key_url": "https://opencode.ai/console",
+        "models": [
+            "deepseek-v4.1-flash",
+            "qwen3.8-max",
+            "kimi-k2.6",
+            "glm-5.3",
+            "minimax-m2.7",
+        ],
         "requires_key": True,
         "custom_base": False,
     },
@@ -370,7 +406,7 @@ async def validate_provider_key(provider: str, api_key: str, base_url: str | Non
     url = ""
     try:
         if style == "openai":
-            url = f"{resolved_base}/models"
+            url = str(meta.get("models_url") or f"{resolved_base}/models")
             headers = {"Authorization": f"Bearer {raw}", "Accept": "application/json"}
         elif style == "anthropic":
             if resolved_base.endswith("/v1"):

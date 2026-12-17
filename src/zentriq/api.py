@@ -571,9 +571,9 @@ async def read_settings(workspace: Workspace = Depends(require_api_key)) -> dict
             "key_url": meta.get("key_url") or "",
         },
         "llm_hints": {
-            pid: stored_provider_key(current, pid)[1]
-            for pid in ("openrouter", "openai", "anthropic", "google", "groq", "deepseek", "mistral", "together", "xai", "ollama", "custom")
-            if stored_provider_key(current, pid)[1]
+            pid: hint
+            for pid in [p["id"] for p in provider_catalog()]
+            if (hint := stored_provider_key(current, pid)[1])
         },
         "llm_base_urls": current.get("llm_base_urls") or {},
         "llm_models": current.get("llm_models") or {},
