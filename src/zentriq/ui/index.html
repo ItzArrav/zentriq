@@ -1030,6 +1030,24 @@ function fmtDetail(detail, fallback) {
 const $ = (sel) => document.querySelector(sel);
 const cleanRunUrl = (u) => String(u || "").replace(/^https?:\/\//, "").split(/[?#]/)[0];
 const runChipLabel = (url, product) => [cleanRunUrl(url), product].filter(Boolean).join(" · ");
+const asLocalDate = (iso) => { if (!iso) return null; const d = new Date(iso); return Number.isNaN(d.getTime()) ? null : d; };
+const fmtRunWhen = (iso) => {
+  const d = asLocalDate(iso);
+  if (!d) return String(iso || "").slice(11, 16);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+const fmtDateTime = (iso) => {
+  const d = asLocalDate(iso);
+  return d ? d.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : String(iso || "");
+};
+const fmtDateOnly = (iso) => {
+  const d = asLocalDate(iso);
+  return d ? d.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" }) : String(iso || "").slice(0, 10);
+};
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function setAuthState(authed) {
@@ -1170,7 +1188,7 @@ async function loadHistory() {
     const c = r.counts || {};
     const dot = r.status === "COMPLETED" ? (c.FAIL ? "bg-rose-400" : "bg-emerald-400")
       : r.status === "FAILED" ? "bg-rose-500" : "bg-amber-400/80 pulse-dot";
-    const when = (r.created_at || "").slice(11, 16);
+    const when = fmtRunWhen(r.created_at);
     const summary = r.status === "COMPLETED"
       ? `${c.PASS || 0} passed / ${c.FAIL || 0} failed`
       : r.status === "FAILED" ? "failed" : r.status === "RUNNING" ? "running" : "queued";
@@ -3222,7 +3240,7 @@ async function renderSettingsOsTools(panel) {
   const mailRows = (mailpit.messages || []).map((m) => `<div class="px-4 py-3">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <span class="text-[13px] text-slate-200">${esc(m.subject || "(no subject)")}</span>
-      <span class="font-mono text-[10px] text-slate-600">${esc((m.created || "").replace("T", " ").slice(0, 16))}</span>
+      <span class="font-mono text-[10px] text-slate-600">${esc(fmtDateTime(m.created))}</span>
     </div>
     <div class="text-[11px] text-slate-500">${esc(m.from || "unknown")} → ${esc(m.to || "inbox")}</div>
     <div class="mt-1 text-[12px] leading-5 text-slate-400">${esc((m.snippet || "").slice(0, 240))}</div>
@@ -3234,7 +3252,7 @@ async function renderSettingsOsTools(panel) {
   const webhookRows = messages.map((m) => `<div class="px-4 py-3">
     <div class="flex items-baseline justify-between gap-3">
       <span class="text-[10.5px] font-medium text-slate-500">${esc(m.channel)}</span>
-      <span class="font-mono text-[10px] text-slate-600">${esc((m.received_at || "").replace("T", " ").slice(0, 16))}</span>
+      <span class="font-mono text-[10px] text-slate-600">${esc(fmtDateTime(m.received_at))}</span>
     </div>
     <div class="mt-1 text-[13px] text-slate-200">${esc(m.subject || "(no subject)")}</div>
     <div class="text-[11px] text-slate-500">${esc(m.sender || "unknown sender")}</div>
@@ -3666,7 +3684,7 @@ async function renderSettingsCrawling(panel) {
       <td class="px-4 py-3 font-mono text-[10px] text-slate-500">depth ${r.depth || 1}</td>
       <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${c.TOTAL || 0} cases</td>
       <td class="px-4 py-3 font-mono text-[10px] ${r.status === "COMPLETED" ? "text-emerald-400" : r.status === "FAILED" ? "text-rose-400" : "text-amber-300"}">${esc(r.status)}</td>
-      <td class="px-4 py-3 font-mono text-[10px] text-slate-600">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+      <td class="px-4 py-3 font-mono text-[10px] text-slate-600">${esc(fmtDateTime(r.created_at))}</td>
     </tr>`;
   }).join("");
   panel.innerHTML = `<div class="max-w-[980px] space-y-6">
@@ -3719,7 +3737,7 @@ async function renderSettingsKeys(panel) {
     <span class="font-mono text-[10.5px] text-slate-300">${esc(k.prefix)}…</span>
     <span class="text-[12px] text-slate-400">${esc(k.name)}</span>
     <span class="min-w-0 flex-1 text-[10.5px] font-medium ${k.revoked ? "text-rose-300" : "text-emerald-400"}">${k.revoked ? "revoked" : "active"}</span>
-    <span class="font-mono text-[10px] text-slate-600">${esc((k.created_at || "").slice(0, 10))}</span>
+    <span class="font-mono text-[10px] text-slate-600">${esc(fmtDateOnly(k.created_at))}</span>
     ${k.revoked ? "" : `<button data-revoke="${esc(k.id)}" class="text-[10.5px] font-medium text-slate-500 hover:text-rose-300">revoke</button>`}
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
@@ -3769,7 +3787,7 @@ async function renderSettingsMembers(panel) {
   const inviteRows = pending.map((i) => `<div class="flex flex-wrap items-center gap-3 px-4 py-3">
     <span class="text-[12px] text-slate-300">${esc(i.email)}</span>
     <span class="rounded border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500">${esc(i.role)}</span>
-    <span class="min-w-0 flex-1 font-mono text-[10px] text-slate-600">expires ${esc((i.expires_at || "").slice(0, 10))}</span>
+    <span class="min-w-0 flex-1 font-mono text-[10px] text-slate-600">expires ${esc(fmtDateOnly(i.expires_at))}</span>
     <span class="text-[10px] font-medium text-amber-300">pending</span>
   </div>`).join("");
   panel.innerHTML = `<div class="max-w-[900px] space-y-6">
@@ -4079,7 +4097,7 @@ async function renderSection(kind) {
         <td class="px-4 py-3 font-mono text-[10px] ${tone}">${esc(r.status)}</td>
         <td class="px-4 py-3 font-mono text-[11px]">${c.TOTAL || 0} cases · ${c.PASS || 0}P/${c.FAIL || 0}F</td>
         <td class="px-4 py-3 font-mono text-[11px] text-slate-500">${r.elapsed_sec ?? "—"}s</td>
-        <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${esc((r.created_at || "").replace("T", " ").slice(0, 16))}</td>
+        <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${esc(fmtDateTime(r.created_at))}</td>
       </tr>`;
     });
     body.innerHTML = sectionTable(["Run", "Target", "Status", "Result", "Duration", "Created"], rows, "No plans yet. Run an audit first.");
