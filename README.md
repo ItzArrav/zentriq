@@ -323,9 +323,12 @@ HMAC-signed `state`, exchanges the code server-side, verifies Google's `id_token
 against its JWKS (audience, issuer, expiry, `email_verified`) and hands the browser
 a one-time, 10-minute connect token that the console exchanges once for a workspace
 API key. A Google identity whose verified email matches an existing account links
-to it instead of creating a duplicate; new identities get a trial workspace and the
-same guided onboarding. The button is hidden when Google is not configured - no
-fake "coming soon" states.
+to it instead of creating a duplicate; new identities get a trial workspace automatically and
+land straight in the console. **GitHub** works the same way
+(`GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` from
+github.com/settings/developers, callback `https://your-domain/auth/github/callback`,
+scopes `read:user user:email`; a verified primary email is required). Social buttons are
+hidden when their provider is not configured - no fake "coming soon" states.
 
 ## How the self-healer stays honest
 

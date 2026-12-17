@@ -54,9 +54,11 @@ def test_state_roundtrip_rejects_expired_and_tampered(monkeypatch):
     assert verify_state(f"evil|{expires}|{sig}") is False
     assert verify_state("garbage") is False
     assert verify_state("") is False
-    # expired state
+    # expired state (the shared helper lives in zentriq.security)
+    from zentriq import security
+
     future = time.time() + 10_000
-    monkeypatch.setattr(google_oauth.time, "time", lambda: future)
+    monkeypatch.setattr(security.time, "time", lambda: future)
     assert verify_state(state) is False
 
 

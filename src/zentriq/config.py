@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # Google Sign-In (OAuth 2.0 authorization code). Empty = button hidden.
     google_client_id: str = ""
     google_client_secret: str = ""
+    # GitHub Sign-In (separate from GITHUB_TOKEN, which is the PAT for API actions)
+    github_oauth_client_id: str = ""
+    github_oauth_client_secret: str = ""
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_starter: str = ""

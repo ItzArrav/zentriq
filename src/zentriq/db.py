@@ -47,17 +47,24 @@ async def init_db(retries: int = 30, delay: float = 2.0) -> None:
                 )
                 await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)"))
                 await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub VARCHAR(64)"))
+                await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS github_id VARCHAR(64)"))
                 await conn.execute(
                     text("ALTER TABLE users ADD COLUMN IF NOT EXISTS name VARCHAR(160) DEFAULT ''")
                 )
                 await conn.execute(
                     text("ALTER TABLE users ADD COLUMN IF NOT EXISTS picture VARCHAR(512) DEFAULT ''")
                 )
-                # One account per Google identity; NULL rows stay allowed.
+                # One account per Google/GitHub identity; NULL rows stay allowed.
                 await conn.execute(
                     text(
                         "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_google_sub "
                         "ON users (google_sub) WHERE google_sub IS NOT NULL"
+                    )
+                )
+                await conn.execute(
+                    text(
+                        "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_github_id "
+                        "ON users (github_id) WHERE github_id IS NOT NULL"
                     )
                 )
                 await conn.execute(

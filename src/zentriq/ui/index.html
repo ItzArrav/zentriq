@@ -1088,7 +1088,7 @@ async function boot() {
     const demoParam0 = params.get("demo");
     history.replaceState(null, "", location.pathname + (demoParam0 ? `?demo=${demoParam0}` : ""));
     try {
-      const res = await fetch("/api/v1/auth/google/exchange", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: connect }) });
+      const res = await fetch("/api/v1/auth/connect/exchange", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: connect }) });
       const data = await res.json();
       if (!res.ok) throw new Error(fmtDetail(data.detail, "Google sign-in link expired"));
       localStorage.setItem("zq_key", data.api_key);

@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, func, select, update
 
-from . import billing, github_app, google_oauth
+from . import billing, github_app, github_oauth, google_oauth
 from .compare import REDIRECTS, render_compare, render_compare_index
 from .config import get_settings
 from .db import (
@@ -2009,8 +2009,8 @@ def _pop_connect_token(token: str) -> dict | None:
 
 @app.get("/api/v1/auth/providers")
 async def auth_providers() -> dict:
-    """Truthful state for the auth pages: Google shows only when configured."""
-    return {"google": google_oauth.configured()}
+    """Truthful state for the auth pages: buttons show only when configured."""
+    return {"google": google_oauth.configured(), "github": github_oauth.configured()}
 
 
 @app.get("/auth/google")
@@ -2020,6 +2020,51 @@ async def google_signin() -> RedirectResponse:
             "/login?oauth_error=" + quote("Google sign-in is not configured on this deployment")
         )
     return RedirectResponse(google_oauth.authorize_url(google_oauth.make_state()))
+
+
+@app.get("/auth/github")
+async def github_signin() -> RedirectResponse:
+    if not github_oauth.configured():
+        return RedirectResponse(
+            "/login?oauth_error=" + quote("GitHub sign-in is not configured on this deployment")
+        )
+    return RedirectResponse(github_oauth.authorize_url(github_oauth.make_state()))
+
+
+@app.get("/auth/github/callback")
+async def github_callback(
+    request: Request, code: str = "", state: str = "", error: str = ""
+) -> RedirectResponse:
+    def fail(message: str) -> RedirectResponse:
+        return RedirectResponse("/login?oauth_error=" + quote(message))
+
+    ip = _client_ip(request)
+    if not _auth_rate_ok("github", ip, limit=20):
+        return fail("Too many GitHub sign-in attempts from this address. Try again later.")
+    if error:
+        return fail(f"GitHub sign-in was cancelled ({error}).")
+    if not code or not state or not github_oauth.verify_state(state):
+        return fail("The sign-in link expired or looks tampered with. Start again.")
+    try:
+        access_token = await github_oauth.exchange_code(code)
+        claims = await github_oauth.fetch_identity(access_token)
+        workspace, raw_key, created = await github_oauth.upsert_github_user(claims)
+    except github_oauth.GitHubAuthError as exc:
+        return fail(str(exc))
+    except Exception as exc:  # noqa: BLE001 - never leak internals to the browser
+        log.warning("GitHub callback failed: %s", exc)
+        return fail("GitHub sign-in could not be completed. Try again.")
+
+    connect = _stash_connect_token(
+        {
+            "workspace_id": str(workspace.id),
+            "workspace_name": workspace.name,
+            "api_key": raw_key,
+            "email": claims.get("email", ""),
+        }
+    )
+    log.info("GitHub sign-in for workspace %s (created=%s)", workspace.id, created)
+    return RedirectResponse(f"/app?connect={connect}")
 
 
 @app.get("/auth/google/callback")
@@ -2054,11 +2099,14 @@ async def google_callback(
             "email": str(claims["email"]).strip().lower(),
         }
     )
-    destination = "/onboarding?step=org" if created else "/app"
-    return RedirectResponse(f"{destination}?connect={connect}")
+    log.info("Google sign-in for workspace %s (created=%s)", workspace.id, created)
+    # Direct login for both new and returning identities: the account is already
+    # provisioned, so the console (and its Get started checklist) is the landing.
+    return RedirectResponse(f"/app?connect={connect}")
 
 
 @app.post("/api/v1/auth/google/exchange")
+@app.post("/api/v1/auth/connect/exchange")
 async def google_exchange(payload: GoogleExchangeIn) -> dict:
     """Trade the one-time connect token for a workspace API key (single use)."""
     data = _pop_connect_token(payload.token)

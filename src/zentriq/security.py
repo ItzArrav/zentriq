@@ -301,6 +301,28 @@ class SSRFGuard:
         return allowed
 
 
+def sign_oauth_state(secret: str, ttl_sec: float = 600.0) -> str:
+    """HMAC-signed CSRF state for OAuth flows: nonce + expiry, stateless verify."""
+    nonce = secrets.token_urlsafe(18)
+    expires = int(time.time() + ttl_sec)
+    payload = f"{nonce}|{expires}"
+    signature = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{payload}|{signature}"
+
+
+def verify_oauth_state(state: str, secret: str) -> bool:
+    try:
+        nonce, expires, signature = (state or "").split("|")
+        if int(expires) < time.time():
+            return False
+        expected = hmac.new(
+            secret.encode("utf-8"), f"{nonce}|{expires}".encode(), hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(expected, signature.strip())
+    except (ValueError, TypeError):
+        return False
+
+
 def verify_github_signature(body: bytes, signature: str | None, secret: str | None) -> bool:
     """Validate GitHub's X-Hub-Signature-256 HMAC for a raw webhook body."""
     if not secret:

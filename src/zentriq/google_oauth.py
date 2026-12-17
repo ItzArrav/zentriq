@@ -9,11 +9,7 @@ existing user instead of creating a duplicate.
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import logging
-import secrets
-import time
 from typing import Any
 from urllib.parse import urlencode
 
@@ -25,7 +21,13 @@ from sqlalchemy import select
 from .config import get_settings
 from .db import _slugify, current_period, get_session
 from .models import ApiKey, UsagePeriod, User, Workspace
-from .security import generate_api_key, hash_api_key, key_prefix
+from .security import (
+    generate_api_key,
+    hash_api_key,
+    key_prefix,
+    sign_oauth_state,
+    verify_oauth_state,
+)
 
 log = logging.getLogger("zentriq.google")
 
@@ -54,28 +56,11 @@ def redirect_uri() -> str:
 
 def make_state() -> str:
     """HMAC-signed CSRF state: nonce + expiry, verifiable without server storage."""
-    nonce = secrets.token_urlsafe(18)
-    expires = int(time.time() + STATE_TTL_SEC)
-    payload = f"{nonce}|{expires}"
-    signature = hmac.new(
-        get_settings().zentriq_secret_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
-    ).hexdigest()
-    return f"{payload}|{signature}"
+    return sign_oauth_state(get_settings().zentriq_secret_key, STATE_TTL_SEC)
 
 
 def verify_state(state: str) -> bool:
-    try:
-        nonce, expires, signature = (state or "").split("|")
-        if int(expires) < time.time():
-            return False
-        expected = hmac.new(
-            get_settings().zentriq_secret_key.encode("utf-8"),
-            f"{nonce}|{expires}".encode(),
-            hashlib.sha256,
-        ).hexdigest()
-        return hmac.compare_digest(expected, signature.strip())
-    except (ValueError, TypeError):
-        return False
+    return verify_oauth_state(state, get_settings().zentriq_secret_key)
 
 
 def authorize_url(state: str) -> str:
