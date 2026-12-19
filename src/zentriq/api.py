@@ -38,6 +38,7 @@ from .db import (
     create_api_key as mint_api_key,
 )
 from .docs_site import render_core_concepts
+from .entitlements import unlimited_emails, workspace_is_unlimited
 from .events import bus
 from .guardrails import install_log_redaction
 from .knowledge import search as knowledge_search
@@ -203,6 +204,37 @@ def _request_api_key(request: Request) -> str:
     return raw
 
 
+_unlimited_key_cache: dict[str, tuple[float, bool]] = {}
+
+
+async def _is_unlimited_api_key(raw_key: str) -> bool:
+    """Cached check: does this API key belong to an unlimited account?"""
+    if not raw_key or not unlimited_emails():
+        return False
+    fp = token_fingerprint(raw_key)
+    now = time.monotonic()
+    cached = _unlimited_key_cache.get(fp)
+    if cached and now - cached[0] < 60:
+        return cached[1]
+    result = False
+    try:
+        async with get_session() as session:
+            workspace_id = await session.scalar(
+                select(ApiKey.workspace_id).where(
+                    ApiKey.key_hash == hash_api_key(raw_key),
+                    ApiKey.revoked.is_(False),
+                )
+            )
+            if workspace_id is not None:
+                result = await workspace_is_unlimited(session, workspace_id)
+    except Exception:  # noqa: BLE001
+        result = False
+    if len(_unlimited_key_cache) > 2000:
+        _unlimited_key_cache.clear()
+    _unlimited_key_cache[fp] = (now, result)
+    return result
+
+
 @app.middleware("http")
 async def _api_rate_limit(request: Request, call_next):
     path = request.url.path
@@ -222,6 +254,8 @@ async def _api_rate_limit(request: Request, call_next):
         limit = int(cfg.zentriq_rate_limit_per_minute)
     ip = _client_ip(request)
     raw_key = _request_api_key(request)
+    if raw_key and await _is_unlimited_api_key(raw_key):
+        return await call_next(request)
     ip_decision = await rate_limiter.check(f"{scope}:ip:{ip}", limit=limit)
     if not ip_decision.allowed:
         return JSONResponse(
@@ -394,6 +428,7 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
             select(func.count(RagMemory.id)).where(RagMemory.workspace_id == workspace.id)
         )
         runs = await session.scalar(select(func.count(Run.id)).where(Run.workspace_id == workspace.id))
+        unlimited_audits = await workspace_is_unlimited(session, workspace.id)
         await session.commit()
     llm_cfg = active_llm_config(workspace.settings or {}, settings)
     return {
@@ -413,6 +448,7 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         "llm_provider": llm_cfg["provider"],
         "planner_model": llm_cfg["planner_model"],
         "llm_key_updated_at": (workspace.settings or {}).get("llm_key_updated_at"),
+        "unlimited_audits": unlimited_audits,
         "concurrency": settings.zentriq_max_concurrency,
     }
 

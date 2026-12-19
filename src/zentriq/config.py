@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     voice_tts_voice: str = "en-US-AriaNeural"
     zentriq_default_monthly_audits: int = 30
+    # Comma-separated account emails with unlimited audit quota and no run rate limit.
+    # Kept in server env (never hardcoded in the public repository).
+    zentriq_unlimited_emails: str = ""
 
     # --- execution ---------------------------------------------------------
     zentriq_max_concurrency: int = 2

@@ -1491,7 +1491,7 @@ async function boot() {
 function renderMe() {
   if (!S.me) return;
   const u = S.me.usage;
-  $("#usage-badge").textContent = `${S.me.workspace.name} · ${u.audits_used}/${u.audits_limit} audits`;
+  $("#usage-badge").textContent = `${S.me.workspace.name} · ${S.me.unlimited_audits ? "Unlimited audits" : `${u.audits_used}/${u.audits_limit} audits`}`;
   $("#llm-warning").classList.toggle("hidden", S.me.llm_enabled);
 }
 const llmKeyGoto = document.getElementById("llm-key-goto");
@@ -3298,15 +3298,16 @@ function renderOverview() {
   const u = S.me.usage || {};
   const used = u.audits_used || 0;
   const limit = u.audits_limit || 0;
-  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const unlimited = Boolean(S.me.unlimited_audits);
+  const pct = unlimited ? 100 : (limit ? Math.min(100, Math.round((used / limit) * 100)) : 0);
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("side-workspace", S.me.workspace.name);
-  set("side-usage-label", `${used}/${limit}`);
-  set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}${S.me.llm_key_source === "workspace" ? " · your key" : ""}`);
+  set("side-usage-label", unlimited ? "Unlimited" : `${used}/${limit}`);
+  set("side-usage-meta", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)}${S.me.llm_key_source === "workspace" ? " · your key" : ""}${unlimited ? " · unlimited" : ""}`);
   const sideBar = document.getElementById("side-usage-bar");
   if (sideBar) sideBar.style.width = pct + "%";
-  set("ov-usage", `${used} / ${limit} audits`);
-  set("ov-spend", `${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)} · ${S.me.rag_memories} memories`);
+  set("ov-usage", unlimited ? "Unlimited" : `${used} / ${limit} audits`);
+  set("ov-spend", `${unlimited ? `${used} audits this period · ` : ""}${(u.tokens_in || 0) + (u.tokens_out || 0)} tokens · $${Number(u.cost_usd || 0).toFixed(4)} · ${S.me.rag_memories} memories`);
   const ovBar = document.getElementById("ov-usage-bar");
   if (ovBar) ovBar.style.width = pct + "%";
   const runs = S.runs || [];
@@ -3976,7 +3977,7 @@ function renderSettingsGeneral(panel) {
       <input id="set-name" value="${esc(ws.name || "")}" class="mt-1.5 h-10 w-full rounded border border-line bg-ink px-3 text-[13px]" />
       <button id="set-save" class="mt-3 h-9 rounded bg-accent px-4 text-[12px] font-medium text-ink">Save changes</button>
       <div class="mt-4 space-y-1 text-[12px] text-slate-500">
-        <div>Audits <span class="ml-2 text-slate-300">${used} / ${limit}</span></div>
+        <div>Audits <span class="ml-2 text-slate-300">${S.me?.unlimited_audits ? `${used} used · Unlimited` : `${used} / ${limit}`}</span></div>
       </div>
     </div>
     <div class="rounded-lg border border-line bg-panel/40 p-5">

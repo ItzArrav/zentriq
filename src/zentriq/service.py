@@ -25,6 +25,7 @@ from .db import (
     get_session,
     get_usage,
 )
+from .entitlements import workspace_is_unlimited
 from .events import bus
 from .graph import zentriq_graph
 from .guardrails import redact_obj, sanitize_model
@@ -81,19 +82,21 @@ async def create_run_record(workspace: Workspace, req: CreateRunRequest) -> Run:
                 f"Target host '{host}' is outside this workspace's allowed crawl domains. "
                 "Update the allowlist in Settings → Crawling."
             )
-        active = await session.scalar(
-            select(Run.id)
-            .where(
-                Run.workspace_id == ws.id,
-                Run.url == url,
-                Run.status.in_(("QUEUED", "RUNNING")),
+        unlimited = await workspace_is_unlimited(session, ws.id)
+        if not unlimited:
+            active = await session.scalar(
+                select(Run.id)
+                .where(
+                    Run.workspace_id == ws.id,
+                    Run.url == url,
+                    Run.status.in_(("QUEUED", "RUNNING")),
+                )
+                .limit(1)
             )
-            .limit(1)
-        )
-        if active is not None:
-            raise RunConflict(
-                "An audit for this URL is already queued or running. Wait for it to finish."
-            )
+            if active is not None:
+                raise RunConflict(
+                    "An audit for this URL is already queued or running. Wait for it to finish."
+                )
         await consume_audit_credit(session, ws)
         run_config = dict(req.config or {})
         if req.cases is not None:

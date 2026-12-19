@@ -11,6 +11,7 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from .config import get_settings
+from .entitlements import workspace_is_unlimited
 from .models import ApiKey, Base, Run, UsagePeriod, User, Workspace
 from .security import generate_api_key, hash_api_key, key_prefix
 
@@ -210,7 +211,7 @@ async def consume_audit_credit(session: AsyncSession, workspace: Workspace) -> U
     would make SQLAlchemy write the +1 twice (two credits per audit).
     """
     usage = await get_usage(session, workspace.id)
-    if usage.audits_used >= workspace.monthly_audit_limit:
+    if usage.audits_used >= workspace.monthly_audit_limit and not await workspace_is_unlimited(session, workspace.id):
         raise PermissionError(
             f"Monthly audit quota reached ({usage.audits_used}/{workspace.monthly_audit_limit}). "
             "Increase the workspace audit limit to continue."
