@@ -52,6 +52,12 @@ iptables -A "$CHAIN" -s "$APP_IP" -j RETURN
 # Allow established replies to host/nginx connections first (published port +
 # health checks would otherwise time out).
 iptables -A "$IN_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+# Allow auditing the deployment's own public site (requests to the host's
+# public IP hit nginx on the host, not an external network).
+HOST_HTTP_IP="${ZENTRIQ_HOST_HTTP_IP:-$(getent ahostsv4 "${ZENTRIQ_DOMAIN:-zentriq.duckdns.org}" | awk 'NR==1{print $1}')}"
+if [[ -n "$HOST_HTTP_IP" ]]; then
+  iptables -A "$IN_CHAIN" -s "$APP_IP" -d "$HOST_HTTP_IP" -p tcp -m multiport --dports 80,443 -j RETURN
+fi
 iptables -A "$IN_CHAIN" -s "$APP_IP" -j DROP
 
 if ! iptables -C DOCKER-USER -j "$CHAIN" 2>/dev/null; then
