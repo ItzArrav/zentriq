@@ -426,6 +426,16 @@
   .ov-card-label { font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
   .ov-card-meta { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
   .ov-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .ov-more { border: 1px solid var(--zq-line); border-radius: 14px; background: var(--zq-panel); overflow: hidden; }
+  .ov-more-summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 13px 16px; cursor: pointer; }
+  .ov-more-summary::-webkit-details-marker { display: none; }
+  .ov-more-title { font-size: 12px; font-weight: 500; color: var(--zq-text); }
+  .ov-more-hint { font-size: 11px; color: var(--zq-faint); }
+  .ov-more-chevron { margin-left: auto; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--zq-line); border-radius: 7px; color: var(--zq-muted); font-size: 13px; line-height: 1; transition: transform .15s ease, border-color .15s ease, color .15s ease; }
+  .ov-more-summary:hover .ov-more-chevron { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); color: var(--zq-accent); }
+  .ov-more[open] .ov-more-chevron { transform: rotate(45deg); }
+  .ov-more-body { display: grid; gap: 12px; padding: 12px; border-top: 1px solid var(--zq-line); }
+  .ov-more-body .ov-card { border-radius: 12px; padding: 14px; background: var(--zq-panel-2); }
   html.light .ov-run-input, html.light .ov-context-input, html.light .ov-run-search, html.light .ov-run-filters { background: #f7f7f5; }
 </style>
 </head>
@@ -508,7 +518,7 @@
 
 
 <div id="shell" class="lg:pl-[232px]">
-<section id="view-overview" class="mx-auto max-w-[1180px] space-y-5 px-5 py-7">
+<section id="view-overview" class="mx-auto max-w-[1180px] space-y-6 px-5 py-8 sm:px-6">
   <div class="ov-page-head">
     <div>
       <div class="ov-crumb"><span>Workspace</span><span>/</span><b>Test runs</b></div>
@@ -622,7 +632,14 @@
     </div>
   </section>
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <details id="ov-more" class="ov-more">
+    <summary class="ov-more-summary">
+      <span class="ov-more-title">Setup &amp; shortcuts</span>
+      <span class="ov-more-hint">Onboarding, usage, ideas and integrations</span>
+      <span class="ov-more-chevron" aria-hidden="true">+</span>
+    </summary>
+    <div class="ov-more-body">
+  <div class="grid gap-3 md:grid-cols-2">
     <div class="ov-card" id="ov-onboarding">
       <div class="flex items-center justify-between">
         <div class="ov-card-label">Get started</div>
@@ -647,7 +664,7 @@
     </div>
   </div>
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid gap-3 md:grid-cols-2">
     <div class="ov-card">
       <div class="ov-card-label">Ideas for you</div>
       <div class="mt-2 divide-y divide-line text-[12px]">
@@ -667,6 +684,8 @@
       </div>
     </div>
   </div>
+    </div>
+  </details>
 </section>
 
 
@@ -3202,7 +3221,7 @@ function renderOverview() {
     } else if (!filtered.length) {
       body.innerHTML = '<tr><td colspan="6" class="ov-empty"><strong>No runs match this view</strong>Try another filter or search term.</td></tr>';
     } else {
-      body.innerHTML = filtered.map((r) => {
+      body.innerHTML = filtered.slice(0, 7).map((r) => {
         const c = r.counts || {};
         const p = n(c.PASS), f = n(c.FAIL), b = n(c.BLOCKED), nr = n(c.NOT_RUN), total = n(c.TOTAL);
         const hasChecks = total > 0 || p || f || b || nr;
@@ -3248,10 +3267,19 @@ function renderOverview() {
         loadRun(id);
       });
     });
-    set("ov-runs-count", `${runs.length ? filtered.length : 0} shown${runs.length ? ` of ${runs.length} recent` : ""} · newest first`);
-    set("ov-runs-caption", "Newest runs in this workspace · local time");
+    const visibleRows = Math.min(filtered.length, 7);
+    set("ov-runs-count", `${runs.length ? visibleRows : 0} shown${filtered.length > 7 ? ` of ${filtered.length} matching` : ""} · newest first`);
+    set("ov-runs-caption", runs.length ? `Latest ${runs.length} runs · local time` : "No runs in this workspace yet");
+    const moreEl = document.getElementById("ov-more");
+    if (moreEl && !moreEl.dataset.touched) {
+      // New workspaces see setup steps immediately; established ones stay quiet.
+      moreEl.open = !runs.some((r) => r.status === "COMPLETED");
+    }
   }
 }
+
+const ovMore = document.getElementById("ov-more");
+if (ovMore) ovMore.addEventListener("toggle", () => { ovMore.dataset.touched = "1"; });
 
 function setProduct(name) {
   S.product = name;
