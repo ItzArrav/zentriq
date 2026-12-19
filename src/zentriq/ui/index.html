@@ -323,6 +323,110 @@
     .log-line { grid-template-columns: 58px minmax(0, 1fr); }
     .log-line time { display: none; }
   }
+  /* ---------- test runs dashboard (overview) ---------- */
+  #view-overview { max-width: 1180px; }
+  .ov-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .ov-crumb { display: flex; align-items: center; gap: 6px; font-family: var(--ss-mono, ui-monospace); font-size: 10.5px; color: var(--zq-faint); }
+  .ov-crumb b { font-weight: 500; color: var(--zq-accent); }
+  .ov-refresh-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel); color: var(--zq-muted); font-size: 11px; transition: border-color .15s ease, color .15s ease; }
+  .ov-refresh-btn:hover { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); color: var(--zq-text); }
+  .ov-run-card { position: relative; border: 1px solid var(--zq-line); border-radius: 14px; background: var(--zq-panel); padding: 14px 16px; box-shadow: 0 1px 0 rgba(255, 255, 255, .025) inset; }
+  html.light .ov-run-card { box-shadow: 0 1px 2px rgba(0, 0, 0, .03); }
+  .ov-run-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .ov-run-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: var(--zq-text); }
+  .ov-run-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--zq-accent); box-shadow: 0 0 0 3px var(--zq-accent-soft); }
+  .ov-run-hint { font-size: 11px; color: var(--zq-faint); }
+  .ov-run-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 10px; margin-top: 10px; }
+  .ov-run-input { width: 100%; min-height: 44px; max-height: 120px; resize: none; border: 1px solid var(--zq-line); border-radius: 10px; background: var(--zq-ink); padding: 11px 12px; font-family: var(--ss-mono, ui-monospace); font-size: 12.5px; line-height: 1.65; color: var(--zq-text); }
+  .ov-run-input::placeholder { color: var(--zq-faint); }
+  .ov-run-input:focus { outline: none; border-color: color-mix(in srgb, var(--zq-accent) 65%, var(--zq-line)); }
+  .ov-run-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--zq-accent); color: #101010; font-size: 12.5px; font-weight: 600; white-space: nowrap; transition: filter .15s ease; }
+  .ov-run-btn:hover { filter: brightness(.94); }
+  html.light .ov-run-btn { color: #ffffff; }
+  .ov-run-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .ov-run-foot-label { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  .ov-context-input { margin-left: auto; height: 30px; width: 100%; max-width: 280px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); padding: 0 10px; font-size: 11px; color: var(--zq-text); }
+  .ov-context-input::placeholder { color: var(--zq-faint); }
+  .ov-context-input:focus { outline: none; border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); }
+  @media (max-width: 640px) {
+    .ov-run-main { grid-template-columns: 1fr; }
+    .ov-run-btn { width: 100%; }
+    .ov-context-input { margin-left: 0; max-width: none; }
+  }
+
+  .ov-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 760px) { .ov-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ov-stat { min-width: 0; border: 1px solid var(--zq-line); border-radius: 14px; background: var(--zq-panel); padding: 14px 16px; transition: border-color .15s ease; }
+  .ov-stat:hover { border-color: color-mix(in srgb, var(--zq-accent) 32%, var(--zq-line)); }
+  .ov-stat-top { display: flex; align-items: center; gap: 8px; }
+  .ov-stat-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); color: var(--zq-muted); }
+  .ov-stat-icon svg { width: 14px; height: 14px; }
+  .ov-stat-label { font-size: 11px; color: var(--zq-muted); }
+  .ov-stat[data-tone="pass"] .ov-stat-icon { color: var(--zq-pass); border-color: color-mix(in srgb, var(--zq-pass) 30%, var(--zq-line)); }
+  .ov-stat[data-tone="fail"] .ov-stat-icon { color: var(--zq-fail); border-color: color-mix(in srgb, var(--zq-fail) 30%, var(--zq-line)); }
+  .ov-stat[data-tone="accent"] .ov-stat-icon { color: var(--zq-accent); border-color: color-mix(in srgb, var(--zq-accent) 35%, var(--zq-line)); }
+  .ov-stat-num { display: block; margin-top: 12px; font-size: 28px; line-height: 1; font-weight: 600; letter-spacing: -0.035em; color: var(--zq-text); font-variant-numeric: tabular-nums; }
+  .ov-stat-sub { display: block; margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--zq-faint); }
+
+  .ov-runs-card { border: 1px solid var(--zq-line); border-radius: 14px; background: var(--zq-panel); overflow: hidden; }
+  .ov-runs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; }
+  .ov-runs-head h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--zq-text); }
+  .ov-runs-head p { margin: 3px 0 0; font-size: 11px; color: var(--zq-faint); }
+  .ov-runs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ov-run-filters { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--zq-line); border-radius: 9px; background: var(--zq-ink); }
+  .ov-run-filter { border: 0; border-radius: 6px; background: transparent; padding: 5px 9px; font-size: 10.5px; color: var(--zq-muted); transition: color .12s ease, background .12s ease, box-shadow .12s ease; }
+  .ov-run-filter:hover { color: var(--zq-text); }
+  .ov-run-filter[aria-selected="true"] { background: var(--zq-panel-2); color: var(--zq-text); box-shadow: inset 0 0 0 1px var(--zq-line); }
+  .ov-run-search { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px; border: 1px solid var(--zq-line); border-radius: 9px; background: var(--zq-ink); color: var(--zq-faint); }
+  .ov-run-search:focus-within { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); }
+  .ov-run-search svg { width: 12px; height: 12px; flex: 0 0 auto; }
+  .ov-run-search input { width: 118px; border: 0; outline: 0; background: transparent; font-size: 10.5px; color: var(--zq-text); }
+  .ov-run-search input::placeholder { color: var(--zq-faint); }
+  .ov-table-wrap { overflow-x: auto; border-top: 1px solid var(--zq-line); }
+  .ov-table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+  .ov-table th { padding: 9px 14px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--zq-faint); white-space: nowrap; }
+  .ov-table td { padding: 11px 14px; border-bottom: 1px solid var(--zq-line); font-size: 12px; color: var(--zq-muted); vertical-align: middle; }
+  .ov-table tbody tr:last-child td { border-bottom: 0; }
+  .ov-table tbody tr[data-run-open] { cursor: pointer; transition: background .12s ease; }
+  .ov-table tbody tr[data-run-open]:hover { background: color-mix(in srgb, var(--zq-accent) 5%, transparent); }
+  .ov-run-target { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ov-run-glyph { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 600; color: var(--zq-muted); }
+  .ov-run-url { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; color: var(--zq-text); }
+  .ov-run-meta { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; color: var(--zq-faint); }
+  .ov-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--zq-line); border-radius: 999px; background: var(--zq-panel-2); font-size: 10.5px; font-weight: 500; white-space: nowrap; color: var(--zq-muted); }
+  .ov-pill i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .ov-pill[data-tone="pass"] { color: var(--zq-pass); border-color: color-mix(in srgb, var(--zq-pass) 35%, var(--zq-line)); background: var(--zq-pass-soft); }
+  .ov-pill[data-tone="fail"] { color: var(--zq-fail); border-color: color-mix(in srgb, var(--zq-fail) 38%, var(--zq-line)); background: var(--zq-fail-soft); }
+  .ov-pill[data-tone="warn"] { color: var(--zq-warn); border-color: color-mix(in srgb, var(--zq-warn) 38%, var(--zq-line)); background: var(--zq-warn-soft); }
+  .ov-pill[data-tone="active"] { color: var(--zq-accent); border-color: color-mix(in srgb, var(--zq-accent) 45%, var(--zq-line)); background: var(--zq-accent-soft); }
+  .ov-pill[data-tone="active"] i { animation: pulse 1.2s infinite; }
+  .ov-check-cell { font-family: var(--ss-mono, ui-monospace); font-size: 10.5px; white-space: nowrap; color: var(--zq-faint); }
+  .ov-check-cell .p { color: var(--zq-pass); }
+  .ov-check-cell .f { color: var(--zq-fail); }
+  .ov-check-cell .b { color: var(--zq-warn); }
+  .ov-check-cell .sep { color: var(--zq-faint); margin: 0 4px; }
+  .ov-rate { display: flex; align-items: center; gap: 8px; font-family: var(--ss-mono, ui-monospace); font-size: 10.5px; color: var(--zq-text); white-space: nowrap; }
+  .ov-rate-bar { width: 46px; height: 4px; border-radius: 999px; background: var(--zq-line); overflow: hidden; }
+  .ov-rate-bar i { display: block; height: 100%; border-radius: 999px; background: var(--zq-accent); }
+  .ov-rate[data-empty="true"] { color: var(--zq-faint); }
+  .ov-time { font-family: var(--ss-mono, ui-monospace); font-size: 10.5px; color: var(--zq-faint); white-space: nowrap; }
+  .ov-cell-action { text-align: right; }
+  .ov-open-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid var(--zq-line); border-radius: 7px; background: var(--zq-panel-2); font-size: 10.5px; color: var(--zq-muted); white-space: nowrap; transition: border-color .12s ease, color .12s ease; }
+  .ov-open-btn svg { width: 11px; height: 11px; }
+  .ov-table tbody tr:hover .ov-open-btn { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); color: var(--zq-accent); }
+  .ov-empty { padding: 34px 16px !important; text-align: center; color: var(--zq-faint) !important; }
+  .ov-empty strong { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 500; color: var(--zq-text); }
+  .ov-runs-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  .ov-link-btn { border: 0; background: transparent; padding: 0; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-accent); }
+  .ov-link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ov-card { border: 1px solid var(--zq-line); border-radius: 14px; background: var(--zq-panel); padding: 16px; }
+  .ov-card .text-slate-400, .ov-card .text-slate-500, .ov-card .text-slate-600 { color: var(--zq-muted) !important; }
+  .ov-card .text-slate-200, .ov-card .text-slate-100, .ov-card .text-slate-300 { color: var(--zq-text) !important; }
+  .ov-card .divide-line > * + * { border-color: var(--zq-line); }
+  .ov-card-label { font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
+  .ov-card-meta { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  .ov-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  html.light .ov-run-input, html.light .ov-context-input, html.light .ov-run-search, html.light .ov-run-filters { background: #f7f7f5; }
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
@@ -369,7 +473,7 @@
     <div id="side-workspace" class="mt-1 truncate text-[13px] text-slate-300">—</div>
   </div>
   <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-    <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Overview</button>
+    <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Test runs</button>
     <button data-view="section" data-section="plans" class="nav-item"><span class="nav-dot"></span>Test plans</button>
     <button data-view="section" data-section="cases" class="nav-item"><span class="nav-dot"></span>Test cases</button>
     <button data-view="section" data-section="todos" class="nav-item"><span class="nav-dot"></span>Todos</button>
@@ -404,35 +508,125 @@
 
 
 <div id="shell" class="lg:pl-[232px]">
-<section id="view-overview" class="mx-auto max-w-[1080px] space-y-8 px-5 py-8">
-  <div class="flex flex-wrap items-end justify-between gap-3">
+<section id="view-overview" class="mx-auto max-w-[1180px] space-y-5 px-5 py-7">
+  <div class="ov-page-head">
     <div>
-      <div class="text-[10.5px] font-medium text-accent/80">Workspace</div>
-      <h1 class="mt-2 font-display text-[34px] tracking-[-0.03em]">Overview</h1>
-      <p class="mt-2 text-[13px] text-slate-500">A URL is enough. The audit designs the matrix, executes it and writes the evidence.</p>
+      <div class="ov-crumb"><span>Workspace</span><span>/</span><b>Test runs</b></div>
+      <h1 class="mt-2 font-display text-[34px] leading-none tracking-[-0.035em] sm:text-[38px]">Test runs</h1>
+      <p class="mt-2 max-w-[600px] text-[13px] text-slate-500">A URL is enough. Zentriq plans the matrix, runs it in a real browser and writes the evidence.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="ov-refresh" type="button" class="ov-refresh-btn" title="Refresh runs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+        Refresh
+      </button>
+      <a href="/docs" target="_blank" class="ov-refresh-btn">Docs</a>
     </div>
   </div>
 
-  <form id="quick-form" class="rounded-xl border border-line bg-panel/60 p-4">
-    <textarea id="quick-url" rows="2" placeholder="Paste a staging URL"
-      class="w-full resize-none bg-transparent text-[14px] leading-7 text-slate-100 placeholder:text-slate-600 focus:outline-none"></textarea>
-    <div class="mt-2 flex flex-wrap items-center gap-2">
-      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Swag Labs</button>
-      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Example Domain</button>
-      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Books to Scrape</button>
-      <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ml-auto h-8 w-full rounded border border-line bg-ink px-2.5 text-[12px] sm:w-72" />
-      <button class="h-10 px-4 rounded bg-accent text-ink text-[13px] font-medium hover:bg-[#d8ef5f] flex items-center gap-2" title="Run audit">
-  Run audit
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-</button>
+  <form id="quick-form" class="ov-run-card">
+    <div class="ov-run-top">
+      <span class="ov-run-badge"><span class="ov-run-dot"></span>New audit</span>
+      <span class="ov-run-hint">Paste a staging URL. Press Enter to run.</span>
+    </div>
+    <div class="ov-run-main">
+      <textarea id="quick-url" rows="1" placeholder="https://staging.yourapp.com" class="ov-run-input" aria-label="Staging URL to audit"></textarea>
+      <button type="submit" class="ov-run-btn" title="Run audit">
+        Run audit
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="ov-run-foot">
+      <span class="ov-run-foot-label">Try</span>
+      <button type="button" data-url="https://www.saucedemo.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Swag Labs</button>
+      <button type="button" data-url="https://example.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Example Domain</button>
+      <button type="button" data-url="https://books.toscrape.com" class="quick-chip rounded border border-line px-2.5 py-1 text-[11px] text-slate-400 hover:border-accent/50 hover:text-slate-200">Books to Scrape</button>
+      <input id="quick-context" placeholder="Optional context / acceptance criteria" class="ov-context-input" aria-label="Optional audit context" />
     </div>
   </form>
 
+  <div class="ov-stats" aria-label="Workspace run summary">
+    <article class="ov-stat" data-tone="neutral">
+      <div class="ov-stat-top">
+        <span class="ov-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span>
+        <span class="ov-stat-label">Total runs</span>
+      </div>
+      <b id="ov-stat-total" class="ov-stat-num">—</b>
+      <span id="ov-stat-total-sub" class="ov-stat-sub">Across this workspace</span>
+    </article>
+    <article class="ov-stat" data-tone="pass">
+      <div class="ov-stat-top">
+        <span class="ov-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></svg></span>
+        <span class="ov-stat-label">Passed checks</span>
+      </div>
+      <b id="ov-stat-pass" class="ov-stat-num">—</b>
+      <span id="ov-stat-pass-sub" class="ov-stat-sub">From recorded run checks</span>
+    </article>
+    <article class="ov-stat" data-tone="fail">
+      <div class="ov-stat-top">
+        <span class="ov-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>
+        <span class="ov-stat-label">Failed checks</span>
+      </div>
+      <b id="ov-stat-fail" class="ov-stat-num">—</b>
+      <span id="ov-stat-fail-sub" class="ov-stat-sub">Blocked and not-run shown below</span>
+    </article>
+    <article class="ov-stat" data-tone="accent">
+      <div class="ov-stat-top">
+        <span class="ov-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 3.5 3.5L20 8"/><path d="M15 8h5v5"/></svg></span>
+        <span class="ov-stat-label">Pass rate</span>
+      </div>
+      <b id="ov-stat-rate" class="ov-stat-num">—</b>
+      <span id="ov-stat-rate-sub" class="ov-stat-sub">Executed checks only</span>
+    </article>
+  </div>
+
+  <section class="ov-runs-card" aria-labelledby="ov-runs-title">
+    <div class="ov-runs-head">
+      <div>
+        <h2 id="ov-runs-title">Recent test runs</h2>
+        <p id="ov-runs-caption">Loading workspace runs…</p>
+      </div>
+      <div class="ov-runs-tools">
+        <div class="ov-run-filters" role="tablist" aria-label="Filter runs">
+          <button type="button" class="ov-run-filter" role="tab" aria-selected="true" data-run-filter="all">All</button>
+          <button type="button" class="ov-run-filter" role="tab" aria-selected="false" data-run-filter="completed">Completed</button>
+          <button type="button" class="ov-run-filter" role="tab" aria-selected="false" data-run-filter="failed">With failures</button>
+          <button type="button" class="ov-run-filter" role="tab" aria-selected="false" data-run-filter="active">Active</button>
+        </div>
+        <label class="ov-run-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="ov-run-search" type="search" placeholder="Search URL…" autocomplete="off" aria-label="Search runs by URL" />
+        </label>
+      </div>
+    </div>
+    <div class="ov-table-wrap">
+      <table class="ov-table">
+        <thead>
+          <tr>
+            <th>Audit target</th>
+            <th>Status</th>
+            <th>Checks</th>
+            <th>Pass rate</th>
+            <th>Last update</th>
+            <th class="ov-cell-action">Run</th>
+          </tr>
+        </thead>
+        <tbody id="ov-runs-body">
+          <tr><td colspan="6" class="ov-empty">Loading workspace runs…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ov-runs-foot">
+      <span id="ov-runs-count">—</span>
+      <button type="button" data-view="console" class="ov-link-btn">Open Results →</button>
+    </div>
+  </section>
+
   <div class="grid gap-4 md:grid-cols-2">
-    <div class="rounded-lg border border-line bg-panel/40 p-5">
+    <div class="ov-card" id="ov-onboarding">
       <div class="flex items-center justify-between">
-        <div class="text-[10.5px] font-medium text-slate-500">Get started</div>
-        <div class="flex items-center gap-3"><span id="ov-progress" class="font-mono text-[10px] text-slate-500">0 of 5</span><button id="ov-skip" class="text-[11px] text-slate-500 hover:text-slate-200">Skip</button></div>
+        <div class="ov-card-label">Get started</div>
+        <div class="flex items-center gap-3"><span id="ov-progress" class="ov-card-meta">0 of 5</span><button id="ov-skip" type="button" class="text-[11px] text-slate-500 hover:text-slate-200">Skip</button></div>
       </div>
       <div class="mt-3 divide-y divide-line text-[13px]">
         <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><span class="text-slate-400">Run your first audit</span></div>
@@ -442,17 +636,20 @@
         <div class="flex items-center gap-2.5 py-2.5"><span id="ov-step-key" class="grid h-4 w-4 place-items-center rounded-full border border-line text-[10px] text-slate-600">·</span><span class="text-slate-400">Store your workspace API key</span></div>
       </div>
     </div>
-    <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="text-[10.5px] font-medium text-slate-500">Usage</div>
-      <div class="mt-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
-      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
+    <div class="ov-card">
+      <div class="flex items-center justify-between">
+        <div class="ov-card-label">Usage</div>
+        <span class="ov-card-meta">This billing period</span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between gap-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
+      <div class="mt-2 h-1.5 w-full rounded-full bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded-full bg-accent"></div></div>
       <div id="ov-spend" class="mt-3 font-mono text-[10px] text-slate-600">—</div>
     </div>
   </div>
 
   <div class="grid gap-4 md:grid-cols-2">
-    <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="text-[10.5px] font-medium text-slate-500">Ideas for you</div>
+    <div class="ov-card">
+      <div class="ov-card-label">Ideas for you</div>
       <div class="mt-2 divide-y divide-line text-[12px]">
         <button data-idea="full" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Run a full smoke + validation audit</button>
         <button data-idea="a11y" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Check accessibility and 390px reflow</button>
@@ -460,23 +657,15 @@
         <button data-idea="bva" class="block w-full py-2.5 text-left text-slate-400 hover:text-slate-100">Probe form boundaries and XSS payloads</button>
       </div>
     </div>
-    <div class="rounded-lg border border-line bg-panel/40 p-5">
-      <div class="text-[10.5px] font-medium text-slate-500">Connect your tools</div>
+    <div class="ov-card">
+      <div class="ov-card-label">Connect your tools</div>
       <div class="mt-2 divide-y divide-line text-[13px]">
-        <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>GitHub Actions</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
-        <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2.5 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>MCP server</span><span class="font-mono text-[10px] text-slate-600">Open →</span></button>
-        <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></span>HTTP API</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
-        <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Docs</span><span class="font-mono text-[10px] text-slate-600">Open →</span></a>
+        <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>GitHub Actions</span><span class="ov-card-meta">Open →</span></a>
+        <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2.5 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>MCP server</span><span class="ov-card-meta">Open →</span></button>
+        <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></span>HTTP API</span><span class="ov-card-meta">Open →</span></a>
+        <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2.5 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-2.5"><span class="grid h-6 w-6 shrink-0 place-items-center rounded border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Docs</span><span class="ov-card-meta">Open →</span></a>
       </div>
     </div>
-  </div>
-
-  <div>
-    <div class="flex items-center justify-between">
-      <div class="text-[10.5px] font-medium text-slate-500">Recent runs</div>
-      <button data-view="console" class="font-mono text-[10px] text-slate-500 hover:text-accent">Results →</button>
-    </div>
-    <div id="ov-runs" class="mt-3 divide-y divide-line border-y border-line text-[12px] text-slate-600">Loading…</div>
   </div>
 </section>
 
@@ -1012,6 +1201,9 @@ const S = {
   runCache: {},
   sectionSeq: 0,
   panelSeq: 0,
+  runFilter: "all",
+  runQuery: "",
+  runsSummary: null,
 };
 
 function fmtDetail(detail, fallback) {
@@ -1174,13 +1366,15 @@ async function refreshMe() {
 /* ---------- history ---------- */
 async function loadHistory() {
   const data = await api("/api/v1/runs?limit=20");
-  S.runs = data.runs;
+  S.runs = data.runs || [];
+  S.runsSummary = data.summary || null;
   const el = $("#history");
-  if (!data.runs.length) {
+  if (!S.runs.length) {
     el.innerHTML = '<div class="text-xs text-slate-600">No runs yet.</div>';
     const side = document.getElementById("side-history");
     if (side) side.innerHTML = '<div class="text-[10px] text-slate-600">No runs yet.</div>';
-    return;
+    if (document.getElementById("view-overview")) renderOverview();
+    return S.runs;
   }
   const runMeta = (r) => {
     const c = r.counts || {};
@@ -1221,6 +1415,30 @@ async function loadHistory() {
   return data.runs;
 }
 $("#refresh-history").onclick = () => loadHistory();
+document.querySelectorAll("[data-run-filter]").forEach((btn) => {
+  btn.onclick = () => {
+    S.runFilter = btn.dataset.runFilter || "all";
+    document.querySelectorAll("[data-run-filter]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+    renderOverview();
+  };
+});
+const ovRunSearch = document.getElementById("ov-run-search");
+if (ovRunSearch) ovRunSearch.addEventListener("input", () => {
+  S.runQuery = ovRunSearch.value;
+  renderOverview();
+});
+const ovRefresh = document.getElementById("ov-refresh");
+if (ovRefresh) ovRefresh.onclick = () => {
+  ovRefresh.disabled = true;
+  loadHistory().catch(() => {}).finally(() => { ovRefresh.disabled = false; });
+};
+const quickUrlInput = document.getElementById("quick-url");
+if (quickUrlInput) quickUrlInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById("quick-form")?.requestSubmit();
+  }
+});
 
 /* ---------- run ---------- */
 $("#audit-form").onsubmit = async (e) => {
@@ -2895,6 +3113,28 @@ function checkStep(id, done) {
     (done ? "bg-accent text-ink" : "border border-line text-slate-600");
 }
 
+function deriveRunSummary(runs) {
+  const summary = {
+    total_runs: runs.length, completed_runs: 0, failed_runs: 0, active_runs: 0,
+    checks_passed: 0, checks_failed: 0, checks_blocked: 0, checks_not_run: 0, checks_total: 0, pass_rate_pct: null,
+  };
+  runs.forEach((r) => {
+    if (r.status === "COMPLETED") summary.completed_runs += 1;
+    else if (r.status === "FAILED") summary.failed_runs += 1;
+    else if (r.status === "QUEUED" || r.status === "RUNNING") summary.active_runs += 1;
+    const c = r.counts || {};
+    const p = Number(c.PASS || 0), f = Number(c.FAIL || 0), b = Number(c.BLOCKED || 0), nr = Number(c.NOT_RUN || 0);
+    summary.checks_passed += p;
+    summary.checks_failed += f;
+    summary.checks_blocked += b;
+    summary.checks_not_run += nr;
+    summary.checks_total += Number(c.TOTAL || 0) || (p + f + b + nr);
+  });
+  const executed = summary.checks_passed + summary.checks_failed + summary.checks_blocked;
+  if (executed) summary.pass_rate_pct = Math.round((summary.checks_passed / executed) * 1000) / 10;
+  return summary;
+}
+
 function renderOverview() {
   if (!S.me) return;
   const u = S.me.usage || {};
@@ -2912,6 +3152,20 @@ function renderOverview() {
   const ovBar = document.getElementById("ov-usage-bar");
   if (ovBar) ovBar.style.width = pct + "%";
   const runs = S.runs || [];
+  const summary = S.runsSummary || deriveRunSummary(runs);
+  const n = (v) => Number(v || 0);
+  const nf = (v) => n(v).toLocaleString();
+  set("ov-stat-total", nf(summary.total_runs));
+  set("ov-stat-total-sub", `${nf(summary.completed_runs)} completed · ${nf(summary.active_runs)} active`);
+  set("ov-stat-pass", nf(summary.checks_passed));
+  set("ov-stat-pass-sub", `${nf(summary.checks_total)} checks recorded`);
+  set("ov-stat-fail", nf(summary.checks_failed));
+  set("ov-stat-fail-sub", `${nf(summary.checks_blocked)} blocked · ${nf(summary.checks_not_run)} not run`);
+  const rate = summary.pass_rate_pct;
+  const executed = n(summary.checks_passed) + n(summary.checks_failed) + n(summary.checks_blocked);
+  set("ov-stat-rate", rate == null ? "—" : `${Number(rate).toFixed(1)}%`);
+  set("ov-stat-rate-sub", rate == null ? "No executed checks yet" : `${nf(summary.checks_passed)} of ${nf(executed)} executed checks`);
+
   const stepMcp = localStorage.getItem("zq_step_mcp") === "1";
   const stepCi = localStorage.getItem("zq_step_ci") === "1";
   checkStep("ov-step-run", runs.length > 0);
@@ -2921,22 +3175,81 @@ function renderOverview() {
   checkStep("ov-step-key", true);
   const doneSteps = [runs.length > 0, runs.some((r) => r.status === "COMPLETED"), stepMcp, stepCi, true].filter(Boolean).length;
   set("ov-progress", `${doneSteps} of 5`);
-  const el = document.getElementById("ov-runs");
-  if (el) {
-    el.innerHTML = runs.length
-      ? runs.slice(0, 5).map((r) => {
-          const c = r.counts || {};
-          const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
-          return `<button data-run-open="${esc(r.id)}" class="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:text-slate-200">
-            <span class="truncate font-mono text-[10.5px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</span>
-            <span class="shrink-0 font-mono text-[10px] ${tone}">${c.PASS || 0}P / ${c.FAIL || 0}F</span>
-          </button>`;
-        }).join("")
-      : '<div class="py-3">No runs yet. Start with the form above.</div>';
-    el.querySelectorAll("[data-run-open]").forEach((b) => b.onclick = () => {
-      switchView("console");
-      loadRun(b.dataset.runOpen);
+
+  const body = document.getElementById("ov-runs-body");
+  if (body) {
+    const filter = S.runFilter || "all";
+    const q = (S.runQuery || "").trim().toLowerCase();
+    const filtered = runs.filter((r) => {
+      const c = r.counts || {};
+      if (filter === "completed" && r.status !== "COMPLETED") return false;
+      if (filter === "failed" && !(r.status === "FAILED" || (r.status === "COMPLETED" && n(c.FAIL) > 0))) return false;
+      if (filter === "active" && r.status !== "RUNNING" && r.status !== "QUEUED") return false;
+      if (q && !`${r.url || ""} ${r.product || ""} ${r.id || ""}`.toLowerCase().includes(q)) return false;
+      return true;
     });
+    const statusFor = (r) => {
+      const c = r.counts || {};
+      if (r.status === "COMPLETED") return { label: "Completed", tone: (n(c.FAIL) + n(c.BLOCKED)) > 0 ? "warn" : "pass" };
+      if (r.status === "FAILED") return { label: "Failed", tone: "fail" };
+      if (r.status === "RUNNING") return { label: "Running", tone: "active" };
+      if (r.status === "QUEUED") return { label: "Queued", tone: "muted" };
+      return { label: r.status || "Unknown", tone: "muted" };
+    };
+    const glyphFor = (p) => ({ web: "W", api: "A", mobile: "M", voice: "V", pr: "P" }[String(p || "web").toLowerCase()] || "R");
+    if (!runs.length) {
+      body.innerHTML = '<tr><td colspan="6" class="ov-empty"><strong>No test runs yet</strong>Paste a URL above to start your first audit.</td></tr>';
+    } else if (!filtered.length) {
+      body.innerHTML = '<tr><td colspan="6" class="ov-empty"><strong>No runs match this view</strong>Try another filter or search term.</td></tr>';
+    } else {
+      body.innerHTML = filtered.map((r) => {
+        const c = r.counts || {};
+        const p = n(c.PASS), f = n(c.FAIL), b = n(c.BLOCKED), nr = n(c.NOT_RUN), total = n(c.TOTAL);
+        const hasChecks = total > 0 || p || f || b || nr;
+        const runExecuted = p + f + b;
+        const isActive = r.status === "RUNNING" || r.status === "QUEUED";
+        const runRate = !isActive && runExecuted ? Math.round((p / runExecuted) * 100) : null;
+        const st = statusFor(r);
+        const when = fmtRunWhen(r.created_at || r.finished_at || r.started_at);
+        const metaBits = [
+          r.product || "web",
+          r.role_or_state && r.role_or_state !== "guest" ? r.role_or_state : null,
+          r.elapsed_sec != null ? `${Math.round(Number(r.elapsed_sec))}s` : null,
+          `#${String(r.id || "").slice(0, 8)}`,
+        ].filter(Boolean);
+        const checksHtml = hasChecks
+          ? `<span class="p">${p}P</span><span class="sep">/</span><span class="f">${f}F</span>${b ? `<span class="sep">/</span><span class="b">${b}B</span>` : ""}${nr ? `<span class="sep">/</span>${nr} NR` : ""}`
+          : "—";
+        const rateHtml = runRate == null
+          ? '<span class="ov-rate" data-empty="true">—</span>'
+          : `<span class="ov-rate">${runRate}%<span class="ov-rate-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, runRate))}%"></i></span></span>`;
+        return `<tr data-run-open="${esc(r.id)}">
+          <td><div class="ov-run-target">
+            <span class="ov-run-glyph" aria-hidden="true">${esc(glyphFor(r.product))}</span>
+            <span class="min-w-0">
+              <span class="ov-run-url" title="${esc(r.url || "")}">${esc(cleanRunUrl(r.url))}</span>
+              <span class="ov-run-meta">${esc(metaBits.join(" · "))}</span>
+            </span>
+          </div></td>
+          <td><span class="ov-pill" data-tone="${st.tone}" title="${esc(r.error || "")}"><i aria-hidden="true"></i>${esc(st.label)}</span></td>
+          <td><span class="ov-check-cell" title="passed / failed / blocked / not run">${checksHtml}</span></td>
+          <td>${rateHtml}</td>
+          <td><span class="ov-time">${esc(when)}</span></td>
+          <td class="ov-cell-action"><button type="button" class="ov-open-btn" data-run-open="${esc(r.id)}" aria-label="Open run for ${esc(cleanRunUrl(r.url))}">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></td>
+        </tr>`;
+      }).join("");
+    }
+    body.querySelectorAll("[data-run-open]").forEach((node) => {
+      node.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const id = node.dataset.runOpen;
+        if (!id) return;
+        switchView("console");
+        loadRun(id);
+      });
+    });
+    set("ov-runs-count", `${runs.length ? filtered.length : 0} shown${runs.length ? ` of ${runs.length} recent` : ""} · newest first`);
+    set("ov-runs-caption", "Newest runs in this workspace · local time");
   }
 }
 
@@ -3076,7 +3389,7 @@ if (ovSkip) ovSkip.onclick = () => {
   location.reload();
 };
 if (localStorage.getItem("zq_skip_getstarted") === "1") {
-  const card = document.getElementById("ov-step-run")?.closest(".rounded-lg");
+  const card = document.getElementById("ov-step-run")?.closest(".ov-card");
   if (card) card.style.display = "none";
 }
 const IDEAS = {

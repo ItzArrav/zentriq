@@ -2406,6 +2406,52 @@ def _run_summary(run: Run) -> dict:
     }
 
 
+def _summarize_runs(rows: list[tuple[str, dict | None]]) -> dict:
+    """Aggregate workspace run health from stored run stats (truthful totals)."""
+    summary: dict = {
+        "total_runs": 0,
+        "completed_runs": 0,
+        "failed_runs": 0,
+        "active_runs": 0,
+        "checks_passed": 0,
+        "checks_failed": 0,
+        "checks_blocked": 0,
+        "checks_not_run": 0,
+        "checks_total": 0,
+        "pass_rate_pct": None,
+    }
+    def _count(values: dict, key: str) -> int:
+        try:
+            return max(0, int(values.get(key) or 0))
+        except (TypeError, ValueError):
+            return 0
+
+    for status, stats in rows:
+        summary["total_runs"] += 1
+        if status == "COMPLETED":
+            summary["completed_runs"] += 1
+        elif status == "FAILED":
+            summary["failed_runs"] += 1
+        elif status in ("QUEUED", "RUNNING"):
+            summary["active_runs"] += 1
+        counts = (stats or {}).get("counts") if isinstance(stats, dict) else None
+        if not isinstance(counts, dict):
+            continue
+
+        passed, failed = _count(counts, "PASS"), _count(counts, "FAIL")
+        blocked, not_run = _count(counts, "BLOCKED"), _count(counts, "NOT_RUN")
+        total = _count(counts, "TOTAL") or (passed + failed + blocked + not_run)
+        summary["checks_passed"] += passed
+        summary["checks_failed"] += failed
+        summary["checks_blocked"] += blocked
+        summary["checks_not_run"] += not_run
+        summary["checks_total"] += total
+    executed = summary["checks_passed"] + summary["checks_failed"] + summary["checks_blocked"]
+    if executed:
+        summary["pass_rate_pct"] = round(summary["checks_passed"] / executed * 100, 1)
+    return summary
+
+
 def _normalize_pr_webhook(data: dict, github_event: str | None = None) -> dict:
     """Accept both the preview webhook payload and GitHub pull_request/deployment events."""
     if data.get("preview_url"):
@@ -2548,7 +2594,15 @@ async def list_runs(workspace: Workspace = Depends(require_api_key), limit: int 
                 .limit(limit)
             )
         ).all()
-    return {"runs": [_run_summary(r) for r in rows]}
+        totals = (
+            await session.execute(
+                select(Run.status, Run.stats).where(Run.workspace_id == workspace.id)
+            )
+        ).all()
+    return {
+        "runs": [_run_summary(r) for r in rows],
+        "summary": _summarize_runs([(status, stats) for status, stats in totals]),
+    }
 
 
 @app.get("/api/v1/runs/{run_id}")
