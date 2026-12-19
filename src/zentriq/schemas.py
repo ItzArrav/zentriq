@@ -251,6 +251,8 @@ class TestPlan(BaseModel):
     product: Literal["web", "api", "mobile", "pr", "voice"] = "web"
     target_url: str
     role_or_state: str = "guest"
+    device_name: str = ""
+    viewport: dict[str, int] = Field(default_factory=dict)
     application_summary: str = ""
     risk_areas: list[str] = Field(default_factory=list)
     telemetry_triage: list[TelemetryTriage] = Field(default_factory=list)

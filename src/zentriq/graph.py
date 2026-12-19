@@ -47,6 +47,8 @@ class QAState(TypedDict, total=False):
     role_or_state: str
     max_cases: int
     product: str
+    device_viewport: dict
+    device_name: str
     planner_model: str | None
     healer_model: str | None
     llm_api_key: str
@@ -259,6 +261,8 @@ async def plan_node(state: QAState) -> dict:
                 llm_api_key=state.get("llm_api_key") or None,
                 llm_provider=state.get("llm_provider") or None,
                 llm_base_url=state.get("llm_base_url") or None,
+                viewport=state.get("device_viewport") or None,
+                device_name=state.get("device_name") or "",
             )
             external_ids = {case.id for case in external_cases}
             generated = [case for case in plan.test_cases if case.id not in external_ids]
@@ -275,6 +279,7 @@ async def plan_node(state: QAState) -> dict:
                 state.get("snapshot") or {},
                 role_or_state=state.get("role_or_state") or "guest",
                 context=state.get("context") or "",
+                viewport=state.get("device_viewport") or None,
             )
             plan.test_cases = external_cases
             title = state.get("snapshot", {}).get("title") or state["url"]
@@ -297,8 +302,18 @@ async def plan_node(state: QAState) -> dict:
             llm_api_key=state.get("llm_api_key") or None,
             llm_provider=state.get("llm_provider") or None,
             llm_base_url=state.get("llm_base_url") or None,
+            viewport=state.get("device_viewport") or None,
+            device_name=state.get("device_name") or "",
         )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
+    device_vp = state.get("device_viewport") or {}
+    if state.get("product") == "mobile" or (device_vp.get("width") and device_vp.get("height")):
+        plan.viewport = {
+            "width": int(device_vp.get("width") or 390),
+            "height": int(device_vp.get("height") or 844),
+        }
+    if state.get("device_name"):
+        plan.device_name = str(state.get("device_name") or "")[:80]
     plan.site_audit = build_site_audit(state.get("snapshot", {}))
     pr_risk_raw = state.get("pr_risk")
     if pr_risk_raw:
@@ -448,7 +463,8 @@ async def execute_node(state: QAState) -> dict:
     )
 
     started = time.perf_counter()
-    result = await attempt_case(page, tc, base_url=state["url"])
+    device_viewport = state.get("device_viewport") or None
+    result = await attempt_case(page, tc, base_url=state["url"], viewport=device_viewport)
     elapsed_ms = int((time.perf_counter() - started) * 1000)
     tc.telemetry = result.telemetry
     tc.elapsed_ms = elapsed_ms
@@ -457,14 +473,14 @@ async def execute_node(state: QAState) -> dict:
     if result.status == "PASS":
         tc.status = "PASS"
         tc.actual_result = result.actual
-        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture)
+        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture, viewport=device_viewport)
         await _emit_case(rid, tc, holder, elapsed_ms, "PASS")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": page}
 
     if result.status == "BLOCKED":
         tc.status = "BLOCKED"
         tc.actual_result = result.error
-        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture)
+        await capture_case(page, tc, shots_dir=Path(state["shots_dir"]), mobile=mobile_capture, viewport=device_viewport)
         await _emit_case(rid, tc, holder, elapsed_ms, "BLOCKED")
         return {"current_idx": idx + 1, "last_error": "", "heal_attempts": 0, "page": page}
 

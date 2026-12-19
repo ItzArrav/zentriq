@@ -152,11 +152,13 @@ AUTOMATION MAPPING
   * verify_error_handling -> reload/observe that a detected runtime error does not reproduce
   * viewport_check -> responsive layout assertion (target_locator "")
   * accessibility_check -> accessible names/heading structure assertion (target_locator "")
-  * mobile_check -> 390x844 touch viewport: no horizontal overflow and 44px tap targets (target_locator "")
+  * mobile_check -> touch viewport dimensions given in `device.viewport` of the payload: no horizontal overflow and 44px tap targets (target_locator "")
 - fill_only / fill_and_submit are ONLY for text-like fields (text, email, password, search, textarea,
   select). Never fill a button, link, or input[type=submit|button|checkbox|radio] — use click_element.
 - Page-level actions (smoke_check, viewport_check, accessibility_check) MUST use locator_strategy "none"
   and an empty target_locator. Emit at most one of each.
+- Use the exact width and height from `device.viewport` in responsive/mobile case titles, steps and
+  expected_result. Never hardcode 390x844 when a device preset is provided.
 - verify_navigation is only for anchors (<a href>); use click_element for buttons.
 - If `site_pages` is present, emit at most one cross-page case per page: action_type
   verify_navigation, locator_strategy "url", target_locator copied verbatim from the page URL in
@@ -464,7 +466,36 @@ def _mk(
     )
 
 
-def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "") -> TestPlan:
+def _viewport_dims(viewport: dict | None) -> tuple[int, int]:
+    try:
+        width = int((viewport or {}).get("width") or 390)
+        height = int((viewport or {}).get("height") or 844)
+    except (TypeError, ValueError):
+        width, height = 390, 844
+    return max(200, min(width, 4000)), max(200, min(height, 5000))
+
+
+def _rewrite_viewport_text(text: str, viewport: dict | None) -> str:
+    width, height = _viewport_dims(viewport)
+    dims = f"{width}x{height}"
+    text = re.sub(r"390\s*[x×]\s*844", dims, str(text or ""))
+    if width != 390:
+        text = re.sub(r"\b390\s*px\b", f"{width}px", text)
+    return text
+
+
+def _apply_viewport_copy(plan: TestPlan, viewport: dict | None) -> None:
+    if not viewport or not viewport.get("width"):
+        return
+    for tc in plan.test_cases:
+        if tc.action_type not in ("mobile_check", "viewport_check"):
+            continue
+        tc.title = _rewrite_viewport_text(tc.title, viewport)
+        tc.expected_result = _rewrite_viewport_text(tc.expected_result, viewport)
+        tc.steps = [_rewrite_viewport_text(step, viewport) for step in (tc.steps or [])]
+
+
+def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "", viewport: dict | None = None) -> TestPlan:
     """Useful heuristic plan built purely from the DOM snapshot."""
     url = snapshot.get("url", "")
     title = snapshot.get("title") or url
@@ -683,18 +714,19 @@ def fallback_plan(snapshot: dict, role_or_state: str = "guest", context: str = "
         )
         n += 1
 
+    vw, vh = _viewport_dims(viewport)
     cases.append(
         _mk(
             n,
             "P2",
             "UI/Responsive",
             "Responsive",
-            "Mobile viewport (390x844) has no horizontal overflow",
+            f"Mobile viewport ({vw}x{vh}) has no horizontal overflow",
             role=role_or_state,
-            expected="document.scrollWidth <= viewport width + 2px at 390x844; no 5xx during reflow.",
+            expected=f"document.scrollWidth <= viewport width + 2px at {vw}x{vh}; no 5xx during reflow.",
             action="viewport_check",
             strategy="none",
-            steps=["Resize the viewport to 390x844", "Measure scrollWidth vs innerWidth", "Assert no horizontal overflow"],
+            steps=[f"Resize the viewport to {vw}x{vh}", "Measure scrollWidth vs innerWidth", "Assert no horizontal overflow"],
         )
     )
     n += 1
@@ -861,10 +893,11 @@ def _normalise(plan: TestPlan, max_cases: int, snapshot: dict | None = None) -> 
 
 
 
-def _ensure_mobile_check(plan: TestPlan) -> None:
+def _ensure_mobile_check(plan: TestPlan, viewport: dict | None = None) -> None:
     """Deterministic mobile assertion: viewport reflow plus 44px tap targets."""
     if any(tc.action_type == "mobile_check" for tc in plan.test_cases):
         return
+    vw, vh = _viewport_dims(viewport)
     numbers = [int(tc.id.split("-")[-1]) for tc in plan.test_cases if tc.id.startswith("TC-")]
     idx = (max(numbers) if numbers else 0) + 1
     plan.test_cases.append(
@@ -873,16 +906,16 @@ def _ensure_mobile_check(plan: TestPlan) -> None:
             "P1",
             "UI/Responsive",
             "Responsive / tap targets",
-            "Mobile viewport: no horizontal overflow and 44px tap targets",
+            f"Mobile viewport ({vw}x{vh}): no horizontal overflow and 44px tap targets",
             role=plan.role_or_state or "guest",
             expected=(
-                "At 390x844 the document does not scroll horizontally and every visible interactive "
+                f"At {vw}x{vh} the document does not scroll horizontally and every visible interactive "
                 "control is at least 44x44 CSS pixels."
             ),
             action="mobile_check",
             strategy="none",
             steps=[
-                "Resize to 390x844 with touch enabled",
+                f"Resize to {vw}x{vh} with touch enabled",
                 "Measure scrollWidth vs innerWidth",
                 "Measure every visible interactive element against 44x44",
             ],
@@ -940,10 +973,11 @@ def _augment_plan(
     snapshot: dict,
     product: str = "web",
     changed_paths: list[str] | None = None,
+    viewport: dict | None = None,
 ) -> None:
     _ensure_site_pages(plan, snapshot)
     if product == "mobile":
-        _ensure_mobile_check(plan)
+        _ensure_mobile_check(plan, viewport)
     if product == "pr" and changed_paths:
         _ensure_changed_paths(plan, snapshot.get("url", ""), changed_paths)
 
@@ -955,11 +989,13 @@ def _fit_plan(
     product: str,
     changed_paths: list[str] | None,
     snapshot: dict,
+    viewport: dict | None = None,
 ) -> TestPlan:
     """Normalise, then re-add guaranteed checks that the case limit would truncate."""
     result = _normalise(plan, limit, snapshot)
+    _apply_viewport_copy(result, viewport)
     if product == "mobile":
-        _ensure_mobile_check(result)
+        _ensure_mobile_check(result, viewport)
     if product == "pr" and changed_paths:
         _ensure_changed_paths(result, snapshot.get("url", ""), changed_paths)
 
@@ -1033,19 +1069,22 @@ async def plan_tests(
     llm_api_key: str | None = None,
     llm_provider: str | None = None,
     llm_base_url: str | None = None,
+    viewport: dict | None = None,
+    device_name: str = "",
 ) -> tuple[TestPlan, dict, bool]:
     """Returns (plan, usage, used_llm)."""
     settings = get_settings()
     limit = max_cases or settings.zentriq_max_cases
+    vw, vh = _viewport_dims(viewport)
     client = client or LLMClient(
         settings, api_key=llm_api_key, provider=llm_provider, base_url=llm_base_url
     )
 
     if not client.enabled:
-        plan = fallback_plan(snapshot, role_or_state, context)
+        plan = fallback_plan(snapshot, role_or_state, context, viewport=viewport)
         plan.application_summary += " Set OPENROUTER_API_KEY to enable the LLM planner."
-        _augment_plan(plan, snapshot, product, changed_paths)
-        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(None), False
+        _augment_plan(plan, snapshot, product, changed_paths, viewport)
+        return _fit_plan(plan, limit, product, changed_paths, snapshot, viewport), usage_dict(None), False
 
     trusted_payload = {
         "role_or_state": role_or_state,
@@ -1053,6 +1092,7 @@ async def plan_tests(
         "max_cases": limit,
         "product": product,
         "changed_paths": changed_paths or [],
+        "device": {"name": device_name or "", "viewport": {"width": vw, "height": vh}},
     }
     untrusted_payload = redact_obj(
         {
@@ -1106,8 +1146,8 @@ async def plan_tests(
         out = PlannerOutput.model_validate(raw)
         plan = TestPlan(**out.model_dump())
         plan.application_summary += note
-        _augment_plan(plan, snapshot, product, changed_paths)
-        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage_dict(resp), True
+        _augment_plan(plan, snapshot, product, changed_paths, viewport)
+        return _fit_plan(plan, limit, product, changed_paths, snapshot, viewport), usage_dict(resp), True
     except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
         log.warning(
             "LLM planner fallback for %s (%s): %s",
@@ -1115,12 +1155,12 @@ async def plan_tests(
             type(exc).__name__,
             str(exc)[:500],
         )
-        plan = fallback_plan(snapshot, role_or_state, context)
+        plan = fallback_plan(snapshot, role_or_state, context, viewport=viewport)
         plan.application_summary += f" LLM planner failed ({type(exc).__name__}); heuristic fallback used."
-        _augment_plan(plan, snapshot, product, changed_paths)
+        _augment_plan(plan, snapshot, product, changed_paths, viewport)
         usage = usage_dict(None)
         usage["error"] = f"{type(exc).__name__}: {exc}"[:500]
-        return _fit_plan(plan, limit, product, changed_paths, snapshot), usage, False
+        return _fit_plan(plan, limit, product, changed_paths, snapshot, viewport), usage, False
 
 
 # ---------------------------------------------------------------------------

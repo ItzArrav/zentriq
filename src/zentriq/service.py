@@ -722,6 +722,8 @@ async def process_run(run_id: uuid.UUID) -> None:
             "role_or_state": role_or_state,
             "max_cases": max_cases,
             "product": product,
+            "device_viewport": device_viewport or {},
+            "device_name": str(device.get("name") or ""),
             "planner_model": llm_cfg["planner_model"],
             "healer_model": llm_cfg["healer_model"],
             "llm_api_key": llm_api_key,

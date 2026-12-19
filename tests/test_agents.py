@@ -8,6 +8,7 @@ from zentriq.agents import (
     fallback_plan,
     heuristic_heal,
 )
+from zentriq.executor import resolve_viewport
 from zentriq.llm import sanitize_strict_schema
 from zentriq.schemas import HealPatch, PlannerOutput, TestPlan
 from zentriq.schemas import TestCase as Case
@@ -160,3 +161,18 @@ def test_product_knowledge_search():
     assert any('Settings' in hit['title'] or 'quota' in hit['text'].lower() for hit in hits)
     modes = search('mobile tap targets and voice audio', 4)
     assert modes
+
+
+def test_mobile_check_uses_selected_device_viewport():
+    plan = TestPlan(target_url="https://example.com")
+    _ensure_mobile_check(plan, {"width": 1488, "height": 2266})
+    case = plan.test_cases[0]
+    assert "1488x2266" in case.title
+    assert "1488x2266" in case.expected_result
+    assert any("1488x2266" in step for step in case.steps)
+    assert "390x844" not in case.expected_result
+
+
+def test_resolve_viewport_falls_back_to_mobile_default():
+    assert resolve_viewport({"width": 412, "height": 915}) == {"width": 412, "height": 915}
+    assert resolve_viewport(None) == {"width": 390, "height": 844}

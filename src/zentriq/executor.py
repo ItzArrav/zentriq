@@ -16,6 +16,19 @@ from .security import is_safe_label
 MAX_CASE_SECONDS = 45.0
 AXE_PATH = Path(__file__).resolve().parent / "vendor" / "axe.min.js"
 
+DEFAULT_MOBILE_VIEWPORT = {"width": 390, "height": 844}
+
+
+def resolve_viewport(viewport: dict | None) -> dict[str, int]:
+    """Return a concrete viewport from an optional device preset."""
+    try:
+        width = int((viewport or {}).get("width") or DEFAULT_MOBILE_VIEWPORT["width"])
+        height = int((viewport or {}).get("height") or DEFAULT_MOBILE_VIEWPORT["height"])
+    except (TypeError, ValueError):
+        width, height = DEFAULT_MOBILE_VIEWPORT["width"], DEFAULT_MOBILE_VIEWPORT["height"]
+    return {"width": max(200, min(width, 4000)), "height": max(200, min(height, 5000))}
+
+
 MOBILE_JS = """
 () => {
   const visible = (el) => {
@@ -180,7 +193,7 @@ async def goto(page: Page, url: str) -> None:
         pass
 
 
-async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry) -> str:
+async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry, viewport: dict | None = None) -> str:
     if tc.action_type == "smoke_check":
         title = await page.title()
         url = page.url
@@ -209,12 +222,14 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
 
     if tc.action_type == "mobile_check":
         original = page.viewport_size
-        await page.set_viewport_size({"width": 390, "height": 844})
+        vp = resolve_viewport(viewport)
+        label = f"{vp['width']}x{vp['height']}"
+        await page.set_viewport_size(vp)
         await page.wait_for_timeout(700)
         metrics = await page.evaluate(MOBILE_JS)
         overflow = metrics["scrollWidth"] - metrics["innerWidth"]
         tc.mobile = MobileMetrics(
-            viewport={"width": 390, "height": 844},
+            viewport=vp,
             scroll_width=int(metrics["scrollWidth"]),
             inner_width=int(metrics["innerWidth"]),
             overflow_px=max(0, int(overflow)),
@@ -234,19 +249,21 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
             raise AssertionError("Mobile findings: " + "; ".join(problems))
         return (
             f"No horizontal overflow and {metrics['targets']} tap targets meet 44px "
-            "at 390x844."
+            f"at {label}."
         )
 
     if tc.action_type == "viewport_check":
         original = page.viewport_size
-        await page.set_viewport_size({"width": 390, "height": 844})
+        vp = resolve_viewport(viewport)
+        label = f"{vp['width']}x{vp['height']}"
+        await page.set_viewport_size(vp)
         await page.wait_for_timeout(700)
         metrics = await page.evaluate(
             "() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth })"
         )
         overflow = metrics["scrollWidth"] - metrics["innerWidth"]
         tc.mobile = MobileMetrics(
-            viewport={"width": 390, "height": 844},
+            viewport=vp,
             scroll_width=int(metrics["scrollWidth"]),
             inner_width=int(metrics["innerWidth"]),
             overflow_px=max(0, int(overflow)),
@@ -255,10 +272,10 @@ async def _perform(page: Page, tc: TestCase, base_url: str, telemetry: Telemetry
             await page.set_viewport_size(original)
         if overflow > 2:
             raise AssertionError(
-                f"Horizontal overflow of {overflow}px at 390px viewport "
+                f"Horizontal overflow of {overflow}px at {vp['width']}px viewport "
                 f"(scrollWidth={metrics['scrollWidth']}, innerWidth={metrics['innerWidth']})"
             )
-        return f"No horizontal overflow at 390x844 (scrollWidth={metrics['scrollWidth']})."
+        return f"No horizontal overflow at {label} (scrollWidth={metrics['scrollWidth']})."
 
     if tc.action_type == "accessibility_check":
         metrics = await page.evaluate(A11Y_JS)
@@ -438,6 +455,7 @@ async def attempt_case(
     tc: TestCase,
     *,
     base_url: str,
+    viewport: dict | None = None,
 ) -> AttemptResult:
     """A single execution attempt. Never raises; returns a structured result.
 
@@ -456,7 +474,9 @@ async def attempt_case(
                 pass
         if start_url:
             await goto(page, start_url)
-        actual = await asyncio.wait_for(_perform(page, tc, base_url, telemetry), timeout=MAX_CASE_SECONDS)
+        actual = await asyncio.wait_for(
+            _perform(page, tc, base_url, telemetry, viewport=viewport), timeout=MAX_CASE_SECONDS
+        )
         return AttemptResult("PASS", actual=actual, telemetry=_case_telemetry(telemetry))
     except TimeoutError:
         return AttemptResult(
@@ -482,6 +502,7 @@ async def capture_case(
     *,
     shots_dir: Path,
     mobile: bool = False,
+    viewport: dict | None = None,
 ) -> None:
     """Capture the current page for a completed case. Never invents evidence."""
     if tc.screenshot_path:
@@ -490,7 +511,7 @@ async def capture_case(
     original = page.viewport_size if mobile else None
     try:
         if mobile:
-            await page.set_viewport_size({"width": 390, "height": 844})
+            await page.set_viewport_size(resolve_viewport(viewport))
             await page.wait_for_timeout(150)
         await screenshot(page, path)
         if path.exists():

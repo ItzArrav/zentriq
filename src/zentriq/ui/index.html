@@ -1646,6 +1646,7 @@ $("#audit-form").onsubmit = async (e) => {
     const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
     if (opt && opt.dataset.width) {
       config.device = {
+        name: String(opt.textContent || "").split("·")[0].trim(),
         width: Number(opt.dataset.width),
         height: Number(opt.dataset.height),
         user_agent: opt.dataset.ua || "",
@@ -2503,22 +2504,26 @@ function renderMobilePreview() {
   const tc = S.selected || cases.find((c) => c.status === "FAIL") || cases[0];
   if (!tc) { preview.innerHTML = '<div class="step-empty">Select a step to preview its mobile capture.</div>'; return; }
   const mobile = tc.mobile || null;
-  const viewport = (mobile && mobile.viewport && mobile.viewport.width) ? mobile.viewport : { width: 390, height: 844 };
+  const planViewport = (S.plan && S.plan.viewport) || {};
+  const capturedViewport = (mobile && mobile.viewport && mobile.viewport.width) ? mobile.viewport : null;
+  const viewport = capturedViewport || (planViewport.width && planViewport.height ? planViewport : { width: 390, height: 844 });
+  const viewportSource = capturedViewport ? "captured" : (planViewport.width ? "preset" : "default");
   const shot = tc.screenshot_path || "";
   const findings = mobile
     ? `<div class="mobile-finding" data-tone="${mobile.overflow_px > 2 ? "fail" : "pass"}">${mobile.overflow_px > 2 ? `Horizontal overflow: ${mobile.overflow_px}px` : "No horizontal overflow detected"}</div>
        <div class="mobile-finding" data-tone="${mobile.small_targets > 0 ? "fail" : "pass"}">${mobile.small_targets > 0 ? `${mobile.small_targets} tap targets under 44px (${mobile.tap_targets} controls)` : `${mobile.tap_targets} tap targets meet 44px`}</div>
        ${(mobile.samples || []).length ? `<div class="mobile-finding">Samples: ${esc((mobile.samples || []).slice(0, 4).join(", "))}</div>` : ""}`
     : `<div class="mobile-finding">Viewport metrics were not captured for this step.</div>`;
+  const deviceLabel = S.plan && S.plan.device_name ? ` · ${S.plan.device_name}` : "";
   preview.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2">
-      <div class="font-mono text-[10px] tracking-[0.12em] text-slate-500 ">Mobile preview</div>
+      <div class="font-mono text-[10px] text-slate-500">Mobile preview${esc(deviceLabel)}</div>
       <span class="font-mono text-[10px] text-slate-500">${esc(tc.id)}</span>
     </div>
-    <div class="phone-shell"><div class="phone-notch"></div><div class="phone-screen">
+    <div class="phone-shell"><div class="phone-notch"></div><div class="phone-screen" style="aspect-ratio:${esc(String(viewport.width))} / ${esc(String(viewport.height))}">
       ${shot ? `<img data-shot="${esc(shot)}" alt="mobile screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback" style="display:none;padding:16px;text-align:center;font-size:10px;color:#737373">Screenshot unavailable for this step.</div>` : `<div class="phone-placeholder">No screenshot captured for this step.</div>`}
     </div></div>
     <div class="mobile-meta">
-      <div>Viewport <b>${esc(String(viewport.width))} × ${esc(String(viewport.height))}</b>${mobile && mobile.viewport && mobile.viewport.width ? "" : " · preset, not captured"}</div>
+      <div>Viewport <b>${esc(String(viewport.width))} × ${esc(String(viewport.height))}</b>${viewportSource === "default" ? " · default" : (viewportSource === "preset" ? " · preset" : "")}</div>
       <div>Observed <b>${esc(tc.status === "RUNNING" ? "Executing…" : (tc.actual_result || "Not executed yet."))}</b></div>
       ${findings}
     </div>`;
@@ -2815,8 +2820,12 @@ function applyStarter(kind) {
     if (auth) { auth.checked = true; $("#auth-fields")?.classList.remove("hidden"); }
   } else if (kind === "mobile") {
     setProduct("mobile");
+    const sel = document.getElementById("device-select");
+    const opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+    const vw = (opt && opt.dataset.width) ? Number(opt.dataset.width) : 390;
+    const vh = (opt && opt.dataset.height) ? Number(opt.dataset.height) : 844;
     fillStarterField("url", "https://books.toscrape.com");
-    fillStarterField("context", "Check the mobile layout at 390×844: horizontal overflow, tap targets under 44px, responsive navigation and content reflow.");
+    fillStarterField("context", `Check the mobile layout at ${vw}×${vh}: horizontal overflow, tap targets under 44px, responsive navigation and content reflow.`);
     fillStarterField("role", "guest");
   } else if (kind === "pr") {
     setProduct("pr");
