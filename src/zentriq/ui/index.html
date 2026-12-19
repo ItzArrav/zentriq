@@ -1365,6 +1365,7 @@ const S = {
   runFilter: "all",
   runQuery: "",
   runsSummary: null,
+  devices: [],
 };
 
 function fmtDetail(detail, fallback) {
@@ -2514,7 +2515,9 @@ function renderMobilePreview() {
        <div class="mobile-finding" data-tone="${mobile.small_targets > 0 ? "fail" : "pass"}">${mobile.small_targets > 0 ? `${mobile.small_targets} tap targets under 44px (${mobile.tap_targets} controls)` : `${mobile.tap_targets} tap targets meet 44px`}</div>
        ${(mobile.samples || []).length ? `<div class="mobile-finding">Samples: ${esc((mobile.samples || []).slice(0, 4).join(", "))}</div>` : ""}`
     : `<div class="mobile-finding">Viewport metrics were not captured for this step.</div>`;
-  const deviceLabel = S.plan && S.plan.device_name ? ` · ${S.plan.device_name}` : "";
+  const matchedDevice = (S.devices || []).find((d) => Number(d.width) === Number(viewport.width) && Number(d.height) === Number(viewport.height));
+  const deviceName = (S.plan && S.plan.device_name) || (matchedDevice && matchedDevice.name) || "";
+  const deviceLabel = deviceName ? ` · ${deviceName}` : "";
   preview.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2">
       <div class="font-mono text-[10px] text-slate-500">Mobile preview${esc(deviceLabel)}</div>
       <span class="font-mono text-[10px] text-slate-500">${esc(tc.id)}</span>
@@ -4525,6 +4528,7 @@ async function loadDevices() {
     const quickSel = document.getElementById("ov-mobile-device");
     if (!sel) return;
     const list = devices || [];
+    S.devices = list;
     const def = list.find((d) => d.is_default) || list[0];
     const optionsHtml = list.length
       ? list.map((d) => `<option value="${esc(d.id)}" data-width="${d.width}" data-height="${d.height}" data-ua="${esc(d.user_agent || "")}" ${d === def ? "selected" : ""}>${esc(d.name)} · ${d.width}×${d.height}</option>`).join("")
@@ -4536,6 +4540,7 @@ async function loadDevices() {
         if (quickSel.value && [...sel.options].some((o) => o.value === quickSel.value)) sel.value = quickSel.value;
       };
     }
+    if (typeof renderMobilePreview === "function") renderMobilePreview();
   } catch {
     /* presets are optional */
   }
