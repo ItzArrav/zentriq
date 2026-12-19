@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zentriq — Autonomous AI QA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230A0A0A'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preload" href="/static/fonts/gyByhwUxId8gMEwcGFU.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/static/fonts/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/app.css" />
 <style>
   ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -329,7 +328,16 @@
     .log-line { grid-template-columns: 58px minmax(0, 1fr); }
     .log-line time { display: none; }
   }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }
+
   /* ---------- test runs dashboard (overview) ---------- */
+  .ov-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--zq-warn) 30%, var(--zq-line)); border-radius: 12px; background: color-mix(in srgb, var(--zq-warn) 7%, var(--zq-panel)); }
+  .ov-alert-lamp { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 1px; background: var(--zq-warn); }
+  .ov-alert-copy { min-width: 0; flex: 1 1 260px; }
+  .ov-alert strong { display: block; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
+  .ov-alert .ov-alert-text { display: block; margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--zq-muted); }
   #view-overview { max-width: 1240px; }
   .ov-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .ov-crumb { display: flex; align-items: center; gap: 8px; font-family: var(--ss-mono, ui-monospace); font-size: 12px; line-height: 16px; color: var(--zq-faint); }
@@ -646,6 +654,15 @@
       </button>
       <a href="/docs" target="_blank" class="ov-quiet-btn">Docs</a>
     </div>
+  </div>
+
+  <div id="ov-planner-warning" class="ov-alert hidden" role="status">
+    <span class="ov-alert-lamp" aria-hidden="true"></span>
+    <div class="ov-alert-copy">
+      <strong>Deterministic planner used on the latest run</strong>
+      <span id="ov-alert-text" class="ov-alert-text"></span>
+    </div>
+    <button type="button" id="ov-alert-action" class="ov-quiet-btn">Open Models &amp; keys</button>
   </div>
 
   <form id="quick-form" class="ov-run-card">
@@ -1448,24 +1465,23 @@ async function boot() {
   }
   if (!S.key) { setAuthState(false); openKeyModal(); return; }
   try {
-    const [me, runs] = await Promise.all([
+    const [me] = await Promise.all([
       api("/api/v1/me"),
       loadHistory(),
-      loadApplications(),
-      loadDevices(),
-      loadAdminCredentials(),
     ]);
     S.me = me;
     setAuthState(true);
     renderMe();
-    const firstWithPlan = (runs || []).find((r) => r.status === "COMPLETED") || (runs || [])[0];
     const appSelect = document.getElementById("app-select");
     if (appSelect) appSelect.onchange = () => {
       if (appSelect.value) document.getElementById("url").value = appSelect.value;
     };
-    if (firstWithPlan && !S.plan) await loadRun(firstWithPlan.id);
     switchView("overview");
     renderOverview();
+    // Secondary workspace data is not needed to paint the overview.
+    setTimeout(() => {
+      Promise.allSettled([loadApplications(), loadDevices(), loadAdminCredentials()]);
+    }, 0);
   } catch (err) {
     setAuthState(false);
     openKeyModal(err.message);
@@ -3053,7 +3069,16 @@ let cicdLoaded = false;
 let cicdYaml = "";
 let memLoaded = false;
 
-function switchView(name) {
+let autoRunLoading = false;
+async function ensureConsoleRun() {
+  if (S.runId || S.plan || S.live || autoRunLoading) return;
+  const first = (S.runs || []).find((r) => r.status === "COMPLETED") || (S.runs || [])[0];
+  if (!first) return;
+  autoRunLoading = true;
+  try { await loadRun(first.id); } catch { /* keep the empty results view */ } finally { autoRunLoading = false; }
+}
+
+function switchView(name, opts = {}) {
   if (!VIEW_NOTES[name]) return;
   document.querySelectorAll(".nav-item").forEach((b) => {
     const active = name === "section"
@@ -3067,6 +3092,7 @@ function switchView(name) {
   });
   window.scrollTo({ top: 0 });
   if (name === "overview") renderOverview();
+  if (name === "console" && opts.ensureRun) ensureConsoleRun();
   if (name === "cicd") loadCicd();
   if (name === "mcp") loadMcp();
   if (name === "memory") loadMemory();
@@ -3075,7 +3101,7 @@ function switchView(name) {
 document.querySelectorAll(".nav-item, [data-view]").forEach((b) => {
   if (b.dataset.view) b.addEventListener("click", () => {
     if (b.dataset.section) S.section = b.dataset.section;
-    switchView(b.dataset.view);
+    switchView(b.dataset.view, { ensureRun: b.dataset.view === "console" });
   });
 });
 
@@ -3298,6 +3324,23 @@ function renderOverview() {
   set("ov-stat-rate", rate == null ? "—" : `${Number(rate).toFixed(1)}%`);
   set("ov-stat-rate-sub", rate == null ? "No executed checks yet" : `${nf(summary.checks_passed)} of ${nf(executed)} executed checks`);
 
+  const latestRun = runs[0];
+  const plannerError = String(latestRun?.stats?.planner_error || "");
+  const plannerAlert = document.getElementById("ov-planner-warning");
+  if (plannerAlert) {
+    if (plannerError) {
+      let reason = "The LLM planner failed, so this run used the deterministic fallback planner.";
+      if (/401/.test(plannerError) && /expired/i.test(plannerError)) reason = "The saved provider key was rejected as expired (401). Update it in Models & keys, then run again.";
+      else if (/401/.test(plannerError)) reason = "The saved provider key was rejected (401). Check it in Models & keys, then run again.";
+      else if (/402/.test(plannerError)) reason = "The provider rejected the request for insufficient credits (402). Add credits or switch model, then run again.";
+      else if (/validation|invalid/i.test(plannerError)) reason = "The model returned an unusable plan. The deterministic fallback planner completed the run.";
+      document.getElementById("ov-alert-text").textContent = reason;
+      plannerAlert.classList.remove("hidden");
+    } else {
+      plannerAlert.classList.add("hidden");
+    }
+  }
+
   const stepMcp = localStorage.getItem("zq_step_mcp") === "1";
   const stepCi = localStorage.getItem("zq_step_ci") === "1";
   checkStep("ov-step-run", runs.length > 0);
@@ -3506,6 +3549,12 @@ if (ovFullOptions) ovFullOptions.onclick = () => {
   const match = raw.match(/https?:\/\/\S+/);
   const context = (document.getElementById("quick-context")?.value || "").trim();
   openFullOptions(match ? match[0] : raw, context || (match ? raw.replace(match[0], "").trim() : ""), S.quickProduct || "web");
+};
+const ovAlertAction = document.getElementById("ov-alert-action");
+if (ovAlertAction) ovAlertAction.onclick = () => {
+  S.section = "settings";
+  S.stab = "models";
+  switchView("section");
 };
 const sideNewAudit = document.getElementById("side-new-audit");
 if (sideNewAudit) sideNewAudit.onclick = () => {
