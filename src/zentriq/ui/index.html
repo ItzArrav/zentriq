@@ -330,19 +330,25 @@
     .log-line time { display: none; }
   }
   /* ---------- test runs dashboard (overview) ---------- */
-  #view-overview { max-width: 1180px; }
+  #view-overview { max-width: 1240px; }
   .ov-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .ov-crumb { display: flex; align-items: center; gap: 8px; font-family: var(--ss-mono, ui-monospace); font-size: 12px; line-height: 16px; color: var(--zq-faint); }
   .ov-crumb span:last-child { color: var(--zq-muted); }
   .ov-title { margin: 12px 0 0; font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -0.025em; color: var(--zq-text); }
-  .ov-subtitle { margin: 8px 0 0; max-width: 600px; font-size: 14px; line-height: 20px; color: var(--zq-muted); }
-  .ov-quiet-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--zq-line); border-radius: 8px; background: transparent; color: var(--zq-muted); font-size: 12px; line-height: 16px; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .ov-quiet-btn:hover { background: var(--zq-panel); color: var(--zq-text); border-color: color-mix(in srgb, var(--zq-text) 20%, transparent); }
+  .ov-subtitle { margin: 8px 0 0; max-width: 620px; font-size: 14px; line-height: 20px; color: var(--zq-muted); }
+  .ov-quiet-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel); color: var(--zq-text); font-size: 12px; line-height: 16px; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-quiet-btn:hover { background: var(--zq-panel-2); border-color: color-mix(in srgb, var(--zq-text) 18%, transparent); }
   .ov-quiet-btn:active { transform: scale(.98); }
+  .ov-quiet-btn svg { width: 16px; height: 16px; }
+
   .ov-run-card { border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); padding: 20px; }
-  .ov-run-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .ov-run-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .ov-run-label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
-  .ov-run-hint { font-size: 12px; line-height: 16px; color: var(--zq-faint); }
+  .ov-run-hint { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--zq-faint); }
+  .ov-mode-tabs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); }
+  .ov-mode-tab { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; line-height: 16px; color: var(--zq-muted); white-space: nowrap; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-mode-tab:hover { color: var(--zq-text); }
+  .ov-mode-tab[aria-selected="true"] { background: var(--zq-panel-2); color: var(--zq-text); box-shadow: inset 0 0 0 1px var(--zq-line); }
   .ov-run-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 12px; margin-top: 12px; }
   .ov-run-input { width: 100%; min-height: 48px; max-height: 120px; resize: none; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); padding: 12px; font-family: var(--ss-mono, ui-monospace); font-size: 13px; line-height: 22px; color: var(--zq-text); }
   .ov-run-input::placeholder { color: var(--zq-faint); }
@@ -350,20 +356,27 @@
   .ov-run-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--zq-accent); color: #111110; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-run-btn:hover { background: #D8EF5F; }
   .ov-run-btn:active { transform: scale(.98); }
+  .ov-run-btn svg { width: 16px; height: 16px; }
   html.light .ov-run-btn { color: #ffffff; }
   html.light .ov-run-btn:hover { background: #2F4D0D; }
   .ov-run-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
   .ov-run-foot-label { font-size: 12px; line-height: 16px; color: var(--zq-faint); }
-  .ov-sample-chip { height: 28px; padding: 0 10px; border: 1px solid var(--zq-line); border-radius: 6px; background: transparent; font-size: 12px; line-height: 16px; color: var(--zq-muted); white-space: nowrap; transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .ov-sample-chip:hover { border-color: color-mix(in srgb, var(--zq-text) 22%, transparent); color: var(--zq-text); }
-  .ov-context-input { margin-left: auto; height: 32px; width: 100%; max-width: 280px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); padding: 0 10px; font-size: 12px; color: var(--zq-text); }
+  .ov-sample-chip { height: 30px; padding: 0 10px; border: 1px solid var(--zq-line); border-radius: 6px; background: transparent; font-size: 12px; line-height: 16px; color: var(--zq-muted); white-space: nowrap; transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-sample-chip:hover { border-color: color-mix(in srgb, var(--zq-text) 22%, transparent); background: var(--zq-panel-2); color: var(--zq-text); }
+  .ov-context-input { margin-left: auto; height: 36px; width: 100%; max-width: 280px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); padding: 0 12px; font-size: 12.5px; color: var(--zq-text); }
   .ov-context-input::placeholder { color: var(--zq-faint); }
   .ov-context-input:focus { outline: none; border-color: color-mix(in srgb, var(--zq-accent) 60%, var(--zq-line)); }
-  @media (max-width: 640px) {
+  .ov-text-btn { border: 0; background: transparent; padding: 4px 0; font-size: 12px; line-height: 16px; color: var(--zq-muted); white-space: nowrap; transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-text-btn:hover { color: var(--zq-text); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) {
     .ov-run-card { padding: 16px; }
+    .ov-run-hint { margin-left: 0; flex: 1 1 100%; order: 3; }
     .ov-run-main { grid-template-columns: 1fr; }
     .ov-run-btn { width: 100%; }
     .ov-context-input { margin-left: 0; max-width: none; flex: 1 1 100%; }
+    .ov-run-foot { gap: 8px; }
+    .ov-mode-tabs { width: 100%; overflow-x: auto; }
+    .ov-mode-tab { flex: 1; }
   }
 
   .ov-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); }
@@ -371,7 +384,7 @@
   .ov-stat + .ov-stat { border-left: 1px solid var(--zq-line); }
   .ov-stat-label { display: block; font-size: 12px; line-height: 16px; color: var(--zq-muted); }
   .ov-stat-num { display: block; margin-top: 8px; font-size: 28px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--zq-text); font-variant-numeric: tabular-nums; }
-  .ov-stat-sub { display: block; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--zq-faint); }
+  .ov-stat-sub { display: block; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--zq-faint); }
   @media (max-width: 760px) {
     .ov-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ov-stat { padding: 16px; }
@@ -380,36 +393,35 @@
   }
 
   .ov-runs-card { border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); overflow: hidden; }
-  .ov-runs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; padding: 20px 20px 12px; }
+  .ov-runs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; padding: 20px 20px 14px; }
   .ov-runs-head h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
   .ov-runs-head p { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--zq-faint); }
-  .ov-runs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-  .ov-run-filters { display: flex; align-items: center; gap: 16px; }
-  .ov-run-filter { position: relative; border: 0; background: transparent; padding: 6px 0; font-size: 12px; line-height: 16px; color: var(--zq-muted); transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-runs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .ov-run-filters { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); }
+  .ov-run-filter { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; line-height: 16px; color: var(--zq-muted); transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-run-filter:hover { color: var(--zq-text); }
-  .ov-run-filter[aria-selected="true"] { color: var(--zq-text); }
-  .ov-run-filter[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--zq-text); }
-  .ov-run-search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--zq-line); border-radius: 8px; background: transparent; color: var(--zq-faint); }
+  .ov-run-filter[aria-selected="true"] { background: var(--zq-panel-2); color: var(--zq-text); box-shadow: inset 0 0 0 1px var(--zq-line); }
+  .ov-run-search { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); color: var(--zq-muted); }
   .ov-run-search:focus-within { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); }
   .ov-run-search svg { width: 16px; height: 16px; flex: 0 0 auto; }
   .ov-run-search input { width: 120px; border: 0; outline: 0; background: transparent; font-size: 12px; color: var(--zq-text); }
   .ov-run-search input::placeholder { color: var(--zq-faint); }
   .ov-table-wrap { overflow-x: auto; border-top: 1px solid var(--zq-line); }
-  .ov-table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
-  .ov-table th { padding: 10px 20px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--zq-faint); white-space: nowrap; }
+  .ov-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+  .ov-table th { padding: 10px 20px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--zq-faint); white-space: nowrap; }
   .ov-table td { padding: 14px 20px; border-bottom: 1px solid var(--zq-line); font-size: 13px; line-height: 20px; color: var(--zq-muted); vertical-align: middle; }
   .ov-table tbody tr:last-child td { border-bottom: 0; }
   .ov-table tbody tr[data-run-open] { cursor: pointer; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-table tbody tr[data-run-open]:hover { background: color-mix(in srgb, var(--zq-text) 3%, transparent); }
   .ov-run-url { display: block; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--zq-text); }
-  .ov-run-meta { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; color: var(--zq-faint); }
+  .ov-run-meta { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 16px; color: var(--zq-faint); }
   .ov-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: var(--zq-text); white-space: nowrap; }
   .ov-status i { width: 6px; height: 6px; border-radius: 1px; background: var(--zq-faint); flex: 0 0 auto; }
   .ov-status[data-tone="pass"] i { background: var(--zq-pass); }
   .ov-status[data-tone="fail"] i { background: var(--zq-fail); }
   .ov-status[data-tone="warn"] i { background: var(--zq-warn); }
   .ov-status[data-tone="active"] i { background: var(--zq-accent); }
-  .ov-check-cell { font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 20px; color: var(--zq-muted); white-space: nowrap; }
+  .ov-check-cell { font-family: var(--ss-mono, ui-monospace); font-size: 12px; line-height: 20px; color: var(--zq-muted); white-space: nowrap; }
   .ov-check-cell .f { color: var(--zq-fail); }
   .ov-check-cell .b { color: var(--zq-warn); }
   .ov-check-cell .nr { color: var(--zq-faint); }
@@ -417,35 +429,124 @@
   .ov-num { text-align: right; font-variant-numeric: tabular-nums; }
   .ov-rate { font-family: var(--ss-mono, ui-monospace); font-size: 12px; color: var(--zq-text); }
   .ov-rate[data-empty="true"] { color: var(--zq-faint); }
-  .ov-time { font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 20px; color: var(--zq-faint); white-space: nowrap; }
-  .ov-cell-action { width: 72px; text-align: right; }
-  .ov-open-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 4px 0; font-size: 12px; line-height: 16px; color: var(--zq-muted); transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-time { font-family: var(--ss-mono, ui-monospace); font-size: 12px; line-height: 20px; color: var(--zq-faint); white-space: nowrap; }
+  .ov-cell-action { width: 88px; text-align: right; }
+  .ov-open-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--zq-line); border-radius: 6px; background: var(--zq-panel-2); font-size: 12px; line-height: 16px; color: var(--zq-text); transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-open-btn svg { width: 12px; height: 12px; opacity: .7; }
-  .ov-open-btn:hover, .ov-table tbody tr:hover .ov-open-btn { color: var(--zq-text); }
+  .ov-open-btn:hover { border-color: color-mix(in srgb, var(--zq-text) 20%, transparent); background: var(--zq-panel); }
   .ov-empty { padding: 40px 20px !important; text-align: center; color: var(--zq-faint) !important; }
   .ov-empty strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: var(--zq-text); }
-  .ov-runs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; color: var(--zq-faint); }
-  .ov-link-btn { border: 0; background: transparent; padding: 0; font-family: inherit; font-size: 11px; color: var(--zq-muted); transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-runs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 16px; color: var(--zq-faint); }
+  .ov-link-btn { border: 0; background: transparent; padding: 0; font-family: inherit; font-size: 12px; color: var(--zq-muted); transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-link-btn:hover { color: var(--zq-text); text-decoration: underline; text-underline-offset: 3px; }
 
-  .ov-more { border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); overflow: hidden; }
-  .ov-more-summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px 20px; cursor: pointer; }
-  .ov-more-summary::-webkit-details-marker { display: none; }
-  .ov-more-title { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
-  .ov-more-hint { font-size: 12px; line-height: 16px; color: var(--zq-faint); }
-  .ov-more-chevron { margin-left: auto; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--zq-line); border-radius: 6px; color: var(--zq-muted); font-size: 13px; line-height: 1; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .ov-more-summary:hover .ov-more-chevron { border-color: color-mix(in srgb, var(--zq-text) 22%, transparent); color: var(--zq-text); }
-  .ov-more[open] .ov-more-chevron { transform: rotate(45deg); }
-  .ov-more-body { display: grid; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--zq-line); }
-  .ov-more-body .ov-card { border-radius: 8px; padding: 16px; background: var(--zq-ink); }
-  .ov-card { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-ink); padding: 16px; }
-  .ov-card .text-slate-400, .ov-card .text-slate-500, .ov-card .text-slate-600 { color: var(--zq-muted) !important; }
-  .ov-card .text-slate-200, .ov-card .text-slate-100, .ov-card .text-slate-300 { color: var(--zq-text) !important; }
-  .ov-card .divide-line > * + * { border-color: var(--zq-line); }
-  .ov-card-label { font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; font-weight: 400; color: var(--zq-muted); }
-  .ov-card-meta { font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; color: var(--zq-faint); }
-  .ov-step-done { background: var(--zq-text); color: var(--zq-ink); }
-  .ov-step-idle { border: 1px solid var(--zq-line); color: var(--zq-faint); }
+  .ov-tools-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; }
+  .ov-tools-head h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
+  .ov-tools-head p { margin: 0; font-size: 12px; line-height: 16px; color: var(--zq-faint); }
+  .ov-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ov-tool-card { min-width: 0; border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); padding: 20px; }
+  .ov-tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .ov-tool-head h3 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
+  .ov-tool-meta { font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 16px; color: var(--zq-faint); }
+  .ov-tool-card .text-slate-400, .ov-tool-card .text-slate-500, .ov-tool-card .text-slate-600 { color: var(--zq-muted) !important; }
+  .ov-tool-card .text-slate-200, .ov-tool-card .text-slate-100, .ov-tool-card .text-slate-300 { color: var(--zq-text) !important; }
+  .ov-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+  .ov-check-item { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; line-height: 20px; color: var(--zq-muted); }
+  .ov-check-item button:hover, .ov-check-item a:hover { color: var(--zq-text); }
+  .ov-step-done { width: 16px; height: 16px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 3px; background: var(--zq-text); color: var(--zq-ink); font-size: 10px; }
+  .ov-step-idle { width: 16px; height: 16px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--zq-line); border-radius: 3px; color: var(--zq-faint); font-size: 10px; }
+  .ov-usage-figure { display: block; margin-top: 4px; font-size: 24px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--zq-text); font-variant-numeric: tabular-nums; }
+  .ov-usage-bar { margin-top: 14px; height: 6px; width: 100%; border-radius: 999px; background: var(--zq-line); overflow: hidden; }
+  .ov-usage-meta { margin-top: 12px; font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 18px; color: var(--zq-faint); }
+  .ov-idea-grid, .ov-connect-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ov-idea-btn, .ov-connect-link { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--zq-line); border-radius: 8px; background: transparent; text-align: left; font-size: 12.5px; line-height: 17px; color: var(--zq-muted); transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .ov-idea-btn { justify-content: space-between; }
+  .ov-idea-btn:hover, .ov-connect-link:hover { border-color: color-mix(in srgb, var(--zq-text) 18%, transparent); background: var(--zq-panel-2); color: var(--zq-text); }
+  .ov-idea-btn svg { width: 14px; height: 14px; flex: 0 0 auto; opacity: .6; }
+  .ov-connect-link svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .75; }
+  .ov-connect-link .ov-ext { margin-left: auto; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
+  @media (max-width: 900px) { .ov-tools-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .ov-checklist { grid-template-columns: 1fr; }
+    .ov-idea-grid, .ov-connect-grid { grid-template-columns: 1fr; }
+  }
+
+  /* app shell: clearer chrome + roomier section pages */
+  .hdr-btn { background: var(--zq-panel); }
+  .hdr-btn:hover { background: var(--zq-panel-2); border-color: color-mix(in srgb, var(--zq-text) 18%, transparent) !important; color: var(--zq-text) !important; }
+  #usage-badge { display: none !important; }
+  .side-head { padding: 16px 16px 12px; }
+  .side-label { font-size: 12px; line-height: 16px; color: var(--zq-muted); }
+  .side-workspace { margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
+  .side-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 36px; margin-top: 16px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); color: var(--zq-text); font-size: 13px; font-weight: 500; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .side-primary:hover { background: var(--zq-panel); border-color: color-mix(in srgb, var(--zq-text) 18%, transparent); }
+  .side-primary svg { width: 16px; height: 16px; }
+  .nav-icon { display: grid; place-items: center; width: 16px; height: 16px; flex: 0 0 auto; opacity: .72; }
+  .nav-icon svg { width: 16px; height: 16px; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--zq-line); padding: 16px; }
+  .side-usage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: var(--zq-muted); }
+  .side-usage-top b { font-size: 12px; font-weight: 500; color: var(--zq-text); font-variant-numeric: tabular-nums; }
+  .side-usage-bar { margin-top: 8px; height: 6px; width: 100%; border-radius: 999px; background: var(--zq-line); overflow: hidden; }
+  .side-usage-meta { margin-top: 8px; font-family: var(--ss-mono, ui-monospace); font-size: 11px; line-height: 16px; color: var(--zq-faint); }
+  .side-links { display: flex; align-items: center; gap: 16px; font-size: 12px; line-height: 16px; color: var(--zq-muted); }
+  .side-links a:hover, .side-links button:hover { color: var(--zq-text); }
+  .side-links #side-signout { margin-left: auto; }
+
+  #view-section { max-width: 1240px; }
+  #section-eyebrow { font-family: var(--ss-mono, ui-monospace); font-size: 12px; line-height: 16px; font-weight: 400; color: var(--zq-muted); }
+  #section-title { font-weight: 500; letter-spacing: -0.025em; }
+  #section-sub { font-size: 14px; line-height: 20px; color: var(--zq-muted); }
+  .app-table-card { border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); overflow: hidden; }
+  .app-table-scroll { overflow-x: auto; }
+  .app-table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+  .app-table th { padding: 10px 20px; border-bottom: 1px solid var(--zq-line); font-family: var(--ss-mono, ui-monospace); font-size: 11.5px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--zq-faint); white-space: nowrap; }
+  .app-table td { padding: 14px 20px !important; border-bottom: 1px solid var(--zq-line); font-size: 13px !important; line-height: 20px; color: var(--zq-muted); vertical-align: middle; }
+  .app-table tbody tr:last-child td { border-bottom: 0; }
+  .app-table tbody tr { transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .app-table tbody tr:hover { background: color-mix(in srgb, var(--zq-text) 3%, transparent) !important; }
+  .app-table .font-mono { font-size: 12px; }
+  .app-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; color: var(--zq-text); white-space: nowrap; }
+  .app-status i { width: 6px; height: 6px; border-radius: 1px; background: var(--zq-faint); }
+  .app-status[data-tone="pass"] i { background: var(--zq-pass); }
+  .app-status[data-tone="fail"] i { background: var(--zq-fail); }
+  .app-status[data-tone="warn"] i { background: var(--zq-warn); }
+  .app-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-line); overflow: hidden; }
+  .app-readout-cell { background: var(--zq-panel); padding: 16px 20px; min-width: 0; }
+  .app-readout-cell span { display: block; font-size: 12px; line-height: 16px; color: var(--zq-muted); }
+  .app-readout-cell b { display: block; margin-top: 8px; font-size: 22px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--zq-text); font-variant-numeric: tabular-nums; }
+  #section-body .text-\[10px\], #section-body .text-\[10\.5px\], #section-body .text-\[11px\], #section-body .text-\[12px\] { font-size: 12.5px !important; }
+  #section-body input, #section-body select, #section-body textarea { border-radius: 8px !important; }
+  #section-body button.rounded, #section-body a.rounded { border-radius: 8px !important; }
+  #section-body .rounded-lg.border.border-line { border-radius: 12px; }
+
+  .settings-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 1180px; }
+  .settings-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 88px; }
+  .settings-nav-item { text-align: left; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; line-height: 20px; color: var(--zq-muted); transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .settings-nav-item:hover { background: var(--zq-panel); color: var(--zq-text); }
+  .settings-nav-item.is-active { background: var(--zq-panel); color: var(--zq-text); box-shadow: inset 0 0 0 1px var(--zq-line); }
+  .settings-nav-rule { height: 1px; margin: 8px 12px; background: var(--zq-line); }
+  .settings-panel { min-width: 0; }
+  @media (max-width: 900px) {
+    .settings-layout { grid-template-columns: 1fr; gap: 20px; }
+    .settings-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .settings-nav-item { min-height: 32px; padding: 6px 10px; font-size: 12.5px; }
+    .settings-nav-rule { display: none; }
+  }
+
+  #view-console #audit-panel, #view-console #results, #view-console #inspection-drawer { border-radius: 12px; }
+  #audit-panel input, #audit-panel select, #audit-panel textarea, #ask-modal input, #key-modal input { border-radius: 8px; }
+  #audit-panel .prod-tab, #audit-panel .starter-chip { border-radius: 6px !important; font-size: 12px !important; padding: 5px 9px !important; }
+  #audit-panel .prod-tab { border-color: var(--zq-line); color: var(--zq-muted); }
+  #audit-panel .prod-tab[class*="accent"] { background: var(--zq-panel-2) !important; border-color: color-mix(in srgb, var(--zq-text) 18%, var(--zq-line)) !important; color: var(--zq-text) !important; }
+  #results .filter { padding: 5px 9px !important; border-radius: 6px !important; border-color: var(--zq-line) !important; background: transparent !important; color: var(--zq-muted) !important; font-size: 12px !important; }
+  #results .filter:hover { color: var(--zq-text) !important; }
+  #results .filter.active { background: var(--zq-panel-2) !important; color: var(--zq-text) !important; box-shadow: inset 0 0 0 1px var(--zq-line); }
+  #results .dl { display: inline-flex; align-items: center; height: 32px; padding: 0 12px !important; border: 1px solid var(--zq-line) !important; border-radius: 6px !important; background: transparent !important; color: var(--zq-text) !important; font-size: 12px !important; line-height: 16px !important; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  #results .dl:hover { background: var(--zq-panel-2) !important; border-color: color-mix(in srgb, var(--zq-text) 18%, transparent) !important; }
+  .step-row[data-selected="true"] { background: color-mix(in srgb, var(--zq-panel-2) 90%, var(--zq-text) 8%); border-color: color-mix(in srgb, var(--zq-text) 20%, var(--zq-line)); box-shadow: inset 2px 0 0 var(--zq-text); }
+  .drawer-tab { padding: 5px 9px; border-radius: 6px; font-size: 12px; line-height: 16px; }
+  .drawer-tab[data-active="true"] { border-color: color-mix(in srgb, var(--zq-text) 20%, var(--zq-line)); background: var(--zq-panel-2); color: var(--zq-text); }
   html.light .ov-run-input, html.light .ov-context-input, html.light .ov-run-search { background: #f7f7f5; }
 </style>
 </head>
@@ -456,30 +557,30 @@
   <div class="max-w-[1600px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <button id="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"
-        class="lg:hidden grid h-8 w-8 place-items-center rounded-[8px] border border-line text-slate-400 hover:text-slate-200 transition-colors">
+        class="hdr-btn lg:hidden grid h-8 w-8 place-items-center rounded-[8px] border border-line text-slate-400 transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <a href="/app" title="Console overview" class="flex items-center gap-3 hover:opacity-90">
         <div class="h-8 w-8 rounded-[8px] border border-line bg-panel grid place-items-center text-accent text-[14px] font-medium">Z</div>
         <div>
           <div class="text-[15px] font-display font-medium leading-none">Zentriq</div>
-          <div class="hidden sm:block text-[10px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
+          <div class="hidden sm:block text-[10.5px] text-slate-500 leading-tight mt-0.5">Autonomous QA &amp; test engineering</div>
         </div>
       </a>
     </div>
     <div class="flex items-center gap-3 text-xs">
       <div id="usage-badge" class="hidden md:block text-[10.5px] font-medium text-slate-500"></div>
-      <button id="ask-open" type="button" title="Ask AI" aria-label="Ask AI" class="flex h-8 items-center gap-1.5 rounded-[8px] border border-line px-2 text-slate-400 hover:text-slate-200 transition-colors">
+      <button id="ask-open" type="button" title="Ask AI" aria-label="Ask AI" class="hdr-btn flex h-8 items-center gap-1.5 rounded-[8px] border border-line px-2.5 text-slate-400 transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5H4l2.2-3.3A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
         <span class="hidden md:inline text-[11px]">Ask</span>
       </button>
-      <button id="theme-btn" type="button" title="Toggle light / dark" class="grid h-8 w-8 place-items-center rounded-[8px] border border-line text-slate-400 hover:text-slate-200 transition-colors">
+      <button id="theme-btn" type="button" title="Toggle light / dark" class="hdr-btn grid h-8 w-8 place-items-center rounded-[8px] border border-line text-slate-400 transition-colors">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="h-4 w-4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a href="/docs" target="_blank" class="hidden sm:inline-flex h-8 items-center px-3 rounded-[8px] border border-line hover:text-slate-100 transition-colors text-slate-400 text-[12px]">
+      <a href="/docs" target="_blank" class="hdr-btn hidden sm:inline-flex h-8 items-center px-3 rounded-[8px] border border-line transition-colors text-slate-400 text-[12px]">
         Docs
       </a>
-      <button id="key-btn" class="shrink-0 h-8 whitespace-nowrap px-3 rounded-[8px] border border-line hover:text-slate-100 transition-colors text-slate-400 text-[12px]">
+      <button id="key-btn" class="hdr-btn shrink-0 h-8 whitespace-nowrap px-3 rounded-[8px] border border-line transition-colors text-slate-400 text-[12px]">
         API key
       </button>
     </div>
@@ -488,47 +589,50 @@
 
 <div id="nav-backdrop" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-[2px] lg:hidden"></div>
 <aside id="sidebar" class="hidden lg:flex fixed left-0 top-14 bottom-0 z-30 w-[240px] flex-col border-r border-line bg-[#0B0B0C]">
-  <div class="px-4 pb-3 pt-4">
-    <div class="text-[11px] text-slate-500">Workspace</div>
-    <div id="side-workspace" class="mt-1 truncate text-[13px] text-slate-300">—</div>
+  <div class="side-head">
+    <div class="side-label">Workspace</div>
+    <div id="side-workspace" class="side-workspace truncate">—</div>
+    <button id="side-new-audit" type="button" class="side-primary" title="Start a new audit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New audit
+    </button>
   </div>
-  <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-    <button data-view="overview" class="nav-item active"><span class="nav-dot"></span>Test runs</button>
-    <button data-view="section" data-section="plans" class="nav-item"><span class="nav-dot"></span>Test plans</button>
-    <button data-view="section" data-section="cases" class="nav-item"><span class="nav-dot"></span>Test cases</button>
-    <button data-view="section" data-section="todos" class="nav-item"><span class="nav-dot"></span>Todos</button>
-    <button data-view="console" class="nav-item"><span class="nav-dot"></span>Results</button>
-    <button data-view="cicd" class="nav-item"><span class="nav-dot"></span>Pull requests</button>
+  <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3" aria-label="Workspace navigation">
+    <div class="nav-group-label">Workspace</div>
+    <button data-view="overview" class="nav-item active"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>Test runs</button>
+    <button data-view="console" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 9l5 3-5 3z"/></svg></span>Results</button>
+    <button data-view="section" data-section="plans" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6"/></svg></span>Test plans</button>
+    <button data-view="section" data-section="cases" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/></svg></span>Test cases</button>
+    <button data-view="section" data-section="todos" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9"/></svg></span>Todos</button>
+    <button data-view="cicd" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"/><path d="M13 3l-2 3 2 3"/></svg></span>Pull requests</button>
     <div class="nav-group-label">Quality</div>
-    <button data-view="section" data-section="insights" class="nav-item"><span class="nav-dot"></span>Insights</button>
-    <button data-view="section" data-section="coverage" class="nav-item"><span class="nav-dot"></span>Coverage</button>
+    <button data-view="section" data-section="insights" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/></svg></span>Insights</button>
+    <button data-view="section" data-section="coverage" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg></span>Coverage</button>
     <div class="nav-group-label">Setup</div>
-    <button data-view="mcp" class="nav-item"><span class="nav-dot"></span>Configs</button>
-    <button data-view="section" data-section="automations" class="nav-item"><span class="nav-dot"></span>Automations</button>
-    <button data-view="section" data-section="integrations" class="nav-item"><span class="nav-dot"></span>Integrations</button>
-    <button data-view="memory" class="nav-item"><span class="nav-dot"></span>Memory</button>
+    <button data-view="mcp" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Configs</button>
+    <button data-view="section" data-section="automations" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Automations</button>
+    <button data-view="section" data-section="integrations" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6-6"/><path d="M7 12l-2 2a3.5 3.5 0 0 0 5 5l2-2"/><path d="M17 12l2-2a3.5 3.5 0 0 0-5-5l-2 2"/></svg></span>Integrations</button>
+    <button data-view="memory" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>Memory</button>
     <div class="nav-group-label">Account</div>
-    <button data-view="section" data-section="settings" class="nav-item"><span class="nav-dot"></span>Settings</button>
+    <button data-view="section" data-section="settings" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Settings</button>
   </nav>
-  <div class="mt-auto space-y-3 border-t border-line p-4">
+  <div class="side-foot">
     <div>
-      <div class="flex items-center justify-between font-mono text-[10px] text-slate-600">
-        <span>Usage</span><span id="side-usage-label">0/0</span>
-      </div>
-      <div class="mt-2 h-1 w-full rounded bg-[#242424]"><div id="side-usage-bar" class="h-full w-0 rounded bg-accent"></div></div>
-      <div id="side-usage-meta" class="mt-2 font-mono text-[10px] text-slate-600">—</div>
+      <div class="side-usage-top"><span>Usage</span><b id="side-usage-label">0/0</b></div>
+      <div class="side-usage-bar"><div id="side-usage-bar" class="h-full w-0 rounded-full"></div></div>
+      <div id="side-usage-meta" class="side-usage-meta">—</div>
     </div>
-    <div class="flex items-center gap-3 text-[11px] text-slate-500">
-      <a href="/docs" class="hover:text-slate-200">Docs</a>
-      <a href="/" class="hover:text-slate-200">Site</a>
-      <button id="side-signout" class="ml-auto hover:text-slate-200">Sign out</button>
+    <div class="side-links">
+      <a href="/docs">Docs</a>
+      <a href="/">Site</a>
+      <button id="side-signout" type="button">Sign out</button>
     </div>
   </div>
 </aside>
 
 
 <div id="shell" class="lg:pl-[240px]">
-<section id="view-overview" class="mx-auto max-w-[1180px] space-y-6 px-6 py-8">
+<section id="view-overview" class="mx-auto max-w-[1240px] space-y-6 px-6 py-8">
   <div class="ov-page-head">
     <div>
       <div class="ov-crumb"><span>Workspace</span><span>/</span><span>Test runs</span></div>
@@ -537,7 +641,7 @@
     </div>
     <div class="flex items-center gap-2">
       <button id="ov-refresh" type="button" class="ov-quiet-btn" title="Refresh runs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
         Refresh
       </button>
       <a href="/docs" target="_blank" class="ov-quiet-btn">Docs</a>
@@ -547,13 +651,20 @@
   <form id="quick-form" class="ov-run-card">
     <div class="ov-run-top">
       <label for="quick-url" class="ov-run-label">New audit</label>
-      <span class="ov-run-hint">Paste a staging URL. Press Enter to run.</span>
+      <div class="ov-mode-tabs" role="tablist" aria-label="Audit type">
+        <button type="button" class="ov-mode-tab" role="tab" aria-selected="true" data-quick-product="web">Web</button>
+        <button type="button" class="ov-mode-tab" role="tab" aria-selected="false" data-quick-product="api">API</button>
+        <button type="button" class="ov-mode-tab" role="tab" aria-selected="false" data-quick-product="mobile">Mobile</button>
+        <button type="button" class="ov-mode-tab" role="tab" aria-selected="false" data-quick-product="pr">PR</button>
+        <button type="button" class="ov-mode-tab" role="tab" aria-selected="false" data-quick-product="voice">Voice</button>
+      </div>
+      <span id="ov-quick-hint" class="ov-run-hint">Paste a public staging URL</span>
     </div>
     <div class="ov-run-main">
       <textarea id="quick-url" rows="1" placeholder="https://staging.yourapp.com" class="ov-run-input" aria-label="Staging URL to audit"></textarea>
-      <button type="submit" class="ov-run-btn" title="Run audit">
-        Run audit
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <button type="submit" id="ov-run-submit" class="ov-run-btn" title="Run audit">
+        <span id="ov-run-submit-label">Run audit</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
     <div class="ov-run-foot">
@@ -562,6 +673,7 @@
       <button type="button" data-url="https://example.com" class="quick-chip ov-sample-chip">Example Domain</button>
       <button type="button" data-url="https://books.toscrape.com" class="quick-chip ov-sample-chip">Books to Scrape</button>
       <input id="quick-context" placeholder="Optional context or acceptance criteria" class="ov-context-input" aria-label="Optional audit context" />
+      <button type="button" id="ov-full-options" class="ov-text-btn" title="Open the full audit form with sign-in, crawl depth, max cases and existing tests">All options →</button>
     </div>
   </form>
 
@@ -630,61 +742,64 @@
     </div>
   </section>
 
-  <details id="ov-more" class="ov-more">
-    <summary class="ov-more-summary">
-      <span class="ov-more-title">Setup &amp; shortcuts</span>
-      <span class="ov-more-hint">Onboarding, usage, ideas and integrations</span>
-      <span class="ov-more-chevron" aria-hidden="true">+</span>
-    </summary>
-    <div class="ov-more-body">
-      <div class="grid gap-3 md:grid-cols-2">
-        <div class="ov-card" id="ov-onboarding">
-          <div class="flex items-center justify-between">
-            <div class="ov-card-label">Get started</div>
-            <div class="flex items-center gap-3"><span id="ov-progress" class="ov-card-meta">0 of 5</span><button id="ov-skip" type="button" class="text-[12px] text-slate-500 hover:text-slate-200">Skip</button></div>
-          </div>
-          <div class="mt-3 divide-y divide-line text-[13px]">
-            <div class="flex items-center gap-3 py-2"><span id="ov-step-run" class="grid h-4 w-4 place-items-center rounded-[3px] text-[10px] ov-step-idle">·</span><span class="text-slate-400">Run your first audit</span></div>
-            <div class="flex items-center gap-3 py-2"><span id="ov-step-report" class="grid h-4 w-4 place-items-center rounded-[3px] text-[10px] ov-step-idle">·</span><span class="text-slate-400">Download the workbook</span></div>
-            <div class="flex items-center gap-3 py-2"><span id="ov-step-mcp" class="grid h-4 w-4 place-items-center rounded-[3px] text-[10px] ov-step-idle">·</span><button data-view="mcp" class="text-left text-slate-400 hover:text-slate-200">Connect an MCP client</button></div>
-            <div class="flex items-center gap-3 py-2"><span id="ov-step-ci" class="grid h-4 w-4 place-items-center rounded-[3px] text-[10px] ov-step-idle">·</span><a href="/docs#deploy" class="text-slate-400 hover:text-slate-200">Set up the CI gate</a></div>
-            <div class="flex items-center gap-3 py-2"><span id="ov-step-key" class="grid h-4 w-4 place-items-center rounded-[3px] text-[10px] ov-step-idle">·</span><span class="text-slate-400">Store your workspace API key</span></div>
-          </div>
-        </div>
-        <div class="ov-card">
-          <div class="flex items-center justify-between">
-            <div class="ov-card-label">Usage</div>
-            <span class="ov-card-meta">This billing period</span>
-          </div>
-          <div class="mt-3 flex items-baseline justify-between gap-3 text-[13px] text-slate-200"><span id="ov-usage">0 / 0 audits</span></div>
-          <div class="mt-2 h-1.5 w-full rounded-full bg-[#242424]"><div id="ov-usage-bar" class="h-full w-0 rounded-full bg-accent"></div></div>
-          <div id="ov-spend" class="mt-3 font-mono text-[11px] text-slate-600">—</div>
-        </div>
-      </div>
-      <div class="grid gap-3 md:grid-cols-2">
-        <div class="ov-card">
-          <div class="ov-card-label">Ideas for you</div>
-          <div class="mt-2 divide-y divide-line text-[13px]">
-            <button data-idea="full" class="block w-full py-2 text-left text-slate-400 hover:text-slate-100">Run a full smoke and validation audit</button>
-            <button data-idea="a11y" class="block w-full py-2 text-left text-slate-400 hover:text-slate-100">Check accessibility and 390px reflow</button>
-            <button data-idea="errors" class="block w-full py-2 text-left text-slate-400 hover:text-slate-100">Triage console and network errors</button>
-            <button data-idea="bva" class="block w-full py-2 text-left text-slate-400 hover:text-slate-100">Probe form boundaries and XSS payloads</button>
-          </div>
-        </div>
-        <div class="ov-card">
-          <div class="ov-card-label">Connect your tools</div>
-          <div class="mt-2 divide-y divide-line text-[13px]">
-            <a href="/docs#deploy" class="flex w-full items-center justify-between gap-3 py-2 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>GitHub Actions</span><span class="ov-card-meta">Open →</span></a>
-            <button data-view="mcp" class="flex w-full items-center justify-between gap-3 py-2 text-left text-slate-400 hover:text-slate-100"><span class="flex items-center gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></span>MCP server</span><span class="ov-card-meta">Open →</span></button>
-            <a href="/api/docs" class="flex w-full items-center justify-between gap-3 py-2 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></span>HTTP API</span><span class="ov-card-meta">Open →</span></a>
-            <a href="/docs" class="flex w-full items-center justify-between gap-3 py-2 text-slate-400 hover:text-slate-100"><span class="flex items-center gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-[4px] border border-line text-slate-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Docs</span><span class="ov-card-meta">Open →</span></a>
-          </div>
-        </div>
-      </div>
+  <section class="ov-tools" aria-labelledby="ov-tools-title">
+    <div class="ov-tools-head">
+      <h2 id="ov-tools-title">Workspace tools</h2>
+      <p>Setup, usage, audit ideas and connected tools</p>
     </div>
-  </details>
-</section>
+    <div class="ov-tools-grid">
+      <article class="ov-tool-card" id="ov-onboarding">
+        <div class="ov-tool-head">
+          <h3>Get started</h3>
+          <div class="flex items-center gap-3"><span id="ov-progress" class="ov-tool-meta">0 of 5</span><button id="ov-skip" type="button" class="text-[12px] text-slate-500 hover:text-slate-200">Skip</button></div>
+        </div>
+        <div class="ov-checklist">
+          <div class="ov-check-item"><span id="ov-step-run" class="ov-step-idle">·</span><span>Run your first audit</span></div>
+          <div class="ov-check-item"><span id="ov-step-report" class="ov-step-idle">·</span><span>Download the workbook</span></div>
+          <div class="ov-check-item"><span id="ov-step-mcp" class="ov-step-idle">·</span><button type="button" data-view="mcp">Connect MCP</button></div>
+          <div class="ov-check-item"><span id="ov-step-ci" class="ov-step-idle">·</span><a href="/docs#deploy">Set up the CI gate</a></div>
+          <div class="ov-check-item"><span id="ov-step-key" class="ov-step-idle">·</span><span>Store a workspace API key</span></div>
+        </div>
+      </article>
 
+      <article class="ov-tool-card">
+        <div class="ov-tool-head">
+          <h3>Usage</h3>
+          <span class="ov-tool-meta">This billing period</span>
+        </div>
+        <span id="ov-usage" class="ov-usage-figure">0 / 0 audits</span>
+        <div class="ov-usage-bar"><div id="ov-usage-bar" class="h-full w-0 rounded-full"></div></div>
+        <div id="ov-spend" class="ov-usage-meta">—</div>
+      </article>
+
+      <article class="ov-tool-card">
+        <div class="ov-tool-head">
+          <h3>Audit ideas</h3>
+          <span class="ov-tool-meta">Starts with the form above</span>
+        </div>
+        <div class="ov-idea-grid">
+          <button type="button" data-idea="full" class="ov-idea-btn"><span>Full smoke and validation audit</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" data-idea="a11y" class="ov-idea-btn"><span>Accessibility and 390px reflow</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" data-idea="errors" class="ov-idea-btn"><span>Console and network triage</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" data-idea="bva" class="ov-idea-btn"><span>Form boundaries and XSS probes</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </article>
+
+      <article class="ov-tool-card">
+        <div class="ov-tool-head">
+          <h3>Connect your tools</h3>
+          <span class="ov-tool-meta">Bring audits into your workflow</span>
+        </div>
+        <div class="ov-connect-grid">
+          <a href="/docs#deploy" class="ov-connect-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg><span>GitHub Actions</span><span class="ov-ext">open</span></a>
+          <button type="button" data-view="mcp" class="ov-connect-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg><span>MCP server</span><span class="ov-ext">open</span></button>
+          <a href="/api/docs" class="ov-connect-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg><span>HTTP API</span><span class="ov-ext">open</span></a>
+          <a href="/docs" class="ov-connect-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Docs</span><span class="ov-ext">open</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+</section>
 
 <section id="view-section" class="view-hidden mx-auto max-w-[1080px] space-y-6 px-5 py-8">
   <div class="flex flex-wrap items-end justify-between gap-3">
@@ -1214,6 +1329,7 @@ const S = {
   liveTimer: null,
   section: "plans",
   product: "web",
+  quickProduct: "web",
   runCache: {},
   sectionSeq: 0,
   panelSeq: 0,
@@ -1879,7 +1995,7 @@ function statusBadge(status, healed) {
     : "";
   return `<span class="inline-flex flex-col items-start gap-0.5">` +
     `<span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide ${text}">` +
-    `<span class="h-1.5 w-1.5 rounded-full ${dot}"></span>${esc(label)}</span>` +
+    `<span class="h-1.5 w-1.5 rounded-[1px] ${dot}"></span>${esc(label)}</span>` +
     healedLabel +
     `</span>`;
 }
@@ -3266,16 +3382,8 @@ function renderOverview() {
     const visibleRows = Math.min(filtered.length, 7);
     set("ov-runs-count", `${runs.length ? visibleRows : 0} shown${filtered.length > 7 ? ` of ${filtered.length} matching` : ""} · newest first`);
     set("ov-runs-caption", runs.length ? `Latest ${runs.length} runs · local time` : "No runs in this workspace yet");
-    const moreEl = document.getElementById("ov-more");
-    if (moreEl && !moreEl.dataset.touched) {
-      // New workspaces see setup steps immediately; established ones stay quiet.
-      moreEl.open = !runs.some((r) => r.status === "COMPLETED");
-    }
   }
 }
-
-const ovMore = document.getElementById("ov-more");
-if (ovMore) ovMore.addEventListener("toggle", () => { ovMore.dataset.touched = "1"; });
 
 function setProduct(name) {
   S.product = name;
@@ -3316,7 +3424,57 @@ if (authUrlField) authUrlField.addEventListener("input", () => {
 });
 setProduct("web");
 
-function quickStart(url, context) {
+const QUICK_MODES = {
+  web: { hint: "Paste a public staging URL", placeholder: "https://staging.yourapp.com", submit: "Run audit" },
+  api: { hint: "Paste an API base URL, then configure endpoints", placeholder: "https://api.yourapp.com/v1", submit: "Open setup" },
+  mobile: { hint: "Paste the app URL, then choose a device", placeholder: "https://staging.yourapp.com", submit: "Open setup" },
+  pr: { hint: "Paste a preview URL, then add changed paths", placeholder: "https://staging.yourapp.com", submit: "Open setup" },
+  voice: { hint: "Paste the voice endpoint URL", placeholder: "https://voice.yourapp.com", submit: "Open setup" },
+};
+
+function setQuickProduct(name) {
+  if (!QUICK_MODES[name]) name = "web";
+  S.quickProduct = name;
+  document.querySelectorAll("[data-quick-product]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.quickProduct === name));
+  });
+  const mode = QUICK_MODES[name];
+  const hint = document.getElementById("ov-quick-hint");
+  if (hint) hint.textContent = mode.hint;
+  const input = document.getElementById("quick-url");
+  if (input) input.placeholder = mode.placeholder;
+  const label = document.getElementById("ov-run-submit-label");
+  if (label) label.textContent = mode.submit;
+}
+
+document.querySelectorAll("[data-quick-product]").forEach((btn) => {
+  btn.onclick = () => setQuickProduct(btn.dataset.quickProduct);
+});
+setQuickProduct("web");
+
+function openFullOptions(url, context, product) {
+  switchView("console");
+  setProduct(product || "web");
+  const urlField = document.getElementById("url");
+  if (urlField && url) urlField.value = url;
+  const contextField = document.getElementById("context");
+  if (contextField) contextField.value = context || "";
+  const panel = document.getElementById("audit-panel");
+  if (panel && panel.classList.contains("audit-collapsed")) setAuditCollapsed(false);
+  const status = document.getElementById("status-line");
+  if (status) status.textContent = "Review the audit options and run.";
+  if (panel) panel.scrollIntoView({ block: "start" });
+  const firstField = (product === "api" || product === "voice")
+    ? document.getElementById("config")
+    : (product === "mobile" ? document.getElementById("device-select") : urlField);
+  if (firstField) setTimeout(() => { try { firstField.focus(); } catch { /* ignore */ } }, 80);
+}
+
+function quickStart(url, context, product = "web", autoRun = true) {
+  if (product !== "web" || !autoRun) {
+    openFullOptions(url, context, product);
+    return;
+  }
   setProduct("web");
   switchView("console");
   document.getElementById("url").value = url;
@@ -3333,11 +3491,28 @@ document.getElementById("quick-form").onsubmit = (e) => {
   const raw = document.getElementById("quick-url").value.trim();
   const match = raw.match(/https?:\/\/\S+/);
   if (!match) {
-    document.getElementById("status-line").textContent = "Add a URL to audit (for example https://staging.yourapp.com).";
+    const hint = document.getElementById("ov-quick-hint");
+    if (hint) hint.textContent = "Add a full URL beginning with https://";
+    document.getElementById("quick-url").focus();
     return;
   }
   const context = document.getElementById("quick-context").value.trim();
-  quickStart(match[0], context || raw.replace(match[0], "").trim());
+  const product = S.quickProduct || "web";
+  quickStart(match[0], context || raw.replace(match[0], "").trim(), product, product === "web");
+};
+const ovFullOptions = document.getElementById("ov-full-options");
+if (ovFullOptions) ovFullOptions.onclick = () => {
+  const raw = (document.getElementById("quick-url")?.value || "").trim();
+  const match = raw.match(/https?:\/\/\S+/);
+  const context = (document.getElementById("quick-context")?.value || "").trim();
+  openFullOptions(match ? match[0] : raw, context || (match ? raw.replace(match[0], "").trim() : ""), S.quickProduct || "web");
+};
+const sideNewAudit = document.getElementById("side-new-audit");
+if (sideNewAudit) sideNewAudit.onclick = () => {
+  setQuickProduct("web");
+  switchView("overview");
+  const input = document.getElementById("quick-url");
+  if (input) setTimeout(() => { input.focus(); input.scrollIntoView({ block: "center" }); }, 60);
 };
 const askModal = document.getElementById("ask-modal");
 function closeAsk() {
@@ -3413,7 +3588,7 @@ if (ovSkip) ovSkip.onclick = () => {
   location.reload();
 };
 if (localStorage.getItem("zq_skip_getstarted") === "1") {
-  const card = document.getElementById("ov-step-run")?.closest(".ov-card");
+  const card = document.getElementById("ov-step-run")?.closest(".ov-tool-card");
   if (card) card.style.display = "none";
 }
 const IDEAS = {
@@ -3424,7 +3599,7 @@ const IDEAS = {
 };
 document.querySelectorAll("[data-idea]").forEach((b) => b.onclick = () => {
   const url = document.getElementById("quick-url").value.trim() || "https://www.saucedemo.com";
-  quickStart(url, IDEAS[b.dataset.idea] || "");
+  quickStart(url, IDEAS[b.dataset.idea] || "", "web", true);
 });
 const ovKeyBtn = document.getElementById("ov-key");
 if (ovKeyBtn) ovKeyBtn.onclick = () => openKeyModal();
@@ -3456,13 +3631,15 @@ const SECTION_META = {
 
 function sectionTable(headers, rows, empty) {
   if (!rows.length) {
-    return `<div class="rounded-lg border border-line bg-panel/40 px-6 py-12 text-center text-[13px] text-slate-500">${empty}</div>`;
+    return `<div class="app-table-card px-6 py-12 text-center text-[13px] text-slate-500">${empty}</div>`;
   }
-  return `<div class="overflow-x-auto rounded-lg border border-line bg-panel/40">
-    <table class="w-full min-w-[640px] text-left">
-      <thead><tr class="border-b border-line">${headers.map((h) => `<th class="px-4 py-3 text-[10.5px] font-medium text-slate-500">${h}</th>`).join("")}</tr></thead>
-      <tbody class="divide-y divide-line">${rows.join("")}</tbody>
-    </table>
+  return `<div class="app-table-card">
+    <div class="app-table-scroll">
+      <table class="app-table">
+        <thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+    </div>
   </div>`;
 }
 
@@ -3501,18 +3678,16 @@ const SETTINGS_TABS = [
 ];
 
 function settingsTabClass(active) {
-  return active
-    ? "rounded border border-accent/40 bg-accent/10 px-2.5 py-1 text-[12px] text-accent"
-    : "rounded border border-line px-2.5 py-1 text-[12px] text-slate-400 hover:text-slate-200";
+  return "settings-nav-item" + (active ? " is-active" : "");
 }
 
 function settingsTabRow(active) {
-  return `<div class="flex flex-wrap items-center gap-1.5 border-b border-line pb-3">
-    ${SETTINGS_TABS.map(([k, l]) => `<button data-stab="${k}" class="${settingsTabClass(k === active)}">${l}</button>`).join("")}
-    <span class="mx-1 h-4 w-px bg-line"></span>
-    <button data-goto="integrations" class="${settingsTabClass(false)}">Integrations</button>
-    <button data-goto="mcp" class="${settingsTabClass(false)}">MCP server</button>
-  </div>`;
+  return `<nav class="settings-nav" aria-label="Settings sections">
+    ${SETTINGS_TABS.map(([k, l]) => `<button type="button" data-stab="${k}" class="${settingsTabClass(k === active)}">${l}</button>`).join("")}
+    <span class="settings-nav-rule" aria-hidden="true"></span>
+    <button type="button" data-goto="integrations" class="${settingsTabClass(false)}">Integrations</button>
+    <button type="button" data-goto="mcp" class="${settingsTabClass(false)}">MCP server</button>
+  </nav>`;
 }
 
 
@@ -4441,21 +4616,28 @@ async function renderSection(kind) {
   const runs = S.runs;
 
   if (kind === "plans") {
+    const statusMeta = (r) => {
+      if (r.status === "COMPLETED") return { label: "Completed", tone: (r.counts?.FAIL || 0) > 0 ? "warn" : "pass" };
+      if (r.status === "FAILED") return { label: "Failed", tone: "fail" };
+      if (r.status === "RUNNING") return { label: "Running", tone: "active" };
+      return { label: "Queued", tone: "muted" };
+    };
     const rows = runs.map((r) => {
       const c = r.counts || {};
-      const tone = r.status === "COMPLETED" ? (c.FAIL ? "text-rose-400" : "text-emerald-400") : "text-amber-300";
-      return `<tr class="hover:bg-white/[0.02] cursor-pointer" data-plan="${esc(r.id)}">
-        <td class="px-4 py-3 font-mono text-[11px] text-slate-300">${esc(r.id.slice(0, 8))}</td>
-        <td class="px-4 py-3 text-[13px] text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
-        <td class="px-4 py-3 font-mono text-[10px] ${tone}">${esc(r.status)}</td>
-        <td class="px-4 py-3 font-mono text-[11px]">${c.TOTAL || 0} cases · ${c.PASS || 0}P/${c.FAIL || 0}F</td>
-        <td class="px-4 py-3 font-mono text-[11px] text-slate-500">${r.elapsed_sec ?? "—"}s</td>
-        <td class="px-4 py-3 font-mono text-[10px] text-slate-500">${esc(fmtDateTime(r.created_at))}</td>
+      const st = statusMeta(r);
+      const hasFail = (c.FAIL || 0) > 0;
+      return `<tr class="cursor-pointer" data-plan="${esc(r.id)}">
+        <td class="font-mono">${esc(r.id.slice(0, 8))}</td>
+        <td class="text-slate-300">${esc((r.url || "").replace(/^https?:\/\//, ""))}</td>
+        <td><span class="app-status" data-tone="${st.tone}"><i aria-hidden="true"></i>${st.label}</span></td>
+        <td class="font-mono">${c.TOTAL || 0} cases · <span class="${hasFail ? "text-rose-400" : ""}">${c.PASS || 0} pass · ${c.FAIL || 0} fail</span></td>
+        <td class="font-mono text-slate-500">${r.elapsed_sec != null ? Math.round(Number(r.elapsed_sec)) + "s" : "—"}</td>
+        <td class="font-mono text-slate-500">${esc(fmtDateTime(r.created_at))}</td>
       </tr>`;
     });
     body.innerHTML = sectionTable(["Run", "Target", "Status", "Result", "Duration", "Created"], rows, "No plans yet. Run an audit first.");
     body.querySelectorAll("[data-plan]").forEach((tr) => tr.onclick = () => { switchView("console"); loadRun(tr.dataset.plan); });
-    actions.innerHTML = `<a href="/app" class="rounded bg-accent px-3 py-1.5 text-[12px] font-medium text-ink" onclick="switchView('overview');return false;">New plan</a>`;
+    actions.innerHTML = `<a href="/app" class="h-9 inline-flex items-center rounded-[8px] bg-accent px-4 text-[12px] font-medium text-ink" onclick="switchView('overview');return false;">New plan</a>`;
     return;
   }
 
@@ -4506,17 +4688,17 @@ async function renderSection(kind) {
     const avg = done.length ? (done.reduce((a, r) => a + (r.elapsed_sec || 0), 0) / done.length).toFixed(1) : "—";
     const tokens = runs.reduce((a, r) => a + (r.tokens_in || 0) + (r.tokens_out || 0), 0);
     const cost = runs.reduce((a, r) => a + (r.cost_usd || 0), 0);
-    const card = (label, value, tone) => `<div class="rounded-lg border border-line bg-panel/40 p-5"><div class="text-[10.5px] font-medium text-slate-500">${label}</div><div class="tnum mt-2 text-[22px] font-medium ${tone || "text-slate-100"}">${value}</div></div>`;
-    body.innerHTML = `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      ${card("Runs", runs.length)}
-      ${card("Pass rate", rate + "%", "text-emerald-400")}
-      ${card("Avg duration", avg + "s")}
-      ${card("Passed", pass, "text-emerald-400")}
-      ${card("Failed", fail, "text-rose-400")}
-      ${card("Blocked", blocked, "text-amber-300")}
-      ${card("Tokens", tokens.toLocaleString())}
-      ${card("Spend", "$" + cost.toFixed(4))}
-      ${card("Completed", done.length)}
+    const metric = (label, value) => `<div class="app-readout-cell"><span>${label}</span><b>${value}</b></div>`;
+    body.innerHTML = `<div class="app-readout">
+      ${metric("Runs", runs.length)}
+      ${metric("Pass rate", rate + "%")}
+      ${metric("Avg duration", avg + "s")}
+      ${metric("Passed", pass)}
+      ${metric("Failed", fail)}
+      ${metric("Blocked", blocked)}
+      ${metric("Tokens", tokens.toLocaleString())}
+      ${metric("Spend", "$" + cost.toFixed(4))}
+      ${metric("Completed", done.length)}
     </div>`;
     const recent = runs.slice(0, 12).reverse();
     const maxTotal = Math.max(1, ...recent.map((r) => (r.counts?.PASS || 0) + (r.counts?.FAIL || 0) + (r.counts?.BLOCKED || 0)));
@@ -4694,7 +4876,7 @@ async function renderSection(kind) {
   if (kind === "settings") {
     if (!S.stab) S.stab = "general";
     const drawShell = () => {
-      body.innerHTML = `<div class="max-w-[1040px]">${settingsTabRow(S.stab)}<div id="set-panel" class="mt-6"></div></div>`;
+      body.innerHTML = `<div class="settings-layout">${settingsTabRow(S.stab)}<div id="set-panel" class="settings-panel"></div></div>`;
       body.querySelectorAll("[data-stab]").forEach((b) => b.onclick = () => {
         S.stab = b.dataset.stab;
         drawShell();
