@@ -412,6 +412,7 @@ async def me(workspace: Workspace = Depends(require_api_key)) -> dict:
         "llm_key_source": llm_cfg["key_source"],
         "llm_provider": llm_cfg["provider"],
         "planner_model": llm_cfg["planner_model"],
+        "llm_key_updated_at": (workspace.settings or {}).get("llm_key_updated_at"),
         "concurrency": settings.zentriq_max_concurrency,
     }
 
@@ -536,6 +537,36 @@ async def _openrouter_balance(api_key: str | None = None) -> float | None:
         return None
 
 
+_verify_cache: dict[str, object] = {"value": None, "at": 0.0, "fp": ""}
+
+
+async def _openrouter_key_verified(api_key: str | None) -> bool | None:
+    """Return whether OpenRouter currently accepts this key (cached per key)."""
+    key = (api_key or "").strip()
+    if not key:
+        return None
+    fp = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+    if _verify_cache.get("fp") == fp and time.time() - float(_verify_cache.get("at") or 0) < 120:
+        cached = _verify_cache.get("value")
+        return cached if isinstance(cached, bool) else None
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            resp = await client.get(
+                "https://openrouter.ai/api/v1/auth/key",
+                headers={"Authorization": f"Bearer {key}"},
+            )
+        if resp.status_code == 200:
+            value: bool | None = True
+        elif resp.status_code in (401, 403):
+            value = False
+        else:
+            return None
+        _verify_cache.update({"value": value, "at": time.time(), "fp": fp})
+        return value
+    except Exception:  # noqa: BLE001
+        return None
+
+
 MODEL_CATALOG: list[dict] = [
     {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini", "note": "default, cheapest"},
     {"id": "openai/gpt-4.1-mini", "label": "GPT-4.1 mini", "note": "better instructions, needs credit"},
@@ -652,6 +683,7 @@ async def save_llm_key(
         stored = dict(ws.settings or {})
         if raw_key:
             stored = store_provider_key(stored, provider, raw_key)
+            stored["llm_key_updated_at"] = time.time()
         stored = store_provider_config(
             stored,
             provider,
@@ -725,8 +757,14 @@ async def clear_llm_key(
 async def openrouter_balance(workspace: Workspace = Depends(require_api_key)) -> dict:
     cfg = active_llm_config(workspace.settings or {}, settings)
     if cfg["provider"] != "openrouter":
-        return {"balance_usd": None, "source": "none"}
-    return {"balance_usd": await _openrouter_balance(cfg["workspace_key"] or None), "source": cfg["key_source"]}
+        return {"balance_usd": None, "source": "none", "credential_verified": None}
+    return {
+        "balance_usd": await _openrouter_balance(cfg["workspace_key"] or None),
+        "source": cfg["key_source"],
+        "credential_verified": await _openrouter_key_verified(cfg["api_key"] or None),
+        "key_hint": cfg["key_hint"],
+        "key_updated_at": (workspace.settings or {}).get("llm_key_updated_at"),
+    }
 
 
 @app.patch("/api/v1/settings")
