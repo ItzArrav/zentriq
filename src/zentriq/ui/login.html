@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign in — Zentriq</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+<link rel="preload" href="/static/fonts/gyByhwUxId8gMEwcGFU.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/static/fonts/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/static/site.css" />
+<style>
+  html { color-scheme: light; }
+  input:focus { outline: none; border-color: #171717; box-shadow: 0 0 0 3px rgba(228,248,122,.55); }
+</style>
+</head>
+<body class="bg-white text-ink antialiased font-sans min-h-screen flex flex-col">
+<header class="px-6 py-5">
+  <a href="/" class="inline-flex items-center gap-2.5">
+    <span class="h-7 w-7 rounded-[4px] bg-ink grid place-items-center text-mark text-[13px] font-semibold">Z</span>
+    <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
+  </a>
+</header>
+
+<main class="flex-1 flex items-start justify-center px-6 pb-16">
+  <div class="w-full max-w-[420px] pt-10">
+    <h1 class="text-[34px] leading-[1.05] tracking-[-0.035em] font-medium">Sign in</h1>
+    <p class="mt-2 text-[13.5px] text-muted">Use the email and password from your account.</p>
+
+    <form id="f" class="mt-7 space-y-4">
+      <div>
+        <label for="email" class="text-[13px] font-medium">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" class="mt-1.5 h-11 w-full rounded-[4px] border border-line px-3.5 text-[13.5px]" />
+      </div>
+      <div>
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="password" class="text-[13px] font-medium">Password</label>
+          <a href="/forgot-password" class="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Forgot password?</a>
+        </div>
+        <div class="relative mt-1.5">
+          <input id="password" name="password" type="password" required autocomplete="current-password" class="h-11 w-full rounded-[4px] border border-line px-3.5 pr-11 text-[13.5px]" />
+          <button type="button" id="reveal" aria-label="Show password" aria-pressed="false"
+            class="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-faint hover:text-ink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="error" class="hidden rounded-[4px] border border-[#F5C2C0] bg-[#FDF2F1] px-3 py-2 text-[12.5px] text-[#B91C1C]"></div>
+      <button id="submit" class="h-11 w-full rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Sign in</button>
+    </form>
+
+    <div id="social-wrap">
+  <div class="flex items-center gap-3" aria-hidden="true"><span class="h-px flex-1 border-t border-line"></span><span class="text-[11.5px] text-faint">or</span><span class="h-px flex-1 border-t border-line"></span></div>
+  <a id="google-btn" href="/auth/google" class="mt-4 flex h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-line bg-white text-[14px] font-medium text-ink hover:border-ink">
+    <svg viewBox="0 0 18 18" aria-hidden="true" class="h-[18px] w-[18px]"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.34A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V5H.96a9 9 0 0 0 0 8l3-2.28z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.9 11.42 0 9 0A9 9 0 0 0 .96 4.97l3 2.34C4.68 5.2 6.66 3.58 9 3.58z"/></svg>
+    Continue with Google
+  </a>
+  <a id="github-btn" href="/auth/github" class="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-line bg-white text-[14px] font-medium text-ink hover:border-ink">
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" class="h-[18px] w-[18px]"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    Continue with GitHub
+  </a>
+</div>
+
+    <p class="mt-6 text-center text-[12.5px] text-muted">No account? <a href="/signup" class="text-ink underline underline-offset-2">Start free</a></p>
+  </div>
+</main>
+
+<script>
+function fmtDetail(detail, fallback) {
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((d) => {
+      const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "field";
+      return `${field}: ${d.msg || "invalid value"}`;
+    }).join(" · ") || fallback;
+  }
+  if (detail && typeof detail === "object") return detail.msg || JSON.stringify(detail);
+  return fallback;
+}
+const $ = (s) => document.querySelector(s);
+const resetDone = new URLSearchParams(location.search).get("reset");
+if (resetDone) {
+  const err = document.getElementById("error");
+  err.textContent = "Password updated. Sign in with your new password.";
+  err.className = "rounded-[4px] border border-[#BFE3C8] bg-[#F0FAF2] px-3 py-2 text-[12.5px] text-[#166534]";
+  err.classList.remove("hidden");
+  history.replaceState(null, "", "/login");
+}
+const oauthError = new URLSearchParams(location.search).get("oauth_error");
+if (oauthError) {
+  const err = document.getElementById("error");
+  err.textContent = oauthError;
+  err.classList.remove("hidden");
+  history.replaceState(null, "", "/login");
+}
+const reveal = $("#reveal");
+reveal.onclick = () => {
+  const input = $("#password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  reveal.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  reveal.setAttribute("aria-pressed", String(show));
+};
+(async () => {
+  const wrap = document.getElementById("social-wrap");
+  try {
+    const res = await fetch("/api/v1/auth/providers");
+    const data = await res.json();
+    if (!res.ok || !data) throw new Error("hidden");
+    const g = document.getElementById("google-btn");
+    const h = document.getElementById("github-btn");
+    if (g) g.classList.toggle("hidden", !data.google);
+    if (h) h.classList.toggle("hidden", !data.github);
+    if (!data.google && !data.github && wrap) wrap.classList.add("hidden");
+  } catch { if (wrap) wrap.classList.add("hidden"); }
+})();
+
+$("#f").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $("#submit"), err = $("#error");
+  err.classList.add("hidden");
+  btn.disabled = true; btn.textContent = "Signing in…";
+  try {
+    const res = await fetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("#email").value.trim(), password: $("#password").value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(fmtDetail(data.detail, "Sign in failed"));
+    localStorage.setItem("zq_key", data.api_key);
+    location.href = "/app";
+  } catch (ex) {
+    err.textContent = ex.message; err.classList.remove("hidden");
+    btn.disabled = false; btn.textContent = "Sign in";
+  }
+};
+</script>
+</body>
+</html>

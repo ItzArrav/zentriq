@@ -1,0 +1,13 @@
+[Unit]
+Description=Zentriq container egress firewall (metadata/private range block)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/zentriq/scripts/apply-egress-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Status — Zentriq</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/site.css" />
+</head>
+<body class="bg-white text-ink antialiased font-sans min-h-screen flex flex-col">
+<header class="px-6 py-5 border-b border-line">
+  <a href="/" class="inline-flex items-center gap-2.5">
+    <span class="h-7 w-7 rounded-[4px] bg-ink grid place-items-center text-mark text-[13px] font-semibold">Z</span>
+    <span class="text-[16px] font-medium tracking-[-0.02em]">zentriq</span>
+  </a>
+  <span class="ml-3 text-[12px] text-muted">Service status</span>
+</header>
+
+<main class="flex-1 w-full max-w-[720px] mx-auto px-5 py-10">
+  <h1 class="text-[30px] tracking-[-0.03em] font-medium">Status</h1>
+  <div id="card" class="mt-6 rounded-[8px] border border-line p-5">
+    <div class="flex items-center gap-2.5">
+      <span id="dot" class="h-2.5 w-2.5 rounded-full bg-[#A3A3A3]"></span>
+      <span id="label" class="text-[15px] font-medium">Checking…</span>
+    </div>
+    <dl class="mt-4 grid grid-cols-2 gap-3 text-[13px]">
+      <div><dt class="text-muted">Pending runs</dt><dd id="pending" class="mt-0.5 font-medium">—</dd></div>
+      <div><dt class="text-muted">Workers</dt><dd id="workers" class="mt-0.5 font-medium">—</dd></div>
+      <div><dt class="text-muted">Checked at</dt><dd id="when" class="mt-0.5 font-medium">—</dd></div>
+      <div><dt class="text-muted">API schema</dt><dd class="mt-0.5"><a href="/api/openapi.json" class="underline underline-offset-2">/api/openapi.json</a></dd></div>
+    </dl>
+    <p id="note" class="mt-4 text-[12.5px] leading-6 text-muted">Live probe of <span class="font-mono">/healthz</span>. If audits are queued, this page still reports the API itself as up.</p>
+  </div>
+  <p class="mt-6 text-[13px] text-muted"><a href="/" class="underline underline-offset-2">Home</a> · <a href="/app" class="underline underline-offset-2">Console</a> · <a href="/docs" class="underline underline-offset-2">Docs</a></p>
+</main>
+
+<script>
+(async () => {
+  const dot = document.getElementById("dot");
+  const label = document.getElementById("label");
+  try {
+    const res = await fetch("/healthz", { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok !== true) throw new Error("unhealthy");
+    dot.style.background = "#15803d";
+    label.textContent = "Operational";
+    document.getElementById("pending").textContent = String(data.pending ?? "—");
+    document.getElementById("workers").textContent = String(data.workers ?? "—");
+  } catch {
+    dot.style.background = "#b91c1c";
+    label.textContent = "Unavailable — health probe failed";
+  }
+  document.getElementById("when").textContent = new Date().toLocaleString();
+})();
+</script>
+</body>
+</html>

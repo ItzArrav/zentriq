@@ -1,0 +1,59 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: zentriq
+      POSTGRES_PASSWORD: zentriq
+      POSTGRES_DB: zentriq
+    ports:
+      - "5432:5432"
+    volumes:
+      - zentriq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentriq -d zentriq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://zentriq:zentriq@db:5432/zentriq
+      ZENTRIQ_DATA_DIR: /app/data
+      MAILPIT_API_URL: http://mailpit:8025
+      ZENTRIQ_SMTP_HOST: mailpit
+      ZENTRIQ_SMTP_PORT: "1025"
+    ports:
+      - "8000:8000"
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 256
+    volumes:
+      - zentriq_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Playwright/Chromium needs shared memory; keep this or chromium crashes.
+    shm_size: "256m"
+
+volumes:
+  zentriq_pgdata:
+  zentriq_data:
