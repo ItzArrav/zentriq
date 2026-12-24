@@ -1,0 +1,57 @@
+{
+  "security": {
+    "ssrf_blocked": "9/9",
+    "ssrf_recall_pct": 100.0,
+    "metadata_ip_rejected": true,
+    "destructive_blocked": "6/6",
+    "destructive_block_pct": 100.0,
+    "safe_false_positives": 0
+  },
+  "rag": {
+    "queries": 5,
+    "precision_at_1_pct": 100.0,
+    "recall_at_3_pct": 100.0,
+    "total_embed_search_ms": 2.24
+  },
+  "pipeline": {
+    "raw_html_bytes": 1252,
+    "pruned_snapshot_bytes": 2127,
+    "dom_token_reduction_pct": -69.9,
+    "planned_cases": 11,
+    "case_counts": {
+      "PASS": 6,
+      "FAIL": 4,
+      "BLOCKED": 1,
+      "NOT_RUN": 0,
+      "TOTAL": 11
+    },
+    "seeded_defects_detected": "4/4",
+    "detected_breakdown": {
+      "server_500_detected": true,
+      "unnamed_controls_detected": true,
+      "missing_alt_detected": true,
+      "missing_h1_detected": true
+    },
+    "drift_initial_status": "ERROR",
+    "drift_healed_target": "Log in",
+    "drift_recovered_after_heal": true,
+    "destructive_runtime_status": "BLOCKED",
+    "artifacts_generated": [
+      ".github/workflows/zentriq.yml",
+      "README.md",
+      "pytest.ini",
+      "shots/landing.png",
+      "specs/test_plan.md",
+      "tests/test_zentriq_suite.py",
+      "zentriq_report.xlsx"
+    ],
+    "xlsx_exists": true,
+    "timings_ms": {
+      "crawl": 1583.3,
+      "plan": 1.2,
+      "execute": 15364.8,
+      "report_and_bundle": 173.3,
+      "end_to_end_total": 20520.3
+    }
+  }
+}

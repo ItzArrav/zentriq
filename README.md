@@ -173,6 +173,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now zentriq-egress-firew
 ```
 
 Detailed design and tradeoffs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Quantitative evaluation & benchmarks: [`docs/EVALUATION.md`](docs/EVALUATION.md).
 Interview / demo walkthrough: [`docs/DEMO.md`](docs/DEMO.md).
 
 ---
@@ -425,6 +426,21 @@ bash scripts/build_css.sh
 
 Configs: `tailwind.app.config.js` (console palette) and `tailwind.site.config.js`
 (marketing palette). The console also ships a light theme and a mobile navigation drawer.
+
+## Quantitative evaluation
+
+Reproducible Chromium + guardrail + RAG benchmark ([`scripts/eval_benchmark.py`](scripts/eval_benchmark.py), full analysis in [`docs/EVALUATION.md`](docs/EVALUATION.md)):
+
+| Dimension | Benchmark Setup | Measured Result |
+|---|---|---|
+| **SSRF protection (`SSRFGuard`)** | 9 private/loopback/IMDS/scheme URLs | **100.0% recall (`9/9` blocked)** |
+| **Destructive action guardrails** | 6 dangerous + 6 benign UI labels + runtime click | **100.0% blocked (`6/6`)**, **0 false positives**, runtime `BLOCKED` |
+| **RAG defect memory (`rag.py`)** | 5 queries across 5 defect embeddings (`512`-dim `blake2b` + lexical) | **100.0% Precision@1**, **100.0% Recall@3**, **`2.24 ms` total** |
+| **Defect detection (seeded web target)** | HTTP `500`, missing `H1`, unnamed button, missing `alt`, `620px` overflow | **`4/4` structural/HTTP signals caught**, `11` cases (`6 PASS`, `4 FAIL`, `1 BLOCKED`) |
+| **Bounded self-healing (`heuristic_heal`)** | Drifted CTA (`"Sign In"` vs live `"Log in"`) | Initial `ERROR` -> healed to `"Log in"` -> **`PASS` (1 retry)** |
+| **Artifact export & end-to-end latency** | Full local Chromium run (`eval-results.json`) | **`20.52 s` total** (`173.3 ms` to generate all `7` bundle files incl. `.xlsx`) |
+| **Live external LLM audit (`https://example.com`)** | Recorded run ([`docs/live-demo/run.json`](docs/live-demo/run.json)) | **`17.87 s`**, `3 PASS / 1 FAIL` (caught missing `H1`), **`$0.0008`** (`2,205` in / `702` out) |
+| **Unit & integration test suite** | `pytest -q` | **`146 passed`** (`0 failed`) |
 
 ## Known limitations / next steps
 
