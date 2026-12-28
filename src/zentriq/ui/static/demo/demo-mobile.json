@@ -41,7 +41,14 @@
       "visual_baseline": null,
       "visual_diff_pct": null
     },
-    "gate": null
+    "gate": null,
+    "config": {
+      "device": {
+        "name": "iPhone 14",
+        "width": 390,
+        "height": 844
+      }
+    }
   },
   "plan": {
     "product": "mobile",
@@ -59,7 +66,7 @@
         {
           "id": "seo-title",
           "fix": "Tighten or expand the title to 15–60 characters.",
-          "title": "Page title length is in range",
+          "title": "Page title",
           "detail": "Title is 9 characters; aim for 15–60.",
           "status": "warn",
           "category": "seo",
@@ -68,7 +75,7 @@
         {
           "id": "seo-description",
           "fix": "Rewrite the meta description to 50–160 characters.",
-          "title": "Meta description length is in range",
+          "title": "Meta description",
           "detail": "Description is 24 characters; aim for 50–160.",
           "status": "warn",
           "category": "seo",
@@ -77,7 +84,7 @@
         {
           "id": "seo-canonical",
           "fix": "Add a canonical URL for the page.",
-          "title": "Canonical URL is declared",
+          "title": "Canonical URL",
           "detail": "No <link rel=\"canonical\"> found.",
           "status": "warn",
           "category": "seo",
@@ -86,7 +93,7 @@
         {
           "id": "seo-indexable",
           "fix": "Remove noindex if this page should appear in search.",
-          "title": "Page is indexable",
+          "title": "Search indexing",
           "detail": "Meta robots contains noindex.",
           "status": "warn",
           "category": "seo",
@@ -95,7 +102,7 @@
         {
           "id": "seo-open-graph",
           "fix": "Add og:title and og:description for link previews.",
-          "title": "Open Graph metadata is present",
+          "title": "Open Graph metadata",
           "detail": "No og:title or og:description found.",
           "status": "warn",
           "category": "seo",
@@ -104,7 +111,7 @@
         {
           "id": "a11y-lang",
           "fix": "",
-          "title": "Document language is declared",
+          "title": "Document language",
           "detail": "html lang is 'en'.",
           "status": "pass",
           "category": "accessibility",
@@ -113,7 +120,7 @@
         {
           "id": "a11y-h1",
           "fix": "Promote the primary page heading to H1.",
-          "title": "Page has one H1 heading",
+          "title": "H1 heading structure",
           "detail": "No H1 heading was found.",
           "status": "fail",
           "category": "accessibility",
@@ -122,7 +129,7 @@
         {
           "id": "a11y-control-names",
           "fix": "",
-          "title": "Interactive controls have accessible names",
+          "title": "Accessible names on controls",
           "detail": "No unnamed controls were found.",
           "status": "pass",
           "category": "accessibility",
@@ -131,7 +138,7 @@
         {
           "id": "a11y-img-alt",
           "fix": "",
-          "title": "Images have alternative text",
+          "title": "Image alternative text",
           "detail": "No images were found on the page.",
           "status": "info",
           "category": "accessibility",
@@ -140,7 +147,7 @@
         {
           "id": "a11y-viewport",
           "fix": "",
-          "title": "Viewport meta is declared",
+          "title": "Viewport meta",
           "detail": "Responsive viewport meta is present.",
           "status": "pass",
           "category": "accessibility",
@@ -149,7 +156,7 @@
         {
           "id": "a11y-skip-link",
           "fix": "Add a skip-to-content link before the navigation.",
-          "title": "Skip link is available",
+          "title": "Skip link",
           "detail": "No skip link was detected.",
           "status": "warn",
           "category": "accessibility",
@@ -158,7 +165,7 @@
         {
           "id": "perf-ttfb",
           "fix": "",
-          "title": "Time to first byte is within budget",
+          "title": "Time to first byte",
           "detail": "TTFB 215ms (budget 800ms).",
           "status": "pass",
           "category": "performance",
@@ -167,7 +174,7 @@
         {
           "id": "perf-load",
           "fix": "Reduce blocking resources, image weight or server latency.",
-          "title": "Page load duration is above budget",
+          "title": "Page load duration",
           "detail": "Captured load time 3132ms (budget 3000ms).",
           "status": "warn",
           "category": "performance",
@@ -176,7 +183,7 @@
         {
           "id": "perf-lcp",
           "fix": "",
-          "title": "Largest Contentful Paint is within budget",
+          "title": "Largest Contentful Paint",
           "detail": "LCP 1780ms (good ≤2500ms).",
           "status": "pass",
           "category": "performance",
@@ -185,7 +192,7 @@
         {
           "id": "perf-cls",
           "fix": "",
-          "title": "Cumulative Layout Shift is within budget",
+          "title": "Cumulative Layout Shift",
           "detail": "CLS 0.004 (good ≤0.1).",
           "status": "pass",
           "category": "performance",
@@ -194,7 +201,7 @@
         {
           "id": "perf-weight",
           "fix": "",
-          "title": "Page transfer weight is within budget",
+          "title": "Page transfer weight",
           "detail": "0.18 MB across 5 resources (budget 2 MB).",
           "status": "pass",
           "category": "performance",
@@ -203,7 +210,7 @@
         {
           "id": "sec-https",
           "fix": "",
-          "title": "Page is served over HTTPS",
+          "title": "HTTPS delivery",
           "detail": "The final document URL uses HTTPS.",
           "status": "pass",
           "category": "security",
@@ -212,7 +219,7 @@
         {
           "id": "sec-hsts",
           "fix": "Add Strict-Transport-Security on HTTPS responses.",
-          "title": "HSTS header is present",
+          "title": "Strict-Transport-Security header",
           "detail": "strict-transport-security is missing.",
           "status": "warn",
           "category": "security",
@@ -221,7 +228,7 @@
         {
           "id": "sec-csp",
           "fix": "Add a Content-Security-Policy header.",
-          "title": "Content-Security-Policy is present",
+          "title": "Content-Security-Policy header",
           "detail": "content-security-policy is missing.",
           "status": "warn",
           "category": "security",
@@ -230,7 +237,7 @@
         {
           "id": "sec-nosniff",
           "fix": "Send X-Content-Type-Options: nosniff.",
-          "title": "X-Content-Type-Options is nosniff",
+          "title": "X-Content-Type-Options header",
           "detail": "x-content-type-options is missing.",
           "status": "warn",
           "category": "security",
@@ -239,7 +246,7 @@
         {
           "id": "sec-referrer",
           "fix": "Set a Referrer-Policy header.",
-          "title": "Referrer-Policy is present",
+          "title": "Referrer-Policy header",
           "detail": "referrer-policy is missing.",
           "status": "warn",
           "category": "security",
@@ -248,7 +255,7 @@
         {
           "id": "sec-permissions",
           "fix": "Restrict browser capabilities with Permissions-Policy.",
-          "title": "Permissions-Policy is present",
+          "title": "Permissions-Policy header",
           "detail": "permissions-policy is missing.",
           "status": "info",
           "category": "security",
@@ -257,7 +264,7 @@
         {
           "id": "sec-clickjacking",
           "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-          "title": "Clickjacking protection is configured",
+          "title": "Clickjacking protection",
           "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
           "status": "warn",
           "category": "security",
@@ -266,7 +273,7 @@
         {
           "id": "sec-mixed-content",
           "fix": "",
-          "title": "No mixed content",
+          "title": "Mixed content",
           "detail": "No HTTP subresources were detected on the page.",
           "status": "pass",
           "category": "security",
@@ -275,7 +282,7 @@
         {
           "id": "sec-noopener",
           "fix": "",
-          "title": "External links use rel=noopener",
+          "title": "External links rel=noopener",
           "detail": "No unsafe target=_blank links were found.",
           "status": "pass",
           "category": "security",
@@ -497,7 +504,7 @@
           "Execute the step",
           "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
         ],
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "healed": false,
         "mobile": null,
         "status": "PASS",
@@ -743,7 +750,7 @@
         "category": "Functional",
         "technique": "Regression / Error handling",
         "role_or_state": "guest",
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "preconditions": "Captured telemetry contains this signal.",
         "test_data": "",
         "steps": [
@@ -908,7 +915,12 @@
           "recommended_locator": ""
         }
       }
-    ]
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "device_name": "iPhone 14"
   },
   "events": [
     {
@@ -985,7 +997,7 @@
       "message": "Retrieved 1 historical defect/heal memories for grounding",
       "payload": {
         "memories": [
-          "[failure] P1 UI/Responsive: Mobile viewport: no horizontal overflow and 44px tap targets — locator=label:Username | expected=At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels. | actual=AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (The Username input was healed from label:Username to placeholder:Username; the undersized tap targets still need a layout fix.) (similarity 0.32, saucedemo.com)"
+          "[heal] TC-003 P1 Negative: Required-field validation on 'Username' (empty submission) — locator=label:Username -> placeholder:Username | Healed locator drift: placeholder 'Username' matched the Username input after label:Username did not. (similarity 0.78, saucedemo.com)"
         ]
       },
       "ts": 1797313855.557358
@@ -1049,7 +1061,7 @@
               "Execute the step",
               "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
             ],
-            "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+            "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
             "healed": false,
             "mobile": null,
             "status": "NOT_RUN",
@@ -1180,7 +1192,7 @@
             {
               "id": "seo-title",
               "fix": "Tighten or expand the title to 15–60 characters.",
-              "title": "Page title length is in range",
+              "title": "Page title",
               "detail": "Title is 9 characters; aim for 15–60.",
               "status": "warn",
               "category": "seo",
@@ -1189,7 +1201,7 @@
             {
               "id": "seo-description",
               "fix": "Rewrite the meta description to 50–160 characters.",
-              "title": "Meta description length is in range",
+              "title": "Meta description",
               "detail": "Description is 24 characters; aim for 50–160.",
               "status": "warn",
               "category": "seo",
@@ -1198,7 +1210,7 @@
             {
               "id": "seo-canonical",
               "fix": "Add a canonical URL for the page.",
-              "title": "Canonical URL is declared",
+              "title": "Canonical URL",
               "detail": "No <link rel=\"canonical\"> found.",
               "status": "warn",
               "category": "seo",
@@ -1207,7 +1219,7 @@
             {
               "id": "seo-indexable",
               "fix": "Remove noindex if this page should appear in search.",
-              "title": "Page is indexable",
+              "title": "Search indexing",
               "detail": "Meta robots contains noindex.",
               "status": "warn",
               "category": "seo",
@@ -1216,7 +1228,7 @@
             {
               "id": "seo-open-graph",
               "fix": "Add og:title and og:description for link previews.",
-              "title": "Open Graph metadata is present",
+              "title": "Open Graph metadata",
               "detail": "No og:title or og:description found.",
               "status": "warn",
               "category": "seo",
@@ -1225,7 +1237,7 @@
             {
               "id": "a11y-lang",
               "fix": "",
-              "title": "Document language is declared",
+              "title": "Document language",
               "detail": "html lang is 'en'.",
               "status": "pass",
               "category": "accessibility",
@@ -1234,7 +1246,7 @@
             {
               "id": "a11y-h1",
               "fix": "Promote the primary page heading to H1.",
-              "title": "Page has one H1 heading",
+              "title": "H1 heading structure",
               "detail": "No H1 heading was found.",
               "status": "fail",
               "category": "accessibility",
@@ -1243,7 +1255,7 @@
             {
               "id": "a11y-control-names",
               "fix": "",
-              "title": "Interactive controls have accessible names",
+              "title": "Accessible names on controls",
               "detail": "No unnamed controls were found.",
               "status": "pass",
               "category": "accessibility",
@@ -1252,7 +1264,7 @@
             {
               "id": "a11y-img-alt",
               "fix": "",
-              "title": "Images have alternative text",
+              "title": "Image alternative text",
               "detail": "No images were found on the page.",
               "status": "info",
               "category": "accessibility",
@@ -1261,7 +1273,7 @@
             {
               "id": "a11y-viewport",
               "fix": "",
-              "title": "Viewport meta is declared",
+              "title": "Viewport meta",
               "detail": "Responsive viewport meta is present.",
               "status": "pass",
               "category": "accessibility",
@@ -1270,7 +1282,7 @@
             {
               "id": "a11y-skip-link",
               "fix": "Add a skip-to-content link before the navigation.",
-              "title": "Skip link is available",
+              "title": "Skip link",
               "detail": "No skip link was detected.",
               "status": "warn",
               "category": "accessibility",
@@ -1279,7 +1291,7 @@
             {
               "id": "perf-ttfb",
               "fix": "",
-              "title": "Time to first byte is within budget",
+              "title": "Time to first byte",
               "detail": "TTFB 215ms (budget 800ms).",
               "status": "pass",
               "category": "performance",
@@ -1288,7 +1300,7 @@
             {
               "id": "perf-load",
               "fix": "Reduce blocking resources, image weight or server latency.",
-              "title": "Page load duration is above budget",
+              "title": "Page load duration",
               "detail": "Captured load time 3132ms (budget 3000ms).",
               "status": "warn",
               "category": "performance",
@@ -1297,7 +1309,7 @@
             {
               "id": "perf-lcp",
               "fix": "",
-              "title": "Largest Contentful Paint is within budget",
+              "title": "Largest Contentful Paint",
               "detail": "LCP 1780ms (good ≤2500ms).",
               "status": "pass",
               "category": "performance",
@@ -1306,7 +1318,7 @@
             {
               "id": "perf-cls",
               "fix": "",
-              "title": "Cumulative Layout Shift is within budget",
+              "title": "Cumulative Layout Shift",
               "detail": "CLS 0.004 (good ≤0.1).",
               "status": "pass",
               "category": "performance",
@@ -1315,7 +1327,7 @@
             {
               "id": "perf-weight",
               "fix": "",
-              "title": "Page transfer weight is within budget",
+              "title": "Page transfer weight",
               "detail": "0.18 MB across 5 resources (budget 2 MB).",
               "status": "pass",
               "category": "performance",
@@ -1324,7 +1336,7 @@
             {
               "id": "sec-https",
               "fix": "",
-              "title": "Page is served over HTTPS",
+              "title": "HTTPS delivery",
               "detail": "The final document URL uses HTTPS.",
               "status": "pass",
               "category": "security",
@@ -1333,7 +1345,7 @@
             {
               "id": "sec-hsts",
               "fix": "Add Strict-Transport-Security on HTTPS responses.",
-              "title": "HSTS header is present",
+              "title": "Strict-Transport-Security header",
               "detail": "strict-transport-security is missing.",
               "status": "warn",
               "category": "security",
@@ -1342,7 +1354,7 @@
             {
               "id": "sec-csp",
               "fix": "Add a Content-Security-Policy header.",
-              "title": "Content-Security-Policy is present",
+              "title": "Content-Security-Policy header",
               "detail": "content-security-policy is missing.",
               "status": "warn",
               "category": "security",
@@ -1351,7 +1363,7 @@
             {
               "id": "sec-nosniff",
               "fix": "Send X-Content-Type-Options: nosniff.",
-              "title": "X-Content-Type-Options is nosniff",
+              "title": "X-Content-Type-Options header",
               "detail": "x-content-type-options is missing.",
               "status": "warn",
               "category": "security",
@@ -1360,7 +1372,7 @@
             {
               "id": "sec-referrer",
               "fix": "Set a Referrer-Policy header.",
-              "title": "Referrer-Policy is present",
+              "title": "Referrer-Policy header",
               "detail": "referrer-policy is missing.",
               "status": "warn",
               "category": "security",
@@ -1369,7 +1381,7 @@
             {
               "id": "sec-permissions",
               "fix": "Restrict browser capabilities with Permissions-Policy.",
-              "title": "Permissions-Policy is present",
+              "title": "Permissions-Policy header",
               "detail": "permissions-policy is missing.",
               "status": "info",
               "category": "security",
@@ -1378,7 +1390,7 @@
             {
               "id": "sec-clickjacking",
               "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-              "title": "Clickjacking protection is configured",
+              "title": "Clickjacking protection",
               "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
               "status": "warn",
               "category": "security",
@@ -1387,7 +1399,7 @@
             {
               "id": "sec-mixed-content",
               "fix": "",
-              "title": "No mixed content",
+              "title": "Mixed content",
               "detail": "No HTTP subresources were detected on the page.",
               "status": "pass",
               "category": "security",
@@ -1396,7 +1408,7 @@
             {
               "id": "sec-noopener",
               "fix": "",
-              "title": "External links use rel=noopener",
+              "title": "External links rel=noopener",
               "detail": "No unsafe target=_blank links were found.",
               "status": "pass",
               "category": "security",
@@ -1657,10 +1669,10 @@
       "seq": 10,
       "type": "case_start",
       "phase": "execute",
-      "message": "TC-002 [P0] Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+      "message": "TC-002 [P0] Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
       "payload": {
         "index": 2,
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "total": 4,
         "case_id": "TC-002",
         "priority": "P0"
@@ -1673,7 +1685,7 @@
       "phase": "execute",
       "message": "TC-002 PASS — Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
       "payload": {
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "counts": {
           "FAIL": 0,
           "PASS": 2,
@@ -1911,7 +1923,7 @@
               {
                 "id": "seo-title",
                 "fix": "Tighten or expand the title to 15–60 characters.",
-                "title": "Page title length is in range",
+                "title": "Page title",
                 "detail": "Title is 9 characters; aim for 15–60.",
                 "status": "warn",
                 "category": "seo",
@@ -1920,7 +1932,7 @@
               {
                 "id": "seo-description",
                 "fix": "Rewrite the meta description to 50–160 characters.",
-                "title": "Meta description length is in range",
+                "title": "Meta description",
                 "detail": "Description is 24 characters; aim for 50–160.",
                 "status": "warn",
                 "category": "seo",
@@ -1929,7 +1941,7 @@
               {
                 "id": "seo-canonical",
                 "fix": "Add a canonical URL for the page.",
-                "title": "Canonical URL is declared",
+                "title": "Canonical URL",
                 "detail": "No <link rel=\"canonical\"> found.",
                 "status": "warn",
                 "category": "seo",
@@ -1938,7 +1950,7 @@
               {
                 "id": "seo-indexable",
                 "fix": "Remove noindex if this page should appear in search.",
-                "title": "Page is indexable",
+                "title": "Search indexing",
                 "detail": "Meta robots contains noindex.",
                 "status": "warn",
                 "category": "seo",
@@ -1947,7 +1959,7 @@
               {
                 "id": "seo-open-graph",
                 "fix": "Add og:title and og:description for link previews.",
-                "title": "Open Graph metadata is present",
+                "title": "Open Graph metadata",
                 "detail": "No og:title or og:description found.",
                 "status": "warn",
                 "category": "seo",
@@ -1956,7 +1968,7 @@
               {
                 "id": "a11y-lang",
                 "fix": "",
-                "title": "Document language is declared",
+                "title": "Document language",
                 "detail": "html lang is 'en'.",
                 "status": "pass",
                 "category": "accessibility",
@@ -1965,7 +1977,7 @@
               {
                 "id": "a11y-h1",
                 "fix": "Promote the primary page heading to H1.",
-                "title": "Page has one H1 heading",
+                "title": "H1 heading structure",
                 "detail": "No H1 heading was found.",
                 "status": "fail",
                 "category": "accessibility",
@@ -1974,7 +1986,7 @@
               {
                 "id": "a11y-control-names",
                 "fix": "",
-                "title": "Interactive controls have accessible names",
+                "title": "Accessible names on controls",
                 "detail": "No unnamed controls were found.",
                 "status": "pass",
                 "category": "accessibility",
@@ -1983,7 +1995,7 @@
               {
                 "id": "a11y-img-alt",
                 "fix": "",
-                "title": "Images have alternative text",
+                "title": "Image alternative text",
                 "detail": "No images were found on the page.",
                 "status": "info",
                 "category": "accessibility",
@@ -1992,7 +2004,7 @@
               {
                 "id": "a11y-viewport",
                 "fix": "",
-                "title": "Viewport meta is declared",
+                "title": "Viewport meta",
                 "detail": "Responsive viewport meta is present.",
                 "status": "pass",
                 "category": "accessibility",
@@ -2001,7 +2013,7 @@
               {
                 "id": "a11y-skip-link",
                 "fix": "Add a skip-to-content link before the navigation.",
-                "title": "Skip link is available",
+                "title": "Skip link",
                 "detail": "No skip link was detected.",
                 "status": "warn",
                 "category": "accessibility",
@@ -2010,7 +2022,7 @@
               {
                 "id": "perf-ttfb",
                 "fix": "",
-                "title": "Time to first byte is within budget",
+                "title": "Time to first byte",
                 "detail": "TTFB 215ms (budget 800ms).",
                 "status": "pass",
                 "category": "performance",
@@ -2019,7 +2031,7 @@
               {
                 "id": "perf-load",
                 "fix": "Reduce blocking resources, image weight or server latency.",
-                "title": "Page load duration is above budget",
+                "title": "Page load duration",
                 "detail": "Captured load time 3132ms (budget 3000ms).",
                 "status": "warn",
                 "category": "performance",
@@ -2028,7 +2040,7 @@
               {
                 "id": "perf-lcp",
                 "fix": "",
-                "title": "Largest Contentful Paint is within budget",
+                "title": "Largest Contentful Paint",
                 "detail": "LCP 1780ms (good ≤2500ms).",
                 "status": "pass",
                 "category": "performance",
@@ -2037,7 +2049,7 @@
               {
                 "id": "perf-cls",
                 "fix": "",
-                "title": "Cumulative Layout Shift is within budget",
+                "title": "Cumulative Layout Shift",
                 "detail": "CLS 0.004 (good ≤0.1).",
                 "status": "pass",
                 "category": "performance",
@@ -2046,7 +2058,7 @@
               {
                 "id": "perf-weight",
                 "fix": "",
-                "title": "Page transfer weight is within budget",
+                "title": "Page transfer weight",
                 "detail": "0.18 MB across 5 resources (budget 2 MB).",
                 "status": "pass",
                 "category": "performance",
@@ -2055,7 +2067,7 @@
               {
                 "id": "sec-https",
                 "fix": "",
-                "title": "Page is served over HTTPS",
+                "title": "HTTPS delivery",
                 "detail": "The final document URL uses HTTPS.",
                 "status": "pass",
                 "category": "security",
@@ -2064,7 +2076,7 @@
               {
                 "id": "sec-hsts",
                 "fix": "Add Strict-Transport-Security on HTTPS responses.",
-                "title": "HSTS header is present",
+                "title": "Strict-Transport-Security header",
                 "detail": "strict-transport-security is missing.",
                 "status": "warn",
                 "category": "security",
@@ -2073,7 +2085,7 @@
               {
                 "id": "sec-csp",
                 "fix": "Add a Content-Security-Policy header.",
-                "title": "Content-Security-Policy is present",
+                "title": "Content-Security-Policy header",
                 "detail": "content-security-policy is missing.",
                 "status": "warn",
                 "category": "security",
@@ -2082,7 +2094,7 @@
               {
                 "id": "sec-nosniff",
                 "fix": "Send X-Content-Type-Options: nosniff.",
-                "title": "X-Content-Type-Options is nosniff",
+                "title": "X-Content-Type-Options header",
                 "detail": "x-content-type-options is missing.",
                 "status": "warn",
                 "category": "security",
@@ -2091,7 +2103,7 @@
               {
                 "id": "sec-referrer",
                 "fix": "Set a Referrer-Policy header.",
-                "title": "Referrer-Policy is present",
+                "title": "Referrer-Policy header",
                 "detail": "referrer-policy is missing.",
                 "status": "warn",
                 "category": "security",
@@ -2100,7 +2112,7 @@
               {
                 "id": "sec-permissions",
                 "fix": "Restrict browser capabilities with Permissions-Policy.",
-                "title": "Permissions-Policy is present",
+                "title": "Permissions-Policy header",
                 "detail": "permissions-policy is missing.",
                 "status": "info",
                 "category": "security",
@@ -2109,7 +2121,7 @@
               {
                 "id": "sec-clickjacking",
                 "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-                "title": "Clickjacking protection is configured",
+                "title": "Clickjacking protection",
                 "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
                 "status": "warn",
                 "category": "security",
@@ -2118,7 +2130,7 @@
               {
                 "id": "sec-mixed-content",
                 "fix": "",
-                "title": "No mixed content",
+                "title": "Mixed content",
                 "detail": "No HTTP subresources were detected on the page.",
                 "status": "pass",
                 "category": "security",
@@ -2127,7 +2139,7 @@
               {
                 "id": "sec-noopener",
                 "fix": "",
-                "title": "External links use rel=noopener",
+                "title": "External links rel=noopener",
                 "detail": "No unsafe target=_blank links were found.",
                 "status": "pass",
                 "category": "security",
@@ -2349,7 +2361,7 @@
                 "Execute the step",
                 "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
               ],
-              "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+              "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
               "healed": false,
               "mobile": null,
               "status": "PASS",
@@ -2493,7 +2505,12 @@
             }
           ],
           "application_summary": "Deterministic baseline plan for 'Swag Labs': 3 interactive elements, 2 console errors, 2 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
-          "testability_findings": []
+          "testability_findings": [],
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "device_name": "iPhone 14"
         },
         "counts": {
           "FAIL": 1,

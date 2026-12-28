@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
+
+from .config import get_settings
 
 SERVICES: list[dict] = [
     {
@@ -277,6 +280,17 @@ _HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__TITLE__ — Zentriq</title>
 <meta name="description" content="__DESC__" />
+<link rel="canonical" href="__CANONICAL__" />
+<meta property="og:site_name" content="Zentriq" />
+<meta property="og:title" content="__TITLE__ — Zentriq" />
+<meta property="og:description" content="__DESC__" />
+<meta property="og:type" content="__OG_TYPE__" />
+<meta property="og:url" content="__CANONICAL__" />
+<meta property="og:image" content="__OG_IMAGE__" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="__TITLE__ — Zentriq" />
+<meta name="twitter:description" content="__DESC__" />
+<meta name="twitter:image" content="__OG_IMAGE__" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23171717'/%3E%3Cpath d='M20 20h24L28 44h16' stroke='%23E4F87A' stroke-width='6' fill='none'/%3E%3C/svg%3E" />
 <link rel="preload" href="/static/fonts/gyByhwUxId8gMEwcGFU.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/static/fonts/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2" as="font" type="font/woff2" crossorigin />
@@ -418,7 +432,7 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
       <span><span class="block text-[13.5px] font-medium text-ink">Security</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">SSRF, guardrails, tenancy</span></span>
     </a>
       </div>
-      <div class="mt-3 border-t border-line pt-3"><a href="/healthz" class="text-[12.5px] link">Service status →</a></div>
+      <div class="mt-3 border-t border-line pt-3"><a href="/status" class="text-[12.5px] link">Service status →</a></div>
     </div>
   </div>
 </nav>
@@ -492,7 +506,7 @@ _FOOTER = """<footer class="border-t border-line bg-white">
         <li><a href="/docs" class="hover:text-ink">Docs</a></li>
         <li><a href="/api/docs" class="hover:text-ink">API reference</a></li>
         <li><a href="/login" class="hover:text-ink">Sign in</a></li>
-        <li><a href="/healthz" class="hover:text-ink">Status</a></li>
+        <li><a href="/status" class="hover:text-ink">Status</a></li>
         <li><a href="/terms" class="hover:text-ink">Terms</a></li>
         <li><a href="/privacy" class="hover:text-ink">Privacy</a></li>
       </ul>
@@ -528,8 +542,29 @@ _FOOTER = """<footer class="border-t border-line bg-white">
 </script>"""
 
 
-def _chrome(title: str, description: str, body: str) -> str:
-    return _HEAD.replace("__TITLE__", title).replace("__DESC__", description) + _HEADER + body + _FOOTER
+def _chrome(
+    title: str,
+    description: str,
+    body: str,
+    *,
+    path: str = "/",
+    og_type: str = "website",
+    image_path: str = "/static/og.png",
+) -> str:
+    base = (get_settings().public_base_url or "http://localhost:8000").rstrip("/")
+    clean_path = "/" + path.lstrip("/") if path != "/" else "/"
+    canonical = f"{base}{clean_path}"
+    image = f"{base}{image_path}"
+    title_esc = title.replace("__", "&#95;&#95;")
+    desc_esc = description.replace("__", "&#95;&#95;")
+    head = (
+        _HEAD.replace("__TITLE__", title_esc)
+        .replace("__DESC__", desc_esc)
+        .replace("__CANONICAL__", escape(canonical, quote=True))
+        .replace("__OG_IMAGE__", escape(image, quote=True))
+        .replace("__OG_TYPE__", escape(og_type, quote=True))
+    )
+    return head + _HEADER + body + _FOOTER
 
 
 def render_services_index() -> str:
@@ -569,7 +604,7 @@ def render_services_index() -> str:
     </div>
   </section>
 </main>"""
-    return _chrome("Services", "Zentriq services: web audits, test design, accessibility, telemetry, CI/CD, MCP, reporting and defect memory.", body)
+    return _chrome("Services", "Zentriq services: web audits, test design, accessibility, telemetry, CI/CD, MCP, reporting and defect memory.", body, path="/services")
 
 
 def render_service(slug: str) -> str | None:
@@ -662,7 +697,7 @@ def render_service(slug: str) -> str | None:
     </div>
   </section>
 </main>"""
-    return _chrome(s["title"], s["lede"], body)
+    return _chrome(s["title"], s["lede"], body, path=f"/services/{slug}")
 
 
 LEGAL: dict[str, dict] = {
@@ -802,7 +837,7 @@ def render_legal(kind: str) -> str | None:
   </div>
   <div class="mt-10 max-w-[760px] space-y-8">{sections}</div>
 </main>"""
-    return _chrome(doc["title"], doc["description"], body)
+    return _chrome(doc["title"], doc["description"], body, path=f"/{kind}")
 
 
 UI_DIR = Path(__file__).parent / "ui"

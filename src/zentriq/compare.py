@@ -93,7 +93,7 @@ def render_compare_index() -> str:
   </section>
   <section class="mx-auto max-w-shell px-6 pb-16"><div class="border-t border-ink">{rows}</div></section>
 </main>"""
-    return _chrome("Compare", "Compare Zentriq against scripted suites, manual QA and hosted AI QA platforms.", body)
+    return _chrome("Compare", "Compare Zentriq against scripted suites, manual QA and hosted AI QA platforms.", body, path="/compare")
 
 
 def render_compare(slug: str) -> str | None:
@@ -147,4 +147,4 @@ def render_compare(slug: str) -> str | None:
     </div>
   </section>
 </main>"""
-    return _chrome(c["title"], c["short"], body)
+    return _chrome(c["title"], c["short"], body, path=f"/compare/{slug}")

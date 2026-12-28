@@ -81,5 +81,5 @@ def test_site_audit_warn_title_is_truthful():
     })
     title_check = next(c for c in audit.checks if c.id == "seo-title")
     assert title_check.status == "warn"
-    assert "outside the recommended range" in title_check.title
-    assert "in range" not in title_check.title
+    assert title_check.title == "Page title"
+    assert "7 characters" in title_check.detail

@@ -47,6 +47,7 @@ packages = ["src/zentriq"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+markers = ["api: HTTP-level FastAPI tests using an isolated test Postgres database"]
 
 [tool.ruff]
 line-length = 110

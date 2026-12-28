@@ -143,4 +143,4 @@ fail       TC-005  accessibility  → no H1 element</pre>
     </section>
   </div>
 </main>"""
-    return _chrome("Core concepts — AI agents", "How Zentriq's planner, executor, healer and reporter share one stateful QA run.", body)
+    return _chrome("Core concepts — AI agents", "How Zentriq's planner, executor, healer and reporter share one stateful QA run.", body, path="/docs/core-concepts/ai-agent-testing")

@@ -147,11 +147,15 @@ async def require_admin(x_admin_token: str | None = Header(default=None)) -> Non
 UI_DIR = Path(__file__).parent / "ui"
 
 
-def _page(name: str) -> str:
+def _page(name: str, *, path: str = "") -> str:
     try:
-        return (UI_DIR / name).read_text(encoding="utf-8")
+        html = (UI_DIR / name).read_text(encoding="utf-8")
     except FileNotFoundError:
         return f"<h1>Zentriq page missing: {name}</h1>"
+    if "__SITE_URL__" in html:
+        base = (get_settings().public_base_url or "http://localhost:8000").rstrip("/")
+        html = html.replace("__SITE_URL__", base)
+    return html
 
 
 @asynccontextmanager

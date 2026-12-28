@@ -62,19 +62,39 @@
           "p1_failures": 0
         },
         "status": "No Regressions",
-        "summary": "3 passed, 0 failed, 0 blocked across 3 cases. Merge gate: pass.",
+        "summary": "3 passed, 0 failed, 0 blocked across 3 cases scoped to changed route /. Merge gate: PASS.",
         "changed_paths": [
           "/"
         ],
-        "application_summary": "PR regression audit for the Swag Labs login page, covering load health, console-error regression and required-field validation.",
-        "areas_for_improvement": []
+        "application_summary": "Diff-scoped PR regression audit for changed route / on Swag Labs (https://www.saucedemo.com). Covers load health, console-error regression and required-field validation on that route; no site-wide regression claim is made.",
+        "areas_for_improvement": [],
+        "risk": {
+          "level": "low",
+          "summary": "Low risk PR — no high-risk path patterns were supplied; only the changed route / was audited.",
+          "signals": [],
+          "affected_routes": [
+            "/"
+          ]
+        },
+        "comparison": {
+          "available": false,
+          "reason": "No earlier completed run on changed route / is available for comparison."
+        }
       },
       "tokens_in": 0,
       "planner_ms": 1490,
       "tokens_out": 0,
       "planner_error": null,
-      "visual_baseline": "3e41d2f4-6f10-45b2-a5a9-ef9a970aa1bd",
-      "visual_diff_pct": 22.4
+      "visual_baseline": null,
+      "visual_diff_pct": null,
+      "pr_risk": {
+        "level": "low",
+        "summary": "Low risk PR — no high-risk path patterns were supplied; only the changed route / was audited.",
+        "signals": [],
+        "affected_routes": [
+          "/"
+        ]
+      }
     },
     "gate": "PASS"
   },
@@ -93,18 +113,18 @@
       "checks": [
         {
           "id": "seo-title",
-          "fix": "Tighten or expand the title to 15\u201360 characters.",
-          "title": "Page title length is in range",
-          "detail": "Title is 9 characters; aim for 15\u201360.",
+          "fix": "Tighten or expand the title to 15–60 characters.",
+          "title": "Page title",
+          "detail": "Title is 9 characters; aim for 15–60.",
           "status": "warn",
           "category": "seo",
           "evidence": "Swag Labs"
         },
         {
           "id": "seo-description",
-          "fix": "Rewrite the meta description to 50\u2013160 characters.",
-          "title": "Meta description length is in range",
-          "detail": "Description is 24 characters; aim for 50\u2013160.",
+          "fix": "Rewrite the meta description to 50–160 characters.",
+          "title": "Meta description",
+          "detail": "Description is 24 characters; aim for 50–160.",
           "status": "warn",
           "category": "seo",
           "evidence": "Sauce Labs Swag Labs app"
@@ -112,7 +132,7 @@
         {
           "id": "seo-canonical",
           "fix": "Add a canonical URL for the page.",
-          "title": "Canonical URL is declared",
+          "title": "Canonical URL",
           "detail": "No <link rel=\"canonical\"> found.",
           "status": "warn",
           "category": "seo",
@@ -121,7 +141,7 @@
         {
           "id": "seo-indexable",
           "fix": "Remove noindex if this page should appear in search.",
-          "title": "Page is indexable",
+          "title": "Search indexing",
           "detail": "Meta robots contains noindex.",
           "status": "warn",
           "category": "seo",
@@ -130,7 +150,7 @@
         {
           "id": "seo-open-graph",
           "fix": "Add og:title and og:description for link previews.",
-          "title": "Open Graph metadata is present",
+          "title": "Open Graph metadata",
           "detail": "No og:title or og:description found.",
           "status": "warn",
           "category": "seo",
@@ -139,7 +159,7 @@
         {
           "id": "a11y-lang",
           "fix": "",
-          "title": "Document language is declared",
+          "title": "Document language",
           "detail": "html lang is 'en'.",
           "status": "pass",
           "category": "accessibility",
@@ -148,7 +168,7 @@
         {
           "id": "a11y-h1",
           "fix": "Promote the primary page heading to H1.",
-          "title": "Page has one H1 heading",
+          "title": "H1 heading structure",
           "detail": "No H1 heading was found.",
           "status": "fail",
           "category": "accessibility",
@@ -157,7 +177,7 @@
         {
           "id": "a11y-control-names",
           "fix": "",
-          "title": "Interactive controls have accessible names",
+          "title": "Accessible names on controls",
           "detail": "No unnamed controls were found.",
           "status": "pass",
           "category": "accessibility",
@@ -166,7 +186,7 @@
         {
           "id": "a11y-img-alt",
           "fix": "",
-          "title": "Images have alternative text",
+          "title": "Image alternative text",
           "detail": "No images were found on the page.",
           "status": "info",
           "category": "accessibility",
@@ -175,7 +195,7 @@
         {
           "id": "a11y-viewport",
           "fix": "",
-          "title": "Viewport meta is declared",
+          "title": "Viewport meta",
           "detail": "Responsive viewport meta is present.",
           "status": "pass",
           "category": "accessibility",
@@ -184,7 +204,7 @@
         {
           "id": "a11y-skip-link",
           "fix": "Add a skip-to-content link before the navigation.",
-          "title": "Skip link is available",
+          "title": "Skip link",
           "detail": "No skip link was detected.",
           "status": "warn",
           "category": "accessibility",
@@ -193,7 +213,7 @@
         {
           "id": "perf-ttfb",
           "fix": "",
-          "title": "Time to first byte is within budget",
+          "title": "Time to first byte",
           "detail": "TTFB 215ms (budget 800ms).",
           "status": "pass",
           "category": "performance",
@@ -202,7 +222,7 @@
         {
           "id": "perf-load",
           "fix": "Reduce blocking resources, image weight or server latency.",
-          "title": "Page load duration is above budget",
+          "title": "Page load duration",
           "detail": "Captured load time 3132ms (budget 3000ms).",
           "status": "warn",
           "category": "performance",
@@ -211,8 +231,8 @@
         {
           "id": "perf-lcp",
           "fix": "",
-          "title": "Largest Contentful Paint is within budget",
-          "detail": "LCP 1780ms (good \u22642500ms).",
+          "title": "Largest Contentful Paint",
+          "detail": "LCP 1780ms (good ≤2500ms).",
           "status": "pass",
           "category": "performance",
           "evidence": "1780ms"
@@ -220,8 +240,8 @@
         {
           "id": "perf-cls",
           "fix": "",
-          "title": "Cumulative Layout Shift is within budget",
-          "detail": "CLS 0.004 (good \u22640.1).",
+          "title": "Cumulative Layout Shift",
+          "detail": "CLS 0.004 (good ≤0.1).",
           "status": "pass",
           "category": "performance",
           "evidence": "0.004"
@@ -229,7 +249,7 @@
         {
           "id": "perf-weight",
           "fix": "",
-          "title": "Page transfer weight is within budget",
+          "title": "Page transfer weight",
           "detail": "0.18 MB across 5 resources (budget 2 MB).",
           "status": "pass",
           "category": "performance",
@@ -238,7 +258,7 @@
         {
           "id": "sec-https",
           "fix": "",
-          "title": "Page is served over HTTPS",
+          "title": "HTTPS delivery",
           "detail": "The final document URL uses HTTPS.",
           "status": "pass",
           "category": "security",
@@ -247,7 +267,7 @@
         {
           "id": "sec-hsts",
           "fix": "Add Strict-Transport-Security on HTTPS responses.",
-          "title": "HSTS header is present",
+          "title": "Strict-Transport-Security header",
           "detail": "strict-transport-security is missing.",
           "status": "warn",
           "category": "security",
@@ -256,7 +276,7 @@
         {
           "id": "sec-csp",
           "fix": "Add a Content-Security-Policy header.",
-          "title": "Content-Security-Policy is present",
+          "title": "Content-Security-Policy header",
           "detail": "content-security-policy is missing.",
           "status": "warn",
           "category": "security",
@@ -265,7 +285,7 @@
         {
           "id": "sec-nosniff",
           "fix": "Send X-Content-Type-Options: nosniff.",
-          "title": "X-Content-Type-Options is nosniff",
+          "title": "X-Content-Type-Options header",
           "detail": "x-content-type-options is missing.",
           "status": "warn",
           "category": "security",
@@ -274,7 +294,7 @@
         {
           "id": "sec-referrer",
           "fix": "Set a Referrer-Policy header.",
-          "title": "Referrer-Policy is present",
+          "title": "Referrer-Policy header",
           "detail": "referrer-policy is missing.",
           "status": "warn",
           "category": "security",
@@ -283,7 +303,7 @@
         {
           "id": "sec-permissions",
           "fix": "Restrict browser capabilities with Permissions-Policy.",
-          "title": "Permissions-Policy is present",
+          "title": "Permissions-Policy header",
           "detail": "permissions-policy is missing.",
           "status": "info",
           "category": "security",
@@ -292,7 +312,7 @@
         {
           "id": "sec-clickjacking",
           "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-          "title": "Clickjacking protection is configured",
+          "title": "Clickjacking protection",
           "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
           "status": "warn",
           "category": "security",
@@ -301,7 +321,7 @@
         {
           "id": "sec-mixed-content",
           "fix": "",
-          "title": "No mixed content",
+          "title": "Mixed content",
           "detail": "No HTTP subresources were detected on the page.",
           "status": "pass",
           "category": "security",
@@ -310,7 +330,7 @@
         {
           "id": "sec-noopener",
           "fix": "",
-          "title": "External links use rel=noopener",
+          "title": "External links rel=noopener",
           "detail": "No unsafe target=_blank links were found.",
           "status": "pass",
           "category": "security",
@@ -388,14 +408,14 @@
             "score": 0.0,
             "title": "Reduce JavaScript execution time",
             "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
-            "displayValue": "1.5\u00a0s"
+            "displayValue": "1.5 s"
           },
           {
             "id": "cache-insight",
             "score": 0.0,
             "title": "Use efficient cache lifetimes",
             "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
-            "displayValue": "Est savings of 168\u00a0KiB"
+            "displayValue": "Est savings of 168 KiB"
           },
           {
             "id": "errors-in-console",
@@ -409,7 +429,7 @@
             "score": 0.0,
             "title": "Font display",
             "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
-            "displayValue": "Est savings of 40\u00a0ms"
+            "displayValue": "Est savings of 40 ms"
           },
           {
             "id": "is-crawlable",
@@ -423,14 +443,14 @@
             "score": 0.0,
             "title": "Minimize main-thread work",
             "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
-            "displayValue": "5.7\u00a0s"
+            "displayValue": "5.7 s"
           },
           {
             "id": "max-potential-fid",
             "score": 0.0,
             "title": "Max Potential First Input Delay",
             "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
-            "displayValue": "1,260\u00a0ms"
+            "displayValue": "1,260 ms"
           },
           {
             "id": "network-dependency-tree-insight",
@@ -443,15 +463,15 @@
             "id": "render-blocking-insight",
             "score": 0.0,
             "title": "Render-blocking requests",
-            "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
-            "displayValue": "Est savings of 540\u00a0ms"
+            "description": "Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+            "displayValue": "Est savings of 540 ms"
           },
           {
             "id": "unused-javascript",
             "score": 0.0,
             "title": "Reduce unused JavaScript",
             "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
-            "displayValue": "Est savings of 100\u00a0KiB"
+            "displayValue": "Est savings of 100 KiB"
           },
           {
             "id": "valid-source-maps",
@@ -465,21 +485,21 @@
             "score": 0.04,
             "title": "Total Blocking Time",
             "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
-            "displayValue": "2,540\u00a0ms"
+            "displayValue": "2,540 ms"
           },
           {
             "id": "largest-contentful-paint",
             "score": 0.22,
             "title": "Largest Contentful Paint",
             "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
-            "displayValue": "5.3\u00a0s"
+            "displayValue": "5.3 s"
           },
           {
             "id": "interactive",
             "score": 0.7,
             "title": "Time to Interactive",
             "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
-            "displayValue": "5.5\u00a0s"
+            "displayValue": "5.5 s"
           }
         ]
       }
@@ -493,7 +513,7 @@
           "Wait for DOM + initial network activity",
           "Assert title, URL and error telemetry"
         ],
-        "title": "Initial load smoke check for Swag Labs",
+        "title": "PR smoke: changed route / loads cleanly on Swag Labs",
         "healed": false,
         "mobile": null,
         "status": "PASS",
@@ -532,7 +552,7 @@
           "Execute the step",
           "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
         ],
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "healed": false,
         "mobile": null,
         "status": "PASS",
@@ -621,7 +641,7 @@
         "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
       }
     ],
-    "application_summary": "PR regression audit for the Swag Labs login page, covering load health, console-error regression and required-field validation.",
+    "application_summary": "Diff-scoped PR regression audit for changed route / on Swag Labs (https://www.saucedemo.com). Covers load health, console-error regression and required-field validation on that route; no site-wide regression claim is made.",
     "testability_findings": [],
     "optimization_report": {
       "method": "deterministic",
@@ -637,7 +657,7 @@
       "promoted": [
         {
           "case_id": "TC-001",
-          "title": "Initial load smoke check for Swag Labs",
+          "title": "PR smoke: changed route / loads cleanly on Swag Labs",
           "current_priority": "P0",
           "suggested_priority": "P0",
           "reasons": [
@@ -649,7 +669,7 @@
         },
         {
           "case_id": "TC-002",
-          "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+          "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
           "current_priority": "P0",
           "suggested_priority": "P0",
           "reasons": [
@@ -686,7 +706,7 @@
         "category": "Smoke",
         "technique": "Smoke",
         "role_or_state": "guest",
-        "title": "Initial load smoke check for Swag Labs",
+        "title": "PR smoke: changed route / loads cleanly on Swag Labs",
         "preconditions": "Target URL is reachable.",
         "test_data": "",
         "steps": [
@@ -741,7 +761,7 @@
         "category": "Functional",
         "technique": "Regression / Error handling",
         "role_or_state": "guest",
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "preconditions": "Captured telemetry contains this signal.",
         "test_data": "",
         "steps": [
@@ -845,18 +865,29 @@
           "recommended_locator": ""
         }
       }
-    ]
+    ],
+    "pr_risk": {
+      "level": "low",
+      "summary": "Low risk PR — no high-risk path patterns were supplied; only the changed route / was audited.",
+      "signals": [],
+      "affected_routes": [
+        "/"
+      ]
+    }
   },
   "events": [
     {
       "seq": 1,
       "type": "run_started",
       "phase": "init",
-      "message": "Audit started for https://www.saucedemo.com",
+      "message": "PR regression audit started for https://www.saucedemo.com (changed route /)",
       "payload": {
         "url": "https://www.saucedemo.com",
         "max_cases": 3,
-        "role_or_state": "guest"
+        "role_or_state": "guest",
+        "changed_paths": [
+          "/"
+        ]
       },
       "ts": 1797313926.094644
     },
@@ -880,7 +911,7 @@
       "seq": 4,
       "type": "snapshot",
       "phase": "crawl",
-      "message": "Swag Labs \u2014 3 interactive elements, 2 console errors, 2 failed requests",
+      "message": "Swag Labs — 3 interactive elements, 2 console errors, 2 failed requests",
       "payload": {
         "a11y": {
           "h1_count": 0,
@@ -922,7 +953,7 @@
       "message": "Retrieved 1 historical defect/heal memories for grounding",
       "payload": {
         "memories": [
-          "[failure] P1 UI/Responsive: Mobile viewport: no horizontal overflow and 44px tap targets \u2014 locator=placeholder:Username | expected=At 390x844 the document does not scroll horizontally and every visible interactive control is at least 44x44 CSS pixels. | actual=AssertionError: Mobile findings: 2 tap targets under 44px (Username, Password) | after heal to placeholder:Username (Healing locator drift for the Username input field.) (similarity 0.27, www.saucedemo.com)"
+          "[heal] P1 Negative: Required-field validation on 'Username' (empty submission) — locator=label:Username -> placeholder:Username | Historical locator drift on the Swag Labs login form; the run completed using placeholder:Username (similarity 0.63, saucedemo.com)"
         ]
       },
       "ts": 1797313968.594678
@@ -939,7 +970,7 @@
       "seq": 7,
       "type": "plan",
       "phase": "plan",
-      "message": "3 cases generated (deterministic fallback) \u2014 3 queued for execution",
+      "message": "3 cases generated (deterministic fallback) — scoped to changed route / — 3 queued for execution",
       "payload": {
         "cases": [
           {
@@ -949,7 +980,7 @@
               "Wait for DOM + initial network activity",
               "Assert title, URL and error telemetry"
             ],
-            "title": "Initial load smoke check for Swag Labs",
+            "title": "PR smoke: changed route / loads cleanly on Swag Labs",
             "healed": false,
             "mobile": null,
             "status": "NOT_RUN",
@@ -986,7 +1017,7 @@
               "Execute the step",
               "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
             ],
-            "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+            "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
             "healed": false,
             "mobile": null,
             "status": "NOT_RUN",
@@ -1064,7 +1095,7 @@
         },
         "queued": 3,
         "product": "pr",
-        "summary": "Deterministic baseline plan for 'Swag Labs': 3 interactive elements, 2 console errors, 2 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
+        "summary": "Diff-scoped PR regression audit for changed route / on Swag Labs (https://www.saucedemo.com). Covers load health, console-error regression and required-field validation on that route; no site-wide regression claim is made.",
         "used_llm": false,
         "risk_areas": [
           "Page load stability",
@@ -1078,18 +1109,18 @@
           "checks": [
             {
               "id": "seo-title",
-              "fix": "Tighten or expand the title to 15\u201360 characters.",
-              "title": "Page title length is in range",
-              "detail": "Title is 9 characters; aim for 15\u201360.",
+              "fix": "Tighten or expand the title to 15–60 characters.",
+              "title": "Page title",
+              "detail": "Title is 9 characters; aim for 15–60.",
               "status": "warn",
               "category": "seo",
               "evidence": "Swag Labs"
             },
             {
               "id": "seo-description",
-              "fix": "Rewrite the meta description to 50\u2013160 characters.",
-              "title": "Meta description length is in range",
-              "detail": "Description is 24 characters; aim for 50\u2013160.",
+              "fix": "Rewrite the meta description to 50–160 characters.",
+              "title": "Meta description",
+              "detail": "Description is 24 characters; aim for 50–160.",
               "status": "warn",
               "category": "seo",
               "evidence": "Sauce Labs Swag Labs app"
@@ -1097,7 +1128,7 @@
             {
               "id": "seo-canonical",
               "fix": "Add a canonical URL for the page.",
-              "title": "Canonical URL is declared",
+              "title": "Canonical URL",
               "detail": "No <link rel=\"canonical\"> found.",
               "status": "warn",
               "category": "seo",
@@ -1106,7 +1137,7 @@
             {
               "id": "seo-indexable",
               "fix": "Remove noindex if this page should appear in search.",
-              "title": "Page is indexable",
+              "title": "Search indexing",
               "detail": "Meta robots contains noindex.",
               "status": "warn",
               "category": "seo",
@@ -1115,7 +1146,7 @@
             {
               "id": "seo-open-graph",
               "fix": "Add og:title and og:description for link previews.",
-              "title": "Open Graph metadata is present",
+              "title": "Open Graph metadata",
               "detail": "No og:title or og:description found.",
               "status": "warn",
               "category": "seo",
@@ -1124,7 +1155,7 @@
             {
               "id": "a11y-lang",
               "fix": "",
-              "title": "Document language is declared",
+              "title": "Document language",
               "detail": "html lang is 'en'.",
               "status": "pass",
               "category": "accessibility",
@@ -1133,7 +1164,7 @@
             {
               "id": "a11y-h1",
               "fix": "Promote the primary page heading to H1.",
-              "title": "Page has one H1 heading",
+              "title": "H1 heading structure",
               "detail": "No H1 heading was found.",
               "status": "fail",
               "category": "accessibility",
@@ -1142,7 +1173,7 @@
             {
               "id": "a11y-control-names",
               "fix": "",
-              "title": "Interactive controls have accessible names",
+              "title": "Accessible names on controls",
               "detail": "No unnamed controls were found.",
               "status": "pass",
               "category": "accessibility",
@@ -1151,7 +1182,7 @@
             {
               "id": "a11y-img-alt",
               "fix": "",
-              "title": "Images have alternative text",
+              "title": "Image alternative text",
               "detail": "No images were found on the page.",
               "status": "info",
               "category": "accessibility",
@@ -1160,7 +1191,7 @@
             {
               "id": "a11y-viewport",
               "fix": "",
-              "title": "Viewport meta is declared",
+              "title": "Viewport meta",
               "detail": "Responsive viewport meta is present.",
               "status": "pass",
               "category": "accessibility",
@@ -1169,7 +1200,7 @@
             {
               "id": "a11y-skip-link",
               "fix": "Add a skip-to-content link before the navigation.",
-              "title": "Skip link is available",
+              "title": "Skip link",
               "detail": "No skip link was detected.",
               "status": "warn",
               "category": "accessibility",
@@ -1178,7 +1209,7 @@
             {
               "id": "perf-ttfb",
               "fix": "",
-              "title": "Time to first byte is within budget",
+              "title": "Time to first byte",
               "detail": "TTFB 153ms (budget 800ms).",
               "status": "pass",
               "category": "performance",
@@ -1187,7 +1218,7 @@
             {
               "id": "perf-load",
               "fix": "",
-              "title": "Page load duration is within budget",
+              "title": "Page load duration",
               "detail": "Captured load time 2332ms (budget 3000ms).",
               "status": "pass",
               "category": "performance",
@@ -1196,8 +1227,8 @@
             {
               "id": "perf-lcp",
               "fix": "",
-              "title": "Largest Contentful Paint is within budget",
-              "detail": "LCP 1012ms (good \u22642500ms).",
+              "title": "Largest Contentful Paint",
+              "detail": "LCP 1012ms (good ≤2500ms).",
               "status": "pass",
               "category": "performance",
               "evidence": "1012ms"
@@ -1205,8 +1236,8 @@
             {
               "id": "perf-cls",
               "fix": "",
-              "title": "Cumulative Layout Shift is within budget",
-              "detail": "CLS 0.002 (good \u22640.1).",
+              "title": "Cumulative Layout Shift",
+              "detail": "CLS 0.002 (good ≤0.1).",
               "status": "pass",
               "category": "performance",
               "evidence": "0.002"
@@ -1214,7 +1245,7 @@
             {
               "id": "perf-weight",
               "fix": "",
-              "title": "Page transfer weight is within budget",
+              "title": "Page transfer weight",
               "detail": "0.18 MB across 5 resources (budget 2 MB).",
               "status": "pass",
               "category": "performance",
@@ -1223,7 +1254,7 @@
             {
               "id": "sec-https",
               "fix": "",
-              "title": "Page is served over HTTPS",
+              "title": "HTTPS delivery",
               "detail": "The final document URL uses HTTPS.",
               "status": "pass",
               "category": "security",
@@ -1232,7 +1263,7 @@
             {
               "id": "sec-hsts",
               "fix": "Add Strict-Transport-Security on HTTPS responses.",
-              "title": "HSTS header is present",
+              "title": "Strict-Transport-Security header",
               "detail": "strict-transport-security is missing.",
               "status": "warn",
               "category": "security",
@@ -1241,7 +1272,7 @@
             {
               "id": "sec-csp",
               "fix": "Add a Content-Security-Policy header.",
-              "title": "Content-Security-Policy is present",
+              "title": "Content-Security-Policy header",
               "detail": "content-security-policy is missing.",
               "status": "warn",
               "category": "security",
@@ -1250,7 +1281,7 @@
             {
               "id": "sec-nosniff",
               "fix": "Send X-Content-Type-Options: nosniff.",
-              "title": "X-Content-Type-Options is nosniff",
+              "title": "X-Content-Type-Options header",
               "detail": "x-content-type-options is missing.",
               "status": "warn",
               "category": "security",
@@ -1259,7 +1290,7 @@
             {
               "id": "sec-referrer",
               "fix": "Set a Referrer-Policy header.",
-              "title": "Referrer-Policy is present",
+              "title": "Referrer-Policy header",
               "detail": "referrer-policy is missing.",
               "status": "warn",
               "category": "security",
@@ -1268,7 +1299,7 @@
             {
               "id": "sec-permissions",
               "fix": "Restrict browser capabilities with Permissions-Policy.",
-              "title": "Permissions-Policy is present",
+              "title": "Permissions-Policy header",
               "detail": "permissions-policy is missing.",
               "status": "info",
               "category": "security",
@@ -1277,7 +1308,7 @@
             {
               "id": "sec-clickjacking",
               "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-              "title": "Clickjacking protection is configured",
+              "title": "Clickjacking protection",
               "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
               "status": "warn",
               "category": "security",
@@ -1286,7 +1317,7 @@
             {
               "id": "sec-mixed-content",
               "fix": "",
-              "title": "No mixed content",
+              "title": "Mixed content",
               "detail": "No HTTP subresources were detected on the page.",
               "status": "pass",
               "category": "security",
@@ -1295,7 +1326,7 @@
             {
               "id": "sec-noopener",
               "fix": "",
-              "title": "External links use rel=noopener",
+              "title": "External links rel=noopener",
               "detail": "No unsafe target=_blank links were found.",
               "status": "pass",
               "category": "security",
@@ -1373,14 +1404,14 @@
                 "score": 0.0,
                 "title": "Reduce JavaScript execution time",
                 "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
-                "displayValue": "2.6\u00a0s"
+                "displayValue": "2.6 s"
               },
               {
                 "id": "cache-insight",
                 "score": 0.0,
                 "title": "Use efficient cache lifetimes",
                 "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
-                "displayValue": "Est savings of 168\u00a0KiB"
+                "displayValue": "Est savings of 168 KiB"
               },
               {
                 "id": "errors-in-console",
@@ -1394,7 +1425,7 @@
                 "score": 0.0,
                 "title": "Font display",
                 "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
-                "displayValue": "Est savings of 60\u00a0ms"
+                "displayValue": "Est savings of 60 ms"
               },
               {
                 "id": "is-crawlable",
@@ -1408,14 +1439,14 @@
                 "score": 0.0,
                 "title": "Minimize main-thread work",
                 "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
-                "displayValue": "7.5\u00a0s"
+                "displayValue": "7.5 s"
               },
               {
                 "id": "max-potential-fid",
                 "score": 0.0,
                 "title": "Max Potential First Input Delay",
                 "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
-                "displayValue": "2,040\u00a0ms"
+                "displayValue": "2,040 ms"
               },
               {
                 "id": "network-dependency-tree-insight",
@@ -1428,15 +1459,15 @@
                 "id": "render-blocking-insight",
                 "score": 0.0,
                 "title": "Render-blocking requests",
-                "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
-                "displayValue": "Est savings of 530\u00a0ms"
+                "description": "Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+                "displayValue": "Est savings of 530 ms"
               },
               {
                 "id": "unused-javascript",
                 "score": 0.0,
                 "title": "Reduce unused JavaScript",
                 "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
-                "displayValue": "Est savings of 103\u00a0KiB"
+                "displayValue": "Est savings of 103 KiB"
               },
               {
                 "id": "valid-source-maps",
@@ -1450,21 +1481,21 @@
                 "score": 0.01,
                 "title": "Total Blocking Time",
                 "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
-                "displayValue": "4,080\u00a0ms"
+                "displayValue": "4,080 ms"
               },
               {
                 "id": "largest-contentful-paint",
                 "score": 0.13,
                 "title": "Largest Contentful Paint",
                 "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
-                "displayValue": "6.0\u00a0s"
+                "displayValue": "6.0 s"
               },
               {
                 "id": "interactive",
                 "score": 0.57,
                 "title": "Time to Interactive",
                 "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
-                "displayValue": "6.6\u00a0s"
+                "displayValue": "6.6 s"
               }
             ]
           }
@@ -1502,10 +1533,10 @@
       "seq": 8,
       "type": "case_start",
       "phase": "execute",
-      "message": "TC-001 [P0] Initial load smoke check for Swag Labs",
+      "message": "TC-001 [P0] PR smoke: changed route / loads cleanly on Swag Labs",
       "payload": {
         "index": 1,
-        "title": "Initial load smoke check for Swag Labs",
+        "title": "PR smoke: changed route / loads cleanly on Swag Labs",
         "total": 3,
         "case_id": "TC-001",
         "priority": "P0"
@@ -1516,9 +1547,9 @@
       "seq": 9,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-001 PASS \u2014 Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
+      "message": "TC-001 PASS — Loaded 'Swag Labs' at https://www.saucedemo.com/ with 0 page errors and 0 5xx responses.",
       "payload": {
-        "title": "Initial load smoke check for Swag Labs",
+        "title": "PR smoke: changed route / loads cleanly on Swag Labs",
         "counts": {
           "FAIL": 0,
           "PASS": 1,
@@ -1556,10 +1587,10 @@
       "seq": 10,
       "type": "case_start",
       "phase": "execute",
-      "message": "TC-002 [P0] Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+      "message": "TC-002 [P0] Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
       "payload": {
         "index": 2,
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "total": 3,
         "case_id": "TC-002",
         "priority": "P0"
@@ -1570,9 +1601,9 @@
       "seq": 11,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-002 PASS \u2014 Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
+      "message": "TC-002 PASS — Reloaded https://www.saucedemo.com/ cleanly (0 page errors, 0 5xx; 2 console errors, 14 requests).",
       "payload": {
-        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+        "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
         "counts": {
           "FAIL": 0,
           "PASS": 2,
@@ -1624,7 +1655,7 @@
       "seq": 13,
       "type": "case_end",
       "phase": "execute",
-      "message": "TC-003 PASS \u2014 Entered '' into 'Username' and submitted with Enter.",
+      "message": "TC-003 PASS — Entered '' into 'Username' and submitted with Enter.",
       "payload": {
         "title": "Required-field validation on 'Username' (empty submission)",
         "counts": {
@@ -1687,7 +1718,7 @@
       "seq": 16,
       "type": "run_completed",
       "phase": "done",
-      "message": "Audit complete in 55.1s \u2014 3 passed, 0 failed, 0 blocked",
+      "message": "Audit complete in 55.1s — 3 passed, 0 failed, 0 blocked (scoped to changed route /)",
       "payload": {
         "plan": {
           "product": "pr",
@@ -1704,18 +1735,18 @@
             "checks": [
               {
                 "id": "seo-title",
-                "fix": "Tighten or expand the title to 15\u201360 characters.",
-                "title": "Page title length is in range",
-                "detail": "Title is 9 characters; aim for 15\u201360.",
+                "fix": "Tighten or expand the title to 15–60 characters.",
+                "title": "Page title",
+                "detail": "Title is 9 characters; aim for 15–60.",
                 "status": "warn",
                 "category": "seo",
                 "evidence": "Swag Labs"
               },
               {
                 "id": "seo-description",
-                "fix": "Rewrite the meta description to 50\u2013160 characters.",
-                "title": "Meta description length is in range",
-                "detail": "Description is 24 characters; aim for 50\u2013160.",
+                "fix": "Rewrite the meta description to 50–160 characters.",
+                "title": "Meta description",
+                "detail": "Description is 24 characters; aim for 50–160.",
                 "status": "warn",
                 "category": "seo",
                 "evidence": "Sauce Labs Swag Labs app"
@@ -1723,7 +1754,7 @@
               {
                 "id": "seo-canonical",
                 "fix": "Add a canonical URL for the page.",
-                "title": "Canonical URL is declared",
+                "title": "Canonical URL",
                 "detail": "No <link rel=\"canonical\"> found.",
                 "status": "warn",
                 "category": "seo",
@@ -1732,7 +1763,7 @@
               {
                 "id": "seo-indexable",
                 "fix": "Remove noindex if this page should appear in search.",
-                "title": "Page is indexable",
+                "title": "Search indexing",
                 "detail": "Meta robots contains noindex.",
                 "status": "warn",
                 "category": "seo",
@@ -1741,7 +1772,7 @@
               {
                 "id": "seo-open-graph",
                 "fix": "Add og:title and og:description for link previews.",
-                "title": "Open Graph metadata is present",
+                "title": "Open Graph metadata",
                 "detail": "No og:title or og:description found.",
                 "status": "warn",
                 "category": "seo",
@@ -1750,7 +1781,7 @@
               {
                 "id": "a11y-lang",
                 "fix": "",
-                "title": "Document language is declared",
+                "title": "Document language",
                 "detail": "html lang is 'en'.",
                 "status": "pass",
                 "category": "accessibility",
@@ -1759,7 +1790,7 @@
               {
                 "id": "a11y-h1",
                 "fix": "Promote the primary page heading to H1.",
-                "title": "Page has one H1 heading",
+                "title": "H1 heading structure",
                 "detail": "No H1 heading was found.",
                 "status": "fail",
                 "category": "accessibility",
@@ -1768,7 +1799,7 @@
               {
                 "id": "a11y-control-names",
                 "fix": "",
-                "title": "Interactive controls have accessible names",
+                "title": "Accessible names on controls",
                 "detail": "No unnamed controls were found.",
                 "status": "pass",
                 "category": "accessibility",
@@ -1777,7 +1808,7 @@
               {
                 "id": "a11y-img-alt",
                 "fix": "",
-                "title": "Images have alternative text",
+                "title": "Image alternative text",
                 "detail": "No images were found on the page.",
                 "status": "info",
                 "category": "accessibility",
@@ -1786,7 +1817,7 @@
               {
                 "id": "a11y-viewport",
                 "fix": "",
-                "title": "Viewport meta is declared",
+                "title": "Viewport meta",
                 "detail": "Responsive viewport meta is present.",
                 "status": "pass",
                 "category": "accessibility",
@@ -1795,7 +1826,7 @@
               {
                 "id": "a11y-skip-link",
                 "fix": "Add a skip-to-content link before the navigation.",
-                "title": "Skip link is available",
+                "title": "Skip link",
                 "detail": "No skip link was detected.",
                 "status": "warn",
                 "category": "accessibility",
@@ -1804,7 +1835,7 @@
               {
                 "id": "perf-ttfb",
                 "fix": "",
-                "title": "Time to first byte is within budget",
+                "title": "Time to first byte",
                 "detail": "TTFB 153ms (budget 800ms).",
                 "status": "pass",
                 "category": "performance",
@@ -1813,7 +1844,7 @@
               {
                 "id": "perf-load",
                 "fix": "",
-                "title": "Page load duration is within budget",
+                "title": "Page load duration",
                 "detail": "Captured load time 2332ms (budget 3000ms).",
                 "status": "pass",
                 "category": "performance",
@@ -1822,8 +1853,8 @@
               {
                 "id": "perf-lcp",
                 "fix": "",
-                "title": "Largest Contentful Paint is within budget",
-                "detail": "LCP 1012ms (good \u22642500ms).",
+                "title": "Largest Contentful Paint",
+                "detail": "LCP 1012ms (good ≤2500ms).",
                 "status": "pass",
                 "category": "performance",
                 "evidence": "1012ms"
@@ -1831,8 +1862,8 @@
               {
                 "id": "perf-cls",
                 "fix": "",
-                "title": "Cumulative Layout Shift is within budget",
-                "detail": "CLS 0.002 (good \u22640.1).",
+                "title": "Cumulative Layout Shift",
+                "detail": "CLS 0.002 (good ≤0.1).",
                 "status": "pass",
                 "category": "performance",
                 "evidence": "0.002"
@@ -1840,7 +1871,7 @@
               {
                 "id": "perf-weight",
                 "fix": "",
-                "title": "Page transfer weight is within budget",
+                "title": "Page transfer weight",
                 "detail": "0.18 MB across 5 resources (budget 2 MB).",
                 "status": "pass",
                 "category": "performance",
@@ -1849,7 +1880,7 @@
               {
                 "id": "sec-https",
                 "fix": "",
-                "title": "Page is served over HTTPS",
+                "title": "HTTPS delivery",
                 "detail": "The final document URL uses HTTPS.",
                 "status": "pass",
                 "category": "security",
@@ -1858,7 +1889,7 @@
               {
                 "id": "sec-hsts",
                 "fix": "Add Strict-Transport-Security on HTTPS responses.",
-                "title": "HSTS header is present",
+                "title": "Strict-Transport-Security header",
                 "detail": "strict-transport-security is missing.",
                 "status": "warn",
                 "category": "security",
@@ -1867,7 +1898,7 @@
               {
                 "id": "sec-csp",
                 "fix": "Add a Content-Security-Policy header.",
-                "title": "Content-Security-Policy is present",
+                "title": "Content-Security-Policy header",
                 "detail": "content-security-policy is missing.",
                 "status": "warn",
                 "category": "security",
@@ -1876,7 +1907,7 @@
               {
                 "id": "sec-nosniff",
                 "fix": "Send X-Content-Type-Options: nosniff.",
-                "title": "X-Content-Type-Options is nosniff",
+                "title": "X-Content-Type-Options header",
                 "detail": "x-content-type-options is missing.",
                 "status": "warn",
                 "category": "security",
@@ -1885,7 +1916,7 @@
               {
                 "id": "sec-referrer",
                 "fix": "Set a Referrer-Policy header.",
-                "title": "Referrer-Policy is present",
+                "title": "Referrer-Policy header",
                 "detail": "referrer-policy is missing.",
                 "status": "warn",
                 "category": "security",
@@ -1894,7 +1925,7 @@
               {
                 "id": "sec-permissions",
                 "fix": "Restrict browser capabilities with Permissions-Policy.",
-                "title": "Permissions-Policy is present",
+                "title": "Permissions-Policy header",
                 "detail": "permissions-policy is missing.",
                 "status": "info",
                 "category": "security",
@@ -1903,7 +1934,7 @@
               {
                 "id": "sec-clickjacking",
                 "fix": "Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
-                "title": "Clickjacking protection is configured",
+                "title": "Clickjacking protection",
                 "detail": "Neither X-Frame-Options nor CSP frame-ancestors was found.",
                 "status": "warn",
                 "category": "security",
@@ -1912,7 +1943,7 @@
               {
                 "id": "sec-mixed-content",
                 "fix": "",
-                "title": "No mixed content",
+                "title": "Mixed content",
                 "detail": "No HTTP subresources were detected on the page.",
                 "status": "pass",
                 "category": "security",
@@ -1921,7 +1952,7 @@
               {
                 "id": "sec-noopener",
                 "fix": "",
-                "title": "External links use rel=noopener",
+                "title": "External links rel=noopener",
                 "detail": "No unsafe target=_blank links were found.",
                 "status": "pass",
                 "category": "security",
@@ -1999,14 +2030,14 @@
                   "score": 0.0,
                   "title": "Reduce JavaScript execution time",
                   "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/).",
-                  "displayValue": "2.6\u00a0s"
+                  "displayValue": "2.6 s"
                 },
                 {
                   "id": "cache-insight",
                   "score": 0.0,
                   "title": "Use efficient cache lifetimes",
                   "description": "A long cache lifetime can speed up repeat visits to your page. [Learn more about caching](https://developer.chrome.com/docs/performance/insights/cache).",
-                  "displayValue": "Est savings of 168\u00a0KiB"
+                  "displayValue": "Est savings of 168 KiB"
                 },
                 {
                   "id": "errors-in-console",
@@ -2020,7 +2051,7 @@
                   "score": 0.0,
                   "title": "Font display",
                   "description": "Consider setting [font-display](https://developer.chrome.com/docs/performance/insights/font-display) to swap or optional to ensure text is consistently visible. swap can be further optimized to mitigate layout shifts with [font metric overrides](https://developer.chrome.com/blog/font-fallbacks).",
-                  "displayValue": "Est savings of 60\u00a0ms"
+                  "displayValue": "Est savings of 60 ms"
                 },
                 {
                   "id": "is-crawlable",
@@ -2034,14 +2065,14 @@
                   "score": 0.0,
                   "title": "Minimize main-thread work",
                   "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
-                  "displayValue": "7.5\u00a0s"
+                  "displayValue": "7.5 s"
                 },
                 {
                   "id": "max-potential-fid",
                   "score": 0.0,
                   "title": "Max Potential First Input Delay",
                   "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/).",
-                  "displayValue": "2,040\u00a0ms"
+                  "displayValue": "2,040 ms"
                 },
                 {
                   "id": "network-dependency-tree-insight",
@@ -2054,15 +2085,15 @@
                   "id": "render-blocking-insight",
                   "score": 0.0,
                   "title": "Render-blocking requests",
-                  "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
-                  "displayValue": "Est savings of 530\u00a0ms"
+                  "description": "Requests are blocking the page’s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path.",
+                  "displayValue": "Est savings of 530 ms"
                 },
                 {
                   "id": "unused-javascript",
                   "score": 0.0,
                   "title": "Reduce unused JavaScript",
                   "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
-                  "displayValue": "Est savings of 103\u00a0KiB"
+                  "displayValue": "Est savings of 103 KiB"
                 },
                 {
                   "id": "valid-source-maps",
@@ -2076,21 +2107,21 @@
                   "score": 0.01,
                   "title": "Total Blocking Time",
                   "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/).",
-                  "displayValue": "4,080\u00a0ms"
+                  "displayValue": "4,080 ms"
                 },
                 {
                   "id": "largest-contentful-paint",
                   "score": 0.13,
                   "title": "Largest Contentful Paint",
                   "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more about the Largest Contentful Paint metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
-                  "displayValue": "6.0\u00a0s"
+                  "displayValue": "6.0 s"
                 },
                 {
                   "id": "interactive",
                   "score": 0.57,
                   "title": "Time to Interactive",
                   "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/).",
-                  "displayValue": "6.6\u00a0s"
+                  "displayValue": "6.6 s"
                 }
               ]
             }
@@ -2104,7 +2135,7 @@
                 "Wait for DOM + initial network activity",
                 "Assert title, URL and error telemetry"
               ],
-              "title": "Initial load smoke check for Swag Labs",
+              "title": "PR smoke: changed route / loads cleanly on Swag Labs",
               "healed": false,
               "mobile": null,
               "status": "PASS",
@@ -2143,7 +2174,7 @@
                 "Execute the step",
                 "No console error is emitted after a clean reload; the snapshot signal 'Permissions policy violation: unload is not allowed in this document.' does not reproduce."
               ],
-              "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this )",
+              "title": "Regression: console error must not reproduce (Permissions policy violation: unload is not allowed in this document)",
               "healed": false,
               "mobile": null,
               "status": "PASS",
@@ -2232,8 +2263,16 @@
               "recommended_action": "Reproduce with devtools open, capture the failing request and stack trace, then fix."
             }
           ],
-          "application_summary": "Deterministic baseline plan for 'Swag Labs': 3 interactive elements, 2 console errors, 2 failed requests. LLM planner failed (LLMError); heuristic fallback used.",
-          "testability_findings": []
+          "application_summary": "Diff-scoped PR regression audit for changed route / on Swag Labs (https://www.saucedemo.com). Covers load health, console-error regression and required-field validation on that route; no site-wide regression claim is made.",
+          "testability_findings": [],
+          "pr_risk": {
+            "level": "low",
+            "summary": "Low risk PR — no high-risk path patterns were supplied; only the changed route / was audited.",
+            "signals": [],
+            "affected_routes": [
+              "/"
+            ]
+          }
         },
         "counts": {
           "FAIL": 0,

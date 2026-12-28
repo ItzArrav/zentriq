@@ -10,5 +10,6 @@ __pycache__
 .env
 *.zip
 *.xlsx
+!src/zentriq/ui/static/demo/zentriq_sample_report.xlsx
 zentriq-demo.sql
 zentriq-data.tgz

@@ -2,6 +2,13 @@
 <html lang="en" class="dark">
 <head>
 <script>try{if(localStorage.getItem("zq_theme")==="light"){document.documentElement.classList.remove("dark");document.documentElement.classList.add("light");}}catch(e){}</script>
+<script>
+document.documentElement.dataset.boot = "pending";
+try {
+  var zqDemoParam = new URLSearchParams(location.search).get("demo");
+  if (zqDemoParam === "mobile" || zqDemoParam === "pr") document.documentElement.dataset.demoLoad = "pending";
+} catch (e) {}
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zentriq — Autonomous AI QA</title>
@@ -156,6 +163,17 @@
 
   .view-hidden { display: none !important; }
   html[data-auth="false"] #side-signout { display: none !important; }
+  html[data-boot="pending"] #shell,
+  html[data-boot="pending"] #sidebar,
+  html[data-boot="pending"] #nav-toggle,
+  html[data-boot="pending"] #key-btn,
+  html[data-boot="pending"] #usage-badge,
+  html[data-boot="pending"] #ask-open,
+  html[data-boot="pending"] #palette-open { visibility: hidden !important; }
+  #boot-splash { display: none; }
+  html[data-boot="pending"] #boot-splash { display: grid; }
+  .status-badge { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.35; }
+  .status-badge > span { display: block; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
   .phase[data-state="done"] { color: #34D399; }
@@ -268,10 +286,14 @@
   .pr-http th, .pr-http td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--zq-line); color: var(--zq-muted); }
   .pr-http th { color: var(--zq-faint); font-weight: 500; }
   .mobile-preview { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
-  .phone-shell { position: relative; width: 240px; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 34px; background: #151515; border: 1px solid #303030; box-shadow: 0 18px 34px -20px rgba(0,0,0,.7); }
+  .phone-shell { position: relative; width: 208px; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 34px; background: #151515; border: 1px solid #303030; box-shadow: 0 18px 34px -20px rgba(0,0,0,.7); }
+  .phone-shell[data-form="tablet"] { width: 280px; padding: 7px; border-radius: 18px; }
   .phone-notch { position: absolute; left: 50%; top: 12px; width: 58px; height: 6px; transform: translateX(-50%); border-radius: 999px; background: #050505; z-index: 2; }
+  .phone-shell[data-form="tablet"] .phone-notch { display: none; }
   .phone-screen { position: relative; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 26px; background: #fff; display: grid; place-items: center; }
-  .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .phone-shell[data-form="tablet"] .phone-screen { border-radius: 12px; }
+  .phone-screen img { width: 100%; height: 100%; object-fit: contain; object-position: top center; background: #fff; }
+  .mobile-frame-note { margin-top: 6px; padding: 5px 7px; border: 1px solid var(--zq-line); border-radius: 4px; font-family: var(--ss-mono, ui-monospace); font-size: 9.5px; line-height: 1.45; color: var(--zq-muted); background: var(--zq-panel); }
   .phone-placeholder { padding: 18px; text-align: center; font-size: 10px; line-height: 1.5; color: #737373; }
   .mobile-meta { margin-top: 10px; display: grid; gap: 5px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-muted); }
   .mobile-meta b { color: var(--zq-text); font-weight: 500; }
@@ -318,7 +340,6 @@
   .shot-card .shot-fallback { display: none; padding: 16px; text-align: center; font-size: 10.5px; color: var(--zq-muted); }
   @media (max-width: 1023px) {
     .results-split[data-mobile="true"] { grid-template-columns: minmax(0, 1fr); }
-    .phone-shell { width: 220px; }
   }
   @media (max-width: 640px) {
     .assess-grid, .pr-grid { grid-template-columns: 1fr; }
@@ -465,6 +486,7 @@
   .ov-tool-card .text-slate-400, .ov-tool-card .text-slate-500, .ov-tool-card .text-slate-600 { color: var(--zq-muted) !important; }
   .ov-tool-card .text-slate-200, .ov-tool-card .text-slate-100, .ov-tool-card .text-slate-300 { color: var(--zq-text) !important; }
   .ov-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+  .ov-checklist.hidden { display: none; }
   .ov-check-item { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; line-height: 20px; color: var(--zq-muted); }
   .ov-check-item button:hover, .ov-check-item a:hover { color: var(--zq-text); }
   .ov-step-done { width: 16px; height: 16px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 3px; background: var(--zq-text); color: var(--zq-ink); font-size: 10px; }
@@ -583,6 +605,7 @@
 </style>
 </head>
 <body class="bg-ink text-slate-200 min-h-screen font-sans antialiased">
+<div id="boot-splash" class="fixed inset-0 z-50 place-items-center font-mono text-[11px] text-slate-500" aria-hidden="true">Loading workspace…</div>
 
 <!-- header -->
 <header class="border-b border-line bg-ink sticky top-0 z-40">
@@ -748,6 +771,10 @@
       <select id="ov-mobile-device" class="ov-device-select" aria-label="Device layout for mobile audit">
         <option value="">Default · 390×844</option>
       </select>
+      <div id="ov-mobile-custom-wrap" class="hidden w-full grid-cols-2 gap-2 sm:w-auto">
+        <div><label for="ov-mobile-custom-width" class="ov-run-foot-label">Width</label><input id="ov-mobile-custom-width" type="number" min="200" max="2000" value="412" class="ov-device-select mt-1" aria-label="Custom preview viewport width" /></div>
+        <div><label for="ov-mobile-custom-height" class="ov-run-foot-label">Height</label><input id="ov-mobile-custom-height" type="number" min="200" max="3000" value="915" class="ov-device-select mt-1" aria-label="Custom preview viewport height" /></div>
+      </div>
       <span class="ov-run-hint">Viewport and user agent used for the mobile audit</span>
     </div>
     <div class="ov-run-foot">
@@ -843,6 +870,7 @@
           <div class="ov-check-item"><span id="ov-step-ci" class="ov-step-idle">·</span><a href="/docs#deploy">Set up the CI gate</a></div>
           <div class="ov-check-item"><span id="ov-step-key" class="ov-step-idle">·</span><span>Store a workspace API key</span></div>
         </div>
+        <p id="ov-demo-note" class="hidden text-[12px] leading-6 text-slate-400">Captured demo fixture — no account, quota or key is used. <a href="/signup" class="underline underline-offset-2 hover:text-slate-200">Start free</a> to run your own audits.</p>
       </article>
 
       <article class="ov-tool-card">
@@ -1121,6 +1149,19 @@
         <button data-dl="audit" data-file="audit.json" id="dl-audit" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Audit JSON</button>
         <button data-dl="visual" data-file="visual_diff.png" id="dl-visual" class="dl hidden px-2.5 py-1.5 rounded-md bg-slate-800 border border-line text-[11px] hover:border-accent/50">Visual diff</button>
       </div>
+      <div id="demo-deliverables" class="hidden px-4 py-3 border-t border-line">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-mono text-[10px] text-slate-500">Captured demo deliverables · sample pytest suite</div>
+          <span class="font-mono text-[10px] text-slate-600">static samples · no API calls</span>
+        </div>
+        <pre id="demo-pytest-snippet" class="mt-2 p-3 rounded-lg border border-line bg-ink/60 font-mono text-[10px] leading-relaxed text-slate-400 overflow-auto max-h-56 whitespace-pre">Loading sample pytest suite…</pre>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" id="demo-dl-pytest" class="starter-chip">Download sample pytest suite</button>
+          <button type="button" id="demo-dl-xlsx" class="starter-chip">Download sample Excel report</button>
+          <button type="button" id="demo-dl-workflow" class="starter-chip">Download sample workflow</button>
+        </div>
+        <p class="mt-2 text-[10.5px] leading-relaxed text-slate-500">Static examples generated from the captured demo fixture — not artifacts from a live workspace run.</p>
+      </div>
     </section>
   </main>
 
@@ -1216,7 +1257,7 @@
           <li class="flex items-center gap-2"><span class="font-mono text-amber-300 w-6">P1</span> failure blocks merge</li>
           <li class="flex items-center gap-2"><span class="font-mono text-slate-400 w-6">P2</span> reported, non-blocking</li>
           <li class="flex items-center gap-2"><span class="font-mono text-slate-400 w-6">P3</span> reported, non-blocking</li>
-          <li class="flex items-center gap-2"><span class="font-mono text-accent w-6">UP</span> report + screenshots uploaded</li>
+          <li class="flex items-center gap-2"><span class="font-mono text-accent w-6">CI</span> JUnit report + screenshots uploaded</li>
         </ul>
       </div>
       <div class="rounded-xl border border-line bg-panel p-4">
@@ -1342,7 +1383,7 @@
     </div>
     <div class="rounded-xl border border-line bg-panel overflow-hidden">
       <div class="px-4 py-3 border-b border-line flex items-center justify-between">
-        <div class="text-xs font-medium">Prompt injection block</div>
+        <div class="text-xs font-medium">Planner context block</div>
         <span class="text-[10px] text-slate-600">exact planner input</span>
       </div>
       <pre id="mem-injection" class="p-4 text-[10px] font-mono text-slate-400 overflow-auto max-h-[48vh] leading-relaxed whitespace-pre-wrap">—</pre>
@@ -1493,19 +1534,38 @@ function demoMemories(query) {
   const host = demoHost();
   const one = (s) => String(s || "").replace(/\s+/g, " ").trim();
   const lines = [];
+  const seen = new Set();
+  const push = (line) => {
+    const clean = one(line);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    lines.push(clean);
+  };
   (S.demoEvents || []).forEach((ev) => {
-    ((ev.payload || {}).memories || []).forEach((m) => { if (typeof m === "string" && m) lines.push(m); });
+    ((ev.payload || {}).memories || []).forEach((m) => { if (typeof m === "string" && m) push(m); });
   });
   ((S.plan && S.plan.test_cases) || []).forEach((tc) => {
+    const targetLocator = tc.locator_strategy && tc.locator_strategy !== "none" && tc.target_locator
+      ? `${tc.locator_strategy}:${tc.target_locator}`
+      : "none";
     if (tc.status === "FAIL") {
-      lines.push(`[failure] ${tc.id} ${tc.priority} ${tc.category}: ${one(tc.title)} — locator=${tc.locator_strategy}:${tc.target_locator || "—"} | expected=${one(tc.expected_result)} | actual=${one(tc.actual_result)} (similarity 0.82, ${host})`);
+      push(`[failure] ${tc.id} ${tc.priority} ${tc.category}: ${one(tc.title)} — locator=${targetLocator} | expected=${one(tc.expected_result)} | actual=${one(tc.actual_result)} (similarity 0.82, ${host})`);
     } else if (tc.healed) {
-      lines.push(`[heal] ${tc.id} ${tc.priority} ${tc.category}: ${one(tc.title)} — locator=${tc.original_locator || "original"} -> ${tc.locator_strategy}:${tc.target_locator || "—"} | ${one(tc.heal_note)} (similarity 0.78, ${host})`);
+      push(`[heal] ${tc.id} ${tc.priority} ${tc.category}: ${one(tc.title)} — locator=${tc.original_locator || "original"} -> ${targetLocator} | ${one(tc.heal_note)} (similarity 0.78, ${host})`);
     }
   });
   ((S.plan && S.plan.testability_findings) || []).forEach((f) => {
-    if (typeof f === "string" && f) lines.push(`[testability] Finding — ${one(f)} (similarity 0.61, ${host})`);
-    else if (f && typeof f === "object") lines.push(`[testability] ${one(f.title || "Finding")} — ${one(f.detail || f.evidence || "")} (similarity 0.61, ${host})`);
+    if (typeof f === "string" && f) {
+      push(`[testability] Finding — ${one(f)} (similarity 0.61, ${host})`);
+    } else if (f && typeof f === "object") {
+      const title = one(f.area || f.title || "Finding");
+      const detail = [
+        one(f.issue || f.detail || f.evidence || ""),
+        f.impact ? `Impact: ${one(f.impact)}` : "",
+        f.fix_recommendation ? `Fix: ${one(f.fix_recommendation)}` : "",
+      ].filter(Boolean).join(" | ");
+      push(`[testability] ${title} — ${detail} (similarity 0.61, ${host})`);
+    }
   });
   const q = String(query || "").trim().toLowerCase();
   if (!q) return lines;
@@ -1700,6 +1760,7 @@ $("#key-save").onclick = async () => {
 
 /* ---------- bootstrap ---------- */
 async function boot() {
+  try {
   const params = new URLSearchParams(location.search);
   const connect = params.get("connect");
   if (connect) {
@@ -1743,6 +1804,10 @@ async function boot() {
     }, 0);
   } catch (err) {
     showVisitorGate(err.message === "Unauthorized" ? "That saved API key was rejected. Sign in, start free, or enter a different workspace key below." : err.message);
+  }
+  } finally {
+    document.documentElement.dataset.boot = "ready";
+    delete document.documentElement.dataset.demoLoad;
   }
 }
 
@@ -2002,11 +2067,12 @@ function resetRunUI() {
   clearScreenshotCache();
   stopLive();
   setProgress(0, 0);
-  S.plan = null; S.selected = null; S.run = null; S.demo = null; S.logs = []; S.events = []; S.eventsError = ""; S.eventsLoading = false; S.phase = "";
+  S.plan = null; S.selected = null; S.run = null; S.demo = null; S.previewDevice = null; S.logs = []; S.events = []; S.eventsError = ""; S.eventsLoading = false; S.phase = "";
   const demoExit = document.getElementById("demo-exit");
   if (demoExit) demoExit.classList.add("hidden");
   $("#metrics").classList.add("hidden");
   $("#downloads").classList.add("hidden");
+  resetDemoDeliverables();
   const shareReset = document.getElementById("share-btn");
   if (shareReset) shareReset.classList.add("hidden");
   const deltaReset = document.getElementById("run-delta");
@@ -2284,11 +2350,18 @@ function statusBadge(status, healed) {
   const healedLabel = healed
     ? `<span class="font-mono text-[10px] text-accent/80">${status === "PASS" ? "healed" : "heal tried"}</span>`
     : "";
-  return `<span class="inline-flex flex-col items-start gap-0.5">` +
+  return `<span class="status-badge">` +
     `<span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wide ${text}">` +
     `<span class="h-1.5 w-1.5 rounded-[1px] ${dot}"></span>${esc(label)}</span>` +
     healedLabel +
     `</span>`;
+}
+
+function locatorDisplay(tc) {
+  const strategy = String((tc && tc.locator_strategy) || "");
+  const target = String((tc && tc.target_locator) || "");
+  if (!target || strategy === "none" || strategy === "url") return "—";
+  return target;
 }
 
 function priorityBadge(p) {
@@ -2520,7 +2593,7 @@ async function showCase(tc) {
     </div>
     <div class="rounded-lg border border-line bg-ink/50 p-3 space-y-2 text-[11px]">
       <div><span class="text-slate-500">Action</span> <span class="font-mono text-accent/90">${esc(tc.action_type)}</span></div>
-      <div><span class="text-slate-500">Locator</span> <span class="font-mono text-slate-300">${esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</span></div>
+      <div><span class="text-slate-500">Locator</span> <span class="font-mono text-slate-300">${tc.locator_strategy === "url" ? "url (page-level)" : esc(tc.locator_strategy)}: ${esc(tc.target_locator || "—")}</span></div>
       ${tc.test_data ? `<div><span class="text-slate-500">Data</span> <span class="font-mono text-slate-300 break-all">${esc(tc.test_data)}</span></div>` : ""}
       ${tc.preconditions ? `<div><span class="text-slate-500">Preconditions</span> <span class="text-slate-300">${esc(tc.preconditions)}</span></div>` : ""}
     </div>
@@ -2775,28 +2848,39 @@ function renderMobilePreview() {
   const mobile = tc.mobile || null;
   const planViewport = (S.plan && S.plan.viewport) || {};
   const capturedViewport = (mobile && mobile.viewport && mobile.viewport.width) ? mobile.viewport : null;
-  const viewport = capturedViewport || (planViewport.width && planViewport.height ? planViewport : { width: 390, height: 844 });
+  const captured = capturedViewport || (planViewport.width && planViewport.height ? planViewport : null);
   const viewportSource = capturedViewport ? "captured" : (planViewport.width ? "preset" : "default");
+  const matchedCaptured = captured && (S.devices || []).find((d) => Number(d.width) === Number(captured.width) && Number(d.height) === Number(captured.height));
+  const capturedName = (S.plan && S.plan.device_name) || (matchedCaptured && matchedCaptured.name) || "";
+  if (!S.previewDevice && captured) {
+    S.previewDevice = { name: capturedName, width: Number(captured.width), height: Number(captured.height) };
+  }
+  const previewViewport = S.previewDevice || (captured ? { name: capturedName, width: Number(captured.width), height: Number(captured.height) } : { name: "", width: 390, height: 844 });
+  const matchedPreview = (S.devices || []).find((d) => Number(d.width) === Number(previewViewport.width) && Number(d.height) === Number(previewViewport.height));
+  const previewName = previewViewport.name || (matchedPreview && matchedPreview.name) || "";
+  const form = Number(previewViewport.width) >= 600 ? "tablet" : "phone";
+  const differs = Boolean(captured) && (Number(previewViewport.width) !== Number(captured.width) || Number(previewViewport.height) !== Number(captured.height));
   const shot = tc.screenshot_path || "";
   const findings = mobile
     ? `<div class="mobile-finding" data-tone="${mobile.overflow_px > 2 ? "fail" : "pass"}">${mobile.overflow_px > 2 ? `Horizontal overflow: ${mobile.overflow_px}px` : "No horizontal overflow detected"}</div>
        <div class="mobile-finding" data-tone="${mobile.small_targets > 0 ? "fail" : "pass"}">${mobile.small_targets > 0 ? `${mobile.small_targets} tap targets under 44px (${mobile.tap_targets} controls)` : `${mobile.tap_targets} tap targets meet 44px`}</div>
        ${(mobile.samples || []).length ? `<div class="mobile-finding">Samples: ${esc((mobile.samples || []).slice(0, 4).join(", "))}</div>` : ""}`
     : `<div class="mobile-finding">Viewport metrics were not captured for this step.</div>`;
-  const matchedDevice = (S.devices || []).find((d) => Number(d.width) === Number(viewport.width) && Number(d.height) === Number(viewport.height));
-  const deviceName = (S.plan && S.plan.device_name) || (matchedDevice && matchedDevice.name) || "";
-  const deviceLabel = deviceName ? ` · ${deviceName}` : "";
-  const previewRatio = Math.max(0.2, Math.min(3, Number(viewport.width) / Math.max(1, Number(viewport.height))));
-  const shellWidth = Math.round(Math.max(170, Math.min(300, 450 * previewRatio)));
+  const previewLabel = previewName ? `${previewName} · ${previewViewport.width}×${previewViewport.height}` : `${previewViewport.width}×${previewViewport.height}`;
+  const capturedLabel = captured ? `${captured.width}×${captured.height}` : "not recorded";
+  const frameNote = differs
+    ? `<div class="mobile-frame-note">Preview frame: ${esc(previewLabel)} · captured evidence is ${esc(capturedLabel)}${capturedName ? " (" + esc(capturedName) + ")" : ""}</div>`
+    : "";
   preview.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2">
-      <div class="font-mono text-[10px] text-slate-500">Mobile preview${esc(deviceLabel)}</div>
+      <div class="font-mono text-[10px] text-slate-500">Mobile preview${previewName ? " · " + esc(previewName) : ""}</div>
       <span class="font-mono text-[10px] text-slate-500">${esc(tc.id)}</span>
     </div>
-    <div class="phone-shell" style="width:${shellWidth}px"><div class="phone-notch"></div><div class="phone-screen" style="aspect-ratio:${esc(String(viewport.width))} / ${esc(String(viewport.height))}">
+    <div class="phone-shell" data-form="${form}"><div class="phone-notch"></div><div class="phone-screen" style="aspect-ratio:${esc(String(previewViewport.width))} / ${esc(String(previewViewport.height))}">
       ${shot ? `<img data-shot="${esc(shot)}" alt="mobile screenshot for ${esc(tc.id)}" loading="lazy" /><div class="shot-fallback" style="display:none;padding:16px;text-align:center;font-size:10px;color:#737373">Screenshot unavailable for this step.</div>` : `<div class="phone-placeholder">No screenshot captured for this step.</div>`}
     </div></div>
+    ${frameNote}
     <div class="mobile-meta">
-      <div>Viewport <b>${esc(String(viewport.width))} × ${esc(String(viewport.height))}</b>${viewportSource === "default" ? " · default" : (viewportSource === "preset" ? " · preset" : "")}</div>
+      <div>Captured viewport <b>${esc(capturedLabel)}</b>${viewportSource === "default" ? " · default" : (viewportSource === "preset" ? " · plan preset" : "")}${differs ? ` · preview frame <b>${esc(String(previewViewport.width))} × ${esc(String(previewViewport.height))}</b>` : ""}</div>
       <div>Observed <b>${esc(tc.status === "RUNNING" ? "Executing…" : (tc.actual_result || "Not executed yet."))}</b></div>
       ${findings}
     </div>`;
@@ -3157,9 +3241,81 @@ document.querySelectorAll(".dl").forEach((btn) => {
   btn.onclick = () => downloadArtifact(btn.dataset.dl, btn.dataset.file, btn);
 });
 
+const DEMO_DELIVERABLES = {
+  report: { url: "/static/demo/zentriq_sample_report.xlsx", file: "zentriq_sample_report.xlsx" },
+  pytest: { url: "/static/demo/sample_test_zentriq_suite.py", file: "test_zentriq_suite.py" },
+  workflow: { url: "/static/demo/zentriq_sample_workflow.yml", file: "zentriq.yml" },
+};
+
+function resetDemoDeliverables() {
+  const wrap = document.getElementById("demo-deliverables");
+  if (wrap) wrap.classList.add("hidden");
+  const label = document.querySelector("#downloads > span");
+  if (label) label.textContent = "Deliverables:";
+  document.querySelectorAll("#downloads .dl").forEach((btn) => {
+    if (!["dl-selection", "dl-optimization", "dl-optimized-pytest", "dl-audit", "dl-visual"].includes(btn.id)) {
+      btn.classList.remove("hidden");
+    }
+  });
+}
+
+function prepareDemoDeliverables() {
+  if (!isDemo()) return;
+  const wrap = document.getElementById("demo-deliverables");
+  const downloads = document.getElementById("downloads");
+  if (downloads) downloads.classList.remove("hidden");
+  if (wrap) wrap.classList.remove("hidden");
+  const label = document.querySelector("#downloads > span");
+  if (label) label.textContent = "Demo deliverables (static samples):";
+  document.querySelectorAll("#downloads .dl").forEach((btn) => {
+    const keep = Object.prototype.hasOwnProperty.call(DEMO_DELIVERABLES, btn.dataset.dl);
+    btn.classList.toggle("hidden", !keep);
+  });
+  const bind = (id, name, file) => {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.bound) return;
+    el.dataset.bound = "1";
+    el.onclick = () => downloadArtifact(name, file, el);
+  };
+  bind("demo-dl-pytest", "pytest", "test_zentriq_suite.py");
+  bind("demo-dl-xlsx", "report", "zentriq_sample_report.xlsx");
+  bind("demo-dl-workflow", "workflow", "zentriq.yml");
+  const snippet = document.getElementById("demo-pytest-snippet");
+  if (snippet && !snippet.dataset.loaded) {
+    snippet.textContent = "Loading sample pytest suite…";
+    fetch(DEMO_DELIVERABLES.pytest.url, { cache: "no-store" })
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then((txt) => {
+        const lines = txt.split("\n");
+        snippet.textContent = lines.slice(0, 28).join("\n") + (lines.length > 28 ? "\n…" : "");
+        snippet.dataset.loaded = "1";
+      })
+      .catch(() => { snippet.textContent = "Sample pytest suite is unavailable offline."; });
+  }
+}
+
 async function downloadArtifact(name, filename, btn) {
   if (isDemo()) {
-    $("#status-line").textContent = DEMO_READONLY + " Downloads are available after you create a free account and run your own audit.";
+    const sample = DEMO_DELIVERABLES[name];
+    if (!sample) {
+      $("#status-line").textContent = "That deliverable is not included in the static demo sample. Create a free account to generate full artifacts.";
+      return;
+    }
+    try {
+      const res = await fetch(sample.url, { cache: "no-store" });
+      if (!res.ok) throw new Error("Sample file unavailable");
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = sample.file;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const statusEl = document.getElementById("status-line");
+      if (statusEl) statusEl.textContent = `Downloaded static demo sample: ${sample.file}`;
+    } catch (err) {
+      const statusEl = document.getElementById("status-line");
+      if (statusEl) statusEl.textContent = "Demo sample download failed: " + err.message;
+    }
     return;
   }
   if (!S.runId) return;
@@ -3199,6 +3355,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
     S.runId = null;
     S.run = data.run;
     S.plan = data.plan;
+    S.previewDevice = null;
     S.me = demoMe();
     S.runs = [data.run];
     S.runsSummary = deriveRunSummary(S.runs);
@@ -3226,7 +3383,7 @@ async function loadDemo(kind = "mobile", opts = {}) {
     $("#metrics").classList.remove("hidden");
     $("#phases").classList.remove("hidden");
     $("#phases").classList.add("flex");
-    $("#downloads").classList.add("hidden");
+    prepareDemoDeliverables();
     const cases = S.plan.test_cases || [];
     const focus = cases.find((tc) => tc.status === "FAIL") || cases[0];
     if (focus) S.selected = focus;
@@ -3365,6 +3522,7 @@ async function loadRun(runId) {
     S.runId = runId;
     S.run = run;
     S.plan = data.plan;
+    S.previewDevice = null;
     S.selected = null;
     S.drawerOpen = false;
     setAuditCollapsed(true);
@@ -3441,7 +3599,8 @@ async function loadRun(runId) {
     });
     renderPrReport();
     renderMobilePreview();
-    if (wasDemo) $("#downloads").classList.add("hidden");
+    if (wasDemo) prepareDemoDeliverables();
+    else resetDemoDeliverables();
     updateShareButton();
     renderRunDelta();
     renderDrawer();
@@ -3514,7 +3673,11 @@ document.querySelectorAll(".nav-item, [data-view]").forEach((b) => {
 
 async function apiText(path) {
   if (isDemo()) {
-    return "# Demo run — workflow export is disabled in the read-only demo.\n# Create a free account and run an audit to generate a tailored GitHub Actions gate.\n";
+    if (/\/artifacts\/workflow$/.test(String(path || ""))) {
+      const res = await fetch(DEMO_DELIVERABLES.workflow.url, { cache: "no-store" });
+      if (res.ok) return await res.text();
+    }
+    return "# Demo sample unavailable offline.\n# Create a free account and run an audit to generate a tailored GitHub Actions gate.\n";
   }
   const res = await fetch(path, { headers: { "X-API-Key": S.key } });
   if (!res.ok) throw new Error("HTTP " + res.status);
@@ -3735,6 +3898,9 @@ function renderOverview() {
     set("side-usage-label", "—");
     set("side-usage-meta", "demo · no key required");
     set("usage-badge", "Demo · captured run");
+    set("ov-usage", "Captured demo");
+    set("ov-spend", "Read-only fixture · no workspace quota or billing");
+    if (ovBar && ovBar.parentElement) ovBar.parentElement.style.display = "none";
   }
   const runs = S.runs || [];
   const summary = S.runsSummary || deriveRunSummary(runs);
@@ -3787,6 +3953,8 @@ function renderOverview() {
       }
     } else {
       plannerAlert.classList.add("hidden");
+      const actionEl = document.getElementById("ov-alert-action");
+      if (actionEl) actionEl.dataset.action = "";
     }
   }
 
@@ -3798,7 +3966,21 @@ function renderOverview() {
   checkStep("ov-step-ci", stepCi);
   checkStep("ov-step-key", true);
   const doneSteps = [runs.length > 0, runs.some((r) => r.status === "COMPLETED"), stepMcp, stepCi, true].filter(Boolean).length;
-  set("ov-progress", `${doneSteps} of 5`);
+  const onboarding = document.getElementById("ov-onboarding");
+  const checklist = onboarding ? onboarding.querySelector(".ov-checklist") : null;
+  const skipBtn = document.getElementById("ov-skip");
+  const demoNote = document.getElementById("ov-demo-note");
+  if (isDemo()) {
+    if (checklist) checklist.classList.add("hidden");
+    if (skipBtn) skipBtn.classList.add("hidden");
+    if (demoNote) demoNote.classList.remove("hidden");
+    set("ov-progress", "Read-only sample");
+  } else {
+    if (checklist) checklist.classList.remove("hidden");
+    if (skipBtn) skipBtn.classList.remove("hidden");
+    if (demoNote) demoNote.classList.add("hidden");
+    set("ov-progress", `${doneSteps} of 5`);
+  }
 
   const body = document.getElementById("ov-runs-body");
   if (body) {
@@ -3931,6 +4113,11 @@ function toggleCustomDeviceWrap() {
   const custom = sel.value === "builtin-custom";
   wrap.classList.toggle("hidden", !custom);
   wrap.classList.toggle("grid", custom);
+  const quickWrap = document.getElementById("ov-mobile-custom-wrap");
+  if (quickWrap) {
+    quickWrap.classList.toggle("hidden", !custom);
+    quickWrap.classList.toggle("grid", custom);
+  }
 }
 
 function selectedDeviceConfig() {
@@ -3979,22 +4166,90 @@ function populateDeviceSelects(customList) {
     quickSel.value = selectedId;
     if (!quickSel.dataset.bound) {
       quickSel.dataset.bound = "1";
-      quickSel.onchange = () => {
-        sel.dataset.userSelected = "1";
-        if ([...sel.options].some((o) => o.value === quickSel.value)) sel.value = quickSel.value;
-        toggleCustomDeviceWrap();
-      };
+      quickSel.onchange = () => syncDeviceSelection("quick");
     }
   }
   if (!sel.dataset.bound) {
     sel.dataset.bound = "1";
-    sel.onchange = () => {
-      sel.dataset.userSelected = "1";
-      if (quickSel && [...quickSel.options].some((o) => o.value === sel.value)) quickSel.value = sel.value;
-      toggleCustomDeviceWrap();
+    sel.onchange = () => syncDeviceSelection("console");
+  }
+  bindCustomDeviceInputs();
+  toggleCustomDeviceWrap();
+}
+
+function bindCustomDeviceInputs() {
+  const pairs = [
+    ["device-custom-width", "ov-mobile-custom-width"],
+    ["device-custom-height", "ov-mobile-custom-height"],
+  ];
+  pairs.forEach(([a, b]) => {
+    const ea = document.getElementById(a);
+    const eb = document.getElementById(b);
+    if (!ea || !eb || ea.dataset.synced) return;
+    ea.dataset.synced = "1";
+    eb.dataset.synced = "1";
+    const sync = (src, dst) => () => {
+      dst.value = src.value;
+      const sel = document.getElementById("device-select");
+      if (sel) sel.dataset.userSelected = "1";
+      updateMobilePreviewViewport();
+    };
+    ea.addEventListener("input", sync(ea, eb));
+    eb.addEventListener("input", sync(eb, ea));
+  });
+}
+
+function syncDeviceSelection(source) {
+  const sel = document.getElementById("device-select");
+  const quickSel = document.getElementById("ov-mobile-device");
+  const value = source === "quick" ? (quickSel && quickSel.value) : (sel && sel.value);
+  if (!value) return;
+  if (sel && [...sel.options].some((o) => o.value === value)) sel.value = value;
+  if (quickSel && [...quickSel.options].some((o) => o.value === value)) quickSel.value = value;
+  if (sel) sel.dataset.userSelected = "1";
+  toggleCustomDeviceWrap();
+  const quickCustom = document.getElementById("ov-mobile-custom-wrap");
+  if (quickCustom) {
+    const custom = value === "builtin-custom";
+    quickCustom.classList.toggle("hidden", !custom);
+    quickCustom.classList.toggle("grid", custom);
+  }
+  updateMobilePreviewViewport();
+}
+
+function selectedPreviewDevice() {
+  const sel = document.getElementById("device-select");
+  if (!sel) return null;
+  if (sel.value === "builtin-custom") {
+    const width = Number((document.getElementById("device-custom-width") || {}).value);
+    const height = Number((document.getElementById("device-custom-height") || {}).value);
+    if (!width || !height || width < 200 || width > 2000 || height < 200 || height > 3000) return null;
+    return { name: "Custom", width, height };
+  }
+  const opt = sel.selectedOptions && sel.selectedOptions[0];
+  if (opt && Number(opt.dataset.width) && Number(opt.dataset.height)) {
+    return {
+      name: String(opt.textContent || "").split("·")[0].trim(),
+      width: Number(opt.dataset.width),
+      height: Number(opt.dataset.height),
     };
   }
-  toggleCustomDeviceWrap();
+  return null;
+}
+
+function updateMobilePreviewViewport(device) {
+  let next = null;
+  if (device && Number(device.width) && Number(device.height)) {
+    const width = Number(device.width);
+    const height = Number(device.height);
+    if (width >= 200 && width <= 2000 && height >= 200 && height <= 3000) {
+      next = { name: device.name || "Custom", width, height };
+    }
+  } else {
+    next = selectedPreviewDevice();
+  }
+  if (next) S.previewDevice = next;
+  if (typeof renderMobilePreview === "function") renderMobilePreview();
 }
 
 const QUICK_MODES = {
@@ -4037,6 +4292,7 @@ function openFullOptions(url, context, product) {
     if (quickDev && consoleDev && quickDev.value && [...consoleDev.options].some((o) => o.value === quickDev.value)) {
       consoleDev.value = quickDev.value;
     }
+    syncDeviceSelection("console");
   }
   const urlField = document.getElementById("url");
   if (urlField && url) urlField.value = url;
@@ -5278,7 +5534,7 @@ async function renderSection(kind) {
       <td class="px-4 py-3 text-[12px] text-slate-400">${esc(c.category)}</td>
       <td class="px-4 py-3 text-[13px] text-slate-200">${esc(c.title)}</td>
       <td class="px-4 py-3">${statusBadge(c.status, c.healed)}</td>
-      <td class="px-4 py-3 text-[11px] text-slate-500">${esc((c.target_locator || "—").slice(0, 40))}</td>
+      <td class="px-4 py-3 text-[11px] text-slate-500" title="${esc(c.target_locator || "")}">${esc(locatorDisplay(c).slice(0, 40))}</td>
     </tr>`);
     body.innerHTML = sectionTable(["ID", "Pri", "Category", "Case", "Status", "Locator"], rows, "No cases in the latest plan.");
     body.querySelectorAll("[data-case-open]").forEach((tr) => tr.onclick = () => openCase(latest.id, tr.dataset.caseOpen));
@@ -5296,7 +5552,7 @@ async function renderSection(kind) {
       <td class="px-4 py-3 font-mono text-[10px] text-rose-400">${esc(c.priority)}</td>
       <td class="px-4 py-3 text-[13px] text-slate-200">${esc(c.title)}</td>
       <td class="px-4 py-3 text-[12px] text-slate-500">${esc((c.actual_result || "").slice(0, 140))}</td>
-      <td class="px-4 py-3 text-[11px] text-slate-600">${esc((c.target_locator || "—").slice(0, 30))}</td>
+      <td class="px-4 py-3 text-[11px] text-slate-600" title="${esc(c.target_locator || "")}">${esc(locatorDisplay(c).slice(0, 30))}</td>
     </tr>`);
     body.innerHTML = sectionTable(["Done", "Pri", "Issue", "Evidence", "Locator"], rows, "No failed cases — nothing to triage.");
     body.querySelectorAll("[data-todo]").forEach((tr) => tr.onclick = () => openCase(latest.id, tr.dataset.todo));

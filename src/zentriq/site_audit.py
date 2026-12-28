@@ -76,7 +76,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-title",
             category="seo",
             status="fail",
-            title="Page title is present",
+            title="Page title",
             detail="The document has no <title>.",
             fix="Add a descriptive, unique <title> of 15–60 characters.",
         )
@@ -86,7 +86,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-title",
             category="seo",
             status="warn",
-            title="Page title is present but length is outside the recommended range",
+            title="Page title",
             detail=f"Title is {len(title)} characters; aim for 15–60.",
             evidence=title,
             fix="Tighten or expand the title to 15–60 characters.",
@@ -97,7 +97,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-title",
             category="seo",
             status="pass",
-            title="Page title is present and well sized",
+            title="Page title",
             detail=f"Title is {len(title)} characters.",
             evidence=title,
         )
@@ -109,7 +109,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-description",
             category="seo",
             status="warn",
-            title="Meta description is present",
+            title="Meta description",
             detail="The document has no meta description.",
             fix="Add a meta description of 50–160 characters.",
         )
@@ -119,7 +119,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-description",
             category="seo",
             status="warn",
-            title="Meta description is present but length is outside the recommended range",
+            title="Meta description",
             detail=f"Description is {len(description)} characters; aim for 50–160.",
             evidence=description,
             fix="Rewrite the meta description to 50–160 characters.",
@@ -130,7 +130,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-description",
             category="seo",
             status="pass",
-            title="Meta description is present and well sized",
+            title="Meta description",
             detail=f"Description is {len(description)} characters.",
             evidence=description,
         )
@@ -142,7 +142,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-canonical",
             category="seo",
             status="pass",
-            title="Canonical URL is declared",
+            title="Canonical URL",
             detail="A canonical link element is present.",
             evidence=canonical,
         )
@@ -152,7 +152,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-canonical",
             category="seo",
             status="warn",
-            title="Canonical URL is declared",
+            title="Canonical URL",
             detail="No <link rel=\"canonical\"> found.",
             fix="Add a canonical URL for the page.",
         )
@@ -164,7 +164,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-indexable",
             category="seo",
             status="warn",
-            title="Page is indexable",
+            title="Search indexing",
             detail="Meta robots contains noindex.",
             evidence=robots,
             fix="Remove noindex if this page should appear in search.",
@@ -175,7 +175,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-indexable",
             category="seo",
             status="pass",
-            title="Page is indexable",
+            title="Search indexing",
             detail="No noindex directive was found.",
         )
 
@@ -187,7 +187,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-open-graph",
             category="seo",
             status="pass",
-            title="Open Graph metadata is present",
+            title="Open Graph metadata",
             detail="og:title and/or og:description found.",
             evidence=" / ".join(x for x in (og_title, og_description) if x),
         )
@@ -197,7 +197,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="seo-open-graph",
             category="seo",
             status="warn",
-            title="Open Graph metadata is present",
+            title="Open Graph metadata",
             detail="No og:title or og:description found.",
             fix="Add og:title and og:description for link previews.",
         )
@@ -210,7 +210,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-lang",
             category="accessibility",
             status="pass",
-            title="Document language is declared",
+            title="Document language",
             detail=f"html lang is '{lang}'.",
             evidence=lang,
         )
@@ -220,7 +220,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-lang",
             category="accessibility",
             status="warn",
-            title="Document language is declared",
+            title="Document language",
             detail="The <html> element has no lang attribute.",
             fix="Set lang on the html element.",
         )
@@ -232,7 +232,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-h1",
             category="accessibility",
             status="pass",
-            title="Page has one H1 heading",
+            title="H1 heading structure",
             detail="Exactly one H1 was found.",
         )
     elif h1_count == 0:
@@ -241,7 +241,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-h1",
             category="accessibility",
             status="fail",
-            title="Page has one H1 heading",
+            title="H1 heading structure",
             detail="No H1 heading was found.",
             fix="Promote the primary page heading to H1.",
         )
@@ -251,7 +251,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-h1",
             category="accessibility",
             status="warn",
-            title="Page has one H1 heading",
+            title="H1 heading structure",
             detail=f"{h1_count} H1 headings were found.",
             evidence=", ".join(snapshot.get("h1_texts") or []),
             fix="Keep one H1 and demote the rest.",
@@ -264,7 +264,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-control-names",
             category="accessibility",
             status="pass",
-            title="Interactive controls have accessible names",
+            title="Accessible names on controls",
             detail="No unnamed controls were found.",
         )
     else:
@@ -273,7 +273,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-control-names",
             category="accessibility",
             status="fail",
-            title="Interactive controls have accessible names",
+            title="Accessible names on controls",
             detail=f"{unnamed} interactive controls have no accessible name.",
             evidence=", ".join(a11y.get("unnamed_samples") or []),
             fix="Add a visible label, aria-label or accessible text to each control.",
@@ -287,7 +287,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-img-alt",
             category="accessibility",
             status="info",
-            title="Images have alternative text",
+            title="Image alternative text",
             detail="No images were found on the page.",
         )
     elif missing_alt == 0:
@@ -296,7 +296,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-img-alt",
             category="accessibility",
             status="pass",
-            title="Images have alternative text",
+            title="Image alternative text",
             detail=f"All {images} images have an alt attribute.",
         )
     else:
@@ -305,7 +305,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-img-alt",
             category="accessibility",
             status="fail",
-            title="Images have alternative text",
+            title="Image alternative text",
             detail=f"{missing_alt} of {images} images are missing alt.",
             fix="Add alt text to informative images; use alt=\"\" for decorative ones.",
         )
@@ -316,7 +316,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-viewport",
             category="accessibility",
             status="pass",
-            title="Viewport meta is declared",
+            title="Viewport meta",
             detail="Responsive viewport meta is present.",
         )
     else:
@@ -325,7 +325,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-viewport",
             category="accessibility",
             status="fail",
-            title="Viewport meta is declared",
+            title="Viewport meta",
             detail="No viewport meta tag found.",
             fix="Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.",
         )
@@ -336,7 +336,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-skip-link",
             category="accessibility",
             status="pass",
-            title="Skip link is available",
+            title="Skip link",
             detail="An in-page anchor link is present.",
         )
     else:
@@ -345,7 +345,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="a11y-skip-link",
             category="accessibility",
             status="warn",
-            title="Skip link is available",
+            title="Skip link",
             detail="No skip link was detected.",
             fix="Add a skip-to-content link before the navigation.",
         )
@@ -367,7 +367,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-ttfb",
             category="performance",
             status="pass",
-            title="Time to first byte is within budget",
+            title="Time to first byte",
             detail=f"TTFB {ttfb:.0f}ms (budget 800ms).",
             evidence=f"{ttfb:.0f}ms",
         )
@@ -377,7 +377,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-ttfb",
             category="performance",
             status="warn",
-            title="Time to first byte is above budget",
+            title="Time to first byte",
             detail=f"TTFB {ttfb:.0f}ms (budget 800ms).",
             evidence=f"{ttfb:.0f}ms",
             fix="Speed up server response or cache the origin.",
@@ -388,7 +388,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-ttfb",
             category="performance",
             status="fail",
-            title="Time to first byte is above budget",
+            title="Time to first byte",
             detail=f"TTFB {ttfb:.0f}ms (budget 800ms).",
             evidence=f"{ttfb:.0f}ms",
             fix="Investigate origin latency and caching.",
@@ -411,7 +411,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-load",
             category="performance",
             status=status,
-            title="Page load duration is within budget" if status == "pass" else "Page load duration is above budget",
+            title="Page load duration",
             detail=f"Captured load time {load_ms:.0f}ms (budget 3000ms).",
             evidence=f"{load_ms:.0f}ms",
             fix="Reduce blocking resources, image weight or server latency." if status != "pass" else "",
@@ -434,7 +434,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-lcp",
             category="performance",
             status=status,
-            title="Largest Contentful Paint is within budget" if status == "pass" else "Largest Contentful Paint is above budget",
+            title="Largest Contentful Paint",
             detail=f"LCP {lcp:.0f}ms (good ≤2500ms).",
             evidence=f"{lcp:.0f}ms",
             fix="Optimise the hero image/fonts and server response." if status != "pass" else "",
@@ -457,7 +457,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-cls",
             category="performance",
             status=status,
-            title="Cumulative Layout Shift is within budget" if status == "pass" else "Cumulative Layout Shift is above budget",
+            title="Cumulative Layout Shift",
             detail=f"CLS {cls:.3f} (good ≤0.1).",
             evidence=f"{cls:.3f}",
             fix="Reserve dimensions for images, ads and injected content." if status != "pass" else "",
@@ -481,7 +481,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="perf-weight",
             category="performance",
             status=status,
-            title="Page transfer weight is within budget" if status == "pass" else "Page transfer weight is above budget",
+            title="Page transfer weight",
             detail=f"{mb:.2f} MB across {_int(perf.get('resource_count'))} resources (budget 2 MB).",
             evidence=f"{mb:.2f} MB",
             fix="Compress images, defer non-critical JS and split bundles." if status != "pass" else "",
@@ -494,7 +494,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="sec-https",
             category="security",
             status="pass",
-            title="Page is served over HTTPS",
+            title="HTTPS delivery",
             detail="The final document URL uses HTTPS.",
             evidence=url,
         )
@@ -504,7 +504,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="sec-https",
             category="security",
             status="fail",
-            title="Page is served over HTTPS",
+            title="HTTPS delivery",
             detail="The final document URL uses plain HTTP.",
             evidence=url,
             fix="Serve the site over HTTPS and redirect HTTP to HTTPS.",
@@ -524,17 +524,17 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="sec-mixed-content",
             category="security",
             status="info",
-            title="No mixed content",
+            title="Mixed content",
             detail="Resource protocols were not captured.",
         )
     else:
         is_https = bool(snapshot.get("https", url.startswith("https://")))
         header_checks = [
-            ("strict-transport-security", "sec-hsts", "HSTS header is present", "warn", "Add Strict-Transport-Security on HTTPS responses.", True),
-            ("content-security-policy", "sec-csp", "Content-Security-Policy is present", "warn", "Add a Content-Security-Policy header.", False),
-            ("x-content-type-options", "sec-nosniff", "X-Content-Type-Options is nosniff", "warn", "Send X-Content-Type-Options: nosniff.", False),
-            ("referrer-policy", "sec-referrer", "Referrer-Policy is present", "warn", "Set a Referrer-Policy header.", False),
-            ("permissions-policy", "sec-permissions", "Permissions-Policy is present", "info", "Restrict browser capabilities with Permissions-Policy.", False),
+            ("strict-transport-security", "sec-hsts", "Strict-Transport-Security header", "warn", "Add Strict-Transport-Security on HTTPS responses.", True),
+            ("content-security-policy", "sec-csp", "Content-Security-Policy header", "warn", "Add a Content-Security-Policy header.", False),
+            ("x-content-type-options", "sec-nosniff", "X-Content-Type-Options header", "warn", "Send X-Content-Type-Options: nosniff.", False),
+            ("referrer-policy", "sec-referrer", "Referrer-Policy header", "warn", "Set a Referrer-Policy header.", False),
+            ("permissions-policy", "sec-permissions", "Permissions-Policy header", "info", "Restrict browser capabilities with Permissions-Policy.", False),
         ]
         for header, cid, title_text, missing_status, fix, https_only in header_checks:
             value = headers.get(header, "").strip()
@@ -577,7 +577,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
                 check_id="sec-clickjacking",
                 category="security",
                 status="pass",
-                title="Clickjacking protection is configured",
+                title="Clickjacking protection",
                 detail="X-Frame-Options or CSP frame-ancestors is present.",
                 evidence=xfo or "CSP frame-ancestors",
             )
@@ -587,7 +587,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
                 check_id="sec-clickjacking",
                 category="security",
                 status="warn",
-                title="Clickjacking protection is configured",
+                title="Clickjacking protection",
                 detail="Neither X-Frame-Options nor CSP frame-ancestors was found.",
                 fix="Send X-Frame-Options: DENY or CSP frame-ancestors 'none'.",
             )
@@ -599,7 +599,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
                 check_id="sec-mixed-content",
                 category="security",
                 status="fail",
-                title="No mixed content",
+                title="Mixed content",
                 detail=f"{len(mixed)} HTTP subresources were requested on an HTTPS page.",
                 evidence=", ".join(mixed[:5]),
                 fix="Serve every subresource over HTTPS.",
@@ -610,7 +610,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
                 check_id="sec-mixed-content",
                 category="security",
                 status="pass",
-                title="No mixed content",
+                title="Mixed content",
                 detail="No HTTP subresources were detected on the page.",
             )
 
@@ -621,7 +621,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="sec-noopener",
             category="security",
             status="warn",
-            title="External links use rel=noopener",
+            title="External links rel=noopener",
             detail=f"{unsafe_blank} target=_blank links have no noopener/noreferrer.",
             fix="Add rel=\"noopener noreferrer\" to target=_blank links.",
         )
@@ -631,7 +631,7 @@ def build_site_audit(snapshot: dict[str, Any]) -> SiteAudit:
             check_id="sec-noopener",
             category="security",
             status="pass",
-            title="External links use rel=noopener",
+            title="External links rel=noopener",
             detail="No unsafe target=_blank links were found.",
         )
 

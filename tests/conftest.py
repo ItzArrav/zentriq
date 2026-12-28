@@ -1,6 +1,35 @@
 from __future__ import annotations
 
-import pytest
+import os
+import socket
+import tempfile
+from urllib.parse import quote, urlparse
+
+# Configure an isolated test database BEFORE any zentriq module is imported
+# (zentriq.db builds its async engine at import time). A hard name guard keeps
+# a mistyped override from ever touching the development or production DB.
+_test_database_url = os.environ.get("ZENTRIQ_TEST_DATABASE_URL")
+if not _test_database_url:
+    try:
+        with socket.create_connection(("db", 5432), timeout=0.3):
+            _db_host = "db"
+    except OSError:
+        _db_host = "localhost"
+    _password = quote(os.environ.get("POSTGRES_PASSWORD", "zentriq"), safe="")
+    _test_database_url = f"postgresql+asyncpg://zentriq:{_password}@{_db_host}:5432/zentriq_test"
+_db_name = urlparse(_test_database_url).path.lstrip("/")
+if "test" not in _db_name or _db_name == "zentriq":
+    raise RuntimeError("Refusing to run tests against a non-test database")
+os.environ["DATABASE_URL"] = _test_database_url
+os.environ["ZENTRIQ_ADMIN_TOKEN"] = "test-admin-token"
+os.environ["ZENTRIQ_RATE_LIMIT_PER_MINUTE"] = "100000"
+os.environ["ZENTRIQ_RATE_LIMIT_RUNS_PER_MINUTE"] = "100000"
+os.environ["ZENTRIQ_RATE_LIMIT_MCP_PER_MINUTE"] = "100000"
+os.environ["ZENTRIQ_TRUST_PROXY_HEADERS"] = "true"
+os.environ["ZENTRIQ_UNLIMITED_EMAILS"] = ""
+os.environ.setdefault("ZENTRIQ_DATA_DIR", tempfile.mkdtemp(prefix="zentriq-api-test-"))
+
+import pytest  # noqa: E402
 
 
 @pytest.fixture()
