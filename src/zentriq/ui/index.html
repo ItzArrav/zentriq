@@ -43,7 +43,7 @@ try {
   html.light a:focus-visible, html.light button:focus-visible, html.light input:focus-visible,
   html.light select:focus-visible, html.light textarea:focus-visible { outline-color: #3f6212; }
   /* ---------- declutter pass ---------- */
-  .nav-group-label { padding: 20px 10px 6px; font-size: 11px; font-weight: 400; color: #7C7C82; }
+  .nav-group-label { padding: 24px 10px 8px; font-size: 11px; font-weight: 400; color: #7C7C82; }
   .nav-item { padding: 8px 10px; font-size: 13px; gap: 10px; }
   #view-console > aside.order-3 { display: none !important; }
   @media (min-width: 1024px) {
@@ -227,7 +227,7 @@ try {
   .step-list { display: flex; flex-direction: column; gap: 6px; max-height: 62vh; overflow-y: auto; padding-right: 2px; }
   .step-row {
     display: grid; grid-template-columns: 28px 10px minmax(0, 1fr) auto; gap: 9px;
-    align-items: center; width: 100%; text-align: left; padding: 9px 10px;
+    align-items: center; width: 100%; text-align: left; padding: 8px 12px;
     border: 1px solid var(--zq-line); border-radius: 6px; background: var(--zq-panel-2);
     color: var(--zq-text); transition: border-color .15s ease, background .15s ease;
   }
@@ -309,7 +309,7 @@ try {
   .drawer-tab[data-active="true"] { border-color: var(--zq-accent); background: var(--zq-accent-soft); color: var(--zq-accent); }
   .drawer-empty { padding: 18px 8px; text-align: center; font-size: 11.5px; color: var(--zq-muted); }
   .drawer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-  .drawer-panel { border: 1px solid var(--zq-line); border-radius: 5px; padding: 9px; background: var(--zq-panel-2); }
+  .drawer-panel { border: 1px solid var(--zq-line); border-radius: 8px; padding: 8px; background: var(--zq-panel-2); }
   .drawer-panel h4 { margin: 0 0 5px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; font-weight: 500; color: var(--zq-faint); }
   .drawer-row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--zq-line); font-size: 10px; line-height: 1.45; color: var(--zq-muted); }
   .drawer-row:last-child { border-bottom: 0; }
@@ -580,7 +580,7 @@ try {
   #audit-panel .prod-tab, #audit-panel .starter-chip { border-radius: 6px !important; font-size: 12px !important; padding: 5px 9px !important; }
   #audit-panel .prod-tab { border-color: var(--zq-line); color: var(--zq-muted); }
   #audit-panel .prod-tab[class*="accent"] { background: var(--zq-panel-2) !important; border-color: color-mix(in srgb, var(--zq-text) 18%, var(--zq-line)) !important; color: var(--zq-text) !important; }
-  #results .filter { padding: 5px 9px !important; border-radius: 6px !important; border-color: var(--zq-line) !important; background: transparent !important; color: var(--zq-muted) !important; font-size: 12px !important; }
+  #results .filter { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 9px !important; border-radius: 6px !important; border-color: var(--zq-line) !important; background: transparent !important; color: var(--zq-muted) !important; font-size: 12px !important; }
   #results .filter:hover { color: var(--zq-text) !important; }
   #results .filter.active { background: var(--zq-panel-2) !important; color: var(--zq-text) !important; box-shadow: inset 0 0 0 1px var(--zq-line); }
   #results .dl { display: inline-flex; align-items: center; height: 32px; padding: 0 12px !important; border: 1px solid var(--zq-line) !important; border-radius: 6px !important; background: transparent !important; color: var(--zq-text) !important; font-size: 12px !important; line-height: 16px !important; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -800,7 +800,7 @@ try {
       <button type="button" data-url="https://example.com" class="quick-chip ov-sample-chip">Example Domain</button>
       <button type="button" data-url="https://books.toscrape.com" class="quick-chip ov-sample-chip">Books to Scrape</button>
       <input id="quick-context" placeholder="Optional context or acceptance criteria" class="ov-context-input" aria-label="Optional audit context" />
-      <button type="button" id="ov-full-options" class="ov-text-btn" title="Open the full audit form with sign-in, crawl depth, max cases and existing tests">All options →</button>
+      <button type="button" id="ov-full-options" class="ov-text-btn" title="Open the full audit form with sign-in, crawl depth, max cases and existing tests">All options</button>
     </div>
   </form>
 
@@ -865,7 +865,7 @@ try {
     </div>
     <div class="ov-runs-foot">
       <span id="ov-runs-count">—</span>
-      <button type="button" data-view="console" class="ov-link-btn">Open Results →</button>
+      <button type="button" data-view="console" class="ov-link-btn">Open Results</button>
     </div>
   </section>
 
@@ -1142,7 +1142,7 @@ try {
           <select id="priority-filter" class="bg-ink border border-line rounded-md px-2 py-1 text-[11px] text-slate-300">
             <option value="ALL">P0–P3</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option>
           </select>
-          <input id="search" placeholder="Search steps…" class="w-28 bg-ink border border-line rounded-md px-2 py-1 text-[11px]" />
+          <input id="search" placeholder="Search steps" class="w-28 bg-ink border border-line rounded-md px-2 py-1 text-[11px]" />
         </div>
       </div>
       <div id="run-delta" class="hidden px-4 pt-3 text-[11.5px] text-slate-500" role="status"></div>

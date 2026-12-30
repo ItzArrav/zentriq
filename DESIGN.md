@@ -53,3 +53,6 @@ Sentence case everywhere; no tracked capitals. Numbers use tabular figures.
 - Mono is the lab-report material of this product, so run metadata stays in
   Geist Mono (not a generic tracked-capital eyebrow).
 - The em dash in `<title>Zentriq — …</title>` is the brand lockup.
+- Mono meta joins fields with middle dots (`TC-001 · P0 · 1.9s`) and service
+  lists are numbered `01–08`: both are the lab-report material of the product,
+  kept consistent everywhere rather than mixed with commas elsewhere.
