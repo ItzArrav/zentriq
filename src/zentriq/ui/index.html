@@ -173,7 +173,7 @@ try {
   html[data-boot="pending"] #palette-open { visibility: hidden !important; }
   #boot-splash { display: none; }
   html[data-boot="pending"] #boot-splash { display: grid; }
-  .status-badge { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.35; }
+  .status-badge { display: inline-flex; flex-direction: row; align-items: baseline; gap: 6px; line-height: 1.35; }
   .status-badge > span { display: block; }
   .phase { color: #6f6f68; transition: color .12s ease; }
   .phase[data-state="active"] { color: #E4F87A; }
@@ -358,7 +358,7 @@ try {
   body { -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; overflow-x: clip; }
 
   /* ---------- test runs dashboard (overview) ---------- */
-  .ov-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--zq-warn) 30%, var(--zq-line)); border-radius: 12px; background: color-mix(in srgb, var(--zq-warn) 7%, var(--zq-panel)); }
+  .ov-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 16px; border: 1px solid var(--zq-line); border-radius: 12px; background: var(--zq-panel); }
   .ov-alert-lamp { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 1px; background: var(--zq-warn); }
   .ov-alert-copy { min-width: 0; flex: 1 1 260px; }
   .ov-alert strong { display: block; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--zq-text); }
@@ -393,6 +393,8 @@ try {
   .ov-run-input:focus { outline: none; border-color: color-mix(in srgb, var(--zq-accent) 60%, var(--zq-line)); }
   .ov-run-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--zq-accent); color: #111110; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1); }
   .ov-run-btn:hover { background: #D8EF5F; }
+  html:not(.light) .ov-run-btn { background: #EDEDF0; }
+  html:not(.light) .ov-run-btn:hover { background: #FFFFFF; }
   .ov-run-btn:active { transform: scale(.98); }
   .ov-run-btn svg { width: 16px; height: 16px; }
   html.light .ov-run-btn { color: #ffffff; }
@@ -594,6 +596,8 @@ try {
   .assess-note { margin-top: 0; border: 0; border-top: 1px solid var(--zq-line); border-radius: 0; padding: 11px 0; background: transparent; }
   .assess-note[data-tone="fail"] { border-top-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
   .assess-note[data-tone="pass"] { border-top-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
+  .assessment-summary, .assess-plain span { text-wrap: pretty; }
+  .shot-card img, .phone-screen img { outline: 1px solid color-mix(in srgb, var(--zq-text) 12%, transparent); outline-offset: -1px; }
   html.light .ov-run-input, html.light .ov-context-input, html.light .ov-run-search { background: #f7f7f5; }
   /* Sticky header is fully opaque and anchor scrolling clears it. */
   html { scroll-padding-top: 56px; }
@@ -606,9 +610,11 @@ try {
   .gate-btn:hover { border-color: color-mix(in srgb, var(--zq-text) 35%, var(--zq-line)); }
   .gate-btn-primary { background: var(--zq-accent); border-color: var(--zq-accent); color: #171717; font-weight: 600; }
   .gate-btn-primary:hover { border-color: var(--zq-accent); filter: brightness(1.05); }
+  html:not(.light) .gate-btn-primary { background: #EDEDF0; border-color: #EDEDF0; color: #171717; }
   html.light .gate-btn-primary { color: #fff; }
-  #demo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 20px 0; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--zq-accent) 45%, var(--zq-line)); border-radius: 8px; background: var(--zq-accent-soft); font-size: 12px; color: var(--zq-text); }
-  #demo-banner a { color: var(--zq-accent); text-decoration: underline; text-underline-offset: 2px; }
+  #demo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 20px 0; padding: 10px 14px; border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel); font-size: 12px; color: var(--zq-text); }
+  #demo-banner a { color: var(--zq-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--zq-faint); }
+  #demo-banner a:hover { text-decoration-color: var(--zq-text); }
   #demo-banner.hidden { display: none !important; }
   .palette-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 6px; font-size: 13px; color: var(--zq-text); text-align: left; }
   .palette-item:hover, .palette-item:focus-visible { background: var(--zq-panel); }
