@@ -78,6 +78,7 @@ try {
   .assess-pair div:last-child { margin-top: 4px; font-size: 11.5px; line-height: 1.55; }
   .assess-note { margin-top: 0; border: 0; border-top: 1px solid var(--zq-line); border-radius: 0; padding: 11px 0; background: transparent; font-size: 11.5px; line-height: 1.55; }
   .assess-note[data-tone="fail"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
+  .assess-pair[data-tone="fail"] { border-color: var(--zq-line); }
   .assess-note[data-tone="pass"] { background: transparent; border-top-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
   .assess-next { margin-top: 0; border-left: 0; border-top: 1px solid var(--zq-line); padding: 11px 0 0; font-size: 11.5px; line-height: 1.55; }
   .assess-run { margin-top: 12px; gap: 6px 14px; font-family: var(--ss-mono, ui-monospace); font-size: 10px; }
@@ -230,7 +231,7 @@ try {
     border: 1px solid var(--zq-line); border-radius: 6px; background: var(--zq-panel-2);
     color: var(--zq-text); transition: border-color .15s ease, background .15s ease;
   }
-  .step-row:hover { border-color: color-mix(in srgb, var(--zq-accent) 55%, var(--zq-line)); }
+  .step-row:hover { border-color: color-mix(in srgb, var(--zq-text) 35%, var(--zq-line)); }
   .step-row[data-selected="true"] { border-color: var(--zq-accent); background: var(--zq-accent-soft); box-shadow: inset 2px 0 0 var(--zq-accent); }
   .step-row[data-status="RUNNING"] { border-color: color-mix(in srgb, var(--zq-accent) 70%, var(--zq-line)); }
   .step-index { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
@@ -286,7 +287,7 @@ try {
   .pr-http th, .pr-http td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--zq-line); color: var(--zq-muted); }
   .pr-http th { color: var(--zq-faint); font-weight: 500; }
   .mobile-preview { border: 1px solid var(--zq-line); border-radius: 8px; background: var(--zq-panel-2); padding: 12px; }
-  .phone-shell { position: relative; width: 208px; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 34px; background: #151515; border: 1px solid #303030; box-shadow: 0 18px 34px -20px rgba(0,0,0,.7); }
+  .phone-shell { position: relative; width: 208px; max-width: 100%; margin: 0 auto; padding: 8px; border-radius: 34px; background: #151515; border: 1px solid #2A2A2A; box-shadow: 0 12px 28px -18px rgba(0,0,0,.55); }
   .phone-shell[data-form="tablet"] { width: 280px; padding: 7px; border-radius: 18px; }
   .phone-notch { position: absolute; left: 50%; top: 12px; width: 58px; height: 6px; transform: translateX(-50%); border-radius: 999px; background: #050505; z-index: 2; }
   .phone-shell[data-form="tablet"] .phone-notch { display: none; }
@@ -344,15 +345,17 @@ try {
   @media (max-width: 640px) {
     .assess-grid, .pr-grid { grid-template-columns: 1fr; }
     .step-row { grid-template-columns: 24px 9px minmax(0, 1fr); }
-    .step-side { grid-column: 3; flex-direction: row; align-items: center; justify-content: flex-start; }
+    .step-side { grid-column: 3; flex-direction: row; align-items: baseline; justify-content: flex-start; }
+    .step-side .status-badge { flex-direction: row; align-items: baseline; gap: 6px; }
+    .step-time { margin-left: auto; }
     .step-list { max-height: none; }
     .drawer-body { max-height: none; }
     .log-line { grid-template-columns: 58px minmax(0, 1fr); }
     .log-line time { display: none; }
   }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }
+  body { -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; overflow-x: clip; }
 
   /* ---------- test runs dashboard (overview) ---------- */
   .ov-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--zq-warn) 30%, var(--zq-line)); border-radius: 12px; background: color-mix(in srgb, var(--zq-warn) 7%, var(--zq-panel)); }
@@ -583,6 +586,14 @@ try {
   .step-row[data-selected="true"] { background: color-mix(in srgb, var(--zq-panel-2) 90%, var(--zq-text) 8%); border-color: color-mix(in srgb, var(--zq-text) 20%, var(--zq-line)); box-shadow: inset 2px 0 0 var(--zq-text); }
   .drawer-tab { padding: 5px 9px; border-radius: 6px; font-size: 12px; line-height: 16px; }
   .drawer-tab[data-active="true"] { border-color: color-mix(in srgb, var(--zq-text) 20%, var(--zq-line)); background: var(--zq-panel-2); color: var(--zq-text); }
+  .assess-note[data-tone="fail"], .assess-note[data-tone="pass"] { background: transparent; }
+  .assess-pair[data-tone="fail"] { border-color: var(--zq-line); }
+  /* Late overrides: the base assessment rules below the declutter pass would otherwise re-box these. */
+  .assess-pair { border: 0; border-radius: 0; padding: 10px 0; background: transparent; }
+  .assess-pair + .assess-pair { border-left: 1px solid var(--zq-line); padding-left: 14px; }
+  .assess-note { margin-top: 0; border: 0; border-top: 1px solid var(--zq-line); border-radius: 0; padding: 11px 0; background: transparent; }
+  .assess-note[data-tone="fail"] { border-top-color: color-mix(in srgb, var(--zq-fail) 40%, var(--zq-line)); }
+  .assess-note[data-tone="pass"] { border-top-color: color-mix(in srgb, var(--zq-pass) 40%, var(--zq-line)); }
   html.light .ov-run-input, html.light .ov-context-input, html.light .ov-run-search { background: #f7f7f5; }
   /* Sticky header is fully opaque and anchor scrolling clears it. */
   html { scroll-padding-top: 56px; }

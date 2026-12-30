@@ -296,9 +296,11 @@ _HEAD = """<!doctype html>
 <link rel="preload" href="/static/fonts/or3nQ6H-1_WfwkMZI_qYFrcdmg.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/site.css" />
 <style>
-  html { color-scheme: light; }
-  .eyebrow { font-family: "Geist Mono", monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #737373; }
-  .mark { background: linear-gradient(#E4F87A, #E4F87A) no-repeat 0 52% / 100% .82em; padding: 0 .18em; margin: 0 -.18em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  html { color-scheme: light; overflow-x: clip; }
+  body { overflow-x: clip; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+  .eyebrow { font-size: 12px; font-weight: 500; color: #525252; }
+  .mark { color: inherit; }
   a.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #D4D4D4; }
   a.link:hover { text-decoration-color: #171717; }
   ::selection { background: #E4F87A; color: #171717; }
@@ -317,35 +319,35 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
   <div class="group relative">
     <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">
       Product
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[660px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[660px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-[1fr_1fr] gap-8">
         <div>
           <div class="eyebrow mb-2">Platform</div>
           <div class="space-y-1">
             <a href="/services/web-app-audits" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Web testing</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Crawl a web app and execute a P0–P3 matrix</span></span>
     </a>
             <a href="/services/test-design" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Test design</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Risk-based cases grounded in the live DOM</span></span>
     </a>
             <a href="/services/accessibility-responsive" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Accessibility</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Names, headings and 390px reflow</span></span>
     </a>
             <a href="/services/runtime-telemetry" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Telemetry & triage</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Console, page and 4xx/5xx signals</span></span>
     </a>
             <a href="/services/ci-cd" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6"/><path d="M15 6h3v3"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6"/><path d="M15 6h3v3"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">PR & CI testing</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Generated pytest suite and merge gate</span></span>
     </a>
             <a href="/services/mcp" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 7h16v10H4z"/><path d="M8 12l2 2 3-4 2 2"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M8 12l2 2 3-4 2 2"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">MCP</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Run audits from Cursor, Claude or OpenCode</span></span>
     </a>
           </div>
@@ -354,19 +356,19 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
           <div class="eyebrow mb-2">Explore</div>
           <div class="space-y-1">
             <a href="/services" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">All services</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Eight services on one pipeline</span></span>
     </a>
             <a href="/compare" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M8 4v16M16 4v16M4 9h4M16 15h4"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M8 4v16M16 4v16M4 9h4M16 15h4"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Compare</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">vs scripted suites, manual QA, hosted AI QA</span></span>
     </a>
             <a href="/services/reporting" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19h14"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19h14"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Deliverables</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Workbook, suite, CI workflow, evidence</span></span>
     </a>
             <a href="/services/defect-memory" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Defect memory</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Past failures become coverage</span></span>
     </a>
           </div>
@@ -381,24 +383,24 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
   <div class="group relative">
     <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">
       Solutions
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-2 gap-x-8 gap-y-1">
         <a href="/services/web-app-audits" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M5 15c-1 3 0 4 0 4s2 0 4-1"/><path d="M14 4c4 1 6 3 6 7 0 5-6 9-6 9l-5-5s4-6 9-6"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M5 15c-1 3 0 4 0 4s2 0 4-1"/><path d="M14 4c4 1 6 3 6 7 0 5-6 9-6 9l-5-5s4-6 9-6"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Indie SaaS</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">A repeatable pre-release audit</span></span>
     </a>
         <a href="/services/reporting" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5M4 21h16"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5M4 21h16"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Agencies</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Client-ready workbook and code</span></span>
     </a>
         <a href="/services/test-design" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M18 20c0-2.2-.9-4.2-2.3-5.6"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M18 20c0-2.2-.9-4.2-2.3-5.6"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">QA teams</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Design rigour, automated execution</span></span>
     </a>
         <a href="/docs#deploy" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Self-hosted</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Docker + Postgres on your infrastructure</span></span>
     </a>
       </div>
@@ -411,24 +413,24 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
   <div class="group relative">
     <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 rounded-[4px] px-3 py-2 hover:bg-wash hover:text-ink">
       Resources
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5"><path d="M6 9l6 6 6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-3.5 w-3.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+    <div class="invisible absolute left-0 top-full z-50 w-[520px] rounded-[5px] border border-line bg-white p-6 opacity-0 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.35)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
       <div class="grid grid-cols-2 gap-x-8 gap-y-1">
         <a href="/docs" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19h14"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19h14"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Docs</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">Setup, CLI and API reference</span></span>
     </a>
         <a href="/docs/core-concepts/ai-agent-testing" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Core concepts</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">How the agents and pipeline work</span></span>
     </a>
         <a href="/api/docs" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">API reference</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">OpenAPI for every endpoint</span></span>
     </a>
         <a href="/docs#security" class="flex items-start gap-3 rounded-[4px] p-2 hover:bg-wash transition-colors">
-      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
+      <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-line bg-wash text-ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span>
       <span><span class="block text-[13.5px] font-medium text-ink">Security</span><span class="mt-0.5 block text-[12px] leading-5 text-muted">SSRF, guardrails, tenancy</span></span>
     </a>
       </div>
@@ -442,7 +444,7 @@ _HEADER = """<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm borde
       <a href="/signup" class="h-9 px-4 inline-flex items-center rounded-[4px] bg-ink text-white text-[13px] font-medium hover:bg-black">Run an audit</a>
       <button id="mnav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mnav"
         class="md:hidden grid h-9 w-9 place-items-center rounded-[4px] border border-line text-muted hover:text-ink">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
