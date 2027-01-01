@@ -670,6 +670,7 @@ async def run_code_review(
     fetcher: Any | None = None,
     settings: Settings | None = None,
     overrides: dict | None = None,
+    source: str = "live",
 ) -> dict[str, Any]:
     """Run the full pre-flight review. Never raises (except cancellation)."""
     settings = settings or get_settings()
@@ -700,6 +701,7 @@ async def run_code_review(
             "secrets_redacted": 0, "injection_attempts": 0,
             "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "elapsed_ms": 0,
             "model": "", "provider": "", "risky_files": [], "reviewed_files": [],
+            "source": source,
         },
     }
 
@@ -732,7 +734,7 @@ async def run_code_review(
         risky_files = set(meta.get("risky_files") or [])
 
         # Resolve the LLM client (same BYO resolution as the planner).
-        model = ""
+        model = str((llm_cfg or {}).get("planner_model") or "")
         if client is None and llm_cfg is not None and llm_cfg.get("configured"):
             base_url = llm_cfg.get("base_url") if llm_cfg.get("provider") in ("ollama", "custom") else ""
             client = LLMClient(

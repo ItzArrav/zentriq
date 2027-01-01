@@ -164,6 +164,61 @@ async def test_share_lifecycle_public_sanitization_and_revocation(client, seeded
     assert (await client.get(f"/api/v1/public/runs/{run['id']}?token={token}")).status_code == 404
 
 
+async def test_code_review_outcome_lifecycle(client, seeded, make_run):
+    review = {
+        "status": "completed",
+        "findings": [{"id": "crfind001", "file": "auth/login.py", "line": 5, "category": "injection", "severity": "high", "confidence": 0.9, "issue": "sqli", "fix": "parameterize"}],
+        "meta": {"source": "eval_replay"},
+        "gate": {"code_gate": "PASS", "gate_mode": "shadow"},
+        "counts": {"total": 1},
+    }
+    run = await make_run(status="COMPLETED", stats={"code_review": review})
+    h = seeded["alpha"]["headers"]
+    other = seeded["beta"]["headers"]
+
+    ok = await client.post(
+        f"/api/v1/runs/{run['id']}/code-review/outcomes",
+        json={"finding_id": "crfind001", "verdict": "false_positive"},
+        headers=h,
+    )
+    assert ok.status_code == 200
+    assert ok.json()["verdict_counts"] == {"false_positive": 1}
+
+    again = await client.post(
+        f"/api/v1/runs/{run['id']}/code-review/outcomes",
+        json={"finding_id": "crfind001", "verdict": "accepted"},
+        headers=h,
+    )
+    assert again.status_code == 200 and again.json()["outcomes_recorded"] == 1
+
+    assert (
+        await client.post(
+            f"/api/v1/runs/{run['id']}/code-review/outcomes",
+            json={"finding_id": "crfind001", "verdict": "accepted"},
+            headers=other,
+        )
+    ).status_code == 404
+    assert (
+        await client.post(
+            f"/api/v1/runs/{run['id']}/code-review/outcomes",
+            json={"finding_id": "missing1", "verdict": "accepted"},
+            headers=h,
+        )
+    ).status_code == 404
+    assert (
+        await client.post(
+            f"/api/v1/runs/{run['id']}/code-review/outcomes",
+            json={"finding_id": "crfind001", "verdict": "maybe"},
+            headers=h,
+        )
+    ).status_code == 422
+
+    detail = await client.get(f"/api/v1/runs/{run['id']}", headers=h)
+    stored = detail.json()["run"]["stats"]["code_review"]
+    assert stored["outcomes"]["crfind001"]["verdict"] == "accepted"
+    assert stored["meta"]["source"] == "eval_replay"
+
+
 async def test_expired_share_token_is_rejected(client, make_run):
     raw = "zq_share_expired_sample_token"
     expired = {

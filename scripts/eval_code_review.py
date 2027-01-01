@@ -28,6 +28,8 @@ from zentriq.code_review import evaluate_findings, run_code_review, summarize_ev
 from zentriq.config import get_settings  # noqa: E402
 from zentriq.llm import LLMClient, LLMResponse  # noqa: E402
 
+MODEL_OVERRIDE = ""
+
 
 class RecordedClient(LLMClient):
     """Returns the case's recorded drafts for every stage call.
@@ -93,6 +95,15 @@ async def _run_case(case: dict, mode: str) -> dict:
             raise SystemExit("live mode needs a configured provider (OPENROUTER_API_KEY)")
     else:
         client = RecordedClient(case.get("recorded_findings") or [])
+    llm_cfg = None
+    if mode == "live" and MODEL_OVERRIDE:
+        llm_cfg = {
+            "configured": True,
+            "provider": "openrouter",
+            "planner_model": MODEL_OVERRIDE,
+            "workspace_key": "",
+            "base_url": "",
+        }
     report = await run_code_review(
         repo=str(case.get("repo") or "eval-fixtures"),
         pr_number=1,
@@ -100,6 +111,9 @@ async def _run_case(case: dict, mode: str) -> dict:
         client=client,
         fetcher=_fetcher_for(case),
         settings=settings,
+        overrides=None,
+        llm_cfg=llm_cfg,
+        source="eval_replay",
     )
     findings = report.get("findings") or []
     metrics = evaluate_findings(case.get("expected_findings") or [], findings)
@@ -159,7 +173,10 @@ def main() -> None:
     parser.add_argument("--out", default="")
     parser.add_argument("--min-recall", type=float, default=None)
     parser.add_argument("--max-fp-per-pr", type=float, default=None)
+    parser.add_argument("--model", default="", help="Live-mode model override, e.g. z-ai/glm-5.3:free")
     args = parser.parse_args()
+    global MODEL_OVERRIDE
+    MODEL_OVERRIDE = args.model
     raise SystemExit(asyncio.run(_main_async(args)))
 
 

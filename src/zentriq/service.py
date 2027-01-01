@@ -369,6 +369,39 @@ async def _baseline_comparison(session, run: Run, plan: TestPlan, visual: dict |
     }
 
 
+async def _maybe_inline_review_comments(run: Run, plan: TestPlan) -> None:
+    """Opt-in inline PR comments for the strongest validated findings.
+
+    Off by default (ZENTRIQ_CODE_REVIEW_INLINE_COMMENTS): the summary comment
+    already carries findings, and inline comments are a visible GitHub action
+    that should only be enabled once live false-positive rates are known.
+    """
+    from . import github_app
+
+    settings = get_settings()
+    if not settings.zentriq_code_review_inline_comments:
+        return
+    config = run.config or {}
+    repo = str(config.get("repo") or "").strip()
+    try:
+        pr_number = int(config.get("pr_number") or 0)
+    except (TypeError, ValueError):
+        return
+    review = (run.stats or {}).get("code_review") or {}
+    findings = review.get("findings") or []
+    if not repo or not pr_number or not findings:
+        return
+    try:
+        await github_app.post_inline_review_comments(
+            repo,
+            pr_number,
+            str(config.get("head_sha") or ""),
+            findings,
+        )
+    except Exception as exc:  # noqa: BLE001 - inline comments are best-effort
+        log.warning("inline review comments failed for %s: %s", run.id, type(exc).__name__)
+
+
 async def _maybe_check_run(run: Run, plan: TestPlan) -> None:
     from . import github_app
 
@@ -580,6 +613,7 @@ async def _finish_run(
         if plan.product == "pr":
             await _maybe_comment(run_obj, plan)
             await _maybe_check_run(run_obj, plan)
+            await _maybe_inline_review_comments(run_obj, plan)
         if (run.config or {}).get("file_issues"):
             try:
                 await file_run_issues(run_obj, plan)

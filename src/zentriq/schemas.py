@@ -353,6 +353,11 @@ class ShareCreateIn(BaseModel):
     expires_days: int | None = Field(default=None, ge=1, le=365)
 
 
+class CodeReviewOutcomeIn(BaseModel):
+    finding_id: str = Field(min_length=4, max_length=64)
+    verdict: Literal["accepted", "dismissed", "false_positive"]
+
+
 class GoogleExchangeIn(BaseModel):
     token: str = Field(min_length=8, max_length=128)
 

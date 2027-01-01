@@ -99,6 +99,7 @@ class Settings(BaseSettings):
     zentriq_code_review_min_confidence: float = 0.5
     zentriq_code_review_max_review_tokens: int = 60000
     zentriq_code_review_synthesize: bool = False
+    zentriq_code_review_inline_comments: bool = False  # opt-in: post inline PR review comments
 
     # --- retention / operational lifecycle ---------------------------------
     zentriq_artifact_retention_days: int = 30

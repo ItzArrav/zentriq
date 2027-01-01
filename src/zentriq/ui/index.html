@@ -92,6 +92,12 @@ try {
   .assess-plain span { font-size: 12px; line-height: 1.55; color: var(--zq-text); }
   .pr-risk, .pr-compare { margin-top: 12px; border: 1px solid var(--zq-line); border-radius: 6px; padding: 10px 12px; font-size: 11px; line-height: 1.5; color: var(--zq-muted); background: var(--zq-panel); }
   .pr-risk b, .pr-compare b { color: var(--zq-text); font-weight: 600; margin-right: 6px; }
+  .cr-finding { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--zq-line); }
+  .cr-finding code { color: var(--zq-text); font-family: var(--ss-mono, ui-monospace); font-size: 10.5px; }
+  .cr-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .cr-btn { border: 1px solid var(--zq-line); border-radius: 6px; padding: 3px 9px; font-size: 11px; color: var(--zq-muted); background: transparent; transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .cr-btn:hover { border-color: color-mix(in srgb, var(--zq-text) 35%, var(--zq-line)); color: var(--zq-text); }
+  .cr-verdict { font-family: var(--ss-mono, ui-monospace); font-size: 10px; color: var(--zq-faint); }
   .pr-risk[data-level="high"] { border-color: color-mix(in srgb, var(--zq-fail) 45%, var(--zq-line)); }
   .pr-risk[data-level="medium"] { border-color: color-mix(in srgb, var(--zq-warn) 45%, var(--zq-line)); }
   .pr-risk ul, .pr-compare ul { margin: 6px 0 0; padding-left: 16px; }
@@ -2801,6 +2807,12 @@ function renderPrReport() {
   const riskHtml = risk && risk.signals && risk.signals.length
     ? `<div class="pr-risk" data-level="${esc(riskLevel)}"><b>Risk: ${esc(riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1))}</b> <span>${esc(risk.summary || "")}</span><ul>${(risk.signals || []).slice(0, 6).map((sig) => `<li><code>${esc(sig.rule)}</code> <code>${esc(sig.path)}</code> — ${esc(sig.reason)} · priority ${esc(sig.target_priority)}</li>`).join("")}</ul></div>`
     : "";
+  const crStats = (S.run && S.run.stats && S.run.stats.code_review) || null;
+  const crSummary = report.code_review || null;
+  const crOutcomes = (crStats && crStats.outcomes) || {};
+  const crFindings = (crStats && crStats.findings) || (crSummary && crSummary.top_findings) || [];
+  const crCounts = (crSummary && crSummary.counts) || (crStats && crStats.counts) || {};
+  const crHtml = (crSummary || crStats) ? `<div class="pr-risk" data-level="${esc((crSummary && crSummary.code_gate) === "BLOCKED" ? "high" : "low")}"><b>Code review</b> <span>${esc((crSummary && crSummary.status) || (crStats && crStats.status) || "skipped")} · gate ${esc((crSummary && crSummary.code_gate) || "PASS")} (${esc((crSummary && crSummary.gate_mode) || "shadow")} mode) · ${esc(String(crCounts.total || 0))} finding(s)${crStats && crStats.meta && crStats.meta.source ? ` · source ${esc(String(crStats.meta.source))}` : ""}</span>${crFindings.length ? crFindings.slice(0, 10).map((f) => { const oc = crOutcomes[f.id] || {}; return `<div class="cr-finding"><div><code>${esc(f.file || "")}:${esc(String(f.line || ""))}</code> <span>[${esc(f.severity || "")}/${esc(f.category || "")} ${Math.round(Number(f.confidence || 0) * 100)}%]</span> ${esc(f.issue || "")}${f.fix ? ` <span>Fix: ${esc(f.fix)}</span>` : ""}</div><div class="cr-actions"><button type="button" class="cr-btn" data-cr-id="${esc(f.id || "")}" data-cr-verdict="accepted">Accepted</button><button type="button" class="cr-btn" data-cr-id="${esc(f.id || "")}" data-cr-verdict="false_positive">False positive</button><button type="button" class="cr-btn" data-cr-id="${esc(f.id || "")}" data-cr-verdict="dismissed">Dismissed</button>${oc.verdict ? `<span class="cr-verdict">${esc(oc.verdict)}</span>` : ""}</div></div>`; }).join("") : `<ul><li>No validated findings.</li></ul>`}</div>` : "";
   const compCounts = (comparison && comparison.counts) || {};
   const comparisonHtml = comparison && comparison.available
     ? `<div class="pr-compare"><b>Before vs after</b> <span>Baseline ${esc(String(comparison.baseline_run_id || "").slice(0, 8))} · ${compCounts.regressions || 0} regression(s), ${compCounts.fixed || 0} fixed, ${compCounts.unchanged || 0} unchanged${comparison.visual_diff_pct !== undefined && comparison.visual_diff_pct !== null ? ` · visual diff ${esc(String(comparison.visual_diff_pct))}%` : ""}</span>${(comparison.regressions || []).length ? `<ul>${(comparison.regressions || []).slice(0, 6).map((row) => `<li>Regression: <code>${esc(row.case_id)}</code> ${esc(row.title)} — ${esc(row.before_status)} → ${esc(row.after_status)}</li>`).join("")}</ul>` : ""}${(comparison.fixed || []).length ? `<ul>${(comparison.fixed || []).slice(0, 6).map((row) => `<li>Fixed: <code>${esc(row.case_id)}</code> ${esc(row.title)} — ${esc(row.before_status)} → ${esc(row.after_status)}</li>`).join("")}</ul>` : ""}</div>`
@@ -2841,10 +2853,31 @@ function renderPrReport() {
         </div>
       </div>
       ${riskHtml}
+      ${crHtml}
       ${comparisonHtml}
     </div>
   </div>`;
   el.classList.remove("hidden");
+  el.querySelectorAll("[data-cr-verdict]").forEach((btn) => {
+    btn.onclick = async () => {
+      if (isDemo() || !S.runId) return;
+      try {
+        const res = await api(`/api/v1/runs/${S.runId}/code-review/outcomes`, {
+          method: "POST",
+          body: JSON.stringify({ finding_id: btn.dataset.crId, verdict: btn.dataset.crVerdict }),
+        });
+        if (S.run && S.run.stats && S.run.stats.code_review) {
+          S.run.stats.code_review.outcomes = Object.assign({}, S.run.stats.code_review.outcomes || {}, {
+            [btn.dataset.crId]: { verdict: res.verdict || btn.dataset.crVerdict },
+          });
+        }
+        renderPrReport();
+      } catch (err) {
+        const status = document.getElementById("status-line");
+        if (status) status.textContent = "Could not record verdict: " + err.message;
+      }
+    };
+  });
 }
 
 function renderMobilePreview() {

@@ -1,0 +1,8 @@
+@@ -508,7 +508,7 @@
+             headers_to_remove = retries.remove_headers_on_redirect | {"host"}
+             new_headers = kw["headers"].copy()
+             for header in kw["headers"]:
++                if header.lower() in headers_to_remove:
+                     new_headers.pop(header, None)
+             kw["headers"] = new_headers
+ 

@@ -1,0 +1,124 @@
+{
+  "mode": "live",
+  "summary": {
+    "cases": 5,
+    "recall": 0.1667,
+    "precision": 1.0,
+    "false_positives_per_pr": 0.0,
+    "exact_line_rate": 1.0,
+    "total_expected": 6,
+    "total_matched": 1,
+    "total_emitted": 1
+  },
+  "cases": [
+    {
+      "case_id": "pyjwt-algorithms-dict",
+      "status": "completed",
+      "expected": 2,
+      "matched": 1,
+      "recall": 0.5,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 29424,
+      "tokens_in": 1500,
+      "tokens_out": 3005,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "7666044c31e6",
+          "file": "jwt/api_jwk.py",
+          "line": 31,
+          "line_end": null,
+          "category": "missing_tests",
+          "severity": "medium",
+          "confidence": 0.8,
+          "issue": "Changed behaviour without a corresponding test file in this PR",
+          "fix": "Add or extend a test covering the changed behaviour before merge",
+          "evidence": "        self._algorithms = get_default_algorithms()",
+          "evidence_exact": true,
+          "stages": [
+            "missing_tests"
+          ],
+          "score": 62.0,
+          "suggested_case": {
+            "route": "/",
+            "title": "Verify changed behaviour: jwt/api_jwk.py"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "urllib3-redirect-headers-conn",
+      "status": "completed",
+      "expected": 1,
+      "matched": 0,
+      "recall": 0.0,
+      "emitted": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 0,
+      "line_deltas": [],
+      "elapsed_ms": 38338,
+      "tokens_in": 1761,
+      "tokens_out": 2773,
+      "cost_usd": 0.0,
+      "findings": []
+    },
+    {
+      "case_id": "urllib3-redirect-headers-pool",
+      "status": "partial",
+      "expected": 1,
+      "matched": 0,
+      "recall": 0.0,
+      "emitted": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 0,
+      "line_deltas": [],
+      "elapsed_ms": 79627,
+      "tokens_in": 849,
+      "tokens_out": 634,
+      "cost_usd": 0.0,
+      "findings": []
+    },
+    {
+      "case_id": "pyjwt-ec-okp-errors",
+      "status": "partial",
+      "expected": 1,
+      "matched": 0,
+      "recall": 0.0,
+      "emitted": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 0,
+      "line_deltas": [],
+      "elapsed_ms": 113282,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "findings": []
+    },
+    {
+      "case_id": "urllib3-redirect-origin",
+      "status": "partial",
+      "expected": 1,
+      "matched": 0,
+      "recall": 0.0,
+      "emitted": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 0,
+      "line_deltas": [],
+      "elapsed_ms": 112352,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "findings": []
+    }
+  ]
+}

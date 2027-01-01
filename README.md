@@ -426,13 +426,30 @@ artifact, the PR comment, and the check-run summary. The merge gate stays in
 (`ZENTRIQ_CODE_REVIEW_GATE_MODE=enforce`). Any review failure degrades to the
 changed-paths QA flow — browser QA always still runs.
 
-Evaluation harness (seeded historical-bug fixtures, recorded mode is deterministic):
+Evaluation harness (seeded fixtures + real OSS fix commits, recorded mode is deterministic):
 
 ```bash
 uv run python scripts/eval_code_review.py --mode recorded --min-recall 0.6 --max-fp-per-pr 3
 # recorded seed results: recall 1.0, precision 1.0, 0 false positives/PR
 # (pipeline mechanics on seeded fixtures; --mode live measures a real provider)
+uv run python scripts/eval_code_review.py --mode live --model <provider-model> \
+  --cases evals/real_code_review_cases.jsonl
 ```
+
+Real-case set (`evals/real_code_review_cases.jsonl`): buggy patches reconstructed from the
+removed lines of real fix commits — PyJWT `1451d70` (shared algorithms dict) and `1a94b15`
+(unguarded EC/OKP loaders), urllib3 `116f0aa` (bytes-named redirect headers, ×2 files) and
+`01cd60b` (redirect origin check). Live attempts on 2027-01-01 were provider-blocked
+(paid default without credits; free tier daily quota exhausted — see
+`evals/results/live-real-*.json`, all LLM stages degraded to `partial` with deterministic
+findings intact), so the gate stays in `shadow` mode until a live run with quota available
+meets the thresholds above. Rerun `--mode live` when credits/quota allow; no code change needed.
+
+Inline PR review comments are opt-in (`ZENTRIQ_CODE_REVIEW_INLINE_COMMENTS=true`): only
+critical/high findings at ≥0.80 confidence, capped at 5/PR, idempotent via finding markers.
+Reviewers can record verdicts (`accepted` / `dismissed` / `false_positive`) per finding from
+the console PR report or `POST /api/v1/runs/{run_id}/code-review/outcomes`; eval replays are
+tagged `source="eval_replay"` in the report meta, separate from live runs.
 
 Deployment: see [docs/DEPLOY-VPS.md](docs/DEPLOY-VPS.md) (HostPapa VPS + nginx + Let's Encrypt; Azure/Caddy variant in [DEPLOY.md](docs/DEPLOY.md)).
 

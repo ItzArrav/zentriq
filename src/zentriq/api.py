@@ -91,6 +91,7 @@ from .schemas import (
     ApplicationIn,
     AssistantIn,
     CheckoutIn,
+    CodeReviewOutcomeIn,
     CreateRunRequest,
     CreateWorkspaceRequest,
     DeviceIn,
@@ -3298,6 +3299,50 @@ async def revoke_share_link(run_id: str, workspace: Workspace = Depends(require_
         run.stats = stats
         await session.commit()
     return {"revoked": True}
+
+
+@app.post("/api/v1/runs/{run_id}/code-review/outcomes", tags=["Runs"])
+async def record_code_review_outcome(
+    run_id: str, payload: CodeReviewOutcomeIn, workspace: Workspace = Depends(require_api_key)
+) -> dict:
+    """Record a human verdict on one code-review finding (accepted/dismissed/false_positive).
+
+    Outcomes live on the run's stored code-review report and feed evaluation;
+    they never mutate the finding itself or the gate that was computed.
+    """
+    try:
+        rid = uuid.UUID(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid run id") from exc
+    async with get_session() as session:
+        run = await session.get(Run, rid)
+        if run is None or run.workspace_id != workspace.id:
+            raise HTTPException(status_code=404, detail="Run not found")
+        stats = dict(run.stats or {})
+        review = dict(stats.get("code_review") or {})
+        findings = review.get("findings") or []
+        if not any(str(f.get("id") or "") == payload.finding_id for f in findings if isinstance(f, dict)):
+            raise HTTPException(status_code=404, detail="Finding not found in this run's code review")
+        outcomes = dict(review.get("outcomes") or {})
+        outcomes[payload.finding_id] = {
+            "verdict": payload.verdict,
+            "at": datetime.now(UTC).isoformat(),
+            "source": "api",
+        }
+        review["outcomes"] = outcomes
+        stats["code_review"] = review
+        run.stats = stats
+        await session.commit()
+    counts: dict[str, int] = {}
+    for outcome in outcomes.values():
+        verdict = str(outcome.get("verdict") or "")
+        counts[verdict] = counts.get(verdict, 0) + 1
+    return {
+        "finding_id": payload.finding_id,
+        "verdict": payload.verdict,
+        "outcomes_recorded": len(outcomes),
+        "verdict_counts": counts,
+    }
 
 
 @app.get("/api/v1/public/runs/{run_id}", tags=["Runs"])

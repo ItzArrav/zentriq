@@ -170,3 +170,100 @@ async def fetch_pull_request_files(
             if len(batch) < 100:
                 break
     return files
+
+
+def build_inline_review_comments(
+    findings: list[dict],
+    *,
+    min_confidence: float = 0.8,
+    severities: tuple[str, ...] = ("critical", "high"),
+    cap: int = 5,
+) -> list[dict]:
+    """Inline comments for the strongest validated findings only."""
+    eligible = [
+        f
+        for f in findings
+        if str(f.get("severity") or "") in severities
+        and float(f.get("confidence") or 0) >= min_confidence
+        and f.get("file")
+        and int(f.get("line") or 0) >= 1
+    ]
+    eligible.sort(key=lambda f: -float(f.get("score") or 0))
+    comments: list[dict] = []
+    for f in eligible[:cap]:
+        sev = str(f.get("severity"))
+        cat = str(f.get("category") or "finding")
+        issue = str(f.get("issue") or "").strip()[:400]
+        fix = str(f.get("fix") or "").strip()[:400]
+        body = f"**[{sev}/{cat}]** {issue}"
+        if fix:
+            body += f"\n\nSuggested fix: {fix}"
+        body += f"\n\n<!-- zentriq-cr:{f.get('id', '')} -->"
+        comments.append(
+            {
+                "path": str(f["file"]),
+                "line": int(f["line"]),
+                "side": "RIGHT",
+                "body": body[:2000],
+            }
+        )
+    return comments
+
+
+async def post_inline_review_comments(
+    repo: str,
+    pr_number: int,
+    head_sha: str,
+    findings: list[dict],
+    *,
+    token: str | None = None,
+) -> int:
+    """Post inline review comments for eligible findings; returns count posted.
+
+    Idempotent: findings whose marker already exists in PR review comments
+    are skipped. Any failure returns 0 — the summary comment already posted
+    remains the source of truth.
+    """
+    parsed = _valid_repo(repo)
+    if parsed is None or not int(pr_number or 0):
+        return 0
+    comments = build_inline_review_comments(findings)
+    if not comments:
+        return 0
+    token = token or await repo_token(repo)
+    if not token:
+        return 0
+    owner, name = parsed
+    base = f"{API}/repos/{quote(owner, safe='')}/{quote(name, safe='')}/pulls/{int(pr_number)}"
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            existing: set[str] = set()
+            for page in (1, 2):
+                resp = await client.get(
+                    f"{base}/comments", headers=_headers(token), params={"per_page": 100, "page": page}
+                )
+                if resp.status_code >= 400:
+                    return 0
+                batch = resp.json()
+                if not isinstance(batch, list) or not batch:
+                    break
+                for item in batch:
+                    body = str(item.get("body") or "") if isinstance(item, dict) else ""
+                    for marker in re.findall(r"<!-- zentriq-cr:([0-9a-f]{4,64}) -->", body):
+                        existing.add(marker)
+            fresh = [
+                c
+                for c in comments
+                if re.search(r"zentriq-cr:([0-9a-f]{4,64})", c["body"]).group(1) not in existing  # type: ignore[union-attr]
+            ]
+            if not fresh:
+                return 0
+            payload: dict = {"event": "COMMENT", "comments": fresh}
+            if head_sha:
+                payload["commit_id"] = head_sha
+            resp = await client.post(f"{base}/reviews", headers=_headers(token), json=payload)
+            if resp.status_code >= 400:
+                return 0
+            return len(fresh)
+    except Exception:  # noqa: BLE001 - inline comments are best-effort DX
+        return 0
