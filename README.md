@@ -412,6 +412,28 @@ binary files) are skipped.
 
 If `GITHUB_TOKEN` is set, the finished audit is posted back to the PR as a Markdown comment.
 
+#### PR code review (pre-flight)
+
+When `repo` + `pr_number` are present and a GitHub token is configured, each PR run first
+reviews the diff before any browser work: deterministic parsing/chunking with added-line
+anchors, secret-file/secret-pattern rules, then specialist LLM stages (security, code
+quality, error handling) plus a deterministic missing-tests stage. Every finding is
+validated against the actual diff lines before it can influence anything; a deterministic
+synthesizer dedupes and ranks, and missing-coverage findings become grounded smoke cases
+in the browser audit. Results land in `run.stats["code_review"]`, the `review.json`
+artifact, the PR comment, and the check-run summary. The merge gate stays in
+`shadow` mode (report-only) until evaluation earns enforcement
+(`ZENTRIQ_CODE_REVIEW_GATE_MODE=enforce`). Any review failure degrades to the
+changed-paths QA flow — browser QA always still runs.
+
+Evaluation harness (seeded historical-bug fixtures, recorded mode is deterministic):
+
+```bash
+uv run python scripts/eval_code_review.py --mode recorded --min-recall 0.6 --max-fp-per-pr 3
+# recorded seed results: recall 1.0, precision 1.0, 0 false positives/PR
+# (pipeline mechanics on seeded fixtures; --mode live measures a real provider)
+```
+
 Deployment: see [docs/DEPLOY-VPS.md](docs/DEPLOY-VPS.md) (HostPapa VPS + nginx + Let's Encrypt; Azure/Caddy variant in [DEPLOY.md](docs/DEPLOY.md)).
 
 ### Frontend styles

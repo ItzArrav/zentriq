@@ -87,6 +87,19 @@ class Settings(BaseSettings):
     zentriq_rate_limit_mcp_per_minute: int = 60
     zentriq_trust_proxy_headers: bool = True
 
+    # --- PR code review (pre-flight diff review) ---------------------------
+    zentriq_code_review_enabled: bool = True
+    zentriq_code_review_gate_mode: str = "shadow"  # shadow | enforce
+    zentriq_code_review_timeout_sec: int = 120
+    zentriq_code_review_max_files: int = 30
+    zentriq_code_review_max_patch_bytes: int = 300000
+    zentriq_code_review_max_chunk_tokens: int = 6000
+    zentriq_code_review_max_findings_per_chunk_stage: int = 5
+    zentriq_code_review_max_findings_stored: int = 50
+    zentriq_code_review_min_confidence: float = 0.5
+    zentriq_code_review_max_review_tokens: int = 60000
+    zentriq_code_review_synthesize: bool = False
+
     # --- retention / operational lifecycle ---------------------------------
     zentriq_artifact_retention_days: int = 30
     zentriq_history_retention_days: int = 30

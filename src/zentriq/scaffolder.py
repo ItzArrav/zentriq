@@ -490,6 +490,11 @@ def export_bundle(plan: TestPlan, out_dir: Path, *, meta: dict | None = None) ->
             json.dumps(plan.test_selection.model_dump(mode="json"), indent=2),
             encoding="utf-8",
         )
+    if meta and meta.get("code_review"):
+        (out_dir / "review.json").write_text(
+            json.dumps(meta["code_review"], indent=2, default=str),
+            encoding="utf-8",
+        )
     if plan.optimization_report is not None:
         (out_dir / "optimization_report.json").write_text(
             json.dumps(plan.optimization_report.model_dump(mode="json"), indent=2),

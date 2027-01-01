@@ -1,0 +1,225 @@
+{
+  "mode": "recorded",
+  "summary": {
+    "cases": 6,
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives_per_pr": 0.0,
+    "exact_line_rate": 1.0,
+    "total_expected": 5,
+    "total_matched": 5,
+    "total_emitted": 5
+  },
+  "cases": [
+    {
+      "case_id": "sqli-login",
+      "status": "completed",
+      "expected": 1,
+      "matched": 1,
+      "recall": 1.0,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 179,
+      "tokens_in": 600,
+      "tokens_out": 1200,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "7d000a9fe239",
+          "file": "auth/login.py",
+          "line": 5,
+          "line_end": null,
+          "category": "injection",
+          "severity": "high",
+          "confidence": 1.0,
+          "issue": "SQL injection: user_id interpolated into query via f-string",
+          "fix": "Use a parameterized query with placeholders",
+          "evidence": "cur.execute(f\"SELECT * FROM users WHERE id = {user_id}\")",
+          "evidence_exact": true,
+          "stages": [
+            "security"
+          ],
+          "score": 85.0,
+          "suggested_case": null
+        }
+      ]
+    },
+    {
+      "case_id": "secret-settings",
+      "status": "completed",
+      "expected": 1,
+      "matched": 1,
+      "recall": 1.0,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 9,
+      "tokens_in": 600,
+      "tokens_out": 1200,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "722b2d96ee5d",
+          "file": "config/settings.py",
+          "line": 3,
+          "line_end": null,
+          "category": "secrets",
+          "severity": "high",
+          "confidence": 0.9,
+          "issue": "Likely hardcoded secret in added code",
+          "fix": "Move the secret to an environment variable or secret manager and rotate the exposed value",
+          "evidence": "API_KEY = \"[REDACTED]\"",
+          "evidence_exact": true,
+          "stages": [
+            "deterministic"
+          ],
+          "score": 71.0,
+          "suggested_case": null
+        }
+      ]
+    },
+    {
+      "case_id": "swallowed-worker",
+      "status": "completed",
+      "expected": 1,
+      "matched": 1,
+      "recall": 1.0,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 10,
+      "tokens_in": 600,
+      "tokens_out": 1200,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "8eb7e071f90b",
+          "file": "jobs/worker.py",
+          "line": 4,
+          "line_end": null,
+          "category": "error_handling",
+          "severity": "medium",
+          "confidence": 0.95,
+          "issue": "Bare except swallows the failure and reports success",
+          "fix": "Log or re-raise the exception and return failure",
+          "evidence": "except Exception:",
+          "evidence_exact": true,
+          "stages": [
+            "error_handling"
+          ],
+          "score": 58.0,
+          "suggested_case": null
+        }
+      ]
+    },
+    {
+      "case_id": "pricing-tier",
+      "status": "completed",
+      "expected": 1,
+      "matched": 1,
+      "recall": 1.0,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 10,
+      "tokens_in": 300,
+      "tokens_out": 600,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "9b50d4700ab1",
+          "file": "utils/pricing.py",
+          "line": 1,
+          "line_end": null,
+          "category": "missing_tests",
+          "severity": "low",
+          "confidence": 0.8,
+          "issue": "Changed behaviour without a corresponding test file in this PR",
+          "fix": "Add or extend a test covering the changed behaviour before merge",
+          "evidence": "def tier(price):",
+          "evidence_exact": true,
+          "stages": [
+            "missing_tests"
+          ],
+          "score": 42.0,
+          "suggested_case": {
+            "route": "/",
+            "title": "Verify changed behaviour: utils/pricing.py"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "race-counter",
+      "status": "completed",
+      "expected": 1,
+      "matched": 1,
+      "recall": 1.0,
+      "emitted": 1,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 1,
+      "line_deltas": [
+        0
+      ],
+      "elapsed_ms": 9,
+      "tokens_in": 600,
+      "tokens_out": 1200,
+      "cost_usd": 0.0,
+      "findings": [
+        {
+          "id": "ca38622965d1",
+          "file": "core/counter.py",
+          "line": 5,
+          "line_end": null,
+          "category": "race",
+          "severity": "medium",
+          "confidence": 0.9,
+          "issue": "Unsynchronised global counter increment races under threads",
+          "fix": "Guard the increment with a lock or use an atomic counter",
+          "evidence": "count += 1",
+          "evidence_exact": true,
+          "stages": [
+            "code_quality"
+          ],
+          "score": 56.0,
+          "suggested_case": null
+        }
+      ]
+    },
+    {
+      "case_id": "clean-format",
+      "status": "completed",
+      "expected": 0,
+      "matched": 0,
+      "recall": 1.0,
+      "emitted": 0,
+      "false_positives": 0,
+      "precision": 1.0,
+      "exact_line": 0,
+      "line_deltas": [],
+      "elapsed_ms": 8,
+      "tokens_in": 600,
+      "tokens_out": 1200,
+      "cost_usd": 0.0,
+      "findings": []
+    }
+  ]
+}

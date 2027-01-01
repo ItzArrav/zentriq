@@ -16,6 +16,7 @@ from .models import CaseRunHistory
 log = logging.getLogger("zentriq.retention")
 
 ARTIFACT_TTL_FILES = {
+    "review.json",
     "test_selection.json",
     "visual_diff.png",
     "fix.patch",

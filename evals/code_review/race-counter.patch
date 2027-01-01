@@ -1,0 +1,7 @@
+@@ -0,0 +1,6 @@
++count = 0
++
++def bump():
++    global count
++    count += 1
++    return count

@@ -97,7 +97,7 @@ class TestCase(PlannedCase):
     elapsed_ms: int = 0
     telemetry: CaseTelemetry = Field(default_factory=CaseTelemetry)
     mobile: MobileMetrics | None = None
-    origin: Literal["planner", "external"] = "planner"
+    origin: Literal["planner", "external", "code_review"] = "planner"
     route: str = ""
     tags: list[str] = Field(default_factory=list)
     retries: int = 0

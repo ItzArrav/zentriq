@@ -45,6 +45,11 @@ def _norm_route(route: str) -> str:
     return path or "/"
 
 
+def routes_from_file(path: str) -> tuple[list[str], set[str]]:
+    """Public wrapper: routes/tokens a changed file maps to (used by code review)."""
+    return _routes_from_file(path)
+
+
 def _routes_from_file(path: str) -> tuple[list[str], set[str]]:
     clean = path.replace("\\", "/").strip().lstrip("./")
     lower = clean.lower()

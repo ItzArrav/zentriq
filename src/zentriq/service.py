@@ -17,6 +17,7 @@ from sqlalchemy import delete, select
 
 from .audit import record_run_audit
 from .browser import BrowserSession
+from .code_review import run_code_review
 from .config import get_settings
 from .db import (
     consume_audit_credit,
@@ -389,6 +390,14 @@ async def _maybe_check_run(run: Run, plan: TestPlan) -> None:
     )
     if pr_report:
         summary = str(pr_report.get("summary") or summary)
+    cr = (run.stats or {}).get("code_review") or {}
+    if cr:
+        cr_counts = cr.get("counts") or {}
+        summary += (
+            f" Code review: {cr.get('status', 'skipped')}, "
+            f"{cr_counts.get('total', 0)} finding(s), code gate "
+            f"{(cr.get('gate') or {}).get('code_gate', 'PASS')}."
+        )
     if failed:
         summary += "\n\n" + "\n".join(
             f"- {c.id} {c.priority}: {c.title} — {c.actual_result[:160]}" for c in failed[:5]
@@ -417,6 +426,7 @@ async def _finish_run(
     error: str | None = None,
     artifact_dir: str | None = None,
     security: dict | None = None,
+    code_review: dict | None = None,
 ) -> None:
     if plan is not None:
         plan = sanitize_model(plan)
@@ -502,7 +512,9 @@ async def _finish_run(
                     (run.config or {}).get("changed_paths"),
                     pr_risk=risk,
                     comparison=comparison,
+                    code_review=code_review,
                 )
+                run.stats["gate"] = (run.stats["pr_report"] or {}).get("gate") or gate
         if plan is not None and plan.test_selection is not None:
             run.stats["test_selection"] = {
                 "mode": plan.test_selection.mode,
@@ -510,6 +522,8 @@ async def _finish_run(
                 "skipped_count": plan.test_selection.skipped_count,
                 "summary": plan.test_selection.summary,
             }
+        if code_review is not None:
+            run.stats = {**(run.stats or {}), "code_review": code_review}
         if plan is not None:
             try:
                 await record_plan_history(session, run_id=run_id, workspace_id=run.workspace_id, plan=plan)
@@ -684,6 +698,47 @@ async def process_run(run_id: uuid.UUID) -> None:
 
         guard = SSRFGuard(allow_private=settings.zentriq_allow_private_targets)
         await guard.validate_target(url)
+
+        # PR pre-flight code review: deterministic-first, failure-isolated.
+        # Runs before the browser starts so no Chromium sits idle on LLM waits;
+        # any review failure degrades to today's changed-paths QA flow.
+        if product == "pr":
+            try:
+                cr_overrides = config.get("code_review") if isinstance(config.get("code_review"), dict) else {}
+                try:
+                    cr_pr_number = int(config.get("pr_number") or 0)
+                except (TypeError, ValueError):
+                    cr_pr_number = 0
+                code_review = await run_code_review(
+                    repo=str(config.get("repo") or ""),
+                    pr_number=cr_pr_number,
+                    head_sha=str(config.get("head_sha") or ""),
+                    llm_cfg=llm_cfg,
+                    overrides=cr_overrides,
+                )
+                holder["code_review"] = code_review
+                cr_meta = code_review.get("meta") or {}
+                holder["usage"]["tokens_in"] = int(holder["usage"].get("tokens_in", 0)) + int(cr_meta.get("tokens_in") or 0)
+                holder["usage"]["tokens_out"] = int(holder["usage"].get("tokens_out", 0)) + int(cr_meta.get("tokens_out") or 0)
+                holder["usage"]["cost_usd"] = float(holder["usage"].get("cost_usd", 0.0)) + float(cr_meta.get("cost_usd") or 0.0)
+                await bus.emit(
+                    str(run_id),
+                    "code_review",
+                    phase="code_review",
+                    message=(
+                        f"Code review {code_review.get('status', 'skipped')}: "
+                        f"{(code_review.get('counts') or {}).get('total', 0)} finding(s)"
+                    ),
+                    payload={
+                        "status": code_review.get("status"),
+                        "counts": code_review.get("counts") or {},
+                        "gate": code_review.get("gate") or {},
+                    },
+                )
+            except Exception as exc:  # noqa: BLE001 - review must never block QA
+                log.warning("code review pre-flight failed: %s", type(exc).__name__)
+                holder["code_review"] = {"status": "failed", "reason": type(exc).__name__, "findings": [], "counts": {"total": 0}, "gate": {"gate_mode": "shadow"}}
+
         device = config.get("device") or {}
         device_viewport = None
         if product == "mobile":
@@ -745,6 +800,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             "external_cases": config.get("cases") or config.get("external_cases") or [],
             "include_generated_cases": bool(config.get("include_generated_cases", False)),
             "pr_risk": assess_pr_risk(config) if product == "pr" else None,
+            "code_review": holder.get("code_review") if product == "pr" else None,
             "changed_files": [
                 str(path) for path in (config.get("changed_files") or config.get("diff_paths") or []) if str(path).strip()
             ],
@@ -792,6 +848,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             elapsed=elapsed,
             artifact_dir=str(run_dir),
             security=_security_summary(guard, holder),
+            code_review=holder.get("code_review"),
         )
 
         counts = plan.counts() if plan else {}
@@ -827,6 +884,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             error=f"Run exceeded {timeout_sec:.0f}s budget",
             artifact_dir=str(run_dir),
             security=_security_summary(guard, holder),
+            code_review=holder.get("code_review"),
         )
         await bus.emit(
             str(run_id),
@@ -852,6 +910,7 @@ async def process_run(run_id: uuid.UUID) -> None:
             error=redact_obj(f"{type(exc).__name__}: {exc}")[:2000],
             artifact_dir=str(run_dir),
             security=_security_summary(guard, holder),
+            code_review=holder.get("code_review"),
         )
         log.exception("Run %s failed", run_id)
         await bus.emit(
@@ -1234,7 +1293,13 @@ async def _maybe_comment(run: Run, plan: TestPlan) -> None:
         return
     counts = plan.counts()
     fails = [c for c in plan.test_cases if c.status == "FAIL"][:5]
-    if mode == "failures" and not fails:
+    cr_now = (run.stats or {}).get("code_review") or {}
+    code_blocked = (
+        (run.stats or {}).get("gate") == "BLOCKED"
+        and isinstance(cr_now.get("gate"), dict)
+        and cr_now["gate"].get("code_gate") == "BLOCKED"
+    )
+    if mode == "failures" and not fails and not code_blocked:
         return
     marker = "<!-- zentriq-pr-report -->" if plan.product == "pr" else "<!-- zentriq-audit-report -->"
     if plan.product == "pr":
@@ -1254,6 +1319,7 @@ async def _maybe_comment(run: Run, plan: TestPlan) -> None:
                 (run.config or {}).get("changed_paths"),
                 pr_risk=(run.stats or {}).get("pr_risk") or plan.pr_risk,
                 comparison=(run.stats or {}).get("comparison"),
+                code_review=(run.stats or {}).get("code_review"),
             )
         body = format_pr_report(report) + f"\n\nFull report: run `{run.id}` in the Zentriq console."
     else:

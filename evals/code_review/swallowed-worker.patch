@@ -1,0 +1,7 @@
+@@ -0,0 +1,6 @@
++def process(job):
++    try:
++        charge(job)
++    except Exception:
++        pass
++    return True

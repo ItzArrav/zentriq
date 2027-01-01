@@ -64,6 +64,34 @@ def _failed_request_rows(plan: TestPlan) -> tuple[bool, list[dict[str, Any]], li
     return captured, deduped[:25], slow[:25]
 
 
+def combined_gate(qa_gate: str | None, code_gate: str | None, gate_mode: str | None) -> str:
+    """One merge gate: QA result, optionally blocked by code findings (enforce mode)."""
+    qa = qa_gate or "PASS"
+    if (gate_mode or "shadow") == "enforce" and code_gate == "BLOCKED":
+        return "BLOCKED"
+    return qa
+
+
+def _code_review_summary(code_review: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not code_review:
+        return None
+    from .code_review import code_gate_for
+
+    findings = code_review.get("findings") or []
+    code_gate, reasons = code_gate_for(findings)
+    gate_mode = str((code_review.get("gate") or {}).get("gate_mode") or "shadow")
+    counts = code_review.get("counts") or {}
+    return {
+        "status": code_review.get("status", "skipped"),
+        "reason": code_review.get("reason", ""),
+        "code_gate": code_gate,
+        "gate_mode": gate_mode,
+        "reasons": reasons,
+        "counts": counts,
+        "top_findings": findings[:20],
+    }
+
+
 def build_pr_report(
     plan: TestPlan,
     meta: dict | None = None,
@@ -71,6 +99,7 @@ def build_pr_report(
     *,
     pr_risk: Any = None,
     comparison: dict[str, Any] | None = None,
+    code_review: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     meta = meta or {}
     counts = plan.counts()
@@ -86,7 +115,9 @@ def build_pr_report(
     else:
         status = "No Regressions"
         tone = "pass"
-    gate = "BLOCKED" if p0p1 else "PASS"
+    qa_gate = "BLOCKED" if p0p1 else "PASS"
+    cr_summary = _code_review_summary(code_review)
+    gate = combined_gate(qa_gate, cr_summary["code_gate"] if cr_summary else None, cr_summary["gate_mode"] if cr_summary else "shadow")
     captured, failed_requests, slow_requests = _failed_request_rows(plan)
     areas = [
         {
@@ -125,6 +156,7 @@ def build_pr_report(
         "tests": tests,
         "changed_paths": [str(path) for path in (changed_paths or [])],
         "risk": risk_data,
+        "code_review": cr_summary,
         "comparison": comparison_data,
         "meta": {
             "status": run_status,
@@ -168,6 +200,27 @@ def format_pr_report(report: dict[str, Any]) -> str:
     ]
     if report.get("application_summary"):
         lines += ["", str(report["application_summary"])]
+    cr = report.get("code_review") or {}
+    if cr:
+        lines += ["", "### Code review", ""]
+        counts = cr.get("counts") or {}
+        if cr.get("status") in ("skipped", "failed"):
+            reason = cr.get("reason") or "unavailable"
+            lines.append(f"Code review {cr.get('status')} ({reason}); browser QA results above are unaffected.")
+        else:
+            lines.append(
+                f"**{counts.get('total', 0)} finding(s)** — code gate {cr.get('code_gate', 'PASS')} "
+                f"({cr.get('gate_mode', 'shadow')} mode)"
+            )
+            for f in (cr.get("top_findings") or [])[:5]:
+                lines.append(
+                    f"- `{f.get('file')}:{f.get('line')}` [{f.get('severity')}/{f.get('category')} "
+                    f"{float(f.get('confidence') or 0):.0%}] {f.get('issue', '')}"
+                    + (f" Fix: {f.get('fix')}" if f.get("fix") else "")
+                )
+            extra = int(counts.get("total", 0)) - 5
+            if extra > 0:
+                lines.append(f"- …and {extra} more in `review.json`")
     comparison = report.get("comparison") or {}
     if comparison.get("available"):
         delta = comparison.get("visual_diff_pct")

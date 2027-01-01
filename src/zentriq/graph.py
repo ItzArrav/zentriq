@@ -12,6 +12,7 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from .agents import plan_tests, propose_heal
+from .code_review import finding_hints, missing_coverage_cases, promote_cases_for_findings
 from .config import get_settings
 from .crawler import capture_pages, capture_snapshot
 from .db import get_session
@@ -62,6 +63,7 @@ class QAState(TypedDict, total=False):
     external_cases: list[dict]
     include_generated_cases: bool
     pr_risk: Any
+    code_review: Any
     depth: int
     max_pages: int
     session: Any
@@ -245,6 +247,8 @@ async def plan_node(state: QAState) -> dict:
     rid = state["run_id"]
     await bus.emit(rid, "phase", phase="plan", message="Designing risk-based test matrix (P0-P3)")
     started = time.perf_counter()
+    cr_report = state.get("code_review") if isinstance(state.get("code_review"), dict) else None
+    cr_hints = finding_hints(cr_report) if cr_report else []
     raw_external = state.get("external_cases") or []
     external_cases = normalize_external_cases(raw_external, state.get("snapshot") or {}, state["url"])
     if external_cases:
@@ -263,6 +267,7 @@ async def plan_node(state: QAState) -> dict:
                 llm_base_url=state.get("llm_base_url") or None,
                 viewport=state.get("device_viewport") or None,
                 device_name=state.get("device_name") or "",
+                code_finding_hints=cr_hints or None,
             )
             external_ids = {case.id for case in external_cases}
             generated = [case for case in plan.test_cases if case.id not in external_ids]
@@ -304,6 +309,7 @@ async def plan_node(state: QAState) -> dict:
             llm_base_url=state.get("llm_base_url") or None,
             viewport=state.get("device_viewport") or None,
             device_name=state.get("device_name") or "",
+            code_finding_hints=cr_hints or None,
         )
     plan.product = state.get("product", "web")  # type: ignore[assignment]
     device_vp = state.get("device_viewport") or {}
@@ -324,6 +330,12 @@ async def plan_node(state: QAState) -> dict:
         )
         plan.pr_risk = pr_risk
         apply_pr_risk(plan.test_cases, pr_risk)
+    cr_cases: list = []
+    if cr_report and cr_report.get("findings"):
+        promote_cases_for_findings(plan.test_cases, cr_report)
+        cr_cases = missing_coverage_cases(cr_report, state["url"])
+        if cr_cases:
+            plan.test_cases = cr_cases + plan.test_cases
     match_defects(plan.test_cases, state.get("rag_history") or [])
     selection = select_impacted_cases(
         plan,
@@ -334,6 +346,11 @@ async def plan_node(state: QAState) -> dict:
     )
     if selection.mode == "smart" or state.get("changed_paths") or state.get("changed_files"):
         plan.test_selection = selection
+    if cr_cases:
+        for case in cr_cases:
+            case.selected = True
+        cr_ids = {id(c) for c in cr_cases}
+        plan.test_cases = cr_cases + [c for c in plan.test_cases if id(c) not in cr_ids]
     plan.site_map = [
         {
             "url": page.get("url", ""),
@@ -628,6 +645,7 @@ async def report_node(state: QAState) -> dict:
     plan = sanitize_model(plan)
     state["holder"]["plan"] = plan
     meta["pr_risk"] = plan.pr_risk.model_dump(mode="json") if plan.pr_risk else None
+    meta["code_review"] = state.get("code_review") if isinstance(state.get("code_review"), dict) else None
 
     report_path = run_dir / "zentriq_report.xlsx"
     generate_report(plan, report_path, meta=meta, snapshot=state.get("snapshot", {}))

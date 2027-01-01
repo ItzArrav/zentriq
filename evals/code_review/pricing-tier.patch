@@ -1,0 +1,5 @@
+@@ -0,0 +1,4 @@
++def tier(price):
++    if price > 100:
++        return "pro"
++    return "free"
