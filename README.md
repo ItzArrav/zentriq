@@ -101,7 +101,10 @@ flowchart LR
 **One-page flow:** FastAPI owns auth/quotas and the `/mcp` boundary; LangGraph runs a bounded
 crawl → recall → plan/risk/select → Playwright execute/heal → stability/optimization → report
 pipeline. Postgres + pgvector keeps runs, event history, per-case stability history and defect
-memory; artifacts live on the mounted volume.
+memory; artifacts live on the mounted volume. PR runs insert one pre-flight stage before the
+graph: fetch the diff, deterministic chunking/redaction, specialist review stages with
+line-anchored validation, then findings feed case promotion and the combined merge gate
+(shadow mode until live evaluation earns enforcement).
 
 ### Engineering Trade-Offs
 
@@ -125,6 +128,16 @@ memory; artifacts live on the mounted volume.
 - **Guardrails over convenience.** SSRF checks, destructive-action blocking and one bounded
   locator heal stay deterministic; LLM patches are allowlisted to small text source files and
   dry-run before pushing a branch.
+- **The code-review gate stays in shadow until measurement earns enforcement.** LLM findings
+  are validated against real diff lines before they can count, and enforcement flips only
+  when live replay on real historical bugs meets recall/false-positive thresholds. Recorded
+  eval numbers (1.0 on seeded fixtures) measure the pipeline, not model quality — the README
+  says so wherever they're quoted.
+- **AI-assisted development, human-verified.** Much of this codebase was drafted with coding
+  agents; the discipline that keeps that honest is mechanical: strict schemas, deterministic
+  validators, a 195-test suite, live browser verification of UI changes, and evaluation
+  harnesses whose recorded-vs-live distinction is kept explicit. Agent output is treated
+  like any other untrusted contribution — reviewed by tests before it ships.
 
 ### Production hardening
 
@@ -479,7 +492,9 @@ Reproducible Chromium + guardrail + RAG benchmark ([`scripts/eval_benchmark.py`]
 | **Bounded self-healing (`heuristic_heal`)** | Drifted CTA (`"Sign In"` vs live `"Log in"`) | Initial `ERROR` -> healed to `"Log in"` -> **`PASS` (1 retry)** |
 | **Artifact export & end-to-end latency** | Full local Chromium run (`eval-results.json`) | **`20.52 s` total** (`173.3 ms` to generate all `7` bundle files incl. `.xlsx`) |
 | **Live external LLM audit (`https://example.com`)** | Recorded run ([`docs/live-demo/run.json`](docs/live-demo/run.json)) | **`17.87 s`**, `3 PASS / 1 FAIL` (caught missing `H1`), **`$0.0008`** (`2,205` in / `702` out) |
-| **Unit & integration test suite** | `pytest -q` | **`146 passed`** (`0 failed`) |
+| **PR code review (recorded eval)** | 6 seeded bug fixtures, stub LLM (`scripts/eval_code_review.py`) | **recall `1.0`**, **precision `1.0`**, **0 FP/PR** — pipeline mechanics, not model quality |
+| **PR code review (live, real commits)** | 5 cases from real PyJWT/urllib3 fix commits | Provider-blocked on 2027-01-01 (quota/credits); attempts in `evals/results/`; gate remains `shadow` |
+| **Unit & integration test suite** | `pytest -q` | **`195 passed`** (`0 failed`) |
 
 ## Known limitations / next steps
 
@@ -489,6 +504,9 @@ Reproducible Chromium + guardrail + RAG benchmark ([`scripts/eval_benchmark.py`]
   embedding endpoint without touching storage/retrieval.
 - Auth is API-key first; browser login and user management are out of scope for v1.
 - Exhaustive auth flows (OTP, captcha) are reported as `BLOCKED` with preconditions instead of faked.
+- Code-review enforcement is intentionally pending: the combined gate runs in `shadow` mode
+  until a live eval against `evals/real_code_review_cases.jsonl` (needs provider quota)
+  meets the documented recall/false-positive thresholds. Inline PR comments are opt-in.
 
 ## Troubleshooting
 
